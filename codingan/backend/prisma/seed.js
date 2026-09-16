@@ -8,56 +8,93 @@ async function main() {
 
   const hashedPassword = await bcrypt.hash('password123', 12);
 
-  // 1. Create Users
+  // ═══════════════════════════════════════════════
+  //  1. CREATE USERS (All 5 Roles)
+  // ═══════════════════════════════════════════════
+
+  // 👑 Super Admin
+  const superadmin = await prisma.user.upsert({
+    where: { email: 'admin@synapsetick.com' },
+    update: {},
+    create: {
+      nama: 'Super Admin HQ',
+      email: 'admin@synapsetick.com',
+      password: hashedPassword,
+      role: 'superadmin',
+      noHp: '081200000001',
+    },
+  });
+
+  // 🏢 Organizer
   const organizer = await prisma.user.upsert({
-    where: { email: 'organizer@ticketing.com' },
+    where: { email: 'organizer@synapsetick.com' },
     update: {},
     create: {
       nama: 'Java Festival Production',
-      email: 'organizer@ticketing.com',
+      email: 'organizer@synapsetick.com',
       password: hashedPassword,
       role: 'organizer',
       noHp: '081234567890',
     },
   });
 
+  // 👤 Pengunjung (with valid NIK KTP)
   const pengunjung = await prisma.user.upsert({
-    where: { email: 'pengunjung@ticketing.com' },
+    where: { email: 'pengunjung@synapsetick.com' },
     update: {},
     create: {
       nama: 'Budi Santoso',
-      email: 'pengunjung@ticketing.com',
+      email: 'pengunjung@synapsetick.com',
       password: hashedPassword,
       role: 'pengunjung',
       noHp: '089876543210',
+      nikKtp: '3201150501990001',
     },
   });
 
+  // 🛡️ Staff Gate
   const staff = await prisma.user.upsert({
-    where: { email: 'staff@ticketing.com' },
+    where: { email: 'staff@synapsetick.com' },
     update: {},
     create: {
       nama: 'Gate Staff Manager',
-      email: 'staff@ticketing.com',
+      email: 'staff@synapsetick.com',
       password: hashedPassword,
       role: 'staff',
       noHp: '081122334455',
     },
   });
 
+  // 🏪 Vendor
   const vendorUser = await prisma.user.upsert({
-    where: { email: 'vendor@ticketing.com' },
+    where: { email: 'vendor@synapsetick.com' },
     update: {},
     create: {
       nama: 'Warung Kopi Nusantara',
-      email: 'vendor@ticketing.com',
+      email: 'vendor@synapsetick.com',
       password: hashedPassword,
       role: 'vendor',
       noHp: '085566778899',
     },
   });
 
-  // Create Wallet for pengunjung
+  // Mark all seed users as KYC verified via raw SQL (bypasses outdated Prisma client)
+  await prisma.$executeRaw`
+    UPDATE users
+    SET is_kyc_verified = 1, kyc_verified_at = NOW()
+    WHERE email IN (
+      'admin@synapsetick.com',
+      'organizer@synapsetick.com',
+      'pengunjung@synapsetick.com',
+      'staff@synapsetick.com',
+      'vendor@synapsetick.com'
+    )
+  `;
+
+  // ═══════════════════════════════════════════════
+  //  2. CREATE WALLETS (Pengunjung + Vendor)
+  // ═══════════════════════════════════════════════
+
   await prisma.wallet.upsert({
     where: { userId: pengunjung.id },
     update: {},
@@ -68,8 +105,59 @@ async function main() {
     },
   });
 
-  // 2. Create Events across categories
-  // 🎵 Event 1: Konser (Java Jazz 2026)
+  await prisma.wallet.upsert({
+    where: { userId: vendorUser.id },
+    update: {},
+    create: {
+      userId: vendorUser.id,
+      saldo: 0,
+      nfcUid: null,
+    },
+  });
+
+  // ═══════════════════════════════════════════════
+  //  3. CREATE ORGANIZER PROFILE (KYC Verified)
+  // ═══════════════════════════════════════════════
+
+  await prisma.organizerProfile.upsert({
+    where: { userId: organizer.id },
+    update: {},
+    create: {
+      userId: organizer.id,
+      namaPerusahaan: 'PT Java Festival Production',
+      nib: '9120012345678',
+      npwpPerusahaan: '012345678901234',
+      alamatKantor: 'Jl. Sudirman No. 10, Jakarta Pusat 10110',
+      penanggungJawab: 'Java Festival Production',
+      noTelpKantor: '02155667788',
+      kycStatus: 'verified',
+      verifiedAt: new Date(),
+      verifiedBy: superadmin.id,
+    },
+  });
+
+  // ═══════════════════════════════════════════════
+  //  4. CREATE SUBSCRIPTION (Free Tier for Organizer)
+  // ═══════════════════════════════════════════════
+
+  await prisma.subscription.upsert({
+    where: { userId: organizer.id },
+    update: {},
+    create: {
+      userId: organizer.id,
+      tier: 'free',
+      activeEventLimit: 2,
+      serviceFeePercent: 5.0,
+      allowNumberedSeats: false,
+      allowCustomBranding: false,
+      isActive: true,
+    },
+  });
+
+  // ═══════════════════════════════════════════════
+  //  5. CREATE EVENTS (6 categories)
+  // ═══════════════════════════════════════════════
+
   const event1 = await prisma.event.upsert({
     where: { id: 'event-demo-001' },
     update: {},
@@ -94,7 +182,6 @@ async function main() {
     },
   });
 
-  // 🎤 Event 2: Seminar (TEDxJakarta 2026)
   const event2 = await prisma.event.upsert({
     where: { id: 'event-demo-002' },
     update: {},
@@ -119,7 +206,6 @@ async function main() {
     },
   });
 
-  // 🎪 Event 3: Festival (We The Fest 2026)
   const event3 = await prisma.event.upsert({
     where: { id: 'event-demo-003' },
     update: {},
@@ -137,14 +223,13 @@ async function main() {
       logoUrl: 'https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=800&q=80',
       bannerUrl: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1200&q=80',
       deskripsi: 'Festival musim panas 3 hari yang menggabungkan musik, seni, mode, dan kuliner terdepan.',
-      syaratKetentuan: 'Wristband wajib dipakai selama 3 hari. Pembayaran di venue 100% cashless via TicketFlow NFC Wallet.',
+      syaratKetentuan: 'Wristband wajib dipakai selama 3 hari. Pembayaran di venue 100% cashless via SynapseTick NFC Wallet.',
       minAge: 18,
       maxTicketPerUser: 4,
       isPublished: true,
     },
   });
 
-  // 🎭 Event 4: Theater (Teater Koma: Sampek Engtay)
   const event4 = await prisma.event.upsert({
     where: { id: 'event-demo-004' },
     update: {},
@@ -169,7 +254,6 @@ async function main() {
     },
   });
 
-  // ⚽ Event 5: Olahraga (Derby Indonesia)
   const event5 = await prisma.event.upsert({
     where: { id: 'event-demo-005' },
     update: {},
@@ -194,7 +278,6 @@ async function main() {
     },
   });
 
-  // 🎨 Event 6: Exhibition (Art Jakarta 2026)
   const event6 = await prisma.event.upsert({
     where: { id: 'event-demo-006' },
     update: {},
@@ -219,253 +302,76 @@ async function main() {
     },
   });
 
-  // 3. Create Seats & Zones with Benefits
+  // ═══════════════════════════════════════════════
+  //  6. CREATE SEATS & ZONES
+  // ═══════════════════════════════════════════════
+
   await prisma.seat.deleteMany({
     where: { eventId: { in: [event1.id, event2.id, event3.id, event4.id, event5.id, event6.id] } }
   });
 
-  // Seats for Event 1 (Java Jazz)
   await prisma.seat.createMany({
     data: [
-      {
-        eventId: event1.id,
-        kategori: 'VVIP Front Stage',
-        harga: 3500000,
-        kuota: 200,
-        deskripsi: 'Baris paling depan panggung utama + akses VIP Lounge',
-        benefits: JSON.stringify(['Akses VIP Lounge & Open Bar', 'Meet & Greet dengan Musisi Utama', 'Exclusive Merchandise Pack', 'Parkir Khusus VVIP']),
-        warna: '#8B5CF6',
-        sortOrder: 1,
-      },
-      {
-        eventId: event1.id,
-        kategori: 'VIP Center',
-        harga: 1750000,
-        kuota: 800,
-        deskripsi: 'Area duduk tengah beratap dengan visibilitas sempurna',
-        benefits: JSON.stringify(['Fast Track Entry Gate', 'Free Official T-Shirt', 'Tempat Duduk Bernomor']),
-        warna: '#3B82F6',
-        sortOrder: 2,
-      },
-      {
-        eventId: event1.id,
-        kategori: 'Festival Daily Pass',
-        harga: 650000,
-        kuota: 14000,
-        deskripsi: 'Akses ke seluruh 10 panggung festival (Standing)',
-        benefits: JSON.stringify(['Akses All Stages (Standing)', 'E-Wallet Cashless Ready']),
-        warna: '#10B981',
-        sortOrder: 3,
-      },
+      { eventId: event1.id, kategori: 'VVIP Front Stage', harga: 3500000, kuota: 200, deskripsi: 'Baris paling depan panggung utama + akses VIP Lounge', benefits: JSON.stringify(['Akses VIP Lounge & Open Bar', 'Meet & Greet dengan Musisi Utama', 'Exclusive Merchandise Pack', 'Parkir Khusus VVIP']), warna: '#8B5CF6', sortOrder: 1 },
+      { eventId: event1.id, kategori: 'VIP Center', harga: 1750000, kuota: 800, deskripsi: 'Area duduk tengah beratap dengan visibilitas sempurna', benefits: JSON.stringify(['Fast Track Entry Gate', 'Free Official T-Shirt', 'Tempat Duduk Bernomor']), warna: '#3B82F6', sortOrder: 2 },
+      { eventId: event1.id, kategori: 'Festival Daily Pass', harga: 650000, kuota: 14000, deskripsi: 'Akses ke seluruh 10 panggung festival (Standing)', benefits: JSON.stringify(['Akses All Stages (Standing)', 'E-Wallet Cashless Ready']), warna: '#10B981', sortOrder: 3 },
+      { eventId: event2.id, kategori: 'Patron (Row A-D)', harga: 750000, kuota: 200, deskripsi: 'Tempat duduk baris depan + dinner bersama speaker', benefits: JSON.stringify(['VIP Speaker Dinner Pass', 'Hardcover TEDx Journal', 'Front Row Seating']), warna: '#EC4899', sortOrder: 1 },
+      { eventId: event2.id, kategori: 'General Delegate', harga: 350000, kuota: 1000, deskripsi: 'Akses penuh ke semua sesi talk & networking area', benefits: JSON.stringify(['Networking Lunch Included', 'Goodie Bag & Certificate']), warna: '#6366F1', sortOrder: 2 },
+      { eventId: event3.id, kategori: 'GA 3-Day Pass', harga: 2100000, kuota: 20000, deskripsi: 'Tiket terusan 3 hari penuh', benefits: JSON.stringify(['3 Days Unlimited Access', 'Express Re-Entry']), warna: '#F59E0B', sortOrder: 1 },
+      { eventId: event3.id, kategori: 'VIB 3-Day Pass', harga: 4200000, kuota: 5000, deskripsi: 'Pengalaman VIP terbaik dengan viewing deck khusus', benefits: JSON.stringify(['Elevated Viewing Deck', 'Private Restroom', 'Dedicated Bar', 'VIB Fast Track']), warna: '#8B5CF6', sortOrder: 2 },
+      { eventId: event4.id, kategori: 'VIP Utama', harga: 450000, kuota: 200, deskripsi: 'Kursi baris tengah bawah (Stalls Row 1-5)', benefits: JSON.stringify(['Buku Program Eksklusif', 'Foto bersama Pemain']), warna: '#EF4444', sortOrder: 1 },
+      { eventId: event4.id, kategori: 'Kelas 1 (Stalls)', harga: 250000, kuota: 400, deskripsi: 'Kursi lantai bawah (Stalls Row 6-15)', benefits: JSON.stringify(['Buku Program Regular']), warna: '#3B82F6', sortOrder: 2 },
+      { eventId: event4.id, kategori: 'Balkon', harga: 150000, kuota: 200, deskripsi: 'Kursi lantai atas Balkon', benefits: JSON.stringify(['Pemandangan Luas Seluruh Panggung']), warna: '#6B7280', sortOrder: 3 },
+      { eventId: event5.id, kategori: 'VIP Barat (VVIP Box)', harga: 750000, kuota: 2000, deskripsi: 'Tribun Barat ber-AC dengan kursi empuk & snacks', benefits: JSON.stringify(['Buffet Refreshments', 'AC Lounge Access', 'Padding Leather Seats']), warna: '#F59E0B', sortOrder: 1 },
+      { eventId: event5.id, kategori: 'Kategori 1 (Timur)', harga: 250000, kuota: 18000, deskripsi: 'Tribun Timur sisi panjang lapangan', benefits: JSON.stringify(['Tempat Duduk Single Seat']), warna: '#10B981', sortOrder: 2 },
+      { eventId: event5.id, kategori: 'Tribun Utara / Selatan', harga: 125000, kuota: 40000, deskripsi: 'Tribun di belakang gawang', benefits: JSON.stringify(['Atmosfer Supporter Sejati']), warna: '#6366F1', sortOrder: 3 },
+      { eventId: event6.id, kategori: 'Sesi Pagi (10.00 - 15.00)', harga: 125000, kuota: 2500, deskripsi: 'Slot waktu kunjungan pagi', benefits: JSON.stringify(['Guide Catalog Digital', 'Akses Pameran Sesi Pagi']), warna: '#06B6D4', sortOrder: 1 },
+      { eventId: event6.id, kategori: 'Sesi Sore (15.00 - 21.00)', harga: 150000, kuota: 2500, deskripsi: 'Slot waktu kunjungan sore - malam', benefits: JSON.stringify(['Guide Catalog Digital', 'Akses Art Talk & Performance']), warna: '#8B5CF6', sortOrder: 2 },
     ],
   });
 
-  // Seats for Event 2 (TEDxJakarta)
-  await prisma.seat.createMany({
-    data: [
-      {
-        eventId: event2.id,
-        kategori: 'Patron (Row A-D)',
-        harga: 750000,
-        kuota: 200,
-        deskripsi: 'Tempat duduk baris depan + dinner bersama speaker',
-        benefits: JSON.stringify(['VIP Speaker Dinner Pass', 'Hardcover TEDx Journal', 'Front Row Seating']),
-        warna: '#EC4899',
-        sortOrder: 1,
-      },
-      {
-        eventId: event2.id,
-        kategori: 'General Delegate',
-        harga: 350000,
-        kuota: 1000,
-        deskripsi: 'Akses penuh ke semua sesi talk & networking area',
-        benefits: JSON.stringify(['Networking Lunch Included', 'Goodie Bag & Certificate']),
-        warna: '#6366F1',
-        sortOrder: 2,
-      },
-    ],
-  });
+  // ═══════════════════════════════════════════════
+  //  7. CREATE PROMO CODES
+  // ═══════════════════════════════════════════════
 
-  // Seats for Event 3 (We The Fest)
-  await prisma.seat.createMany({
-    data: [
-      {
-        eventId: event3.id,
-        kategori: 'GA 3-Day Pass',
-        harga: 2100000,
-        kuota: 20000,
-        deskripsi: 'Tiket terusan 3 hari penuh untuk semua area umum',
-        benefits: JSON.stringify(['3 Days Unlimited Access', 'Express Re-Entry']),
-        warna: '#F59E0B',
-        sortOrder: 1,
-      },
-      {
-        eventId: event3.id,
-        kategori: 'VIB 3-Day Pass (Very Important Banana)',
-        harga: 4200000,
-        kuota: 5000,
-        deskripsi: 'Pengalaman VIP terbaik dengan viewing deck khusus',
-        benefits: JSON.stringify(['Elevated Viewing Deck', 'Private Air-Conditioned Restroom', 'Dedicated Bar & Food Stall', 'VIB Fast Track Entry']),
-        warna: '#8B5CF6',
-        sortOrder: 2,
-      },
-    ],
-  });
-
-  // Seats for Event 4 (Teater Koma)
-  await prisma.seat.createMany({
-    data: [
-      {
-        eventId: event4.id,
-        kategori: 'VIP Utama',
-        harga: 450000,
-        kuota: 200,
-        deskripsi: 'Kursi baris tengah bawah (Stalls Row 1-5)',
-        benefits: JSON.stringify(['Buku Program Eksklusif', 'Foto bersama Pemain setelah pertunjukan']),
-        warna: '#EF4444',
-        sortOrder: 1,
-      },
-      {
-        eventId: event4.id,
-        kategori: 'Kelas 1 (Stalls)',
-        harga: 250000,
-        kuota: 400,
-        deskripsi: 'Kursi lantai bawah (Stalls Row 6-15)',
-        benefits: JSON.stringify(['Buku Program Regular']),
-        warna: '#3B82F6',
-        sortOrder: 2,
-      },
-      {
-        eventId: event4.id,
-        kategori: 'Balkon',
-        harga: 150000,
-        kuota: 200,
-        deskripsi: 'Kursi lantai atas Balkon',
-        benefits: JSON.stringify(['Pemandangan Luas Seluruh Panggung']),
-        warna: '#6B7280',
-        sortOrder: 3,
-      },
-    ],
-  });
-
-  // Seats for Event 5 (Derby Sepakbola)
-  await prisma.seat.createMany({
-    data: [
-      {
-        eventId: event5.id,
-        kategori: 'VIP Barat (VVIP Box)',
-        harga: 750000,
-        kuota: 2000,
-        deskripsi: 'Tribun Barat ber-AC dengan kursi empuk & snacks',
-        benefits: JSON.stringify(['Buffet Refreshments', 'AC Lounge Access', 'Padding Leather Seats']),
-        warna: '#F59E0B',
-        sortOrder: 1,
-      },
-      {
-        eventId: event5.id,
-        kategori: 'Kategori 1 (Timur)',
-        harga: 250000,
-        kuota: 18000,
-        deskripsi: 'Tribun Timur sisi panjang lapangan',
-        benefits: JSON.stringify(['Tempat Duduk Single Seat']),
-        warna: '#10B981',
-        sortOrder: 2,
-      },
-      {
-        eventId: event5.id,
-        kategori: 'Tribun Utara / Selatan',
-        harga: 125000,
-        kuota: 40000,
-        deskripsi: 'Tribun di belakang gawang',
-        benefits: JSON.stringify(['Atmosfer Supporter Sejati']),
-        warna: '#6366F1',
-        sortOrder: 3,
-      },
-    ],
-  });
-
-  // Seats for Event 6 (Art Jakarta)
-  await prisma.seat.createMany({
-    data: [
-      {
-        eventId: event6.id,
-        kategori: 'Sesi Pagi (10.00 - 15.00)',
-        harga: 125000,
-        kuota: 2500,
-        deskripsi: 'Slot waktu kunjungan pagi - siang hari',
-        benefits: JSON.stringify(['Guide Catalog Digital', 'Akses Pameran Sesi Pagi']),
-        warna: '#06B6D4',
-        sortOrder: 1,
-      },
-      {
-        eventId: event6.id,
-        kategori: 'Sesi Sore (15.00 - 21.00)',
-        harga: 150000,
-        kuota: 2500,
-        deskripsi: 'Slot waktu kunjungan sore - malam hari',
-        benefits: JSON.stringify(['Guide Catalog Digital', 'Akses Art Talk & Performance']),
-        warna: '#8B5CF6',
-        sortOrder: 2,
-      },
-    ],
-  });
-
-  // 4. Create Promo Codes
   await prisma.promoCode.deleteMany({
     where: { eventId: { in: [event1.id, event2.id, event3.id] } }
   });
 
   await prisma.promoCode.createMany({
     data: [
-      {
-        eventId: event1.id,
-        kode: 'EARLYBIRD',
-        diskon: 20, // 20%
-        isPercentage: true,
-        kuota: 100,
-        terpakai: 12,
-        berlakuSampai: new Date('2026-05-01T23:59:59Z'),
-        isActive: true,
-      },
-      {
-        eventId: event1.id,
-        kode: 'JAZZLOVER',
-        diskon: 100000, // Rp 100.000
-        isPercentage: false,
-        kuota: 50,
-        terpakai: 5,
-        berlakuSampai: new Date('2026-05-14T23:59:59Z'),
-        isActive: true,
-      },
-      {
-        eventId: event2.id,
-        kode: 'STUDENT50',
-        diskon: 50000,
-        isPercentage: false,
-        kuota: 200,
-        terpakai: 40,
-        berlakuSampai: new Date('2026-06-19T23:59:59Z'),
-        isActive: true,
-      },
+      { eventId: event1.id, kode: 'EARLYBIRD', diskon: 20, isPercentage: true, kuota: 100, terpakai: 12, berlakuSampai: new Date('2026-05-01T23:59:59Z'), isActive: true },
+      { eventId: event1.id, kode: 'JAZZLOVER', diskon: 100000, isPercentage: false, kuota: 50, terpakai: 5, berlakuSampai: new Date('2026-05-14T23:59:59Z'), isActive: true },
+      { eventId: event2.id, kode: 'STUDENT50', diskon: 50000, isPercentage: false, kuota: 200, terpakai: 40, berlakuSampai: new Date('2026-06-19T23:59:59Z'), isActive: true },
     ],
   });
 
-  // 5. Create Vendor Booth
-  await prisma.vendor.create({
-    data: {
+  // ═══════════════════════════════════════════════
+  //  8. CREATE VENDOR BOOTH
+  // ═══════════════════════════════════════════════
+
+  await prisma.vendor.upsert({
+    where: { id: 'vendor-booth-demo-001' },
+    update: {},
+    create: {
+      id: 'vendor-booth-demo-001',
       eventId: event1.id,
       ownerId: vendorUser.id,
       namaBooth: 'Warung Kopi Nusantara & Snacks',
     },
   });
 
+  console.log('');
   console.log('✅ Seeding completed successfully!');
-  console.log('📋 Test accounts:');
-  console.log('   Organizer: organizer@ticketing.com / password123');
-  console.log('   Pengunjung: pengunjung@ticketing.com / password123');
-  console.log('   Staff: staff@ticketing.com / password123');
-  console.log('   Vendor: vendor@ticketing.com / password123');
-  console.log('🎟️ Active Promo Codes: EARLYBIRD (20% off), JAZZLOVER (Rp100rb off), STUDENT50 (Rp50rb off)');
+  console.log('');
+  console.log('📋 Test Accounts (password: password123):');
+  console.log('   👑 Super Admin : admin@synapsetick.com');
+  console.log('   🏢 Organizer   : organizer@synapsetick.com');
+  console.log('   👤 Pengunjung  : pengunjung@synapsetick.com');
+  console.log('   🛡️  Staff Gate  : staff@synapsetick.com');
+  console.log('   🏪 Vendor      : vendor@synapsetick.com');
+  console.log('');
+  console.log('🎟️ Promo Codes: EARLYBIRD (20%), JAZZLOVER (Rp100rb), STUDENT50 (Rp50rb)');
 }
 
 main()

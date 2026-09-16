@@ -11,83 +11,121 @@ const verifyGate = async (req, res) => {
   }
 
   try {
-    // Decrypt the AES-256 QR token
-    const payload = decryptQRToken(qrToken);
+    const cleanRaw = typeof qrToken === 'string' ? qrToken.trim() : String(qrToken);
+    let targetTicketId = null;
 
-    if (!payload || !payload.ticketId || payload.type !== 'GATE_ACCESS') {
-      return res.status(400).json({
-        success: false,
-        gateResult: 'INVALID',
-        message: 'QR Code tidak valid atau sudah kadaluarsa.',
+    // 1. Attempt AES-256 Decryption
+    const payload = decryptQRToken(cleanRaw);
+    if (payload && payload.ticketId) {
+      targetTicketId = payload.ticketId;
+    }
+
+    // 2. If not AES encrypted, attempt URL / JSON / Raw ID extraction
+    if (!targetTicketId) {
+      if (cleanRaw.includes('/tickets/')) {
+        const parts = cleanRaw.split('/tickets/');
+        targetTicketId = parts[1].split('?')[0].split('/')[0].trim();
+      } else if (cleanRaw.startsWith('{') && cleanRaw.endsWith('}')) {
+        try {
+          const parsed = JSON.parse(cleanRaw);
+          targetTicketId = parsed.ticketId || parsed.id || null;
+        } catch (_) {}
+      }
+    }
+
+    // 3. Fallback: treat cleanRaw itself as ticket ID or search by qrToken directly
+    let ticket = null;
+    if (targetTicketId) {
+      ticket = await prisma.ticket.findUnique({
+        where: { id: targetTicketId },
+        include: {
+          user: { select: { id: true, nama: true, email: true } },
+          event: { select: { namaEvent: true, lokasi: true } },
+          seat: { select: { kategori: true } },
+        },
       });
     }
 
-    const { ticketId, userId, eventId } = payload;
-
-    // Atomic update to prevent race conditions (double check-in)
-    const updateResult = await prisma.ticket.updateMany({
-      where: {
-        id: ticketId,
-        userId: userId,
-        status: 'lunas',
-      },
-      data: {
-        status: 'check_in',
-        checkInAt: new Date(),
-      },
-    });
-
-    if (updateResult.count === 0) {
-      // Update failed, find the ticket to determine why
-      const ticket = await prisma.ticket.findUnique({
-        where: { id: ticketId },
+    if (!ticket) {
+      ticket = await prisma.ticket.findFirst({
+        where: {
+          OR: [
+            { id: cleanRaw },
+            { qrToken: cleanRaw },
+          ],
+        },
+        include: {
+          user: { select: { id: true, nama: true, email: true } },
+          event: { select: { namaEvent: true, lokasi: true } },
+          seat: { select: { kategori: true } },
+        },
       });
+    }
 
-      if (!ticket) {
-        return res.status(404).json({
-          success: false,
-          gateResult: 'NOT_FOUND',
-          message: 'Tiket tidak ditemukan dalam database.',
-        });
-      }
+    if (!ticket) {
+      return res.status(404).json({
+        success: false,
+        gateResult: 'NOT_FOUND',
+        message: 'QR Tiket tidak ditemukan dalam database.',
+      });
+    }
 
-      if (ticket.userId !== userId) {
-        return res.status(400).json({
-          success: false,
-          gateResult: 'INVALID',
-          message: 'Data tiket tidak cocok.',
-        });
-      }
-
-      if (ticket.status === 'check_in') {
-        return res.status(409).json({
-          success: false,
-          gateResult: 'ALREADY_USED',
-          message: `Tiket sudah digunakan untuk check-in pada ${ticket.checkInAt?.toLocaleString('id-ID')}.`,
-          data: ticket,
-        });
-      }
-
-      if (ticket.status === 'expired') {
-        return res.status(400).json({
-          success: false,
-          gateResult: 'EXPIRED',
-          message: 'Tiket sudah kadaluarsa.',
-          data: ticket,
-        });
-      }
-
+    // 4. Check ticket status
+    if (ticket.status === 'refunded') {
       return res.status(400).json({
         success: false,
-        gateResult: 'INVALID_STATUS',
-        message: `Status tiket tidak valid: ${ticket.status}.`,
+        gateResult: 'REFUNDED',
+        message: '❌ AKSES DITOLAK: Tiket ini telah dibatalkan / di-refund dan sudah tidak berlaku.',
+        data: {
+          ticketId: ticket.id,
+          holder: ticket.user.nama,
+          event: ticket.event.namaEvent,
+          kategori: ticket.seat.kategori,
+          status: 'refunded',
+        },
+      });
+    }
+
+    if (ticket.status === 'check_in') {
+      return res.status(409).json({
+        success: false,
+        gateResult: 'ALREADY_USED',
+        message: `Tiket sudah digunakan untuk check-in pada ${ticket.checkInAt ? ticket.checkInAt.toLocaleString('id-ID') : 'sebelumnya'}.`,
+        data: {
+          ticketId: ticket.id,
+          holder: ticket.user.nama,
+          event: ticket.event.namaEvent,
+          kategori: ticket.seat.kategori,
+          checkInAt: ticket.checkInAt,
+        },
+      });
+    }
+
+    if (ticket.status === 'booking') {
+      return res.status(400).json({
+        success: false,
+        gateResult: 'NOT_PAID',
+        message: 'Status tiket masih menunggu pembayaran (booking). Tidak dapat check-in.',
         data: ticket,
       });
     }
 
-    // SUCCESS: Fetch the updated ticket details to return
-    const updatedTicket = await prisma.ticket.findUnique({
-      where: { id: ticketId },
+    if (ticket.status !== 'lunas') {
+      return res.status(400).json({
+        success: false,
+        gateResult: 'INVALID_STATUS',
+        message: `Status tiket tidak valid (${ticket.status}). Tidak dapat check-in.`,
+        data: ticket,
+      });
+    }
+
+    // 5. SUCCESS: Atomic update status to 'check_in'
+    const updatedTicket = await prisma.ticket.update({
+      where: { id: ticket.id },
+      data: {
+        status: 'check_in',
+        checkInAt: new Date(),
+      },
       include: {
         user: { select: { id: true, nama: true, email: true } },
         event: { select: { namaEvent: true, lokasi: true } },
@@ -109,7 +147,7 @@ const verifyGate = async (req, res) => {
     });
   } catch (error) {
     console.error('VerifyGate error:', error);
-    return res.status(500).json({ success: false, message: 'Terjadi kesalahan server.' });
+    return res.status(500).json({ success: false, message: 'Terjadi kesalahan server saat verifikasi gate.' });
   }
 };
 

@@ -23,9 +23,12 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401 && typeof window !== 'undefined') {
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
-      window.location.href = '/login';
+      const isLoginPath = window.location.pathname.startsWith('/login');
+      if (!isLoginPath) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = '/login';
+      }
     }
     return Promise.reject(error);
   }
@@ -33,10 +36,12 @@ api.interceptors.response.use(
 
 // Auth
 export const authAPI = {
-  register: (data: any) => api.post('/auth/register', data),
-  login: (data: any) => api.post('/auth/login', data),
-  getMe: () => api.get('/auth/me'),
-  updateProfile: (data: any) => api.put('/auth/profile', data),
+  register:     (data: any) => api.post('/auth/register', data),
+  login:        (data: any) => api.post('/auth/login', data),
+  socialLogin:  (data: any) => api.post('/auth/social-login', data),
+  getMe:        () => api.get('/auth/me'),
+  updateProfile:(data: any) => api.put('/auth/profile', data),
+  submitKycKtp: (data: { nikKtp: string }) => api.patch('/auth/nik', data),
 };
 
 // Events
@@ -66,9 +71,10 @@ export const paymentAPI = {
 
   // Legacy
   callback: (data: any) => api.post('/payment/callback', data),
-  mockSuccess: (referenceId: string) => api.post('/payment/mock-success', { referenceId }),
+  mockSuccess: (referenceId: string, metodePembayaran?: string) => api.post('/payment/mock-success', { referenceId, metodePembayaran }),
   checkStatus: (referenceId: string) => api.get(`/payment/status/${referenceId}`),
   topUp: (data: any) => api.post('/payment/topup', data),
+  downloadTicketPdf: (ticketId: string) => api.get(`/payment/ticket-pdf/${ticketId}`, { responseType: 'blob' }),
 };
 
 // Gate
@@ -107,4 +113,59 @@ export const promoAPI = {
   delete: (id: string) => api.delete(`/promo/${id}`),
 };
 
+// Withdrawals (Pencairan Dana)
+export const withdrawalAPI = {
+  request: (data: any) => api.post('/withdrawals', data),
+  getMyWithdrawals: (params?: any) => api.get('/withdrawals/my', { params }),
+};
+
+// KYC Verification (Pengunjung & Organizer)
+export const kycAPI = {
+  submitKtp: (data: { nikKtp: string; ktpPhotoUrl?: string }) => api.put('/auth/kyc-ktp', data),
+  submitOrganizerLegal: (data: {
+    namaPerusahaan: string;
+    nib: string;
+    npwpPerusahaan: string;
+    dokumenLegalitasUrl?: string;
+    alamatKantor?: string;
+    penanggungJawab?: string;
+    noTelpKantor?: string;
+  }) => api.post('/auth/organizer-kyc', data),
+  getOrganizerKyc: () => api.get('/auth/organizer-kyc'),
+};
+
+// Admin (Super Admin)
+export const adminAPI = {
+  getDashboard: () => api.get('/admin/dashboard'),
+  getUsers: (params?: any) => api.get('/admin/users', { params }),
+  getTransactions: (params?: any) => api.get('/admin/transactions', { params }),
+  getAllWithdrawals: (params?: any) => api.get('/withdrawals/all', { params }),
+  processWithdrawal: (id: string, data: { action: string; note?: string }) => api.put(`/withdrawals/${id}/approve`, data),
+  getOrganizerKycList: (params?: any) => api.get('/admin/organizers/kyc', { params }),
+  verifyOrganizerKyc: (id: string, data: { action: string; rejectionReason?: string }) => api.put(`/admin/organizers/${id}/verify-kyc`, data),
+};
+
+// SaaS Subscription & Tiering
+export const subscriptionAPI = {
+  getPlans: () => api.get('/subscription/plans'),
+  getMyTier: () => api.get('/subscription/my-tier'),
+  upgrade: (data: { targetTier: string; isInstant?: boolean }) => api.post('/subscription/upgrade', data),
+  getBillingHistory: () => api.get('/subscription/billing-history'),
+};
+
+// AI Agent Copilot
+export const aiAPI = {
+  chat: (data: { message: string; history?: any[]; activePage?: string }) => api.post('/ai/chat', data),
+  getTools: () => api.get('/ai/tools'),
+  getKnowledge: () => api.get('/ai/knowledge'),
+};
+
+// Refund Tiket
+export const refundAPI = {
+  request: (data: { ticketId: string; alasan?: string; metodeRefund?: string }) => api.post('/refunds/request', data),
+  getMyRefunds: () => api.get('/refunds/my-refunds'),
+  getOrganizerRefunds: () => api.get('/refunds/organizer'),
+};
+
 export default api;
+

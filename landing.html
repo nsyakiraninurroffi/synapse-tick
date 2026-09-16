@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aether — Ticketing yang tenang dan cepat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui'] },
+      }
+    }
+  }
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; }
+
+  @keyframes floatSlow {
+    0%   { transform: translate(0, 0) scale(1); }
+    50%  { transform: translate(2%, -3%) scale(1.05); }
+    100% { transform: translate(-2%, 2%) scale(1); }
+  }
+  .blob { animation: floatSlow 22s ease-in-out infinite alternate; }
+  .blob-delay { animation-delay: -8s; }
+  .blob-delay-2 { animation-delay: -15s; }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .reveal { opacity: 0; animation: fadeInUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .reveal-1 { animation-delay: 0.05s; }
+  .reveal-2 { animation-delay: 0.18s; }
+  .reveal-3 { animation-delay: 0.31s; }
+  .reveal-4 { animation-delay: 0.44s; }
+  .reveal-5 { animation-delay: 0.57s; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .blob { animation: none; }
+    .reveal { animation: none; opacity: 1; transform: none; }
+  }
+
+  ::selection { background: rgba(255,255,255,0.25); }
+
+  .scrollbar-thin::-webkit-scrollbar { height: 4px; }
+</style>
+</head>
+<body class="bg-[#0a0e27] text-white antialiased overflow-x-hidden">
+
+  <!-- Background gradient mesh (macOS-style) -->
+  <div class="fixed inset-0 -z-10 overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-br from-[#0a0e27] via-[#150f3d] to-[#1a0b33]"></div>
+    <div class="blob absolute -top-40 -left-32 w-[560px] h-[560px] rounded-full bg-blue-500/30 blur-[120px]"></div>
+    <div class="blob blob-delay absolute top-1/4 -right-40 w-[620px] h-[620px] rounded-full bg-purple-600/30 blur-[130px]"></div>
+    <div class="blob blob-delay-2 absolute bottom-[-15%] left-1/4 w-[560px] h-[560px] rounded-full bg-fuchsia-500/20 blur-[130px]"></div>
+    <div class="blob absolute bottom-0 right-0 w-[420px] h-[420px] rounded-full bg-cyan-400/10 blur-[110px]"></div>
+  </div>
+
+  <!-- Navbar -->
+  <header id="navbar" class="fixed top-0 inset-x-0 z-50 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10 mt-4">
+      <div id="navInner" class="flex items-center justify-between rounded-2xl px-5 py-3 bg-white/10 backdrop-blur-xl border border-white/20 transition-all duration-300">
+        <a href="#" class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-400 to-fuchsia-500 flex items-center justify-center">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 12L10 18L20 6" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="font-semibold text-lg tracking-tight">Aether</span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-8 text-sm text-white/70">
+          <a href="#fitur" class="hover:text-white transition-colors duration-300">Fitur</a>
+          <a href="#cara-kerja" class="hover:text-white transition-colors duration-300">Cara kerja</a>
+          <a href="#harga" class="hover:text-white transition-colors duration-300">Harga</a>
+          <a href="#faq" class="hover:text-white transition-colors duration-300">FAQ</a>
+        </nav>
+
+        <div class="hidden md:flex items-center gap-3">
+          <a href="#" class="text-sm text-white/70 hover:text-white transition-colors duration-300 px-3 py-2">Masuk</a>
+          <a href="#harga" class="text-sm font-medium bg-white text-[#1a0b33] px-4 py-2 rounded-full hover:bg-white/90 hover:scale-[1.03] transition-all duration-300">
+            Mulai gratis
+          </a>
+        </div>
+
+        <button id="menuBtn" class="md:hidden w-9 h-9 flex items-center justify-center rounded-full bg-white/10 border border-white/20">
+          <svg id="menuIcon" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3 6H21M3 12H21M3 18H21" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <!-- Mobile menu -->
+      <div id="mobileMenu" class="hidden md:hidden mt-2 rounded-2xl bg-white/10 backdrop-blur-xl border border-white/20 p-5 flex flex-col gap-4 text-sm">
+        <a href="#fitur" class="text-white/80">Fitur</a>
+        <a href="#cara-kerja" class="text-white/80">Cara kerja</a>
+        <a href="#harga" class="text-white/80">Harga</a>
+        <a href="#faq" class="text-white/80">FAQ</a>
+        <div class="h-px bg-white/10 my-1"></div>
+        <a href="#" class="text-white/80">Masuk</a>
+        <a href="#harga" class="text-center bg-white text-[#1a0b33] font-medium px-4 py-2.5 rounded-full">Mulai gratis</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="relative pt-40 pb-24 px-6">
+    <div class="max-w-4xl mx-auto text-center">
+      <div class="reveal reveal-1 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 text-xs text-white/70 mb-7">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+        Dirancang untuk tim dukungan modern
+      </div>
+
+      <h1 class="reveal reveal-2 text-5xl sm:text-6xl lg:text-7xl font-semibold tracking-tight leading-[1.05]">
+        Setiap tiket,<br class="hidden sm:block"> terselesaikan lebih cepat.
+      </h1>
+
+      <p class="reveal reveal-3 mt-6 text-lg sm:text-xl text-white/60 max-w-2xl mx-auto leading-relaxed">
+        Aether menyatukan email, live chat, dan media sosial ke dalam satu ruang kerja yang tenang, sehingga tim Anda bisa fokus menyelesaikan masalah pelanggan — bukan mencari-carinya.
+      </p>
+
+      <div class="reveal reveal-4 mt-10 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <a href="#harga" class="group w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white text-[#1a0b33] font-medium px-7 py-3.5 rounded-full hover:bg-white/90 hover:scale-[1.03] transition-all duration-300 shadow-lg shadow-black/20">
+          Mulai gratis 14 hari
+          <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none"><path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a href="#produk" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/10 backdrop-blur-xl border border-white/20 text-white font-medium px-7 py-3.5 rounded-full hover:bg-white/20 transition-all duration-300">
+          Lihat demo produk
+        </a>
+      </div>
+    </div>
+
+    <!-- Product mockup -->
+    <div id="produk" class="reveal reveal-5 max-w-5xl mx-auto mt-20">
+      <div class="rounded-3xl bg-white/10 backdrop-blur-xl border border-white/20 shadow-2xl shadow-black/40 overflow-hidden">
+        <div class="flex items-center gap-2 px-5 py-4 border-b border-white/10">
+          <span class="w-3 h-3 rounded-full bg-red-400/80"></span>
+          <span class="w-3 h-3 rounded-full bg-yellow-400/80"></span>
+          <span class="w-3 h-3 rounded-full bg-green-400/80"></span>
+          <span class="ml-4 text-xs sm:text-sm text-white/40">Aether — Kotak masuk</span>
+        </div>
+        <div class="grid grid-cols-12">
+          <div class="hidden sm:flex col-span-3 border-r border-white/10 p-5 flex-col gap-1 text-sm">
+            <span class="px-3 py-2 rounded-xl bg-white/10 text-white font-medium">Semua tiket</span>
+            <span class="px-3 py-2 rounded-xl text-white/50 hover:bg-white/5 transition-colors duration-300">Belum ditugaskan</span>
+            <span class="px-3 py-2 rounded-xl text-white/50 hover:bg-white/5 transition-colors duration-300">Tugas saya</span>
+            <span class="px-3 py-2 rounded-xl text-white/50 hover:bg-white/5 transition-colors duration-300">Prioritas tinggi</span>
+            <span class="px-3 py-2 rounded-xl text-white/50 hover:bg-white/5 transition-colors duration-300">Selesai</span>
+          </div>
+          <div class="col-span-12 sm:col-span-9 p-3 sm:p-5 space-y-1.5">
+
+            <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 transition-colors duration-300">
+              <div class="w-9 h-9 shrink-0 rounded-full bg-gradient-to-br from-rose-400 to-orange-400 flex items-center justify-center text-xs font-semibold">AR</div>
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-medium truncate">Andi Rahman</p>
+                <p class="text-xs text-white/45 truncate">Pembayaran gagal saat proses checkout</p>
+              </div>
+              <span class="hidden sm:inline-flex items-center gap-1.5 text-xs text-white/50"><span class="w-1.5 h-1.5 rounded-full bg-red-400"></span>Mendesak</span>
+              <span class="text-xs text-white/30 w-10 text-right">2 mnt</span>
+            </div>
+
+            <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 transition-colors duration-300">
+              <div class="w-9 h-9 shrink-0 rounded-full bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-xs font-semibold">SW</div>
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-medium truncate">Sinta Wijaya</p>
+                <p class="text-xs text-white/45 truncate">Bagaimana cara mengatur ulang kata sandi?</p>
+              </div>
+              <span class="hidden sm:inline-flex items-center gap-1.5 text-xs text-white/50"><span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>Normal</span>
+              <span class="text-xs text-white/30 w-10 text-right">15 mnt</span>
+            </div>
+
+            <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 transition-colors duration-300">
+              <div class="w-9 h-9 shrink-0 rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center text-xs font-semibold">BP</div>
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-medium truncate">Budi Prasetyo</p>
+                <p class="text-xs text-white/45 truncate">Permintaan pengembalian dana pesanan #4471</p>
+              </div>
+              <span class="hidden sm:inline-flex items-center gap-1.5 text-xs text-white/50"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Tinggi</span>
+              <span class="text-xs text-white/30 w-10 text-right">1 jam</span>
+            </div>
+
+            <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 transition-colors duration-300">
+              <div class="w-9 h-9 shrink-0 rounded-full bg-gradient-to-br from-fuchsia-400 to-purple-500 flex items-center justify-center text-xs font-semibold">MK</div>
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-medium truncate">Maya Kusuma</p>
+                <p class="text-xs text-white/45 truncate">Fitur ekspor laporan tidak berfungsi</p>
+              </div>
+              <span class="hidden sm:inline-flex items-center gap-1.5 text-xs text-white/50"><span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>Normal</span>
+              <span class="text-xs text-white/30 w-10 text-right">3 jam</span>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats bar -->
+  <section class="px-6 -mt-2 mb-8">
+    <div class="max-w-5xl mx-auto rounded-3xl bg-white/10 backdrop-blur-xl border border-white/20 px-8 py-8 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+      <div>
+        <p class="text-2xl sm:text-3xl font-semibold">12.400+</p>
+        <p class="text-xs sm:text-sm text-white/50 mt-1">Tim dukungan aktif</p>
+      </div>
+      <div>
+        <p class="text-2xl sm:text-3xl font-semibold">98%</p>
+        <p class="text-xs sm:text-sm text-white/50 mt-1">Tingkat kepuasan</p>
+      </div>
+      <div>
+        <p class="text-2xl sm:text-3xl font-semibold">3.2x</p>
+        <p class="text-xs sm:text-sm text-white/50 mt-1">Lebih cepat merespons</p>
+      </div>
+      <div>
+        <p class="text-2xl sm:text-3xl font-semibold">45+</p>
+        <p class="text-xs sm:text-sm text-white/50 mt-1">Integrasi siap pakai</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fitur -->
+  <section id="fitur" class="px-6 py-24">
+    <div class="max-w-6xl mx-auto">
+      <div class="max-w-xl mb-14">
+        <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight">Dibuat agar tim Anda bergerak lebih cepat</h2>
+        <p class="mt-4 text-white/55 leading-relaxed">Semua yang dibutuhkan tim dukungan, disusun dalam satu alur kerja yang jelas dan tidak berantakan.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 lg:grid-rows-2 gap-5">
+
+        <!-- Large feature -->
+        <div class="lg:col-span-2 lg:row-span-2 rounded-3xl bg-white/10 backdrop-blur-xl border border-white/20 p-8 flex flex-col justify-between hover:bg-white/[0.13] transition-all duration-300">
+          <div>
+            <div class="w-11 h-11 rounded-2xl bg-blue-400/20 flex items-center justify-center mb-6">
+              <svg class="w-5 h-5 text-blue-300" viewBox="0 0 24 24" fill="none"><path d="M3 8L12 14L21 8M5 5H19C20.1 5 21 5.9 21 7V17C21 18.1 20.1 19 19 19H5C3.9 19 3 18.1 3 17V7C3 5.9 3.9 5 5 5Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3 class="text-xl font-semibold">Inbox terpadu</h3>
+            <p class="mt-3 text-white/55 leading-relaxed max-w-md">Gabungkan email, live chat, WhatsApp, dan media sosial ke dalam satu antrean cerdas yang otomatis mengurutkan tiket berdasarkan urgensi.</p>
+          </div>
+          <div class="mt-8 rounded-2xl bg-white/5 border border-white/10 p-4 space-y-2">
+            <div class="flex items-center gap-3">
+              <span class="w-2 h-2 rounded-full bg-red-400"></span>
+              <div class="h-2 rounded-full bg-white/15 w-3/5"></div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <div class="h-2 rounded-full bg-white/15 w-2/5"></div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+              <div class="h-2 rounded-full bg-white/15 w-1/2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Small feature 1 -->
+        <div class="rounded-3xl bg-white/10 backdrop-blur-xl border border-white/20 p-8 hover:bg-white/[0.13] transition-all duration-300">
+          <div class="w-11 h-11 rounded-2xl bg-fuchsia-400/20 flex items-center justify-center mb-6">
+            <svg class="w-5 h-5 text-fuchsia-300" viewBox="0 0 24 24" fill="none"><path d="M13 2L4 14H11L10 22L20 9H13L13 2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          </div>
+          <h3 class="text-lg font-semibold">Otomatisasi alur kerja</h3>
+          <p class="mt-3 text-white/55 leading-relaxed text-sm">Atur aturan sekali, biarkan tiket rutin terselesaikan tanpa campur tangan manual.</p>
+        </div>
+
+        <!-- Small feature 2 -->
+        <div class="rounded-3xl bg-white/10 backdrop-blur-xl border border-white/20 p-8 hover:bg-white/[0.13] transition-all duration-300">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-400/20 flex items-center justify-center mb-6">
+            <svg class="w-5 h-5 text-emerald-300" viewBox="0 0 24 24" fill="none"><path d="M8 12H8.01M12 12H12.01M16 12H16.01M21 12C21 16.4183 16.9706 20 12 20C10.4607 20 9.01172 19.6565 7.74467 19.0511L3 20L4.39499 16.28C3.51156 15.0423 3 13.5743 3 12C3 7.58172 7.02944 4 12 4C16.9706 4 21 7.58172 21 12Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h3 class="text-lg font-semibold">Kolaborasi real-time</h3>
+          <p class="mt-3 text-white/55 leading-relaxed text-sm">Diskusikan tiket bersama rekan tim tanpa meninggalkan percakapan pelanggan.</p>
+        </div>
+
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-5">
+        <div class="rounded-3xl bg-white/10 backdrop-blur-xl border border-white/20 p-7 hover:bg-white/[0.13] transition-all duration-300">
+          <div class="w-10 h-10 rounded-xl bg-cyan-400/20 flex items-center justify-center mb-5">
+            <svg class="w-5 h-5 text-cyan-300" viewBox="0 0 24 24" fill="none"><path d="M4 19H20M6 19V11M12 19V5M18 19V14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h3 class="font-semibold">Analitik mendalam</h3>
+          <p class="mt-2 text-white/55 text-sm leading-relaxed">Pantau waktu respons, beban tim, dan tren keluhan pelanggan secara langsung.</p>
+        </div>
+        <div class="rounded-3xl bg-white/10 backdrop-blur-xl border border-white/20 p-7 hover:bg-white/[0.13] transition-all duration-300">
+          <div class="w-10 h-10 rounded-xl bg-indigo-400/20 flex items-center justify-center mb-5">
+            <svg class="w-5 h-5 text-indigo-300" viewBox="0 0 24 24" fill="none"><path d="M12 22C12 22 20 18 20 12V5L12 2L4 5V12C4 18 12 22 12 22Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          </div>
+          <h3 class="font-semibold">Keamanan tingkat enterprise</h3>
+          <p class="mt-2 text-white/55 text-sm leading-relaxed">Enkripsi end-to-end, kontrol akses granular, dan kepatuhan SOC 2.</p>
+        </div>
+        <div class="rounded-3xl bg-white/10 backdrop-blur-xl border border-white/20 p-7 hover:bg-white/[0.13] transition-all duration-300">
+          <div class="w-10 h-10 rounded-xl bg-orange-400/20 flex items-center justify-center mb-5">
+            <svg class="w-5 h-5 text-orange-300" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M2 17L12 22L22 17M2 12L12 17L22 12" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          </div>
+          <h3 class="font-semibold">45+ integrasi siap pakai</h3>
+          <p class="mt-2 text-white/55 text-sm leading-relaxed">Terhubung dengan Slack, HubSpot, Shopify, dan alat kerja favorit tim Anda.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cara kerja -->
+  <section id="cara-kerja" class="px-6 py-24">
+    <div class="max-w-5xl mx-auto">
+      <div class="max-w-xl mb-16">
+        <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight">Siap digunakan dalam tiga langkah</h2>
+        <p class="mt-4 text-white/55 leading-relaxed">Tanpa proses rumit, tanpa tim teknis khusus.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-6 relative">
+        <div class="hidden md:block absolute top-6 left-[16.5%] right-[16.5%] h-px bg-white/15"></div>
+
+        <div class="relative">
+          <div class="w-12 h-12 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center text-sm font-semibold mb-6">01</div>
+          <h3 class="font-semibold text-lg">Hubungkan saluran</h3>
+          <p class="mt-2 text-white/55 text-sm leading-relaxed">Tautkan email, live chat, dan formulir dukungan Anda hanya dalam hitungan menit.</p>
+        </div>
+        <div class="relative">
+          <div class="w-12 h-12 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center text-sm font-semibold mb-6">02</div>
+          <h3 class="font-semibold text-lg">Atur alur kerja</h3>
+          <p class="mt-2 text-white/55 text-sm leading-relaxed">Tentukan aturan penugasan dan eskalasi sesuai kebutuhan tim Anda.</p>
+        </div>
+        <div class="relative">
+          <div class="w-12 h-12 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center text-sm font-semibold mb-6">03</div>
+          <h3 class="font-semibold text-lg">Selesaikan lebih cepat</h3>
+          <p class="mt-2 text-white/55 text-sm leading-relaxed">Tim Anda bekerja dari satu tempat, dengan konteks penuh di setiap tiket.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Harga -->
+  <section id="harga" class="px-6 py-24">
+    <div class="max-w-6xl mx-auto">
+      <div class="max-w-xl mb-14 mx-auto text-center">
+        <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight">Harga yang tumbuh bersama tim Anda</h2>
+        <p class="mt-4 text-white/55 leading-relaxed">Mulai gratis, tingkatkan kapan saja tanpa biaya tersembunyi.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+
+        <div class="rounded-3xl bg-white/10 backdrop-blur-xl border border-white/20 p-8 hover:bg-white/[0.13] transition-all duration-300">
+          <h3 class="font-semibold text-lg">Starter</h3>
+          <p class="mt-2 text-sm text-white/50">Untuk tim kecil yang baru memulai</p>
+          <p class="mt-6 text-4xl font-semibold">Rp299rb<span class="text-base font-normal text-white/50">/agen/bln</span></p>
+          <a href="#" class="mt-6 block text-center bg-white/10 border border-white/20 rounded-full py-3 font-medium hover:bg-white/20 transition-all duration-300">Coba gratis</a>
+          <ul class="mt-8 space-y-3 text-sm text-white/60">
+            <li class="flex gap-2"><svg class="w-4 h-4 mt-0.5 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none"><path d="M5 12L10 17L19 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Hingga 3 agen</li>
+            <li class="flex gap-2"><svg class="w-4 h-4 mt-0.5 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none"><path d="M5 12L10 17L19 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Inbox email &amp; chat</li>
+            <li class="flex gap-2"><svg class="w-4 h-4 mt-0.5 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none"><path d="M5 12L10 17L19 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Laporan dasar</li>
+          </ul>
+        </div>
+
+        <div class="relative rounded-3xl bg-white/[0.16] backdrop-blur-xl border border-white/30 p-8 shadow-2xl shadow-black/30 md:-translate-y-3">
+          <span class="absolute -top-3 left-1/2 -translate-x-1/2 text-xs bg-white text-[#1a0b33] font-medium px-3 py-1 rounded-full">Paling populer</span>
+          <h3 class="font-semibold text-lg">Professional</h3>
+          <p class="mt-2 text-sm text-white/60">Otomatisasi penuh untuk tim yang berkembang</p>
+          <p class="mt-6 text-4xl font-semibold">Rp599rb<span class="text-base font-normal text-white/50">/agen/bln</span></p>
+          <a href="#" class="mt-6 block text-center bg-white text-[#1a0b33] rounded-full py-3 font-medium hover:bg-white/90 hover:scale-[1.02] transition-all duration-300">Mulai gratis 14 hari</a>
+          <ul class="mt-8 space-y-3 text-sm text-white/70">
+            <li class="flex gap-2"><svg class="w-4 h-4 mt-0.5 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none"><path d="M5 12L10 17L19 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Agen tanpa batas</li>
+            <li class="flex gap-2"><svg class="w-4 h-4 mt-0.5 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none"><path d="M5 12L10 17L19 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Otomatisasi alur kerja</li>
+            <li class="flex gap-2"><svg class="w-4 h-4 mt-0.5 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none"><path d="M5 12L10 17L19 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Analitik &amp; laporan lanjutan</li>
+            <li class="flex gap-2"><svg class="w-4 h-4 mt-0.5 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none"><path d="M5 12L10 17L19 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Integrasi penuh</li>
+          </ul>
+        </div>
+
+        <div class="rounded-3xl bg-white/10 backdrop-blur-xl border border-white/20 p-8 hover:bg-white/[0.13] transition-all duration-300">
+          <h3 class="font-semibold text-lg">Enterprise</h3>
+          <p class="mt-2 text-sm text-white/50">Untuk organisasi dengan skala besar</p>
+          <p class="mt-6 text-4xl font-semibold">Khusus</p>
+          <a href="#" class="mt-6 block text-center bg-white/10 border border-white/20 rounded-full py-3 font-medium hover:bg-white/20 transition-all duration-300">Hubungi kami</a>
+          <ul class="mt-8 space-y-3 text-sm text-white/60">
+            <li class="flex gap-2"><svg class="w-4 h-4 mt-0.5 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none"><path d="M5 12L10 17L19 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>SLA &amp; dukungan khusus</li>
+            <li class="flex gap-2"><svg class="w-4 h-4 mt-0.5 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none"><path d="M5 12L10 17L19 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Single sign-on (SSO)</li>
+            <li class="flex gap-2"><svg class="w-4 h-4 mt-0.5 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none"><path d="M5 12L10 17L19 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Kepatuhan keamanan tingkat lanjut</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA banner -->
+  <section class="px-6 py-8">
+    <div class="max-w-5xl mx-auto relative overflow-hidden rounded-[2.5rem] bg-white/10 backdrop-blur-xl border border-white/20 px-8 py-16 text-center">
+      <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-blue-400/30 blur-[100px]"></div>
+      <div class="relative">
+        <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight max-w-xl mx-auto">Siap memberikan pengalaman dukungan yang lebih baik?</h2>
+        <p class="mt-4 text-white/60 max-w-md mx-auto">Coba Aether gratis selama 14 hari. Tanpa kartu kredit, tanpa komitmen.</p>
+        <a href="#" class="mt-8 inline-flex items-center gap-2 bg-white text-[#1a0b33] font-medium px-7 py-3.5 rounded-full hover:bg-white/90 hover:scale-[1.03] transition-all duration-300">
+          Mulai gratis sekarang
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="px-6 pt-16 pb-10 border-t border-white/10 mt-8">
+    <div class="max-w-6xl mx-auto">
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-8">
+        <div class="col-span-2">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-400 to-fuchsia-500 flex items-center justify-center">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 12L10 18L20 6" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="font-semibold text-lg">Aether</span>
+          </div>
+          <p class="mt-4 text-sm text-white/45 max-w-xs leading-relaxed">Ruang kerja dukungan pelanggan yang tenang, cepat, dan mudah dipakai oleh tim mana pun.</p>
+        </div>
+        <div>
+          <p class="text-sm font-medium text-white/80">Produk</p>
+          <ul class="mt-4 space-y-2.5 text-sm text-white/45">
+            <li><a href="#fitur" class="hover:text-white/80 transition-colors duration-300">Fitur</a></li>
+            <li><a href="#harga" class="hover:text-white/80 transition-colors duration-300">Harga</a></li>
+            <li><a href="#" class="hover:text-white/80 transition-colors duration-300">Integrasi</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="text-sm font-medium text-white/80">Perusahaan</p>
+          <ul class="mt-4 space-y-2.5 text-sm text-white/45">
+            <li><a href="#" class="hover:text-white/80 transition-colors duration-300">Tentang kami</a></li>
+            <li><a href="#" class="hover:text-white/80 transition-colors duration-300">Karier</a></li>
+            <li><a href="#" class="hover:text-white/80 transition-colors duration-300">Blog</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="text-sm font-medium text-white/80">Sumber daya</p>
+          <ul class="mt-4 space-y-2.5 text-sm text-white/45">
+            <li><a href="#" class="hover:text-white/80 transition-colors duration-300">Dokumentasi</a></li>
+            <li><a href="#" class="hover:text-white/80 transition-colors duration-300">Status sistem</a></li>
+            <li><a href="#" class="hover:text-white/80 transition-colors duration-300">Privasi</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="mt-14 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/35">
+        <p>© 2026 Aether Inc. Semua hak dilindungi.</p>
+        <p>Dibuat dengan penuh perhatian pada detail.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    menuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+
+    const navInner = document.getElementById('navInner');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 20) {
+        navInner.classList.add('bg-white/15', 'shadow-lg', 'shadow-black/20');
+        navInner.classList.remove('bg-white/10');
+      } else {
+        navInner.classList.remove('bg-white/15', 'shadow-lg', 'shadow-black/20');
+        navInner.classList.add('bg-white/10');
+      }
+    });
+  </script>
+
+</body>
+</html>

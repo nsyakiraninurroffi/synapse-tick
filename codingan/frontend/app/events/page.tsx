@@ -9,6 +9,8 @@ import { id } from 'date-fns/locale';
 import clsx from 'clsx';
 import { motion } from 'framer-motion';
 import { SkeletonEventCard } from '@/components/ui/Skeleton';
+import Badge from '@/components/ui/Badge';
+import { cn } from '@/lib/utils';
 
 interface Event {
   id: string;
@@ -49,6 +51,7 @@ export default function EventsPage() {
 
   useEffect(() => {
     fetchEvents(search, page);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page]);
 
   const handleSearch = (e: React.FormEvent) => {
@@ -71,51 +74,94 @@ export default function EventsPage() {
   });
 
   return (
-    <div className="pt-20 pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <div className="pt-24 sm:pt-28 pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
       {/* Header */}
-      <div className="py-8 text-center max-w-2xl mx-auto space-y-3">
-        <span className="section-label">Jelajahi Event</span>
-        <h1 className="text-3xl sm:text-5xl font-black text-[hsl(var(--text-primary))]">
-          Semua <span className="gradient-text">Event & Konser</span>
+      <div className="py-6 text-center max-w-2xl mx-auto space-y-3">
+        <Badge variant="accent" size="sm" dot>
+          Jelajahi Event
+        </Badge>
+        <h1 className="text-3xl sm:text-5xl font-bold tracking-tight" style={{ color: 'var(--text-1)' }}>
+          Semua <span style={{ color: '#6366F1' }}>Event & Konser</span>
         </h1>
-        <p className="text-sm sm:text-base text-[hsl(var(--text-secondary))]">
-          Temukan konser musik, festival, eksibisi, dan seminar terbaik di seluruh Indonesia
+        <p className="text-sm sm:text-base leading-relaxed" style={{ color: 'var(--text-2)' }}>
+          Temukan konser musik, festival, seminar, dan turnamen eksklusif di seluruh Indonesia
         </p>
       </div>
 
-      {/* Search & Filter Controls */}
+      {/* Search & View Toggle Controls */}
       <div className="flex flex-col sm:flex-row gap-3">
         <form onSubmit={handleSearch} className="flex-1 flex gap-2">
-          <div className="flex-1 relative">
-            <Search className="absolute left-4 top-3.5 w-4 h-4 text-[hsl(var(--text-muted))]" />
+          <div className="flex-1 relative flex items-center">
+            <Search
+              className="absolute left-3.5 w-4 h-4 pointer-events-none"
+              style={{ color: 'var(--text-3)' }}
+            />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari nama event, lokasi, atau promotor..."
-              className="input-field pl-10"
+              placeholder="Cari nama event, lokasi, atau artis..."
+              className="w-full rounded-2xl pl-10 pr-4 py-3 text-sm transition-all duration-200 outline-none"
+              style={{
+                background: 'var(--glass-bg)',
+                border: '1px solid var(--glass-border)',
+                color: 'var(--text-1)',
+              }}
+              onFocus={(e) => {
+                e.currentTarget.style.borderColor = 'var(--accent-border)';
+                e.currentTarget.style.background = 'var(--glass-bg-hov)';
+              }}
+              onBlur={(e) => {
+                e.currentTarget.style.borderColor = 'var(--glass-border)';
+                e.currentTarget.style.background = 'var(--glass-bg)';
+              }}
             />
           </div>
-          <button type="submit" className="btn-primary px-6 text-sm font-bold flex-shrink-0">Cari</button>
+          <button
+            type="submit"
+            className="px-6 py-3 rounded-2xl font-semibold text-sm text-white flex-shrink-0 transition-all duration-200 active:scale-[0.98]"
+            style={{
+              background: '#6366F1',
+              boxShadow: 'var(--shadow-accent)',
+            }}
+          >
+            Cari
+          </button>
         </form>
 
         {/* View Mode Toggle */}
-        <div className="flex gap-1 p-1 card self-start flex-shrink-0">
+        <div
+          className="flex gap-1 p-1 rounded-2xl self-start flex-shrink-0"
+          style={{
+            background: 'var(--glass-bg)',
+            border: '1px solid var(--glass-border)',
+          }}
+        >
           <button
+            type="button"
             onClick={() => setViewMode('grid')}
-            className={clsx(
-              'p-2 rounded-xl transition-all',
-              viewMode === 'grid' ? 'bg-brand-600 text-white shadow-glow-sm' : 'text-[hsl(var(--text-muted))] hover:text-[hsl(var(--text-primary))]'
+            className={cn(
+              'p-2.5 rounded-xl transition-all',
+              viewMode === 'grid'
+                ? 'bg-[#6366F1] text-white shadow-sm'
+                : 'text-[var(--text-3)] hover:text-[var(--text-1)]'
             )}
+            title="Grid View"
+            aria-label="Grid View"
           >
             <Grid className="w-4 h-4" />
           </button>
           <button
+            type="button"
             onClick={() => setViewMode('list')}
-            className={clsx(
-              'p-2 rounded-xl transition-all',
-              viewMode === 'list' ? 'bg-brand-600 text-white shadow-glow-sm' : 'text-[hsl(var(--text-muted))] hover:text-[hsl(var(--text-primary))]'
+            className={cn(
+              'p-2.5 rounded-xl transition-all',
+              viewMode === 'list'
+                ? 'bg-[#6366F1] text-white shadow-sm'
+                : 'text-[var(--text-3)] hover:text-[var(--text-1)]'
             )}
+            title="List View"
+            aria-label="List View"
           >
             <List className="w-4 h-4" />
           </button>
@@ -123,11 +169,17 @@ export default function EventsPage() {
       </div>
 
       {/* Filter Pills Bar */}
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-4 rounded-2xl bg-[hsl(var(--bg-secondary))] border border-[hsl(var(--border-subtle))]">
+      <div
+        className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-4 rounded-2xl backdrop-blur-xl"
+        style={{
+          background: 'var(--glass-bg)',
+          border: '1px solid var(--glass-border)',
+        }}
+      >
         {/* Date Filters */}
         <div className="flex items-center gap-2 flex-wrap text-xs">
-          <span className="font-bold text-[hsl(var(--text-muted))] flex items-center gap-1 uppercase tracking-wider text-[10px] mr-1">
-            <Calendar className="w-3.5 h-3.5 text-brand-500" /> Waktu:
+          <span className="font-semibold text-[11px] uppercase tracking-wider flex items-center gap-1 mr-1" style={{ color: 'var(--text-3)' }}>
+            <Calendar className="w-3.5 h-3.5 text-[#6366F1]" /> Waktu:
           </span>
           {[
             { id: 'all', label: 'Semua Tanggal' },
@@ -137,13 +189,22 @@ export default function EventsPage() {
           ].map((item) => (
             <button
               key={item.id}
+              type="button"
               onClick={() => setDateFilter(item.id as any)}
-              className={clsx(
-                'px-3 py-1.5 rounded-xl font-bold transition-all',
+              className={cn(
+                'px-3 py-1.5 rounded-xl font-semibold transition-all duration-200 text-xs',
                 dateFilter === item.id
-                  ? 'bg-brand-600 text-white shadow-glow-sm'
-                  : 'bg-[hsl(var(--bg-card))] text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--text-primary))] border border-[hsl(var(--border-subtle))]'
+                  ? 'bg-[#6366F1] text-white shadow-sm'
+                  : 'text-[var(--text-2)] hover:text-[var(--text-1)]'
               )}
+              style={
+                dateFilter !== item.id
+                  ? {
+                      background: 'var(--glass-bg)',
+                      border: '1px solid var(--glass-border)',
+                    }
+                  : {}
+              }
             >
               {item.label}
             </button>
@@ -152,7 +213,7 @@ export default function EventsPage() {
 
         {/* Price Filters */}
         <div className="flex items-center gap-2 flex-wrap text-xs">
-          <span className="font-bold text-[hsl(var(--text-muted))] flex items-center gap-1 uppercase tracking-wider text-[10px] mr-1">
+          <span className="font-semibold text-[11px] uppercase tracking-wider flex items-center gap-1 mr-1" style={{ color: 'var(--text-3)' }}>
             <DollarSign className="w-3.5 h-3.5 text-emerald-500" /> Harga:
           </span>
           {[
@@ -163,13 +224,22 @@ export default function EventsPage() {
           ].map((item) => (
             <button
               key={item.id}
+              type="button"
               onClick={() => setPriceFilter(item.id as any)}
-              className={clsx(
-                'px-3 py-1.5 rounded-xl font-bold transition-all',
+              className={cn(
+                'px-3 py-1.5 rounded-xl font-semibold transition-all duration-200 text-xs',
                 priceFilter === item.id
-                  ? 'bg-emerald-600 text-white shadow-glow-sm'
-                  : 'bg-[hsl(var(--bg-card))] text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--text-primary))] border border-[hsl(var(--border-subtle))]'
+                  ? 'bg-emerald-600 text-white shadow-sm'
+                  : 'text-[var(--text-2)] hover:text-[var(--text-1)]'
               )}
+              style={
+                priceFilter !== item.id
+                  ? {
+                      background: 'var(--glass-bg)',
+                      border: '1px solid var(--glass-border)',
+                    }
+                  : {}
+              }
             >
               {item.label}
             </button>
@@ -179,31 +249,71 @@ export default function EventsPage() {
 
       {/* Results Counter */}
       {!loading && (
-        <p className="text-xs text-[hsl(var(--text-muted))]">
-          Menampilkan <span className="font-bold text-[hsl(var(--text-primary))]">{filteredEvents.length}</span> dari{' '}
-          <span className="font-bold text-[hsl(var(--text-primary))]">{pagination.total}</span> event aktif
+        <p className="text-xs" style={{ color: 'var(--text-3)' }}>
+          Menampilkan{' '}
+          <span className="font-bold" style={{ color: 'var(--text-1)' }}>
+            {filteredEvents.length}
+          </span>{' '}
+          dari{' '}
+          <span className="font-bold" style={{ color: 'var(--text-1)' }}>
+            {pagination.total}
+          </span>{' '}
+          event aktif
         </p>
       )}
 
       {/* Events List / Grid */}
       {loading ? (
-        <div className={clsx(
-          'gap-6',
-          viewMode === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3' : 'flex flex-col space-y-3'
-        )}>
-          {[...Array(6)].map((_, i) => <SkeletonEventCard key={i} />)}
+        <div
+          className={cn(
+            'gap-6',
+            viewMode === 'grid'
+              ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3'
+              : 'flex flex-col space-y-3'
+          )}
+        >
+          {[...Array(6)].map((_, i) => (
+            <SkeletonEventCard key={i} />
+          ))}
         </div>
       ) : filteredEvents.length === 0 ? (
-        <div className="card p-12 text-center space-y-3">
-          <Ticket className="w-12 h-12 text-[hsl(var(--text-muted))] mx-auto" />
-          <p className="text-base font-bold text-[hsl(var(--text-primary))]">Tidak Ada Event Sesuai Filter</p>
-          <p className="text-xs text-[hsl(var(--text-muted))]">Coba ganti pilihan tanggal atau harga filter di atas.</p>
-          <button onClick={() => { setDateFilter('all'); setPriceFilter('all'); setSearch(''); fetchEvents('', 1); }} className="btn-ghost btn-sm">Reset Filter</button>
+        <div
+          className="p-12 text-center space-y-3 rounded-3xl"
+          style={{
+            background: 'var(--glass-bg)',
+            border: '1px solid var(--glass-border)',
+          }}
+        >
+          <Ticket className="w-12 h-12 mx-auto" style={{ color: 'var(--text-3)' }} />
+          <p className="text-base font-bold" style={{ color: 'var(--text-1)' }}>
+            Tidak Ada Event Sesuai Filter
+          </p>
+          <p className="text-xs" style={{ color: 'var(--text-2)' }}>
+            Coba ganti kata kunci pencarian, tanggal, atau range harga di atas.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setDateFilter('all');
+              setPriceFilter('all');
+              setSearch('');
+              fetchEvents('', 1);
+            }}
+            className="px-4 py-2 rounded-xl text-xs font-semibold transition-all mt-2"
+            style={{
+              background: 'var(--accent-soft)',
+              color: 'var(--accent-text)',
+              border: '1px solid var(--accent-border)',
+            }}
+          >
+            Reset Filter
+          </button>
         </div>
       ) : viewMode === 'grid' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredEvents.map((event, idx) => {
-            const minPrice = event.seats.length > 0 ? Math.min(...event.seats.map((s) => Number(s.harga))) : 0;
+            const minPrice =
+              event.seats.length > 0 ? Math.min(...event.seats.map((s) => Number(s.harga))) : 0;
             const totalSold = event._count?.tickets || 0;
             const totalCap = event.seats.reduce((sum, s) => sum + Number(s.kuota), 0);
             const occupancy = totalCap > 0 ? (totalSold / totalCap) * 100 : 0;
@@ -213,50 +323,101 @@ export default function EventsPage() {
                 key={event.id}
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, delay: idx * 0.05 }}
+                transition={{ duration: 0.3, delay: idx * 0.04 }}
               >
                 <Link href={`/event/${event.id}`} className="group block h-full">
-                  <div className="card-hover overflow-hidden h-full flex flex-col justify-between group">
+                  <div
+                    className="h-full flex flex-col justify-between rounded-2xl overflow-hidden transition-all duration-300 group-hover:-translate-y-1.5"
+                    style={{
+                      background: 'var(--glass-bg)',
+                      border: '1px solid var(--glass-border)',
+                      boxShadow: 'var(--shadow-sm)',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.borderColor = 'var(--glass-bord-h)';
+                      e.currentTarget.style.boxShadow = 'var(--shadow-md)';
+                      e.currentTarget.style.background = 'var(--glass-bg-hov)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.borderColor = 'var(--glass-border)';
+                      e.currentTarget.style.boxShadow = 'var(--shadow-sm)';
+                      e.currentTarget.style.background = 'var(--glass-bg)';
+                    }}
+                  >
                     <div>
-                      <div className="relative h-48 bg-surface-800 overflow-hidden">
+                      <div className="relative h-48 bg-black/5 overflow-hidden">
                         {event.logoUrl ? (
-                          <img src={event.logoUrl} alt={event.namaEvent} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                          <img
+                            src={event.logoUrl}
+                            alt={event.namaEvent}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center bg-brand-900/40">
-                            <Ticket className="w-12 h-12 text-brand-500/40" />
+                          <div className="w-full h-full flex items-center justify-center">
+                            <Ticket className="w-12 h-12 text-[#6366F1]/30" />
                           </div>
                         )}
-                        <div className="absolute top-3 right-3 badge-info font-bold backdrop-blur-md">
+                        <div
+                          className="absolute top-3 right-3 text-xs font-semibold px-3 py-1 rounded-full backdrop-blur-md"
+                          style={{
+                            background: 'rgba(99,102,241,0.90)',
+                            color: '#ffffff',
+                            boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
+                          }}
+                        >
                           Mulai Rp {minPrice.toLocaleString('id-ID')}
                         </div>
                       </div>
 
                       <div className="p-5 space-y-3">
-                        <h3 className="font-bold text-lg text-[hsl(var(--text-primary))] line-clamp-1 group-hover:text-brand-500 transition-colors">
+                        <h3
+                          className="font-bold text-base line-clamp-1 group-hover:text-[#6366F1] transition-colors"
+                          style={{ color: 'var(--text-1)' }}
+                        >
                           {event.namaEvent}
                         </h3>
-                        <div className="space-y-1.5 text-xs text-[hsl(var(--text-secondary))]">
+                        <div className="space-y-1.5 text-xs" style={{ color: 'var(--text-2)' }}>
                           <div className="flex items-center gap-2">
-                            <Calendar className="w-4 h-4 text-brand-500 flex-shrink-0" />
-                            {format(new Date(event.tanggal), 'EEEE, d MMM yyyy', { locale: id })}
+                            <Calendar className="w-3.5 h-3.5 text-[#6366F1] flex-shrink-0" />
+                            <span>
+                              {format(new Date(event.tanggal), 'EEEE, d MMM yyyy', { locale: id })}
+                            </span>
                           </div>
                           <div className="flex items-center gap-2">
-                            <MapPin className="w-4 h-4 text-accent-500 flex-shrink-0" />
+                            <MapPin className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
                             <span className="line-clamp-1">{event.lokasi}</span>
                           </div>
                         </div>
 
+                        {/* Occupancy Indicator */}
                         <div className="pt-2">
-                          <div className="progress-bar">
-                            <div className={`progress-fill ${occupancy > 80 ? 'bg-red-500' : 'bg-emerald-500'}`} style={{ width: `${Math.min(occupancy, 100)}%` }} />
+                          <div
+                            className="w-full h-1.5 rounded-full overflow-hidden"
+                            style={{ background: 'var(--divider)' }}
+                          >
+                            <div
+                              className="h-full rounded-full transition-all duration-500"
+                              style={{
+                                width: `${Math.min(occupancy, 100)}%`,
+                                background: occupancy > 80 ? '#FF453A' : '#34C759',
+                              }}
+                            />
                           </div>
                         </div>
                       </div>
                     </div>
 
-                    <div className="p-5 pt-0 flex items-center justify-between border-t border-[hsl(var(--border-subtle))] pt-3 mt-auto">
-                      <span className="text-xs text-[hsl(var(--text-muted))]">{occupancy.toFixed(0)}% terjual</span>
-                      <span className="text-brand-600 dark:text-brand-400 text-xs font-bold flex items-center gap-1 group-hover:gap-1.5 transition-all">
+                    <div
+                      className="p-5 pt-3 flex items-center justify-between mt-auto"
+                      style={{ borderTop: '1px solid var(--divider)' }}
+                    >
+                      <span className="text-[11px]" style={{ color: 'var(--text-3)' }}>
+                        {occupancy.toFixed(0)}% kuota terisi
+                      </span>
+                      <span
+                        className="text-xs font-semibold flex items-center gap-1 group-hover:gap-1.5 transition-all"
+                        style={{ color: '#6366F1' }}
+                      >
                         Beli Tiket <ArrowRight className="w-3.5 h-3.5" />
                       </span>
                     </div>
@@ -270,43 +431,73 @@ export default function EventsPage() {
         /* List View */
         <div className="space-y-3">
           {filteredEvents.map((event, idx) => {
-            const minPrice = event.seats.length > 0 ? Math.min(...event.seats.map((s) => Number(s.harga))) : 0;
+            const minPrice =
+              event.seats.length > 0 ? Math.min(...event.seats.map((s) => Number(s.harga))) : 0;
             return (
               <motion.div
                 key={event.id}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, delay: idx * 0.04 }}
+                transition={{ duration: 0.3, delay: idx * 0.03 }}
               >
                 <Link href={`/event/${event.id}`} className="group block">
-                  <div className="card-hover p-4 flex items-center gap-4">
-                    <div className="w-20 h-20 rounded-xl overflow-hidden bg-surface-800 border flex-shrink-0">
+                  <div
+                    className="p-4 rounded-2xl flex items-center gap-4 transition-all duration-300 group-hover:-translate-y-0.5"
+                    style={{
+                      background: 'var(--glass-bg)',
+                      border: '1px solid var(--glass-border)',
+                      boxShadow: 'var(--shadow-sm)',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.borderColor = 'var(--glass-bord-h)';
+                      e.currentTarget.style.background = 'var(--glass-bg-hov)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.borderColor = 'var(--glass-border)';
+                      e.currentTarget.style.background = 'var(--glass-bg)';
+                    }}
+                  >
+                    <div className="w-20 h-20 rounded-xl overflow-hidden bg-black/5 shrink-0">
                       {event.logoUrl ? (
-                        <img src={event.logoUrl} alt={event.namaEvent} className="w-full h-full object-cover" />
+                        <img
+                          src={event.logoUrl}
+                          alt={event.namaEvent}
+                          className="w-full h-full object-cover"
+                        />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center bg-brand-900/40">
-                          <Ticket className="w-8 h-8 text-brand-500/40" />
+                        <div className="w-full h-full flex items-center justify-center">
+                          <Ticket className="w-8 h-8 text-[#6366F1]/30" />
                         </div>
                       )}
                     </div>
 
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-bold text-base text-[hsl(var(--text-primary))] group-hover:text-brand-500 transition-colors truncate">
+                      <h3
+                        className="font-bold text-base truncate group-hover:text-[#6366F1] transition-colors"
+                        style={{ color: 'var(--text-1)' }}
+                      >
                         {event.namaEvent}
                       </h3>
-                      <div className="flex flex-wrap items-center gap-3 text-xs text-[hsl(var(--text-secondary))] mt-1">
-                        <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5 text-brand-500" />
+                      <div className="flex flex-wrap items-center gap-3 text-xs mt-1" style={{ color: 'var(--text-2)' }}>
+                        <span className="flex items-center gap-1">
+                          <Calendar className="w-3.5 h-3.5 text-[#6366F1]" />
                           {format(new Date(event.tanggal), 'd MMM yyyy', { locale: id })}
                         </span>
-                        <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5 text-accent-500" />
+                        <span className="flex items-center gap-1">
+                          <MapPin className="w-3.5 h-3.5 text-amber-500" />
                           <span className="truncate">{event.lokasi}</span>
                         </span>
                       </div>
                     </div>
 
-                    <div className="text-right flex-shrink-0">
-                      <p className="text-sm font-black text-brand-600 dark:text-brand-400">Rp {minPrice.toLocaleString('id-ID')}</p>
-                      <span className="text-xs text-brand-600 dark:text-brand-400 font-bold flex items-center justify-end gap-1 mt-1">
+                    <div className="text-right shrink-0">
+                      <p className="text-sm font-bold" style={{ color: '#6366F1' }}>
+                        Rp {minPrice.toLocaleString('id-ID')}
+                      </p>
+                      <span
+                        className="text-xs font-semibold flex items-center justify-end gap-1 mt-1"
+                        style={{ color: 'var(--text-2)' }}
+                      >
                         Pesan <ArrowRight className="w-3.5 h-3.5" />
                       </span>
                     </div>
@@ -322,24 +513,39 @@ export default function EventsPage() {
       {pagination.totalPages > 1 && (
         <div className="flex items-center justify-center gap-2 pt-6">
           <button
+            type="button"
             onClick={() => setPage(Math.max(1, page - 1))}
             disabled={page === 1}
-            className="btn-secondary btn-sm disabled:opacity-40"
+            className="px-4 py-2 rounded-xl text-xs font-semibold transition-all disabled:opacity-40"
+            style={{
+              background: 'var(--glass-bg)',
+              border: '1px solid var(--glass-border)',
+              color: 'var(--text-1)',
+            }}
           >
             ← Sebelumnya
           </button>
 
-          <div className="flex gap-1">
+          <div className="flex gap-1.5">
             {[...Array(pagination.totalPages)].map((_, i) => (
               <button
                 key={i}
+                type="button"
                 onClick={() => setPage(i + 1)}
-                className={clsx(
+                className={cn(
                   'w-8 h-8 rounded-xl text-xs font-bold transition-all',
                   page === i + 1
-                    ? 'bg-brand-600 text-white shadow-glow-sm'
-                    : 'text-[hsl(var(--text-muted))] hover:text-[hsl(var(--text-primary))]'
+                    ? 'bg-[#6366F1] text-white shadow-sm'
+                    : 'text-[var(--text-2)] hover:text-[var(--text-1)]'
                 )}
+                style={
+                  page !== i + 1
+                    ? {
+                        background: 'var(--glass-bg)',
+                        border: '1px solid var(--glass-border)',
+                      }
+                    : {}
+                }
               >
                 {i + 1}
               </button>
@@ -347,9 +553,15 @@ export default function EventsPage() {
           </div>
 
           <button
+            type="button"
             onClick={() => setPage(Math.min(pagination.totalPages, page + 1))}
             disabled={page === pagination.totalPages}
-            className="btn-secondary btn-sm disabled:opacity-40"
+            className="px-4 py-2 rounded-xl text-xs font-semibold transition-all disabled:opacity-40"
+            style={{
+              background: 'var(--glass-bg)',
+              border: '1px solid var(--glass-border)',
+              color: 'var(--text-1)',
+            }}
           >
             Berikutnya →
           </button>

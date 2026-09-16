@@ -2,18 +2,19 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { ticketAPI } from '@/lib/api';
+import { ticketAPI, refundAPI } from '@/lib/api';
 import { QRCodeSVG } from 'qrcode.react';
 import {
   Ticket, Calendar, MapPin, ShieldCheck, RefreshCw, Download, ArrowLeft,
   CheckCircle2, Clock, AlertTriangle, Sparkles, ExternalLink, CalendarPlus,
-  Share2, Apple
+  Share2, Apple, RotateCcw, XCircle, Copy, Check, Wallet, ShieldAlert
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
+import Badge from '@/components/ui/Badge';
 
 interface TicketDetail {
   id: string;
@@ -51,7 +52,7 @@ function buildCalendarLink(event: TicketDetail['event'], seatKategori: string): 
     action: 'TEMPLATE',
     text: event.namaEvent,
     dates: `${fmt(startDate)}/${fmt(endDate)}`,
-    details: `🎫 Tiket ${seatKategori} — Dibeli via TicketFlow\nOrganizer: ${event.organizer.nama}`,
+    details: `🎫 Tiket ${seatKategori} — Dibeli via SynapseTick\nOrganizer: ${event.organizer.nama}`,
     location: event.lokasi,
     sf: 'true',
     output: 'xml',
@@ -73,15 +74,15 @@ function downloadICS(event: TicketDetail['event'], ticketId: string, seatKategor
   const icsContent = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//TicketFlow//Event//ID',
+    'PRODID:-//SynapseTick//Event//ID',
     'CALSCALE:GREGORIAN',
     'BEGIN:VEVENT',
-    `UID:ticketflow-${ticketId}@ticketflow.id`,
+    `UID:synapsetick-${ticketId}@synapsetick.id`,
     `DTSTAMP:${now}`,
     `DTSTART:${fmt(startDate)}`,
     `DTEND:${fmt(endDate)}`,
     `SUMMARY:${event.namaEvent}`,
-    `DESCRIPTION:Tiket ${seatKategori} | Organizer: ${event.organizer.nama} | TicketFlow`,
+    `DESCRIPTION:Tiket ${seatKategori} | Organizer: ${event.organizer.nama} | SynapseTick`,
     `LOCATION:${event.lokasi}`,
     'STATUS:CONFIRMED',
     'END:VEVENT',
@@ -106,6 +107,40 @@ export default function TicketDetailPage() {
   const [qrRefreshTimer, setQrRefreshTimer] = useState(30);
   const printRef = useRef<HTMLDivElement>(null);
 
+  // Refund State
+  const [isRefundModalOpen, setIsRefundModalOpen] = useState(false);
+  const [refundReason, setRefundReason] = useState('Jadwal bentrok / berhalangan hadir');
+  const [refundSubmitting, setRefundSubmitting] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyTicketId = () => {
+    if (!ticket) return;
+    navigator.clipboard.writeText(ticket.id);
+    setCopied(true);
+    toast.success('ID Tiket disalin ke clipboard!');
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleRefundSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!ticket) return;
+    setRefundSubmitting(true);
+    try {
+      const res = await refundAPI.request({
+        ticketId: ticket.id,
+        alasan: refundReason,
+        metodeRefund: 'wallet',
+      });
+      toast.success(res.data.message || 'Refund tiket berhasil diproses!');
+      setTicket((prev) => prev ? { ...prev, status: 'refunded' } : prev);
+      setIsRefundModalOpen(false);
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || 'Gagal mengajukan refund tiket.');
+    } finally {
+      setRefundSubmitting(false);
+    }
+  };
+
   const fetchTicket = async () => {
     try {
       const res = await ticketAPI.getById(ticketId as string);
@@ -120,6 +155,7 @@ export default function TicketDetailPage() {
 
   useEffect(() => {
     fetchTicket();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ticketId]);
 
   // QR auto-refresh every 30 seconds (AES-256 dynamic token)
@@ -128,17 +164,21 @@ export default function TicketDetailPage() {
     const interval = setInterval(async () => {
       setQrRefreshTimer((prev) => {
         if (prev <= 1) {
-          ticketAPI.refreshQr(ticket.id).then((res) => {
-            if (res.data?.data?.qrToken) {
-              setTicket((old) => old ? { ...old, qrToken: res.data.data.qrToken } : old);
-            }
-          }).catch(() => {});
+          ticketAPI
+            .refreshQr(ticket.id)
+            .then((res) => {
+              if (res.data?.data?.qrToken) {
+                setTicket((old) => (old ? { ...old, qrToken: res.data.data.qrToken } : old));
+              }
+            })
+            .catch(() => {});
           return 30;
         }
         return prev - 1;
       });
     }, 1000);
     return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ticket?.id, ticket?.status]);
 
   const handlePrint = () => window.print();
@@ -158,13 +198,12 @@ export default function TicketDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-[80vh] flex items-center justify-center pt-20">
+      <div className="min-h-[80vh] flex items-center justify-center pt-24">
         <div className="text-center space-y-3">
-          <div className="relative w-12 h-12 mx-auto">
-            <RefreshCw className="w-12 h-12 text-brand-500/20" />
-            <RefreshCw className="w-12 h-12 text-brand-500 animate-spin absolute inset-0" />
-          </div>
-          <p className="text-sm text-[hsl(var(--text-muted))] font-medium">Memuat E-Ticket...</p>
+          <RefreshCw className="w-10 h-10 text-[#6366F1] animate-spin mx-auto" />
+          <p className="text-sm font-medium" style={{ color: 'var(--text-2)' }}>
+            Memuat E-Ticket...
+          </p>
         </div>
       </div>
     );
@@ -174,27 +213,58 @@ export default function TicketDetailPage() {
 
   const isPaid = ticket.status === 'lunas';
   const isCheckedIn = ticket.status === 'check_in';
-  const isActive = isPaid || isCheckedIn;
+  const isRefunded = ticket.status === 'refunded';
+  const isActive = (isPaid || isCheckedIn) && !isRefunded;
 
   const calendarLink = isActive ? buildCalendarLink(ticket.event, ticket.seat.kategori) : null;
   const eventDate = new Date(ticket.event.tanggal);
 
   return (
-    <div className="pt-20 pb-20 max-w-3xl mx-auto px-4">
+    <div className="pt-24 sm:pt-28 pb-20 max-w-3xl mx-auto px-4">
       {/* ── Top Actions Bar ── */}
       <div className="flex items-center justify-between mb-6 print:hidden gap-3 flex-wrap">
         <Link
           href="/my-tickets"
-          className="inline-flex items-center gap-2 text-sm text-[hsl(var(--text-muted))] hover:text-[hsl(var(--text-primary))] font-medium transition-colors"
+          className="inline-flex items-center gap-2 text-xs font-semibold transition-colors"
+          style={{ color: 'var(--text-2)' }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.color = 'var(--text-1)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.color = 'var(--text-2)';
+          }}
         >
           <ArrowLeft className="w-4 h-4" /> Kembali ke Tiket Saya
         </Link>
         <div className="flex items-center gap-2">
-          <button onClick={handleShare} className="btn-ghost btn-sm">
-            <Share2 className="w-4 h-4" /> Bagikan
+          {isPaid && !isCheckedIn && !isRefunded && (
+            <button
+              type="button"
+              onClick={() => setIsRefundModalOpen(true)}
+              className="px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all text-red-500 hover:text-red-600 border border-red-500/20 bg-red-500/5 hover:bg-red-500/10"
+            >
+              <RotateCcw className="w-3.5 h-3.5" /> Ajukan Refund
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleShare}
+            className="px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all"
+            style={{
+              background: 'var(--glass-bg)',
+              border: '1px solid var(--glass-border)',
+              color: 'var(--text-1)',
+            }}
+          >
+            <Share2 className="w-3.5 h-3.5" /> Bagikan
           </button>
-          <button onClick={handlePrint} className="btn-secondary btn-sm">
-            <Download className="w-4 h-4" /> Cetak / PDF
+          <button
+            type="button"
+            onClick={handlePrint}
+            className="px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-white transition-all"
+            style={{ background: '#6366F1' }}
+          >
+            <Download className="w-3.5 h-3.5" /> Cetak / PDF
           </button>
         </div>
       </div>
@@ -202,120 +272,127 @@ export default function TicketDetailPage() {
       {/* ── Main E-Ticket Card ── */}
       <motion.div
         ref={printRef}
-        initial={{ opacity: 0, scale: 0.96, y: 16 }}
+        initial={{ opacity: 0, scale: 0.97, y: 16 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-        className="overflow-hidden rounded-3xl border-2 shadow-card-dark"
+        transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
+        className="overflow-hidden rounded-3xl backdrop-blur-2xl"
         style={{
-          borderColor: isActive ? 'rgba(99,102,241,0.4)' : 'rgba(245,158,11,0.3)',
-          background: 'hsl(var(--bg-card))',
+          background: 'var(--glass-bg)',
+          border: '1px solid var(--glass-border)',
+          boxShadow: 'var(--shadow-lg)',
         }}
       >
-        {/* ── Event Banner ── */}
+        {/* Event Banner Header */}
         {ticket.event.logoUrl && (
-          <div className="relative h-36 overflow-hidden">
+          <div className="relative h-40 overflow-hidden">
             <img
               src={ticket.event.logoUrl}
               alt={ticket.event.namaEvent}
               className="w-full h-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[hsl(var(--bg-card))] via-black/40 to-transparent" />
-          </div>
-        )}
-
-        {/* ── Ticket Header ── */}
-        <div
-          className="relative p-6 sm:p-8 border-b border-[hsl(var(--border-subtle))]"
-          style={{
-            background: ticket.event.logoUrl
-              ? undefined
-              : 'linear-gradient(135deg, hsl(239 55% 15%), hsl(222 47% 10%))',
-          }}
-        >
-          {/* Holographic shimmer overlay */}
-          <div className="absolute inset-0 overflow-hidden rounded-t-3xl pointer-events-none">
             <div
-              className="absolute inset-0 opacity-[0.04]"
+              className="absolute inset-0"
               style={{
-                backgroundImage: 'repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,0.5) 10px, rgba(255,255,255,0.5) 11px)',
+                background: 'linear-gradient(to top, var(--glass-bg) 0%, rgba(0,0,0,0.3) 100%)',
               }}
             />
           </div>
+        )}
 
-          <div className="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        {/* Header Content */}
+        <div className="p-6 sm:p-8 relative z-10" style={{ borderBottom: '1px solid var(--divider)' }}>
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-brand-500/15 text-brand-400 border border-brand-500/25 mb-2">
-                <Sparkles className="w-3.5 h-3.5" /> OFFICIAL E-TICKET
-              </div>
-              <h1 className="text-xl sm:text-3xl font-black text-[hsl(var(--text-primary))] leading-tight">
+              <Badge variant="accent" size="sm" dot>
+                Official E-Ticket
+              </Badge>
+              <h1 className="text-xl sm:text-3xl font-bold tracking-tight mt-2 leading-tight" style={{ color: 'var(--text-1)' }}>
                 {ticket.event.namaEvent}
               </h1>
-              <p className="text-xs text-[hsl(var(--text-muted))] mt-1">
+              <p className="text-xs mt-1" style={{ color: 'var(--text-3)' }}>
                 Organized by {ticket.event.organizer.nama}
               </p>
             </div>
 
-            <div className="text-left sm:text-right flex-shrink-0">
-              {isCheckedIn ? (
-                <span className="badge-info text-xs py-1.5 px-3">
-                  <CheckCircle2 className="w-4 h-4" /> SUDAH CHECK-IN
-                </span>
+            <div className="shrink-0">
+              {isRefunded ? (
+                <Badge variant="danger" size="lg">
+                  <XCircle className="w-4 h-4 text-red-500" /> Dibatalkan / Di-refund
+                </Badge>
+              ) : isCheckedIn ? (
+                <Badge variant="neutral" size="lg">
+                  <CheckCircle2 className="w-4 h-4 text-[#34C759]" /> Checked In
+                </Badge>
               ) : isPaid ? (
-                <span className="badge-success text-xs py-1.5 px-3">
-                  <ShieldCheck className="w-4 h-4" /> TIKET AKTIF
-                </span>
+                <Badge variant="success" size="lg" dot>
+                  Tiket Aktif
+                </Badge>
               ) : (
-                <span className="badge-warning text-xs py-1.5 px-3">
-                  <AlertTriangle className="w-4 h-4" /> MENUNGGU PEMBAYARAN
-                </span>
+                <Badge variant="warning" size="lg" dot>
+                  Menunggu Pembayaran
+                </Badge>
               )}
             </div>
           </div>
         </div>
 
-        {/* ── Ticket Body ── */}
+        {/* ── Ticket Details Body ── */}
         <div className="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
           {/* Info Details — Left 2 cols */}
           <div className="md:col-span-2 space-y-5">
             <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-1">
-                <p className="text-[10px] text-[hsl(var(--text-muted))] uppercase tracking-wider font-bold">Kategori Tiket</p>
-                <p className="font-extrabold text-base text-brand-600 dark:text-brand-400">{ticket.seat.kategori}</p>
+              <div className="space-y-0.5">
+                <p className="text-[10px] uppercase font-bold tracking-wider" style={{ color: 'var(--text-3)' }}>
+                  Kategori Tiket
+                </p>
+                <p className="font-bold text-base" style={{ color: '#6366F1' }}>
+                  {ticket.seat.kategori}
+                </p>
               </div>
-              <div className="space-y-1">
-                <p className="text-[10px] text-[hsl(var(--text-muted))] uppercase tracking-wider font-bold">Harga</p>
-                <p className="font-bold text-base text-[hsl(var(--text-primary))]">
+              <div className="space-y-0.5">
+                <p className="text-[10px] uppercase font-bold tracking-wider" style={{ color: 'var(--text-3)' }}>
+                  Harga Tiket
+                </p>
+                <p className="font-bold text-base" style={{ color: 'var(--text-1)' }}>
                   Rp {Number(ticket.seat.harga).toLocaleString('id-ID')}
                 </p>
               </div>
-              <div className="space-y-1">
-                <p className="text-[10px] text-[hsl(var(--text-muted))] uppercase tracking-wider font-bold">Nama Pemegang</p>
-                <p className="font-bold text-sm text-[hsl(var(--text-primary))]">{ticket.user.nama}</p>
+              <div className="space-y-0.5">
+                <p className="text-[10px] uppercase font-bold tracking-wider" style={{ color: 'var(--text-3)' }}>
+                  Pemegang Tiket
+                </p>
+                <p className="font-semibold text-sm" style={{ color: 'var(--text-1)' }}>
+                  {ticket.user.nama}
+                </p>
               </div>
-              <div className="space-y-1">
-                <p className="text-[10px] text-[hsl(var(--text-muted))] uppercase tracking-wider font-bold">ID Tiket</p>
-                <p className="font-mono text-[11px] text-[hsl(var(--text-muted))]">{ticket.id.substring(0, 14)}…</p>
+              <div className="space-y-0.5">
+                <p className="text-[10px] uppercase font-bold tracking-wider" style={{ color: 'var(--text-3)' }}>
+                  ID Tiket
+                </p>
+                <p className="font-mono text-xs" style={{ color: 'var(--text-2)' }}>
+                  {ticket.id.substring(0, 14)}…
+                </p>
               </div>
             </div>
 
-            <div className="space-y-2.5 pt-3 border-t border-[hsl(var(--border-subtle))]">
-              <div className="flex items-center gap-2.5 text-sm text-[hsl(var(--text-secondary))]">
-                <div className="p-1.5 rounded-lg bg-brand-500/10">
-                  <Calendar className="w-3.5 h-3.5 text-brand-500" />
+            <div className="space-y-2.5 pt-3" style={{ borderTop: '1px solid var(--divider)' }}>
+              <div className="flex items-center gap-2.5 text-sm" style={{ color: 'var(--text-2)' }}>
+                <div className="p-1.5 rounded-lg shrink-0" style={{ background: 'var(--accent-soft)', color: '#6366F1' }}>
+                  <Calendar className="w-3.5 h-3.5" />
                 </div>
                 <span className="font-medium">
                   {format(eventDate, 'EEEE, d MMMM yyyy', { locale: id })}
                 </span>
               </div>
-              <div className="flex items-center gap-2.5 text-sm text-[hsl(var(--text-secondary))]">
-                <div className="p-1.5 rounded-lg bg-brand-500/10">
-                  <Clock className="w-3.5 h-3.5 text-brand-500" />
+              <div className="flex items-center gap-2.5 text-sm" style={{ color: 'var(--text-2)' }}>
+                <div className="p-1.5 rounded-lg shrink-0" style={{ background: 'var(--accent-soft)', color: '#6366F1' }}>
+                  <Clock className="w-3.5 h-3.5" />
                 </div>
                 <span className="font-medium">{format(eventDate, 'HH:mm')} WIB</span>
               </div>
-              <div className="flex items-center gap-2.5 text-sm text-[hsl(var(--text-secondary))]">
-                <div className="p-1.5 rounded-lg bg-accent-500/10">
-                  <MapPin className="w-3.5 h-3.5 text-accent-500" />
+              <div className="flex items-center gap-2.5 text-sm" style={{ color: 'var(--text-2)' }}>
+                <div className="p-1.5 rounded-lg shrink-0" style={{ background: 'rgba(255,159,10,0.12)', color: '#FF9F0A' }}>
+                  <MapPin className="w-3.5 h-3.5" />
                 </div>
                 <span className="font-medium">{ticket.event.lokasi}</span>
               </div>
@@ -324,28 +401,59 @@ export default function TicketDetailPage() {
 
           {/* QR Code — Right 1 col */}
           <div className="md:col-span-1 flex flex-col items-center">
-            <div className="p-4 rounded-2xl bg-white border-2 border-[hsl(var(--border-subtle))] shadow-inner text-center w-full">
-              {isActive ? (
+            <div
+              className="p-4 rounded-2xl bg-white text-center w-full shadow-md"
+              style={{ border: '1px solid var(--glass-border)' }}
+            >
+              {isRefunded ? (
+                <div className="py-6 px-2 text-center space-y-3">
+                  <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
+                    <XCircle className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <p className="font-bold text-red-600 text-sm">Tiket Telah Di-refund</p>
+                    <p className="text-[11px] text-gray-500 mt-1 leading-relaxed">
+                      Dana pengembalian telah otomatis masuk ke Saldo E-Wallet Anda.
+                    </p>
+                  </div>
+                  <Link
+                    href="/wallet"
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow-sm hover:bg-indigo-700 transition-all w-full"
+                  >
+                    <Wallet className="w-3.5 h-3.5" /> Cek Saldo E-Wallet
+                  </Link>
+                </div>
+              ) : isActive ? (
                 <>
-                  <div className="p-2 bg-white rounded-xl mb-2">
+                  <div className="p-2 bg-white rounded-2xl mb-2 flex justify-center shadow-sm">
                     <QRCodeSVG
-                      value={ticket.qrToken || ticket.id}
-                      size={140}
-                      level="H"
-                      includeMargin={false}
+                      value={ticket.id}
+                      size={190}
+                      level="M"
+                      includeMargin={true}
                     />
                   </div>
                   <div className="flex items-center justify-center gap-1 text-[10px] text-gray-500 font-mono">
-                    <RefreshCw className="w-3 h-3 text-brand-500 animate-spin" />
-                    <span>Refresh in {qrRefreshTimer}s</span>
+                    <RefreshCw className="w-3 h-3 text-[#6366F1] animate-spin" />
+                    <span>Auto refresh {qrRefreshTimer}s</span>
                   </div>
-                  <p className="text-[10px] text-gray-400 mt-0.5">🔐 AES-256 Encrypted</p>
+                  <p className="text-[10px] text-gray-700 font-bold mt-1">🎫 Unified Pass (Gate & Vendor)</p>
+                  
+                  {/* Salin ID Tiket Button */}
+                  <button
+                    type="button"
+                    onClick={handleCopyTicketId}
+                    className="mt-2.5 w-full py-1.5 px-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-[11px] font-semibold flex items-center justify-center gap-1 transition-all"
+                  >
+                    {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-gray-500" />}
+                    <span>{copied ? 'ID Disalin!' : 'Salin ID Tiket untuk POS/Gate'}</span>
+                  </button>
                 </>
               ) : (
                 <div className="py-8 text-center space-y-2">
                   <AlertTriangle className="w-8 h-8 text-amber-500 mx-auto" />
-                  <p className="font-bold text-amber-500 text-sm">QR Belum Aktif</p>
-                  <p className="text-xs text-gray-400">Muncul setelah pembayaran dikonfirmasi.</p>
+                  <p className="font-bold text-amber-600 text-sm">QR Belum Aktif</p>
+                  <p className="text-xs text-gray-500">Muncul setelah pembayaran dikonfirmasi.</p>
                 </div>
               )}
             </div>
@@ -355,57 +463,197 @@ export default function TicketDetailPage() {
         {/* ── Add to Calendar Section ── */}
         {isActive && calendarLink && (
           <div className="px-6 sm:px-8 pb-6 sm:pb-8 print:hidden">
-            <div className="p-4 rounded-2xl bg-[hsl(var(--bg-secondary))] border border-[hsl(var(--border-subtle))] space-y-3">
+            <div
+              className="p-4 rounded-2xl space-y-3"
+              style={{
+                background: 'var(--glass-bg)',
+                border: '1px solid var(--glass-border)',
+              }}
+            >
               <div className="flex items-center gap-2">
-                <CalendarPlus className="w-4 h-4 text-brand-500" />
-                <p className="text-sm font-bold text-[hsl(var(--text-primary))]">
-                  Tambahkan ke Kalender
+                <CalendarPlus className="w-4 h-4 text-[#6366F1]" />
+                <p className="text-sm font-semibold" style={{ color: 'var(--text-1)' }}>
+                  Simpan Jadwal ke Kalender
                 </p>
-                <span className="badge-success text-[10px] ml-auto">Gratis!</span>
               </div>
-              <p className="text-xs text-[hsl(var(--text-muted))]">
-                Jangan sampai lupa eventnya — tambahkan ke kalender sekarang!
-              </p>
               <div className="flex flex-col sm:flex-row gap-2">
-                {/* Google Calendar */}
                 <a
                   href={calendarLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   id="add-to-google-calendar"
-                  className="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold bg-white hover:bg-gray-50 dark:bg-white/10 dark:hover:bg-white/15 border border-gray-200 dark:border-white/15 text-gray-700 dark:text-white transition-all"
+                  className="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-semibold transition-all"
+                  style={{
+                    background: 'var(--glass-bg)',
+                    border: '1px solid var(--glass-border)',
+                    color: 'var(--text-1)',
+                  }}
                 >
-                  <svg className="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24">
+                  <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
                     <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
                     <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
                     <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
                     <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
                   </svg>
-                  Google Calendar
-                  <ExternalLink className="w-3.5 h-3.5 ml-auto opacity-50" />
+                  <span>Google Calendar</span>
+                  <ExternalLink className="w-3.5 h-3.5 ml-auto opacity-40" />
                 </a>
 
-                {/* Apple / ICS Download */}
                 <button
+                  type="button"
                   onClick={() => downloadICS(ticket.event, ticket.id, ticket.seat.kategori)}
                   id="download-ics"
-                  className="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold bg-black/5 hover:bg-black/10 dark:bg-white/8 dark:hover:bg-white/15 border border-black/10 dark:border-white/15 text-gray-800 dark:text-gray-200 transition-all"
+                  className="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-semibold transition-all"
+                  style={{
+                    background: 'var(--glass-bg)',
+                    border: '1px solid var(--glass-border)',
+                    color: 'var(--text-1)',
+                  }}
                 >
-                  <Apple className="w-4 h-4 flex-shrink-0" />
-                  Apple Calendar
-                  <Download className="w-3.5 h-3.5 ml-auto opacity-50" />
+                  <Apple className="w-4 h-4 shrink-0" />
+                  <span>Apple Calendar (.ics)</span>
+                  <Download className="w-3.5 h-3.5 ml-auto opacity-40" />
                 </button>
               </div>
             </div>
           </div>
         )}
 
-        {/* ── Ticket Stub Footer ── */}
-        <div className="px-6 sm:px-8 py-4 bg-[hsl(var(--bg-secondary))] border-t border-dashed border-[hsl(var(--border-color))] flex items-center justify-between text-xs text-[hsl(var(--text-muted))]">
-          <span>Tunjukkan QR Code ini di Gate Masuk Event</span>
-          <span className="font-mono text-[10px]">TICKETFLOW-SECURE-ENTRY</span>
+        {/* Ticket Footer */}
+        <div
+          className="px-6 sm:px-8 py-3.5 flex items-center justify-between text-xs"
+          style={{
+            borderTop: '1px dashed var(--glass-border)',
+            color: 'var(--text-3)',
+          }}
+        >
+          <span>Tunjukkan QR Code ini kepada petugas gate saat masuk event</span>
+          <span className="font-mono text-[10px]">SYNAPSETICK-SECURE</span>
         </div>
       </motion.div>
+
+      {/* ── Modal Pengajuan Refund Tiket ── */}
+      {isRefundModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+          <div
+            className="w-full max-w-lg p-6 sm:p-8 rounded-3xl backdrop-blur-2xl space-y-6 shadow-2xl border"
+            style={{
+              background: 'var(--glass-bg)',
+              borderColor: 'var(--glass-border)',
+              color: 'var(--text-1)',
+            }}
+          >
+            <div className="flex items-center justify-between border-b pb-4" style={{ borderColor: 'var(--divider)' }}>
+              <div className="flex items-center gap-2.5 text-red-500">
+                <div className="p-2 rounded-xl bg-red-500/10">
+                  <RotateCcw className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold">Pengajuan Refund Tiket</h3>
+                  <p className="text-xs text-gray-500">Proses pembatalan resmi tiket event</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsRefundModalOpen(false)}
+                className="p-1.5 rounded-lg hover:bg-black/5 text-gray-400 hover:text-gray-700"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Rincian Refund */}
+            <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 space-y-2">
+              <div className="flex items-center gap-2 text-amber-600 font-bold text-xs">
+                <ShieldAlert className="w-4 h-4" />
+                <span>Ketentuan Pengembalian Dana</span>
+              </div>
+              <p className="text-xs text-amber-700 dark:text-amber-400 leading-relaxed">
+                Pengembalian dana sebesar 100% nominal tiket (<strong>Rp {Number(ticket.seat.harga).toLocaleString('id-ID')}</strong>) akan otomatis dikreditkan langsung secara instan ke <strong>Saldo E-Wallet SynapseTick</strong> Anda.
+              </p>
+            </div>
+
+            <form onSubmit={handleRefundSubmit} className="space-y-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold" style={{ color: 'var(--text-2)' }}>
+                  Pilih Alasan Pembatalan / Refund <span className="text-red-500">*</span>
+                </label>
+                <select
+                  value={refundReason}
+                  onChange={(e) => setRefundReason(e.target.value)}
+                  className="w-full px-4 py-3 rounded-2xl border text-xs font-medium focus:outline-none focus:ring-2 focus:ring-red-500/40"
+                  style={{
+                    background: 'var(--glass-bg)',
+                    borderColor: 'var(--glass-border)',
+                    color: 'var(--text-1)',
+                  }}
+                  required
+                >
+                  <option value="Jadwal bentrok / berhalangan hadir">Jadwal bentrok / berhalangan hadir</option>
+                  <option value="Perubahan rencana pribadi">Perubahan rencana pribadi</option>
+                  <option value="Salah memilih kategori tiket">Salah memilih kategori tiket</option>
+                  <option value="Keperluan mendesak lainnya">Keperluan mendesak lainnya</option>
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold" style={{ color: 'var(--text-2)' }}>
+                  Metode Pengembalian Dana
+                </label>
+                <div
+                  className="p-3.5 rounded-2xl border flex items-center justify-between"
+                  style={{
+                    background: 'var(--glass-bg)',
+                    borderColor: 'var(--glass-border)',
+                  }}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center">
+                      <Wallet className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold">Saldo E-Wallet SynapseTick</p>
+                      <p className="text-[10px] text-gray-500">Pencairan instan tanpa potongan biaya admin</p>
+                    </div>
+                  </div>
+                  <span className="text-[11px] font-bold text-emerald-500 px-2 py-0.5 rounded-full bg-emerald-500/10">
+                    Instan ⚡
+                  </span>
+                </div>
+              </div>
+
+              <div className="pt-4 flex items-center justify-end gap-3 border-t" style={{ borderColor: 'var(--divider)' }}>
+                <button
+                  type="button"
+                  onClick={() => setIsRefundModalOpen(false)}
+                  disabled={refundSubmitting}
+                  className="px-4 py-2.5 rounded-xl border text-xs font-bold text-gray-500 hover:bg-black/5"
+                  style={{ borderColor: 'var(--glass-border)' }}
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={refundSubmitting}
+                  className="px-6 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white text-xs font-bold transition-all shadow-md shadow-red-500/25 flex items-center gap-2 disabled:opacity-50"
+                >
+                  {refundSubmitting ? (
+                    <>
+                      <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      <span>Memproses Refund...</span>
+                    </>
+                  ) : (
+                    <>
+                      <RotateCcw className="w-4 h-4" />
+                      <span>Konfirmasi Refund Tiket</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

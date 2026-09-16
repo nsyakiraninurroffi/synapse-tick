@@ -1,28 +1,11 @@
 import clsx from 'clsx';
 
-interface SkeletonProps {
-  className?: string;
-  count?: number;
-}
-
+/* Base skeleton — uses CSS vars for light/dark mode shimmer */
 export function Skeleton({ className }: { className?: string }) {
   return <div className={clsx('skeleton', className)} />;
 }
 
-export function SkeletonCard() {
-  return (
-    <div className="card p-5 space-y-4">
-      <Skeleton className="h-40 w-full" />
-      <Skeleton className="h-5 w-3/4" />
-      <Skeleton className="h-4 w-1/2" />
-      <div className="flex gap-2">
-        <Skeleton className="h-6 w-20" />
-        <Skeleton className="h-6 w-20" />
-      </div>
-    </div>
-  );
-}
-
+/* Event card skeleton */
 export function SkeletonEventCard() {
   return (
     <div className="card overflow-hidden">
@@ -39,6 +22,22 @@ export function SkeletonEventCard() {
   );
 }
 
+/* Generic card skeleton */
+export function SkeletonCard() {
+  return (
+    <div className="card p-5 space-y-4">
+      <Skeleton className="h-40 w-full" />
+      <Skeleton className="h-5 w-3/4" />
+      <Skeleton className="h-4 w-1/2" />
+      <div className="flex gap-2">
+        <Skeleton className="h-6 w-20" />
+        <Skeleton className="h-6 w-20" />
+      </div>
+    </div>
+  );
+}
+
+/* Ticket row skeleton */
 export function SkeletonTicket() {
   return (
     <div className="card p-5 flex gap-4">
@@ -52,12 +51,24 @@ export function SkeletonTicket() {
   );
 }
 
+/* Stat card skeleton */
 export function SkeletonStatCard() {
   return (
     <div className="card p-5 space-y-3">
       <Skeleton className="h-4 w-1/2" />
       <Skeleton className="h-8 w-2/3" />
       <Skeleton className="h-3 w-3/4" />
+    </div>
+  );
+}
+
+/* Table row skeleton */
+export function SkeletonRow({ cols = 4 }: { cols?: number }) {
+  return (
+    <div className="flex items-center gap-4 py-3 px-4">
+      {Array.from({ length: cols }).map((_, i) => (
+        <Skeleton key={i} className="h-4 flex-1" />
+      ))}
     </div>
   );
 }

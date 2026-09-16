@@ -1,14 +1,12 @@
 import type { Metadata } from 'next';
-import { Inter, Sora } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import { NextAuthProvider } from '@/components/providers/NextAuthProvider';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
+import AmbientBackground from '@/components/home/AmbientBackground';
+import AICopilot from '@/components/ai/AICopilot';
 import { Toaster } from 'sonner';
-
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
-const sora = Sora({ subsets: ['latin'], variable: '--font-sora', weight: ['400', '500', '600', '700', '800'] });
 
 export const metadata: Metadata = {
   title: 'SynapseTick — Platform Tiket Event Premium',
@@ -26,6 +24,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="id" suppressHydrationWarning>
       <head>
+        {/* Performance: preconnect to critical origins */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://images.unsplash.com" />
+        <link rel="dns-prefetch" href="http://localhost:3001" />
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -39,14 +42,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      <body className={`${inter.variable} ${sora.variable} font-sans antialiased bg-hero min-h-screen`}>
+      <body className="font-sans antialiased min-h-screen noise-overlay">
         <NextAuthProvider>
           <ThemeProvider>
+            {/* Global ambient orbs */}
+            <AmbientBackground />
+
             <Navbar />
             <main className="relative z-10">
               {children}
             </main>
             <Footer />
+            <AICopilot />
+
             <Toaster
               position="top-right"
               richColors
@@ -62,4 +70,3 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     </html>
   );
 }
-

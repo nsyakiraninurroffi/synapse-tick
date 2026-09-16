@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { analyticsAPI } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
@@ -23,7 +23,7 @@ export default function DetailedAnalyticsPage() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
-  const fetchAnalytics = async () => {
+  const fetchAnalytics = useCallback(async () => {
     if (!eventId) return;
     setLoading(true);
     try {
@@ -34,13 +34,13 @@ export default function DetailedAnalyticsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [eventId]);
 
   useEffect(() => {
     if (!isAuthenticated) { router.push('/login'); return; }
     if (user?.role !== 'organizer') { toast.error('Akses khusus organizer.'); router.push('/'); return; }
     fetchAnalytics();
-  }, [eventId, isAuthenticated, user, router]);
+  }, [isAuthenticated, user, router, fetchAnalytics]);
 
   if (loading) {
     return (

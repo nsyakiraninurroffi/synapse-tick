@@ -1,6 +1,7 @@
 const prisma = require('../config/prisma');
+const { decryptQRToken } = require('../utils/crypto.utils');
 
-// POST /api/vendors/pay - Process vendor payment (scan wallet QR/NFC)
+// POST /api/vendors/pay - Process vendor payment (scan wallet QR/NFC/Ticket QR)
 const processBoothPayment = async (req, res) => {
   const { walletIdentifier, nominal, keterangan } = req.body;
   const vendorUserId = req.user.id;
@@ -23,19 +24,72 @@ const processBoothPayment = async (req, res) => {
       return res.status(403).json({ success: false, message: 'Anda tidak terdaftar sebagai vendor.' });
     }
 
-    // Find wallet by userId or nfcUid
+    const cleanRaw = typeof walletIdentifier === 'string' ? walletIdentifier.trim() : String(walletIdentifier);
+    let resolvedUserId = null;
+
+    // 1. Try decrypting if it's an encrypted Ticket QR token
+    const qrPayload = decryptQRToken(cleanRaw);
+    if (qrPayload && qrPayload.userId) {
+      resolvedUserId = qrPayload.userId;
+    }
+
+    // 1b. Try JSON parse if QR is in JSON format
+    if (!resolvedUserId && cleanRaw.startsWith('{') && cleanRaw.endsWith('}')) {
+      try {
+        const parsed = JSON.parse(cleanRaw);
+        if (parsed.userId) {
+          resolvedUserId = parsed.userId;
+        } else if (parsed.ticketId) {
+          const t = await prisma.ticket.findUnique({ where: { id: parsed.ticketId }, select: { userId: true } });
+          if (t) resolvedUserId = t.userId;
+        }
+      } catch (_) {}
+    }
+
+    // 2. Try URL extraction (/tickets/[id])
+    if (!resolvedUserId && cleanRaw.includes('/tickets/')) {
+      const ticketId = cleanRaw.split('/tickets/')[1].split('?')[0].split('/')[0].trim();
+      const t = await prisma.ticket.findUnique({ where: { id: ticketId }, select: { userId: true } });
+      if (t) resolvedUserId = t.userId;
+    }
+
+    // 3. Try matching ticket ID or ticket qrToken
+    if (!resolvedUserId) {
+      const t = await prisma.ticket.findFirst({
+        where: { OR: [{ id: cleanRaw }, { qrToken: cleanRaw }] },
+        select: { userId: true },
+      });
+      if (t) resolvedUserId = t.userId;
+    }
+
+    // 4. Try matching user email
+    if (!resolvedUserId && cleanRaw.includes('@')) {
+      const u = await prisma.user.findUnique({
+        where: { email: cleanRaw.toLowerCase() },
+        select: { id: true },
+      });
+      if (u) resolvedUserId = u.id;
+    }
+
+    // 5. Find wallet by resolvedUserId, nfcUid, direct wallet id, or userId
     const wallet = await prisma.wallet.findFirst({
       where: {
         OR: [
-          { nfcUid: walletIdentifier },
-          { userId: walletIdentifier },
+          ...(resolvedUserId ? [{ userId: resolvedUserId }] : []),
+          { id: cleanRaw },
+          { userId: cleanRaw },
+          { nfcUid: cleanRaw },
+          { user: { email: cleanRaw.toLowerCase() } },
         ],
       },
       include: { user: { select: { nama: true, email: true } } },
     });
 
     if (!wallet) {
-      return res.status(404).json({ success: false, message: 'Wallet tidak ditemukan.' });
+      return res.status(404).json({
+        success: false,
+        message: 'Wallet / Pengunjung tidak ditemukan dari QR yang dipindai.',
+      });
     }
 
     // Check sufficient balance

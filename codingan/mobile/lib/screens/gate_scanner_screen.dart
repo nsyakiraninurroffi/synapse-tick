@@ -70,7 +70,7 @@ class _GateScannerScreenState extends State<GateScannerScreen> with WidgetsBindi
 
   Future<void> _loadStats() async {
     final count = await LocalDatabase.getUnsyncedCount();
-    setState(() => _unsyncedCount = count);
+    if (mounted) setState(() => _unsyncedCount = count);
   }
 
   Future<void> _onQRDetected(BarcodeCapture capture) async {
@@ -80,6 +80,10 @@ class _GateScannerScreenState extends State<GateScannerScreen> with WidgetsBindi
     final raw = barcodes.first.rawValue;
     if (raw == null || raw.isEmpty) return;
 
+    _processTicketString(raw);
+  }
+
+  Future<void> _processTicketString(String raw) async {
     setState(() => _isProcessing = true);
     _scannerCtrl.stop();
 
@@ -89,20 +93,18 @@ class _GateScannerScreenState extends State<GateScannerScreen> with WidgetsBindi
     ScanResult result;
 
     if (connectivity.isOnline) {
-      // ONLINE MODE: Hit the API
       result = await _verifyOnline(raw, auth);
     } else {
-      // OFFLINE MODE: Verify against local SQLite cache
       result = await _verifyOffline(raw);
     }
 
+    if (!mounted) return;
     setState(() { _lastResult = result; });
 
     if (result.type == ScanResultType.granted || result.type == ScanResultType.offlineValid) {
       setState(() => _scannedToday++);
     }
 
-    // Auto-resume scanning after 3 seconds
     await Future.delayed(const Duration(seconds: 3));
     if (mounted) {
       setState(() { _isProcessing = false; _lastResult = null; });
@@ -118,7 +120,7 @@ class _GateScannerScreenState extends State<GateScannerScreen> with WidgetsBindi
         Uri.parse(ApiEndpoints.gateVerify),
         headers: auth.authHeaders,
         body: json.encode({'qrToken': token}),
-      ).timeout(const Duration(seconds: 10));
+      ).timeout(const Duration(seconds: 8));
 
       final data = json.decode(response.body) as Map<String, dynamic>;
 
@@ -129,24 +131,32 @@ class _GateScannerScreenState extends State<GateScannerScreen> with WidgetsBindi
           return ScanResult(ScanResultType.alreadyUsed, data['message'] ?? 'Tiket sudah digunakan.');
         case 'NOT_PAID':
           return ScanResult(ScanResultType.notPaid, data['message'] ?? 'Tiket belum dibayar.');
+        case 'REFUNDED':
+          return ScanResult(ScanResultType.invalid, data['message'] ?? '❌ Tiket telah di-refund dan sudah tidak berlaku.');
         case 'NOT_FOUND':
           return ScanResult(ScanResultType.notFound, data['message'] ?? 'Tiket tidak ditemukan.');
         default:
           return ScanResult(ScanResultType.invalid, data['message'] ?? 'QR Code tidak valid.');
       }
     } catch (e) {
-      return ScanResult(ScanResultType.error, 'Koneksi gagal. Beralih ke mode offline...');
+      return ScanResult(ScanResultType.error, 'Koneksi gagal. Beralih ke verifikasi offline...');
     }
   }
 
   Future<ScanResult> _verifyOffline(String token) async {
-    // Decrypt the AES token locally
+    String? ticketId;
     final payload = CryptoService.decryptQRToken(token);
-    if (payload == null || !CryptoService.isValidGateToken(payload)) {
-      return ScanResult(ScanResultType.invalid, 'QR Code tidak valid (offline).');
+    if (payload != null && payload['ticketId'] != null) {
+      ticketId = payload['ticketId'] as String;
+    } else if (token.length >= 8 && !token.contains(' ')) {
+      // Allow raw Ticket ID / UUID
+      ticketId = token.trim();
     }
 
-    final ticketId = payload['ticketId'] as String;
+    if (ticketId == null) {
+      return ScanResult(ScanResultType.invalid, 'QR Code tidak valid.');
+    }
+
     final ticketData = await LocalDatabase.verifyTicketOffline(ticketId);
 
     if (ticketData == null) {
@@ -156,13 +166,47 @@ class _GateScannerScreenState extends State<GateScannerScreen> with WidgetsBindi
       );
     }
 
-    // Mark as locally checked-in
     await LocalDatabase.markTicketCheckedIn(ticketId);
     await LocalDatabase.saveOfflineCheckIn(ticketId);
 
     return ScanResult(
       ScanResultType.offlineValid,
       '✅ [OFFLINE] Akses diberikan!\nCheck-in akan disinkronkan saat online.',
+    );
+  }
+
+  void _showManualTicketDialog() {
+    final ctrl = TextEditingController(text: '379680ec-2ce0-40fa-aee1-47750d115513');
+    showDialog(
+      context: context,
+      builder: (dCtx) => AlertDialog(
+        title: const Row(
+          children: [
+            Icon(Icons.edit_note_rounded, color: AppTheme.primary),
+            SizedBox(width: 8),
+            Text('Verifikasi Tiket Manual', style: TextStyle(fontSize: 16)),
+          ],
+        ),
+        content: TextField(
+          controller: ctrl,
+          decoration: const InputDecoration(
+            labelText: 'Kode Tiket / Token',
+            hintText: 'TKT-XXXX-XXXX',
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dCtx), child: const Text('Batal')),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(dCtx);
+              if (ctrl.text.isNotEmpty) {
+                _processTicketString(ctrl.text.trim());
+              }
+            },
+            child: const Text('Verifikasi'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -251,26 +295,24 @@ class _GateScannerScreenState extends State<GateScannerScreen> with WidgetsBindi
   }
 
   void _showEventIdDialog() {
-    final ctrl = TextEditingController(text: _selectedEventId);
+    final ctrl = TextEditingController(text: _selectedEventId ?? 'event-demo-001');
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: AppTheme.cardBg,
-        title: const Text('Masukkan Event ID', style: TextStyle(color: Colors.white)),
+        title: const Text('Masukkan Event ID'),
         content: TextField(
           controller: ctrl,
-          style: const TextStyle(color: Colors.white),
           decoration: const InputDecoration(hintText: 'event-demo-001'),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
-          TextButton(
+          ElevatedButton(
             onPressed: () {
               setState(() => _selectedEventId = ctrl.text.trim());
               Navigator.pop(context);
               _downloadOfflineData();
             },
-            child: const Text('Download', style: TextStyle(color: AppTheme.primary)),
+            child: const Text('Download'),
           ),
         ],
       ),
@@ -280,136 +322,145 @@ class _GateScannerScreenState extends State<GateScannerScreen> with WidgetsBindi
   @override
   Widget build(BuildContext context) {
     final connectivity = context.watch<ConnectivityProvider>();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: AppTheme.surfaceVariant,
-      // FIX: Added SafeArea to prevent notch/status bar clipping on various Android screen sizes
+      backgroundColor: isDark ? AppTheme.bgPrimary : AppTheme.lightBg,
       body: SafeArea(
         child: Stack(
           children: [
-          Column(
-            children: [
-              // Stats Bar
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                color: AppTheme.surface,
-                child: Row(
-                  children: [
-                    _StatChip(label: 'Scan Hari Ini', value: '$_scannedToday', color: AppTheme.success),
-                    const SizedBox(width: 8),
-                    _StatChip(label: 'Belum Sync', value: '$_unsyncedCount',
-                        color: _unsyncedCount > 0 ? AppTheme.warning : AppTheme.textSecondary),
-                    const Spacer(),
-                    if (_unsyncedCount > 0)
+            Column(
+              children: [
+                // Stats & Control Bar
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  color: isDark ? AppTheme.surface : Colors.white,
+                  child: Row(
+                    children: [
+                      _StatChip(label: 'Scan Hari Ini', value: '$_scannedToday', color: AppTheme.success),
+                      const SizedBox(width: 8),
+                      _StatChip(label: 'Belum Sync', value: '$_unsyncedCount',
+                          color: _unsyncedCount > 0 ? AppTheme.warning : AppTheme.lightTextMuted),
+                      const Spacer(),
+
+                      // Manual Input Button
+                      IconButton(
+                        tooltip: 'Input Manual Tiket',
+                        onPressed: _showManualTicketDialog,
+                        icon: const Icon(Icons.keyboard_outlined, color: AppTheme.primary),
+                      ),
+
+                      if (_unsyncedCount > 0)
+                        GestureDetector(
+                          onTap: _isSyncing ? null : _syncOfflineLogs,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: AppTheme.primary.withOpacity(0.12),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: AppTheme.primary.withOpacity(0.3)),
+                            ),
+                            child: _isSyncing
+                                ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(color: AppTheme.primary, strokeWidth: 2))
+                                : const Text('⟳ Sync', style: TextStyle(color: AppTheme.primary, fontSize: 12, fontWeight: FontWeight.w600)),
+                          ),
+                        ),
+                      const SizedBox(width: 6),
                       GestureDetector(
-                        onTap: _isSyncing ? null : _syncOfflineLogs,
+                        onTap: _downloadOfflineData,
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                           decoration: BoxDecoration(
-                            color: AppTheme.primary.withOpacity(0.2),
+                            color: AppTheme.success.withOpacity(0.15),
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: AppTheme.primary.withOpacity(0.4)),
+                            border: Border.all(color: AppTheme.success.withOpacity(0.3)),
                           ),
-                          child: _isSyncing
-                              ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(color: AppTheme.primary, strokeWidth: 2))
-                              : const Text('⟳ Sync', style: TextStyle(color: AppTheme.primary, fontSize: 12, fontWeight: FontWeight.w600)),
+                          child: const Text('⬇ Unduh', style: TextStyle(color: AppTheme.success, fontSize: 12, fontWeight: FontWeight.w600)),
                         ),
                       ),
-                    const SizedBox(width: 6),
-                    GestureDetector(
-                      onTap: _downloadOfflineData,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: AppTheme.success.withOpacity(0.15),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AppTheme.success.withOpacity(0.3)),
-                        ),
-                        child: const Text('⬇ Unduh', style: TextStyle(color: AppTheme.success, fontSize: 12, fontWeight: FontWeight.w600)),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
 
-              // Scanner View
-              Expanded(
-                child: Stack(
-                  children: [
-                    MobileScanner(
-                      controller: _scannerCtrl,
-                      onDetect: _onQRDetected,
-                    ),
+                // Scanner View
+                Expanded(
+                  child: Stack(
+                    children: [
+                      MobileScanner(
+                        controller: _scannerCtrl,
+                        onDetect: _onQRDetected,
+                      ),
 
-                    // Overlay Frame
-                    _buildScannerOverlay(),
+                      // Overlay Frame
+                      _buildScannerOverlay(),
 
-                    // Mode label
-                    Positioned(
-                      top: 16,
-                      left: 0,
-                      right: 0,
-                      child: Center(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withOpacity(0.6),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: connectivity.isOnline ? AppTheme.success : AppTheme.warning,
-                              width: 1.5,
+                      // Mode Indicator Pill
+                      Positioned(
+                        top: 16,
+                        left: 0,
+                        right: 0,
+                        child: Center(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withOpacity(0.65),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: connectivity.isOnline ? AppTheme.success : AppTheme.warning,
+                                width: 1.5,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  connectivity.isOnline ? Icons.wifi : Icons.wifi_off,
+                                  color: connectivity.isOnline ? AppTheme.success : AppTheme.warning,
+                                  size: 14,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  connectivity.isOnline ? 'MODE ONLINE' : 'MODE OFFLINE (SQLite)',
+                                  style: TextStyle(
+                                    color: connectivity.isOnline ? AppTheme.success : AppTheme.warning,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                connectivity.isOnline ? Icons.wifi : Icons.wifi_off,
-                                color: connectivity.isOnline ? AppTheme.success : AppTheme.warning,
-                                size: 14,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                connectivity.isOnline ? 'MODE ONLINE' : 'MODE OFFLINE (SQLite)',
-                                style: TextStyle(
-                                  color: connectivity.isOnline ? AppTheme.success : AppTheme.warning,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
+                        ),
+                      ),
+
+                      // Bottom Instruction
+                      Positioned(
+                        bottom: 24,
+                        left: 0,
+                        right: 0,
+                        child: Text(
+                          'Arahkan kamera ke QR Tiket atau ketuk ikon keyboard untuk manual',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Colors.white.withOpacity(0.85),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
-                    ),
-
-                    // Bottom label
-                    Positioned(
-                      bottom: 24,
-                      left: 0,
-                      right: 0,
-                      child: Text(
-                        'Arahkan kamera ke QR Code tiket',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Colors.white.withOpacity(0.7),
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
 
-          // Result Overlay
-          if (_lastResult != null) _buildResultOverlay(_lastResult!),
-        ],
+            // Result Banner Overlay
+            if (_lastResult != null) _buildResultOverlay(_lastResult!),
+          ],
+        ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   Widget _buildScannerOverlay() {
     const size = 240.0;
@@ -456,40 +507,27 @@ class _GateScannerScreenState extends State<GateScannerScreen> with WidgetsBindi
         icon = Icons.cancel_rounded;
     }
 
-    return Positioned(
-      bottom: 0,
-      left: 0,
-      right: 0,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        margin: const EdgeInsets.all(16),
-        padding: const EdgeInsets.all(20),
+    return Container(
+      color: Colors.black.withOpacity(0.4),
+      alignment: Alignment.center,
+      padding: const EdgeInsets.all(24),
+      child: Container(
+        padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: borderColor, width: 1.5),
-          boxShadow: [
-            BoxShadow(color: borderColor.withOpacity(0.4), blurRadius: 20, spreadRadius: 2),
-          ],
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: borderColor, width: 2),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: Colors.white, size: 44),
-            const SizedBox(height: 12),
+            Icon(icon, color: Colors.white, size: 64),
+            const SizedBox(height: 16),
             Text(
               result.message,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700, height: 1.4),
+              style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800),
             ),
-            if (result.data != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                result.data!['event'] ?? '',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 13),
-              ),
-            ],
           ],
         ),
       ),
@@ -498,18 +536,28 @@ class _GateScannerScreenState extends State<GateScannerScreen> with WidgetsBindi
 }
 
 class _StatChip extends StatelessWidget {
-  final String label, value;
+  final String label;
+  final String value;
   final Color color;
+
   const _StatChip({required this.label, required this.value, required this.color});
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: TextStyle(color: AppTheme.textSecondary, fontSize: 10)),
-        Text(value, style: TextStyle(color: color, fontSize: 18, fontWeight: FontWeight.w800)),
-      ],
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(label, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600)),
+          const SizedBox(width: 4),
+          Text(value, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w900)),
+        ],
+      ),
     );
   }
 }

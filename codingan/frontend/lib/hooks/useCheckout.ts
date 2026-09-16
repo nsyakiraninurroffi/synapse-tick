@@ -33,8 +33,9 @@ export function useCheckout(eventId: string) {
 
   // Cleanup polling on unmount
   useEffect(() => {
+    const currentPoll = pollRef.current;
     return () => {
-      if (pollRef.current) clearInterval(pollRef.current);
+      if (currentPoll) clearInterval(currentPoll);
     };
   }, []);
 

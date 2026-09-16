@@ -18,6 +18,8 @@ import Link from 'next/link';
 import clsx from 'clsx';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
+import Badge from '@/components/ui/Badge';
+import { cn } from '@/lib/utils';
 
 interface Seat {
   id: string;
@@ -53,12 +55,12 @@ interface Event {
 }
 
 const categoryBadgeMap: Record<string, { label: string; icon: any; color: string }> = {
-  konser: { label: 'Konser Musik 🎵', icon: Music, color: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20' },
-  seminar: { label: 'Seminar & Talk 🎤', icon: Mic2, color: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' },
-  festival: { label: 'Festival 🎪', icon: Star, color: 'bg-amber-500/10 text-amber-400 border-amber-500/20' },
-  theater: { label: 'Teater & Drama 🎭', icon: Film, color: 'bg-rose-500/10 text-rose-400 border-rose-500/20' },
-  olahraga: { label: 'Olahraga ⚽', icon: Trophy, color: 'bg-blue-500/10 text-blue-400 border-blue-500/20' },
-  exhibition: { label: 'Exhibition 🎨', icon: Palette, color: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20' },
+  konser: { label: 'Konser Musik 🎵', icon: Music, color: 'bg-indigo-500/10 text-indigo-500 border-indigo-500/20' },
+  seminar: { label: 'Seminar & Talk 🎤', icon: Mic2, color: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' },
+  festival: { label: 'Festival 🎪', icon: Star, color: 'bg-amber-500/10 text-amber-500 border-amber-500/20' },
+  theater: { label: 'Teater & Drama 🎭', icon: Film, color: 'bg-rose-500/10 text-rose-500 border-rose-500/20' },
+  olahraga: { label: 'Olahraga ⚽', icon: Trophy, color: 'bg-blue-500/10 text-blue-500 border-blue-500/20' },
+  exhibition: { label: 'Exhibition 🎨', icon: Palette, color: 'bg-cyan-500/10 text-cyan-500 border-cyan-500/20' },
 };
 
 export default function EventDetailPage() {
@@ -112,7 +114,9 @@ export default function EventDetailPage() {
         totalHarga: subtotal,
       });
       setAppliedPromo(res.data.data);
-      toast.success(`Promo "${res.data.data.kode}" berhasil dipasang! Diskon Rp ${res.data.data.discountAmount.toLocaleString('id-ID')}`);
+      toast.success(
+        `Promo "${res.data.data.kode}" berhasil dipasang! Diskon Rp ${res.data.data.discountAmount.toLocaleString('id-ID')}`
+      );
     } catch (err: any) {
       setAppliedPromo(null);
       toast.error(err.response?.data?.message || 'Kode promo tidak valid.');
@@ -131,10 +135,12 @@ export default function EventDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-[80vh] flex items-center justify-center pt-20">
+      <div className="min-h-[80vh] flex items-center justify-center pt-24">
         <div className="text-center space-y-3">
-          <Loader2 className="w-10 h-10 text-brand-500 animate-spin mx-auto" />
-          <p className="text-sm text-[hsl(var(--text-muted))] font-medium">Memuat detail event...</p>
+          <Loader2 className="w-10 h-10 text-[#6366F1] animate-spin mx-auto" />
+          <p className="text-sm font-medium" style={{ color: 'var(--text-2)' }}>
+            Memuat detail event...
+          </p>
         </div>
       </div>
     );
@@ -150,85 +156,151 @@ export default function EventDetailPage() {
   const categoryBadge = categoryBadgeMap[event.kategoriEvent || 'konser'] || categoryBadgeMap.konser;
 
   return (
-    <div className="pt-20 pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="pt-24 sm:pt-28 pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       {/* Back Link */}
-      <Link href="/" className="inline-flex items-center gap-2 text-sm text-[hsl(var(--text-muted))] hover:text-[hsl(var(--text-primary))] mb-6 transition-colors font-medium">
-        <ArrowLeft className="w-4 h-4" /> Kembali ke Beranda
+      <Link
+        href="/events"
+        className="inline-flex items-center gap-2 text-xs font-semibold mb-6 transition-colors"
+        style={{ color: 'var(--text-2)' }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.color = 'var(--text-1)';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.color = 'var(--text-2)';
+        }}
+      >
+        <ArrowLeft className="w-4 h-4" /> Kembali ke Daftar Event
       </Link>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left 2 Cols: Hero, Details, Seat Zones, Venue Map */}
         <div className="lg:col-span-2 space-y-6">
           {/* Hero Banner */}
-          <div className="relative h-64 sm:h-80 md:h-96 rounded-3xl overflow-hidden shadow-card border border-[hsl(var(--border-subtle))]">
+          <div
+            className="relative h-64 sm:h-80 md:h-96 rounded-3xl overflow-hidden"
+            style={{
+              border: '1px solid var(--glass-border)',
+              boxShadow: 'var(--shadow-md)',
+            }}
+          >
             <img
               src={event.bannerUrl || event.logoUrl}
               alt={event.namaEvent}
               className="w-full h-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[hsl(var(--bg-card))] via-black/30 to-transparent" />
+            <div
+              className="absolute inset-0"
+              style={{
+                background: 'linear-gradient(to top, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.1) 60%, transparent 100%)',
+              }}
+            />
             <div className="absolute bottom-6 left-6 flex flex-wrap items-center gap-2">
               <span className={`px-3 py-1 rounded-full text-xs font-bold border backdrop-blur-md ${categoryBadge.color}`}>
                 {categoryBadge.label}
               </span>
               {event.minAge && (
-                <span className="badge-warning text-xs font-bold">
+                <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 backdrop-blur-md">
                   {event.minAge}+ Only
                 </span>
               )}
             </div>
           </div>
 
-          {/* Event Header Info */}
-          <div className="card p-6 sm:p-8 space-y-6">
+          {/* Event Header Info Card */}
+          <div
+            className="p-6 sm:p-8 rounded-3xl space-y-6 backdrop-blur-xl"
+            style={{
+              background: 'var(--glass-bg)',
+              border: '1px solid var(--glass-border)',
+              boxShadow: 'var(--shadow-sm)',
+            }}
+          >
             <div>
-              <span className="section-label mb-2">Detail Event</span>
-              <h1 className="text-2xl sm:text-4xl font-black text-[hsl(var(--text-primary))] mt-1 leading-tight">{event.namaEvent}</h1>
+              <Badge variant="accent" size="sm" dot>
+                Detail Informasi
+              </Badge>
+              <h1 className="text-2xl sm:text-4xl font-bold tracking-tight mt-2 leading-tight" style={{ color: 'var(--text-1)' }}>
+                {event.namaEvent}
+              </h1>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-[hsl(var(--bg-secondary))] border border-[hsl(var(--border-subtle))]">
+            <div
+              className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl"
+              style={{
+                background: 'var(--glass-bg)',
+                border: '1px solid var(--glass-border)',
+              }}
+            >
               <div className="flex items-start gap-3">
-                <div className="p-2.5 rounded-xl bg-brand-500/10 text-brand-500">
+                <div
+                  className="p-2.5 rounded-xl shrink-0"
+                  style={{ background: 'var(--accent-soft)', color: '#6366F1' }}
+                >
                   <Calendar className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="text-xs text-[hsl(var(--text-muted))] uppercase font-bold tracking-wider">Waktu & Tanggal</p>
-                  <p className="text-sm font-bold text-[hsl(var(--text-primary))] mt-0.5">
+                  <p className="text-[11px] uppercase font-bold tracking-wider" style={{ color: 'var(--text-3)' }}>
+                    Waktu & Tanggal
+                  </p>
+                  <p className="text-sm font-semibold mt-0.5" style={{ color: 'var(--text-1)' }}>
                     {format(new Date(event.tanggal), 'EEEE, d MMMM yyyy', { locale: id })}
                   </p>
-                  <p className="text-xs text-[hsl(var(--text-secondary))]">
-                    {event.jamBuka && event.jamTutup ? `${event.jamBuka} - ${event.jamTutup} WIB` : `${format(new Date(event.tanggal), 'HH:mm')} WIB`}
+                  <p className="text-xs" style={{ color: 'var(--text-2)' }}>
+                    {event.jamBuka && event.jamTutup
+                      ? `${event.jamBuka} - ${event.jamTutup} WIB`
+                      : `${format(new Date(event.tanggal), 'HH:mm')} WIB`}
                   </p>
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="p-2.5 rounded-xl bg-accent-500/10 text-accent-500">
+                <div
+                  className="p-2.5 rounded-xl shrink-0"
+                  style={{ background: 'rgba(255,159,10,0.12)', color: '#FF9F0A' }}
+                >
                   <MapPin className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="text-xs text-[hsl(var(--text-muted))] uppercase font-bold tracking-wider">Lokasi Venue</p>
-                  <p className="text-sm font-bold text-[hsl(var(--text-primary))] mt-0.5">{event.lokasi}</p>
+                  <p className="text-[11px] uppercase font-bold tracking-wider" style={{ color: 'var(--text-3)' }}>
+                    Lokasi Venue
+                  </p>
+                  <p className="text-sm font-semibold mt-0.5" style={{ color: 'var(--text-1)' }}>
+                    {event.lokasi}
+                  </p>
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-500">
+                <div
+                  className="p-2.5 rounded-xl shrink-0"
+                  style={{ background: 'rgba(52,199,89,0.12)', color: '#34C759' }}
+                >
                   <Users className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="text-xs text-[hsl(var(--text-muted))] uppercase font-bold tracking-wider">Kapasitas</p>
-                  <p className="text-sm font-bold text-[hsl(var(--text-primary))] mt-0.5">{event.kapasitas.toLocaleString('id-ID')} orang</p>
+                  <p className="text-[11px] uppercase font-bold tracking-wider" style={{ color: 'var(--text-3)' }}>
+                    Kapasitas
+                  </p>
+                  <p className="text-sm font-semibold mt-0.5" style={{ color: 'var(--text-1)' }}>
+                    {event.kapasitas.toLocaleString('id-ID')} orang
+                  </p>
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="p-2.5 rounded-xl bg-purple-500/10 text-purple-500">
+                <div
+                  className="p-2.5 rounded-xl shrink-0"
+                  style={{ background: 'rgba(191,90,242,0.12)', color: '#BF5AF2' }}
+                >
                   <Shield className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="text-xs text-[hsl(var(--text-muted))] uppercase font-bold tracking-wider">Organizer</p>
-                  <p className="text-sm font-bold text-[hsl(var(--text-primary))] mt-0.5">{event.organizer.nama}</p>
+                  <p className="text-[11px] uppercase font-bold tracking-wider" style={{ color: 'var(--text-3)' }}>
+                    Organizer
+                  </p>
+                  <p className="text-sm font-semibold mt-0.5" style={{ color: 'var(--text-1)' }}>
+                    {event.organizer.nama}
+                  </p>
                 </div>
               </div>
             </div>
@@ -236,8 +308,10 @@ export default function EventDetailPage() {
             {/* Description */}
             {event.deskripsi && (
               <div className="space-y-2">
-                <h3 className="text-base font-bold text-[hsl(var(--text-primary))]">Deskripsi Event</h3>
-                <p className="text-sm text-[hsl(var(--text-secondary))] leading-relaxed whitespace-pre-line">
+                <h3 className="text-base font-bold" style={{ color: 'var(--text-1)' }}>
+                  Deskripsi Event
+                </h3>
+                <p className="text-sm leading-relaxed whitespace-pre-line" style={{ color: 'var(--text-2)' }}>
                   {event.deskripsi}
                 </p>
               </div>
@@ -245,11 +319,17 @@ export default function EventDetailPage() {
 
             {/* Terms & Conditions */}
             {event.syaratKetentuan && (
-              <div className="p-4 rounded-2xl bg-amber-500/5 border border-amber-500/20 space-y-2">
+              <div
+                className="p-4 rounded-2xl space-y-2"
+                style={{
+                  background: 'rgba(255,159,10,0.06)',
+                  border: '1px solid rgba(255,159,10,0.20)',
+                }}
+              >
                 <h4 className="text-xs font-bold text-amber-500 flex items-center gap-1.5 uppercase tracking-wider">
                   <AlertTriangle className="w-4 h-4" /> Syarat & Ketentuan
                 </h4>
-                <p className="text-xs text-[hsl(var(--text-secondary))] leading-relaxed whitespace-pre-line">
+                <p className="text-xs leading-relaxed whitespace-pre-line" style={{ color: 'var(--text-2)' }}>
                   {event.syaratKetentuan}
                 </p>
               </div>
@@ -269,13 +349,24 @@ export default function EventDetailPage() {
           )}
 
           {/* Seat Categories & Zone Selector */}
-          <div className="card p-6 sm:p-8 space-y-4">
+          <div
+            className="p-6 sm:p-8 rounded-3xl space-y-4 backdrop-blur-xl"
+            style={{
+              background: 'var(--glass-bg)',
+              border: '1px solid var(--glass-border)',
+              boxShadow: 'var(--shadow-sm)',
+            }}
+          >
             <div>
-              <h2 className="text-xl font-bold text-[hsl(var(--text-primary))]">Pilih Zona / Kategori Tiket</h2>
-              <p className="text-xs text-[hsl(var(--text-secondary))] mt-0.5">Pilih tempat atau zona yang sesuai dengan keinginan Anda</p>
+              <h2 className="text-xl font-bold tracking-tight" style={{ color: 'var(--text-1)' }}>
+                Pilih Zona / Kategori Tiket
+              </h2>
+              <p className="text-xs mt-0.5" style={{ color: 'var(--text-2)' }}>
+                Pilih kategori tempat duduk dan nikmati konser terbaik
+              </p>
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-3">
               {event.seats.map((seat) => {
                 const isSelected = selectedSeat?.id === seat.id;
                 const isSoldOut = seat.tersedia <= 0;
@@ -284,47 +375,77 @@ export default function EventDetailPage() {
                   <div
                     key={seat.id}
                     onClick={() => !isSoldOut && setSelectedSeat(seat)}
-                    className={clsx(
-                      'p-5 rounded-2xl border transition-all duration-200 cursor-pointer space-y-3',
+                    className={cn(
+                      'p-5 rounded-2xl transition-all duration-200 cursor-pointer space-y-2.5',
                       isSelected
-                        ? 'border-brand-500 bg-brand-500/10 shadow-glow-sm'
+                        ? 'shadow-[var(--shadow-md)]'
                         : !isSoldOut
-                        ? 'border-[hsl(var(--border-color))] hover:border-brand-500/50 hover:bg-[hsl(var(--bg-secondary))]'
-                        : 'border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-secondary))] opacity-50 cursor-not-allowed'
+                        ? 'hover:-translate-y-0.5'
+                        : 'opacity-50 cursor-not-allowed'
                     )}
+                    style={{
+                      background: isSelected ? 'var(--accent-soft)' : 'var(--glass-bg)',
+                      border: isSelected
+                        ? '1px solid var(--accent-border)'
+                        : '1px solid var(--glass-border)',
+                    }}
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5">
                         {seat.warna && (
-                          <div className="w-4 h-4 rounded-full flex-shrink-0" style={{ backgroundColor: seat.warna }} />
+                          <div
+                            className="w-4 h-4 rounded-full shrink-0"
+                            style={{ backgroundColor: seat.warna }}
+                          />
                         )}
-                        <span className="font-bold text-lg text-[hsl(var(--text-primary))]">{seat.kategori}</span>
+                        <span className="font-bold text-base" style={{ color: 'var(--text-1)' }}>
+                          {seat.kategori}
+                        </span>
                         {isSoldOut ? (
-                          <span className="badge-error text-[10px]">Habis</span>
+                          <Badge variant="danger" size="sm">
+                            Habis
+                          </Badge>
                         ) : seat.tersedia <= 10 ? (
-                          <span className="badge-warning text-[10px]">Tersisa {seat.tersedia}</span>
+                          <Badge variant="warning" size="sm">
+                            Tersisa {seat.tersedia}
+                          </Badge>
                         ) : (
-                          <span className="badge-success text-[10px]">Tersedia ({seat.tersedia})</span>
+                          <Badge variant="success" size="sm">
+                            Tersedia ({seat.tersedia})
+                          </Badge>
                         )}
                       </div>
 
                       <div className="text-left sm:text-right">
-                        <p className="text-2xl font-black text-brand-600 dark:text-brand-400">
+                        <p className="text-xl font-bold" style={{ color: '#6366F1' }}>
                           Rp {Number(seat.harga).toLocaleString('id-ID')}
                         </p>
                       </div>
                     </div>
 
                     {seat.deskripsi && (
-                      <p className="text-xs text-[hsl(var(--text-secondary))]">{seat.deskripsi}</p>
+                      <p className="text-xs" style={{ color: 'var(--text-2)' }}>
+                        {seat.deskripsi}
+                      </p>
                     )}
 
                     {/* Zone Benefits Checklist */}
                     {seat.benefits && seat.benefits.length > 0 && (
-                      <div className="pt-2 flex flex-wrap gap-2 border-t border-[hsl(var(--border-subtle))]">
+                      <div
+                        className="pt-2.5 flex flex-wrap gap-2"
+                        style={{ borderTop: '1px solid var(--divider)' }}
+                      >
                         {seat.benefits.map((b, idx) => (
-                          <span key={idx} className="inline-flex items-center gap-1 text-[11px] font-semibold text-[hsl(var(--text-secondary))] bg-white/5 px-2.5 py-1 rounded-lg border border-white/10">
-                            <Check className="w-3 h-3 text-emerald-400" /> {b}
+                          <span
+                            key={idx}
+                            className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-lg"
+                            style={{
+                              background: 'var(--glass-bg)',
+                              border: '1px solid var(--glass-border)',
+                              color: 'var(--text-2)',
+                            }}
+                          >
+                            <Check className="w-3 h-3 text-[#34C759]" /> {b}
                           </span>
                         ))}
                       </div>
@@ -336,50 +457,97 @@ export default function EventDetailPage() {
           </div>
 
           {/* Leaflet OpenStreetMap */}
-          <div className="card p-6 sm:p-8">
+          <div
+            className="p-6 sm:p-8 rounded-3xl backdrop-blur-xl"
+            style={{
+              background: 'var(--glass-bg)',
+              border: '1px solid var(--glass-border)',
+              boxShadow: 'var(--shadow-sm)',
+            }}
+          >
             <VenueMap address={event.lokasi} venueName={event.namaEvent} />
           </div>
         </div>
 
         {/* Right 1 Col: Order Summary & Checkout Action */}
         <div className="lg:col-span-1">
-          <div className="sticky top-24 space-y-4">
-            <div className="card p-6 space-y-6">
-              <h2 className="text-xl font-bold text-[hsl(var(--text-primary))]">Ringkasan Pemesanan</h2>
+          <div className="sticky top-28 space-y-4">
+            <div
+              className="p-6 rounded-3xl space-y-6 backdrop-blur-2xl"
+              style={{
+                background: 'var(--glass-bg)',
+                border: '1px solid var(--glass-border)',
+                boxShadow: 'var(--shadow-lg)',
+              }}
+            >
+              <h2 className="text-lg font-bold tracking-tight" style={{ color: 'var(--text-1)' }}>
+                Ringkasan Pemesanan
+              </h2>
 
               {/* Selected Seat Box */}
               {selectedSeat ? (
-                <div className="p-4 rounded-xl bg-brand-500/10 border border-brand-500/30 space-y-1">
-                  <p className="text-xs text-[hsl(var(--text-muted))]">Zona Dipilih</p>
-                  <p className="font-bold text-base text-[hsl(var(--text-primary))]">{selectedSeat.kategori}</p>
-                  <p className="text-sm font-bold text-brand-600 dark:text-brand-400">
+                <div
+                  className="p-4 rounded-2xl space-y-1"
+                  style={{
+                    background: 'var(--accent-soft)',
+                    border: '1px solid var(--accent-border)',
+                  }}
+                >
+                  <p className="text-[11px] uppercase font-bold tracking-wider" style={{ color: 'var(--accent-text)' }}>
+                    Zona Dipilih
+                  </p>
+                  <p className="font-bold text-base" style={{ color: 'var(--text-1)' }}>
+                    {selectedSeat.kategori}
+                  </p>
+                  <p className="text-sm font-semibold" style={{ color: '#6366F1' }}>
                     Rp {Number(selectedSeat.harga).toLocaleString('id-ID')} / tiket
                   </p>
                 </div>
               ) : (
-                <div className="p-4 rounded-xl border border-dashed border-[hsl(var(--border-color))] text-center text-xs text-[hsl(var(--text-muted))]">
+                <div
+                  className="p-4 rounded-2xl text-center text-xs"
+                  style={{
+                    background: 'var(--glass-bg)',
+                    border: '1px dashed var(--glass-border)',
+                    color: 'var(--text-3)',
+                  }}
+                >
                   Silakan pilih zona tiket terlebih dahulu
                 </div>
               )}
 
               {/* Quantity Counter */}
               <div className="space-y-2">
-                <label className="text-xs font-semibold text-[hsl(var(--text-secondary))] block">
-                  Jumlah Tiket (Maks. {maxAllowed} per user)
+                <label className="text-xs font-semibold block" style={{ color: 'var(--text-2)' }}>
+                  Jumlah Tiket (Maks. {maxAllowed} per transaksi)
                 </label>
                 <div className="flex items-center gap-3">
                   <button
+                    type="button"
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
                     disabled={quantity <= 1 || checkout.step !== 'idle'}
-                    className="w-10 h-10 rounded-xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-secondary))] flex items-center justify-center font-bold text-[hsl(var(--text-primary))] hover:bg-brand-500 hover:text-white disabled:opacity-40 transition-colors"
+                    className="w-10 h-10 rounded-xl flex items-center justify-center font-bold transition-all disabled:opacity-40"
+                    style={{
+                      background: 'var(--glass-bg)',
+                      border: '1px solid var(--glass-border)',
+                      color: 'var(--text-1)',
+                    }}
                   >
                     <Minus className="w-4 h-4" />
                   </button>
-                  <span className="text-xl font-black text-[hsl(var(--text-primary))] w-8 text-center">{quantity}</span>
+                  <span className="text-xl font-bold w-8 text-center" style={{ color: 'var(--text-1)' }}>
+                    {quantity}
+                  </span>
                   <button
+                    type="button"
                     onClick={() => setQuantity(Math.min(maxAllowed, quantity + 1))}
                     disabled={quantity >= maxAllowed || checkout.step !== 'idle'}
-                    className="w-10 h-10 rounded-xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-secondary))] flex items-center justify-center font-bold text-[hsl(var(--text-primary))] hover:bg-brand-500 hover:text-white disabled:opacity-40 transition-colors"
+                    className="w-10 h-10 rounded-xl flex items-center justify-center font-bold transition-all disabled:opacity-40"
+                    style={{
+                      background: 'var(--glass-bg)',
+                      border: '1px solid var(--glass-border)',
+                      color: 'var(--text-1)',
+                    }}
                   >
                     <Plus className="w-4 h-4" />
                   </button>
@@ -387,9 +555,9 @@ export default function EventDetailPage() {
               </div>
 
               {/* Promo Code Input Box */}
-              <div className="space-y-2 pt-2 border-t border-[hsl(var(--border-subtle))]">
-                <label className="text-xs font-bold text-[hsl(var(--text-secondary))] flex items-center gap-1">
-                  <Tag className="w-3.5 h-3.5 text-brand-500" /> Kode Promo
+              <div className="space-y-2 pt-2" style={{ borderTop: '1px solid var(--divider)' }}>
+                <label className="text-xs font-semibold flex items-center gap-1" style={{ color: 'var(--text-2)' }}>
+                  <Tag className="w-3.5 h-3.5 text-[#6366F1]" /> Kode Promo
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -397,40 +565,71 @@ export default function EventDetailPage() {
                     value={promoCodeInput}
                     onChange={(e) => setPromoCodeInput(e.target.value.toUpperCase())}
                     placeholder="Contoh: EARLYBIRD"
-                    className="input-field py-2 text-xs uppercase tracking-wider flex-1"
+                    className="w-full rounded-xl px-3 py-2 text-xs uppercase tracking-wider outline-none transition-all flex-1"
+                    style={{
+                      background: 'var(--glass-bg)',
+                      border: '1px solid var(--glass-border)',
+                      color: 'var(--text-1)',
+                    }}
                   />
                   <button
                     type="button"
                     onClick={handleApplyPromo}
                     disabled={validatingPromo || !promoCodeInput.trim()}
-                    className="btn-secondary btn-sm whitespace-nowrap text-xs"
+                    className="px-3.5 py-2 rounded-xl text-xs font-semibold transition-all shrink-0"
+                    style={{
+                      background: 'var(--accent-soft)',
+                      color: 'var(--accent-text)',
+                      border: '1px solid var(--accent-border)',
+                    }}
                   >
                     {validatingPromo ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Pasang'}
                   </button>
                 </div>
                 {appliedPromo && (
-                  <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-400 flex items-center justify-between">
-                    <span>Diskon <strong>{appliedPromo.kode}</strong>: -Rp {appliedPromo.discountAmount.toLocaleString('id-ID')}</span>
-                    <button onClick={() => { setAppliedPromo(null); setPromoCodeInput(''); }} className="text-gray-400 hover:text-white">✕</button>
+                  <div
+                    className="p-2.5 rounded-xl text-xs flex items-center justify-between"
+                    style={{
+                      background: 'rgba(52,199,89,0.10)',
+                      border: '1px solid rgba(52,199,89,0.20)',
+                      color: '#34C759',
+                    }}
+                  >
+                    <span>
+                      Diskon <strong>{appliedPromo.kode}</strong>: -Rp {appliedPromo.discountAmount.toLocaleString('id-ID')}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAppliedPromo(null);
+                        setPromoCodeInput('');
+                      }}
+                      className="opacity-60 hover:opacity-100"
+                    >
+                      ✕
+                    </button>
                   </div>
                 )}
               </div>
 
               {/* Price Breakdown */}
-              <div className="pt-4 border-t border-[hsl(var(--border-subtle))] space-y-2 text-xs">
-                <div className="flex justify-between text-[hsl(var(--text-secondary))]">
+              <div className="pt-4 space-y-2 text-xs" style={{ borderTop: '1px solid var(--divider)' }}>
+                <div className="flex justify-between" style={{ color: 'var(--text-2)' }}>
                   <span>Subtotal ({quantity} tiket)</span>
                   <span>Rp {rawSubtotal.toLocaleString('id-ID')}</span>
                 </div>
                 {discountAmount > 0 && (
-                  <div className="flex justify-between text-emerald-400 font-semibold">
+                  <div className="flex justify-between font-semibold" style={{ color: '#34C759' }}>
                     <span>Diskon Promo</span>
                     <span>- Rp {discountAmount.toLocaleString('id-ID')}</span>
                   </div>
                 )}
-                <div className="flex justify-between items-center text-sm pt-2 border-t border-[hsl(var(--border-subtle))] font-bold">
-                  <span className="text-[hsl(var(--text-primary))]">Total Bayar</span>
-                  <span className="text-2xl font-black gradient-text">
+                <div
+                  className="flex justify-between items-center text-sm pt-2 font-bold"
+                  style={{ borderTop: '1px solid var(--divider)' }}
+                >
+                  <span style={{ color: 'var(--text-1)' }}>Total Bayar</span>
+                  <span className="text-2xl font-bold" style={{ color: '#6366F1' }}>
                     Rp {finalPrice.toLocaleString('id-ID')}
                   </span>
                 </div>
@@ -438,26 +637,33 @@ export default function EventDetailPage() {
 
               {/* Book Button */}
               <button
+                type="button"
                 onClick={handleBook}
                 disabled={checkout.isProcessing || !selectedSeat}
-                className="btn-primary w-full py-4 text-base font-bold shadow-glow flex items-center justify-center gap-2"
+                className="w-full py-3.5 px-4 rounded-xl font-semibold text-sm text-white flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed shadow-[var(--shadow-accent)]"
+                style={{
+                  background: '#6366F1',
+                }}
               >
                 {checkout.isProcessing ? (
                   <>
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                    Mengalihkan ke Checkout...
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Memproses Tiket...</span>
                   </>
                 ) : (
                   <>
-                    <Zap className="w-5 h-5" />
-                    Lanjut ke Pembayaran Midtrans
+                    <Zap className="w-4 h-4" />
+                    <span>Lanjut ke Pembayaran Midtrans</span>
                   </>
                 )}
               </button>
 
               {!isAuthenticated && (
-                <p className="text-center text-xs text-[hsl(var(--text-muted))]">
-                  <Link href="/login" className="text-brand-500 font-bold hover:underline">Masuk</Link> untuk pesan tiket
+                <p className="text-center text-xs" style={{ color: 'var(--text-3)' }}>
+                  <Link href="/login" className="font-semibold hover:underline" style={{ color: '#6366F1' }}>
+                    Masuk
+                  </Link>{' '}
+                  untuk pesan tiket
                 </p>
               )}
             </div>

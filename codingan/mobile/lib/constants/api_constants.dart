@@ -1,13 +1,22 @@
-const String baseUrl = 'http://10.0.2.2:3001/api'; // Android emulator localhost
-// const String baseUrl = 'http://localhost:3001/api'; // iOS simulator
+/// Candidate API Base URLs to auto-detect working connection
+final List<String> candidateBaseUrls = [
+  'http://127.0.0.1:3001/api',     // ADB reverse (USB & Wireless ADB - rock solid)
+  'http://192.168.0.139:3001/api', // Current Wi-Fi IP of Laptop
+  'http://localhost:3001/api',     // Localhost
+  'http://10.0.2.2:3001/api',      // Android Emulator fallback
+];
+
+String activeBaseUrl = candidateBaseUrls.first;
 
 class ApiEndpoints {
-  static const String login = '$baseUrl/auth/login';
-  static const String me = '$baseUrl/auth/me';
-  static const String gateVerify = '$baseUrl/gate/verify';
-  static const String gateSync = '$baseUrl/gate/sync';
-  static const String gateDownload = '$baseUrl/gate/download';
-  static const String vendorPay = '$baseUrl/vendors/pay';
-  static const String vendorTransactions = '$baseUrl/vendors/transactions';
-  static const String walletBalance = '$baseUrl/wallet/balance';
+  static String get login => '$activeBaseUrl/auth/login';
+  static String get register => '$activeBaseUrl/auth/register';
+  static String get socialLogin => '$activeBaseUrl/auth/social-login';
+  static String get me => '$activeBaseUrl/auth/me';
+  static String get gateVerify => '$activeBaseUrl/gate/verify';
+  static String get gateSync => '$activeBaseUrl/gate/sync';
+  static String get gateDownload => '$activeBaseUrl/gate/download';
+  static String get vendorPay => '$activeBaseUrl/vendors/pay';
+  static String get vendorTransactions => '$activeBaseUrl/vendors/transactions';
+  static String get walletBalance => '$activeBaseUrl/wallet/balance';
 }

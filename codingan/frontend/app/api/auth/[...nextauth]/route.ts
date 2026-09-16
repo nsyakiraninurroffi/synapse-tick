@@ -13,12 +13,19 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
 const authOptions: NextAuthOptions = {
   providers: [
     GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID || 'demo-google-client-id.apps.googleusercontent.com',
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET || 'demo-google-client-secret',
+      clientId: process.env.GOOGLE_CLIENT_ID || '',
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
+      authorization: {
+        params: {
+          prompt: 'select_account',
+          access_type: 'offline',
+          response_type: 'code',
+        },
+      },
     }),
     FacebookProvider({
-      clientId: process.env.FACEBOOK_CLIENT_ID || 'demo-facebook-app-id',
-      clientSecret: process.env.FACEBOOK_CLIENT_SECRET || 'demo-facebook-app-secret',
+      clientId: process.env.FACEBOOK_CLIENT_ID || process.env.FACEBOOK_APP_ID || '',
+      clientSecret: process.env.FACEBOOK_CLIENT_SECRET || process.env.FACEBOOK_APP_SECRET || '',
     }),
   ],
 
@@ -41,27 +48,51 @@ const authOptions: NextAuthOptions = {
               nama: user.name || user.email?.split('@')[0],
               avatar: user.image,
             },
-            { timeout: 3000 } // Short 3s timeout to prevent 8s hanging
+            { timeout: 5000 }
           );
 
           if (res.data?.success) {
+            // Store backend auth data in the NextAuth user object
             (user as any).backendToken = res.data.data.token;
             (user as any).backendUser = res.data.data.user;
+            (user as any).requiresNikCompletion = res.data.data.requiresNikCompletion || false;
             return true;
           }
-          return true; // Allow login even if backend sync returns standard response
+          return true;
         } catch (error) {
-          console.warn('[NextAuth] Backend social login sync fallback:', error);
-          return true; // Fallback to avoid breaking OAuth flow
+          console.warn('[NextAuth] Backend social login sync error:', error);
+          return true; // Don't block OAuth flow
         }
       }
       return true;
     },
 
-    async jwt({ token, user }) {
+    async jwt({ token, user, account }) {
       if (user && (user as any).backendToken) {
         token.backendToken = (user as any).backendToken;
         token.backendUser = (user as any).backendUser;
+        token.requiresNikCompletion = (user as any).requiresNikCompletion;
+      } else if (account?.provider && token.email && !token.backendToken) {
+        try {
+          const res = await axios.post(
+            `${API_URL}/auth/social-login`,
+            {
+              provider: account.provider,
+              providerId: account.providerAccountId,
+              email: token.email,
+              nama: token.name || token.email?.split('@')[0],
+              avatar: (token as any).picture || null,
+            },
+            { timeout: 5000 }
+          );
+          if (res.data?.success) {
+            token.backendToken = res.data.data.token;
+            token.backendUser = res.data.data.user;
+            token.requiresNikCompletion = res.data.data.requiresNikCompletion || false;
+          }
+        } catch (e) {
+          console.warn('[NextAuth] JWT fallback sync error:', e);
+        }
       }
       return token;
     },
@@ -70,8 +101,14 @@ const authOptions: NextAuthOptions = {
       if (token.backendToken) {
         (session as any).backendToken = token.backendToken;
         (session as any).backendUser = token.backendUser;
+        (session as any).requiresNikCompletion = token.requiresNikCompletion;
       }
       return session;
+    },
+
+    // After OAuth completes, redirect to our callback bridge page
+    async redirect({ url, baseUrl }) {
+      return `${baseUrl}/auth/callback`;
     },
   },
 

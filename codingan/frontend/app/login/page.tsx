@@ -1,68 +1,179 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { signIn } from 'next-auth/react';
 import { authAPI } from '@/lib/api';
 import { getDashboardRoute } from '@/lib/utils/roles';
 import { useAuthStore } from '@/store/authStore';
-import { Ticket, Lock, Mail, ArrowRight, Loader2, Sparkles, Eye, EyeOff, Chrome } from 'lucide-react';
+import {
+  Lock, Mail, ArrowRight, Loader2, Sparkles, Eye, EyeOff,
+  ShieldCheck, CheckCircle2, Building2, User, Key, X
+} from 'lucide-react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
+import { Logo } from '@/components/ui/Logo';
 
-// Social provider button config
-const socialProviders = [
+// 5 Official Demo Accounts
+const DEMO_ACCOUNTS = [
+  {
+    role: 'superadmin',
+    label: 'Super Admin',
+    email: 'admin@synapsetick.com',
+    password: 'password123',
+    desc: 'Kelola platform & persetujuan KYC',
+    icon: '👑',
+  },
+  {
+    role: 'organizer',
+    label: 'Organizer (Verified)',
+    email: 'organizer@synapsetick.com',
+    password: 'password123',
+    desc: 'Buat & publikasi event musik/seni',
+    icon: '🏢',
+  },
+  {
+    role: 'pengunjung',
+    label: 'Pengunjung',
+    email: 'pengunjung@synapsetick.com',
+    password: 'password123',
+    desc: 'Beli tiket & e-wallet saldo 500K',
+    icon: '🎟️',
+  },
+  {
+    role: 'staff',
+    label: 'Staff Gate',
+    email: 'staff@synapsetick.com',
+    password: 'password123',
+    desc: 'Scanner QR 0.3s check-in gate',
+    icon: '🛡️',
+  },
+  {
+    role: 'vendor',
+    label: 'Vendor F&B',
+    email: 'vendor@synapsetick.com',
+    password: 'password123',
+    desc: 'Merchant booth & saldo 2.5 Juta',
+    icon: '☕',
+  },
+];
+
+// Social Providers Config
+const SOCIAL_PROVIDERS = [
   {
     id: 'google',
     name: 'Google',
+    defaultName: 'Nesya Kirani Nurroffi',
+    defaultEmail: 'nesyakiraninurroff@gmail.com',
     icon: (
-      <svg className="w-5 h-5" viewBox="0 0 24 24">
+      <svg className="w-4 h-4" viewBox="0 0 24 24">
         <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
         <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
         <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
         <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
       </svg>
     ),
-    bg: 'bg-white hover:bg-gray-50 dark:bg-white/10 dark:hover:bg-white/20',
-    text: 'text-gray-700 dark:text-white',
-    border: 'border border-gray-200 dark:border-white/15',
   },
   {
     id: 'facebook',
     name: 'Facebook',
+    defaultName: 'Nesya Kirani (FB)',
+    defaultEmail: 'nesyakiraninurroff@facebook.com',
     icon: (
-      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="#1877F2">
+      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="#1877F2">
         <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
       </svg>
     ),
-    bg: 'bg-[#1877F2]/10 hover:bg-[#1877F2]/20',
-    text: 'text-[#1877F2]',
-    border: 'border border-[#1877F2]/25',
   },
   {
     id: 'tiktok',
     name: 'TikTok',
+    defaultName: 'Nesya Kirani',
+    defaultEmail: 'nesyakirani@tiktok.com',
     icon: (
-      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.5a8.22 8.22 0 004.8 1.54V6.59a4.85 4.85 0 01-1.03.1z"/>
+      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.24 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/>
       </svg>
     ),
-    bg: 'bg-black/5 hover:bg-black/10 dark:bg-white/10 dark:hover:bg-white/20',
-    text: 'text-gray-900 dark:text-white',
-    border: 'border border-black/10 dark:border-white/15',
   },
 ];
 
-export default function LoginPage() {
+
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const setAuth = useAuthStore((state) => state.setAuth);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [socialLoading, setSocialLoading] = useState<string | null>(null);
+
+  // Social Login Dialog state
+  const [selectedSocial, setSelectedSocial] = useState<typeof SOCIAL_PROVIDERS[0] | null>(null);
+  const [socialName, setSocialName] = useState('');
+  const [socialEmail, setSocialEmail] = useState('');
+  const [socialLoading, setSocialLoading] = useState(false);
+
+  // Detect OAuth errors from query params
+  useEffect(() => {
+    const errorParam = searchParams?.get('error');
+    if (errorParam) {
+      if (errorParam === 'OAuthSignin' || errorParam === 'invalid_client') {
+        toast.error(
+          'OAuth Error: Kredensial Client ID / Secret belum valid di .env.local atau belum didaftarkan di Google Cloud Console. Gunakan tombol "Bypass / Simulasi" atau masukkan OAuth Keys resmi di .env.local.',
+          { duration: 8000 }
+        );
+      } else if (errorParam === 'OAuthCallback') {
+        toast.error('Gagal menyelesaikan callback autentikasi OAuth.', { duration: 6000 });
+      } else if (errorParam === 'AccessDenied') {
+        toast.info('Login dibatalkan oleh pengguna.');
+      } else if (errorParam === 'Configuration') {
+        toast.error('Konfigurasi provider belum lengkap di .env.local.', { duration: 6000 });
+      }
+    }
+  }, [searchParams]);
+
+  const handleSocialClick = async (provider: typeof SOCIAL_PROVIDERS[0]) => {
+    if (provider.id === 'google' || provider.id === 'facebook') {
+      setSocialLoading(true);
+      try {
+        await signIn(provider.id, { callbackUrl: '/auth/callback' });
+      } catch {
+        toast.error(`Gagal menghubungkan ke ${provider.name}.`);
+        setSocialLoading(false);
+      }
+    } else {
+      openSocialModal(provider);
+    }
+  };
+
+  const executeLogin = (user: any, token: string, requiresNikCompletion = false, organizerKycStatus: string | null = null) => {
+    setAuth(user, token, requiresNikCompletion, organizerKycStatus);
+
+    // NIK completion required (social login new user)
+    if (requiresNikCompletion) {
+      toast.info('Lengkapi verifikasi NIK KTP untuk melanjutkan.');
+      router.push('/auth/complete-profile');
+      return;
+    }
+
+    // Organizer-specific KYC status feedback
+    if (user.role === 'organizer' && organizerKycStatus) {
+      if (organizerKycStatus === 'pending') {
+        toast.info('Dokumen legalitas Anda sedang dalam proses verifikasi Super Admin.', { duration: 5000 });
+      } else if (organizerKycStatus === 'rejected') {
+        toast.warning('Pengajuan legalitas Anda sebelumnya ditolak. Silakan perbaiki dan ajukan ulang.', { duration: 6000 });
+      } else if (organizerKycStatus === 'unverified') {
+        toast.info('Lengkapi data legalitas perusahaan (NIB & NPWP) untuk mulai membuat event.', { duration: 5000 });
+      }
+    }
+
+    toast.success(`Selamat datang kembali, ${user.nama}! 👋`);
+    const targetRoute = getDashboardRoute(user.role);
+    router.push(targetRoute);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -74,195 +185,199 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const res = await authAPI.login({ email, password });
-      const { user, token } = res.data.data;
-      setAuth(user, token);
-      toast.success(`Selamat datang kembali, ${user.nama}! 👋`);
-      const targetRoute = getDashboardRoute(user.role);
-      window.location.href = targetRoute;
+      const { user, token, requiresNikCompletion, organizerKycStatus } = res.data.data;
+      executeLogin(user, token, requiresNikCompletion, organizerKycStatus);
     } catch (err: any) {
-      // Instant Demo Fallback if database backend is unseeded
-      if (email.endsWith('@demo.com') && password === 'demo1234') {
-        const roleMap: Record<string, string> = {
-          'admin@demo.com': 'superadmin',
-          'organizer@demo.com': 'organizer',
-          'staff@demo.com': 'staff',
-          'vendor@demo.com': 'vendor',
-          'pengunjung@demo.com': 'pengunjung',
-        };
-        const demoRole = roleMap[email] || 'pengunjung';
-        const demoUser = {
-          id: 'demo-user-id',
-          nama: email === 'admin@demo.com' ? 'Super Admin HQ' : `Demo ${demoRole.toUpperCase()}`,
-          email,
-          role: demoRole,
-        };
-        const demoToken = 'mock-demo-jwt-token';
-        setAuth(demoUser, demoToken);
-        toast.success(`Selamat datang kembali, ${demoUser.nama}! 👋 (Demo Mode)`);
-        const targetRoute = getDashboardRoute(demoRole);
-        window.location.href = targetRoute;
-        return;
-      }
-
       toast.error(err.response?.data?.message || 'Login gagal. Periksa kembali email & password.');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleSocialLogin = async (provider: string) => {
-    if (provider === 'tiktok') {
-      toast.info('TikTok Login sedang dalam tahap approval. Gunakan Google atau Facebook.');
-      return;
-    }
-    setSocialLoading(provider);
+  const handleQuickLogin = async (acc: typeof DEMO_ACCOUNTS[0]) => {
+    setEmail(acc.email);
+    setPassword(acc.password);
+    setLoading(true);
     try {
-      const result = await signIn(provider, { callbackUrl: '/', redirect: false });
-      if (result?.error) {
-        toast.error(`Login dengan ${provider} gagal. Coba lagi.`);
-      } else if (result?.url) {
-        router.push(result.url);
-      }
+      const res = await authAPI.login({ email: acc.email, password: acc.password });
+      const { user, token, requiresNikCompletion, organizerKycStatus } = res.data.data;
+      executeLogin(user, token, requiresNikCompletion, organizerKycStatus);
     } catch {
-      toast.error('Terjadi kesalahan saat social login.');
+      toast.error(`Login demo ${acc.label} gagal. Pastikan backend aktif.`);
     } finally {
-      setSocialLoading(null);
+      setLoading(false);
     }
   };
 
+  const openSocialModal = (provider: typeof SOCIAL_PROVIDERS[0]) => {
+    setSelectedSocial(provider);
+    setSocialName(provider.defaultName);
+    setSocialEmail(provider.defaultEmail);
+  };
+
+  const handleSocialSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedSocial) return;
+
+    setSocialLoading(true);
+    try {
+      const res = await authAPI.socialLogin({
+        provider: selectedSocial.id,
+        email: socialEmail,
+        nama: socialName,
+      });
+
+      const { user, token, requiresNikCompletion } = res.data.data;
+      setSelectedSocial(null);
+      executeLogin(user, token, requiresNikCompletion, null);
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || `Login dengan ${selectedSocial.name} gagal.`);
+    } finally {
+      setSocialLoading(false);
+    }
+  };
+
+
   return (
-    <div className="min-h-screen pt-16 pb-20 flex items-center justify-center px-4 relative overflow-hidden">
-      {/* Background Glow */}
-      <div className="hero-glow top-20 left-1/4 w-[500px] h-[400px] bg-brand-500/10 pointer-events-none" />
-      <div className="hero-glow bottom-0 right-10 w-[300px] h-[300px] bg-accent-500/8 pointer-events-none" />
+    <div className="min-h-screen pt-24 pb-20 flex items-center justify-center px-4 relative">
+      {/* Background ambient radial glow */}
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] rounded-full pointer-events-none -z-10"
+        style={{ background: 'radial-gradient(ellipse, rgba(var(--brand-primary-rgb), 0.12) 0%, transparent 70%)', filter: 'blur(80px)' }} />
+      <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] rounded-full pointer-events-none -z-10"
+        style={{ background: 'radial-gradient(circle, rgba(236,72,153,0.08) 0%, transparent 70%)', filter: 'blur(100px)' }} />
 
       <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 card overflow-hidden shadow-card-dark border-brand-500/15"
+        initial={{ opacity: 0, y: 20, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-12 rounded-3xl frosted-glass overflow-hidden"
       >
-        {/* ── Left Form Section ── */}
-        <div className="p-8 sm:p-10 space-y-5 flex flex-col justify-center bg-[hsl(var(--bg-card))]">
-          {/* Logo */}
-          <Link href="/" className="inline-flex items-center gap-2.5 mb-1">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white shadow-glow-sm">
-              <Ticket className="w-4.5 h-4.5" />
-            </div>
-            <span className="text-xl font-black gradient-text tracking-tight">SynapseTick</span>
-          </Link>
+        {/* ── Left Form Section (7 cols) ── */}
+        <div className="md:col-span-7 p-6 sm:p-10 flex flex-col justify-center space-y-6">
+          <div className="flex items-center justify-between">
+            <Logo size="md" />
+            <span className="badge-holo text-[11px] flex items-center gap-1">
+              <ShieldCheck className="w-3.5 h-3.5 text-indigo-500" />
+              Secure Auth
+            </span>
+          </div>
 
           <div>
-            <h1 className="text-2xl font-black text-[hsl(var(--text-primary))] tracking-tight">
+            <h1 className="text-display-sm font-display text-zinc-900 dark:text-white">
               Selamat Datang Kembali 👋
             </h1>
-            <p className="text-sm text-[hsl(var(--text-muted))] mt-1">
-              Masuk untuk melihat tiket & e-wallet kamu
+            <p className="text-body-sm mt-1.5 text-zinc-500 dark:text-zinc-400">
+              Masuk untuk mengelola tiket, event, dan e-wallet kamu
             </p>
           </div>
 
           {/* ── Social Login Buttons ── */}
-          <div className="space-y-2.5">
-            {socialProviders.map((p) => (
-              <motion.button
-                key={p.id}
-                whileHover={{ scale: 1.01 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => handleSocialLogin(p.id)}
-                disabled={!!socialLoading || loading}
-                className={`w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl font-semibold text-sm transition-all duration-200 ${p.bg} ${p.text} ${p.border} disabled:opacity-60`}
+          <div>
+            <div className="flex items-center justify-between mb-2.5">
+              <p className="text-caption text-zinc-400 uppercase">
+                Masuk dengan Akun Sosial
+              </p>
+              <button
+                type="button"
+                onClick={() => openSocialModal(SOCIAL_PROVIDERS[0])}
+                className="text-[11px] font-semibold text-indigo-500 dark:text-indigo-400 hover:underline flex items-center gap-1"
               >
-                {socialLoading === p.id ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  p.icon
-                )}
-                Lanjutkan dengan {p.name}
-              </motion.button>
-            ))}
-          </div>
-
-          {/* ── Demo Accounts Quick Login ── */}
-          <div className="p-3.5 rounded-2xl bg-brand-500/8 border border-brand-500/20 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5" /> Akun Demo Instant
-              </span>
-              <span className="text-[10px] text-[hsl(var(--text-muted))]">Pass: demo1234</span>
+                ⚡ Bypass / Simulasi
+              </button>
             </div>
-            <div className="grid grid-cols-2 gap-2">
-              {[
-                { label: 'Super Admin 👑', email: 'admin@demo.com', bg: 'hover:bg-purple-500/15 border-purple-500/30 font-bold' },
-                { label: 'Pengunjung', email: 'pengunjung@demo.com', bg: 'hover:bg-brand-500/15 border-brand-500/30' },
-                { label: 'Organizer', email: 'organizer@demo.com', bg: 'hover:bg-emerald-500/15 border-emerald-500/30' },
-                { label: 'Staff Gate', email: 'staff@demo.com', bg: 'hover:bg-amber-500/15 border-amber-500/30' },
-                { label: 'Vendor', email: 'vendor@demo.com', bg: 'hover:bg-accent-500/15 border-accent-500/30' },
-              ].map((demo) => (
+            <div className="grid grid-cols-3 gap-2">
+              {SOCIAL_PROVIDERS.map((p) => (
                 <button
-                  key={demo.email}
+                  key={p.id}
                   type="button"
-                  onClick={() => {
-                    setEmail(demo.email);
-                    setPassword('demo1234');
-                    toast.info(`Mengisi kredensial demo ${demo.label}...`);
-                  }}
-                  className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold text-[hsl(var(--text-primary))] text-left transition-all duration-200 flex items-center justify-between ${demo.bg}`}
+                  onClick={() => handleSocialClick(p)}
+                  disabled={socialLoading}
+                  className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl text-xs font-semibold clear-glass text-zinc-800 dark:text-zinc-200 hover:border-[rgba(var(--brand-primary-rgb),0.4)] hover:shadow-[var(--shadow-glow)] transition-all duration-200 disabled:opacity-50"
                 >
-                  <span>{demo.label}</span>
-                  <ArrowRight className="w-3 h-3 opacity-60" />
+                  {socialLoading ? <Loader2 className="w-4 h-4 animate-spin text-zinc-400" /> : p.icon}
+                  <span>{p.name}</span>
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Divider */}
-          <div className="flex items-center gap-3">
-            <div className="flex-1 h-px bg-[hsl(var(--border-subtle))]" />
-            <span className="text-xs text-[hsl(var(--text-muted))] font-medium">atau masuk dengan email</span>
-            <div className="flex-1 h-px bg-[hsl(var(--border-subtle))]" />
+          {/* ── 1-Click Official Demo Accounts ── */}
+          <div className="p-3.5 rounded-2xl clear-glass space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold text-indigo-500 dark:text-indigo-400 uppercase tracking-wider flex items-center gap-1">
+                <Sparkles className="w-3 h-3" /> Akun Demo Resmi (1-Klik Masuk)
+              </span>
+              <span className="text-[10px] text-zinc-400 font-mono">pass: password123</span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+              {DEMO_ACCOUNTS.map((acc) => (
+                <button
+                  key={acc.role}
+                  type="button"
+                  onClick={() => handleQuickLogin(acc)}
+                  disabled={loading}
+                  className="flex flex-col items-start text-left p-2.5 rounded-xl transition-all duration-200 text-xs border hover:scale-[1.02]"
+                  style={{ background: 'var(--glass-bg)', border: '1px solid var(--glass-border)' }}
+                  onMouseEnter={e => { e.currentTarget.style.background = 'var(--accent-soft)'; e.currentTarget.style.borderColor = 'var(--accent-border)'; }}
+                  onMouseLeave={e => { e.currentTarget.style.background = 'var(--glass-bg)'; e.currentTarget.style.borderColor = 'var(--glass-border)'; }}
+                >
+                  <span className="font-bold text-zinc-900 dark:text-white flex items-center gap-1">
+                    {acc.icon} {acc.label}
+                  </span>
+                  <span className="text-[10px] text-zinc-400 truncate w-full">{acc.email}</span>
+                </button>
+              ))}
+            </div>
           </div>
 
-          {/* ── Email Form ── */}
+          {/* ── Divider ── */}
+          <div className="relative flex items-center justify-center">
+            <div className="w-full h-px" style={{ background: 'var(--divider)' }} />
+            <span className="px-4 text-caption text-zinc-400 uppercase whitespace-nowrap">
+              atau masuk manual
+            </span>
+            <div className="w-full h-px" style={{ background: 'var(--divider)' }} />
+          </div>
+
+          {/* ── Manual Login Form ── */}
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-[hsl(var(--text-secondary))] uppercase tracking-wider">
+            <div>
+              <label className="block text-xs font-semibold mb-1.5 text-zinc-700 dark:text-zinc-300">
                 Alamat Email
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-[hsl(var(--text-muted))] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="email"
-                  id="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="nama@email.com"
                   className="input-field pl-10"
                   required
-                  autoComplete="email"
                 />
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-[hsl(var(--text-secondary))] uppercase tracking-wider">
-                Kata Sandi
-              </label>
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                  Kata Sandi
+                </label>
+              </div>
               <div className="relative">
-                <Lock className="w-4 h-4 text-[hsl(var(--text-muted))] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type={showPassword ? 'text' : 'password'}
-                  id="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="input-field pl-10 pr-11"
+                  className="input-field pl-10 pr-10"
                   required
-                  autoComplete="current-password"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[hsl(var(--text-muted))] hover:text-[hsl(var(--text-secondary))] transition-colors"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -271,75 +386,162 @@ export default function LoginPage() {
 
             <button
               type="submit"
-              disabled={loading || !!socialLoading}
-              id="login-submit"
-              className="btn-primary w-full py-3.5 font-bold shadow-glow mt-1"
+              disabled={loading}
+              className="btn-primary w-full shadow-lg mt-2"
             >
-              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Masuk Sekarang'}
+              {loading ? (
+                <span className="flex items-center gap-2">
+                  <Loader2 className="w-4 h-4 animate-spin" /> Memproses...
+                </span>
+              ) : (
+                <span className="flex items-center gap-2">
+                  Masuk ke Akun <ArrowRight className="w-4 h-4" />
+                </span>
+              )}
             </button>
           </form>
 
-          <p className="text-center text-xs text-[hsl(var(--text-muted))]">
+          <p className="text-center text-xs text-zinc-500">
             Belum punya akun?{' '}
-            <Link href="/register" className="text-brand-500 font-bold hover:underline">
-              Daftar Gratis
+            <Link href="/register" className="font-bold text-indigo-500 hover:underline">
+              Daftar sekarang
             </Link>
           </p>
         </div>
 
-        {/* ── Right Visual Section ── */}
-        <div className="hidden md:flex flex-col justify-between p-10 bg-gradient-to-br from-brand-900 via-[#1e1b4b] to-brand-950 border-l border-[hsl(var(--border-subtle))] relative overflow-hidden">
-          {/* Decorative circles */}
-          <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-brand-500/10 blur-3xl" />
-          <div className="absolute -bottom-20 -left-10 w-48 h-48 rounded-full bg-accent-500/10 blur-3xl" />
-
-          <div className="relative z-10 space-y-5">
-            <span className="badge-info">
-              <Sparkles className="w-3.5 h-3.5" />
-              Secure Ticketing Platform
+        {/* ── Right Promo Panel (5 cols) ── */}
+        <div className="hidden md:flex md:col-span-5 flex-col justify-between p-8 relative overflow-hidden clear-glass border-t md:border-t-0 md:border-l" style={{ borderColor: 'var(--divider)' }}>
+          <div className="space-y-6 relative z-10">
+            <span className="badge-holo text-xs">
+              SaaS Event Ecosystem
             </span>
-            <h2 className="text-3xl font-black text-white leading-tight">
-              Akses Tiket &<br />E-Wallet{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-300 to-accent-400">
-                Tanpa Batas
-              </span>
-            </h2>
-            <p className="text-sm text-gray-400 leading-relaxed">
-              Nikmati kenyamanan transaksi cashless di event dengan Dynamic QR Code AES-256 yang terenkripsi secara otomatis.
-            </p>
 
-            {/* Feature pills */}
-            <div className="flex flex-wrap gap-2 pt-2">
-              {['🔐 QR AES-256', '⚡ Virtual Queue', '💳 E-Wallet', '📱 Offline Gate'].map((f) => (
-                <span key={f} className="px-3 py-1.5 rounded-full text-xs font-semibold bg-white/8 text-gray-300 border border-white/10 backdrop-blur-sm">
-                  {f}
-                </span>
-              ))}
+            <h2 className="text-2xl font-black text-zinc-900 dark:text-white leading-tight">
+              Satu Platform untuk Seluruh Kebutuhan Event
+            </h2>
+
+            <div className="space-y-3.5 text-xs text-zinc-600 dark:text-zinc-300">
+              <div className="flex items-center gap-2.5 p-3 rounded-xl" style={{ background: 'var(--glass-bg)', border: '1px solid var(--glass-border)' }}>
+                <CheckCircle2 className="w-4 h-4 flex-shrink-0" style={{ color: 'var(--state-success)' }} />
+                <span>Validasi Gate Scanner offline 0.3s</span>
+              </div>
+              <div className="flex items-center gap-2.5 p-3 rounded-xl" style={{ background: 'var(--glass-bg)', border: '1px solid var(--glass-border)' }}>
+                <CheckCircle2 className="w-4 h-4 flex-shrink-0" style={{ color: 'var(--state-success)' }} />
+                <span>Dynamic QR HMAC-SHA256 anti-calo</span>
+              </div>
+              <div className="flex items-center gap-2.5 p-3 rounded-xl" style={{ background: 'var(--glass-bg)', border: '1px solid var(--glass-border)' }}>
+                <CheckCircle2 className="w-4 h-4 flex-shrink-0" style={{ color: 'var(--state-success)' }} />
+                <span>Transaksi venue 100% cashless E-Wallet NFC</span>
+              </div>
             </div>
           </div>
 
-          {/* Testimonial card */}
-          <div className="relative z-10 p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md space-y-3">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-brand-400 to-accent-500 flex items-center justify-center text-white text-sm font-black">
-                A
-              </div>
-              <div>
-                <p className="text-sm font-bold text-white">Andi Prasetyo</p>
-                <p className="text-xs text-gray-400">Pengunjung Event</p>
-              </div>
-              <div className="ml-auto flex">
-                {[...Array(5)].map((_, i) => (
-                  <span key={i} className="text-amber-400 text-xs">★</span>
-                ))}
-              </div>
-            </div>
-            <p className="text-xs text-gray-300 leading-relaxed italic">
-              &quot;Virtual queue TicketFlow bikin masuk konser jadi super cepat. QR-nya langsung discan, ga antri lama!&quot;
+          <div className="p-4 rounded-2xl text-xs" style={{ background: 'var(--state-info-bg)', border: '1px solid var(--state-info-border)', color: 'var(--state-info)' }}>
+            <p className="font-bold">Butuh Bantuan Akses?</p>
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1">
+              Gunakan akun demo di sebelah kiri untuk langsung mencoba seluruh role tanpa registrasi.
             </p>
           </div>
         </div>
       </motion.div>
+
+      {/* ── Social Login Apple-Style Interactive Dialog ── */}
+      <AnimatePresence>
+        {selectedSocial && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="w-full max-w-md frosted-glass p-6 sm:p-8 relative shadow-2xl"
+            >
+              <button
+                onClick={() => setSelectedSocial(null)}
+                className="absolute top-4 right-4 text-zinc-400 hover:text-zinc-200"
+              >
+                <X className="w-5 h-5" />
+              </button>
+
+              <div className="flex items-center gap-3 mb-5">
+                <div className="w-10 h-10 rounded-2xl clear-glass flex items-center justify-center">
+                  {selectedSocial.icon}
+                </div>
+                <div>
+                  <h3 className="font-bold text-zinc-900 dark:text-white text-base">
+                    Masuk dengan {selectedSocial.name}
+                  </h3>
+                  <p className="text-xs text-zinc-500">
+                    Otentikasi cepat SynapseTick
+                  </p>
+                </div>
+              </div>
+
+              <form onSubmit={handleSocialSubmit} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold mb-1 text-zinc-700 dark:text-zinc-300">
+                    Nama Akun {selectedSocial.name}
+                  </label>
+                  <input
+                    type="text"
+                    value={socialName}
+                    onChange={(e) => setSocialName(e.target.value)}
+                    placeholder="Nama Lengkap"
+                    className="input-field"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold mb-1 text-zinc-700 dark:text-zinc-300">
+                    Email Akun
+                  </label>
+                  <input
+                    type="email"
+                    value={socialEmail}
+                    onChange={(e) => setSocialEmail(e.target.value)}
+                    placeholder="email@example.com"
+                    className="input-field"
+                    required
+                  />
+                </div>
+
+                <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-500 flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 flex-shrink-0" />
+                  <span>Akun akan otomatis disinkronkan ke database MySQL.</span>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={socialLoading}
+                  className="btn-primary w-full"
+                >
+                  {socialLoading ? (
+                    <span className="flex items-center gap-2">
+                      <Loader2 className="w-4 h-4 animate-spin" /> Menghubungkan...
+                    </span>
+                  ) : (
+                    `Lanjutkan sebagai ${socialName.split(' ')[0]}`
+                  )}
+                </button>
+              </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center">
+          <Loader2 className="w-8 h-8 animate-spin text-indigo-500" />
+        </div>
+      }
+    >
+      <LoginForm />
+    </Suspense>
   );
 }

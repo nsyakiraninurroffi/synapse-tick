@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { eventAPI } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
-import toast from 'react-hot-toast';
+import { toast } from 'sonner';
 import { PlusCircle, Trash2, Loader2, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 

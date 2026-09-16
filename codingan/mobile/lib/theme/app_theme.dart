@@ -1,33 +1,47 @@
 import 'package:flutter/material.dart';
 
-/// TicketFlow — Gen Z Aesthetic Dark Theme
-/// Palette: Deep Navy + Indigo + Rose Pink accent
+/// SynapseTick — Dual Theme System
+/// Dark theme for scanner/venue screens, Light theme for auth/onboarding
 class AppTheme {
   // ── Core Brand Colors ──
   static const Color primary = Color(0xFF6366F1);       // Indigo 500
-  static const Color primaryLight = Color(0xFF818CF8);  // Indigo 400
-  static const Color primaryDark = Color(0xFF4F46E5);   // Indigo 600
-  static const Color accent = Color(0xFFF43F5E);        // Rose 500
-  static const Color accentLight = Color(0xFFFB7185);   // Rose 400
+  static const Color primaryLight = Color(0xFF818CF8);   // Indigo 400
+  static const Color primaryDark = Color(0xFF4F46E5);    // Indigo 600
+  static const Color accent = Color(0xFFF43F5E);         // Rose 500
+  static const Color accentLight = Color(0xFFFB7185);    // Rose 400
 
   // ── Semantic Colors ──
-  static const Color success = Color(0xFF10B981);       // Emerald 500
-  static const Color warning = Color(0xFFF59E0B);       // Amber 500
-  static const Color error = Color(0xFFEF4444);         // Red 500
-  static const Color info = Color(0xFF3B82F6);          // Blue 500
+  static const Color success = Color(0xFF10B981);        // Emerald 500
+  static const Color warning = Color(0xFFF59E0B);        // Amber 500
+  static const Color error = Color(0xFFEF4444);          // Red 500
+  static const Color info = Color(0xFF3B82F6);           // Blue 500
 
-  // ── Dark Backgrounds (Deep Navy) ──
-  static const Color bgPrimary = Color(0xFF04060F);     // darkest bg
-  static const Color bgSecondary = Color(0xFF080C1A);   // slightly lighter
-  static const Color surface = Color(0xFF0D1224);       // card bg
-  static const Color surfaceElevated = Color(0xFF111827); // elevated surfaces
-  static const Color borderColor = Color(0xFF1F2A47);   // borders
-  static const Color borderSubtle = Color(0xFF151E35);  // subtle dividers
+  // ── Dark Backgrounds (Deep Navy) — for Scanner/Venue screens ──
+  static const Color bgPrimary = Color(0xFF04060F);
+  static const Color bgSecondary = Color(0xFF080C1A);
+  static const Color surface = Color(0xFF0D1224);
+  static const Color cardBg = surface;
+  static const Color surfaceElevated = Color(0xFF111827);
+  static const Color surfaceVariant = surfaceElevated;
+  static const Color borderColor = Color(0xFF1F2A47);
+  static const Color border = borderColor;
+  static const Color borderSubtle = Color(0xFF151E35);
 
-  // ── Text Colors ──
+  // ── Dark Text Colors ──
   static const Color textPrimary = Color(0xFFF1F5F9);
   static const Color textSecondary = Color(0xFF94A3B8);
   static const Color textMuted = Color(0xFF475569);
+
+  // ── Light Theme Colors — for Auth/Onboarding ──
+  static const Color lightBg = Color(0xFFF8FAFC);
+  static const Color lightSurface = Color(0xFFFFFFFF);
+  static const Color lightSurfaceAlt = Color(0xFFF1F5F9);
+  static const Color lightBorder = Color(0xFFE2E8F0);
+  static const Color lightBorderSubtle = Color(0xFFF1F5F9);
+  static const Color lightTextPrimary = Color(0xFF0F172A);
+  static const Color lightTextSecondary = Color(0xFF475569);
+  static const Color lightTextMuted = Color(0xFF94A3B8);
+  static const Color lightCardShadow = Color(0x0A000000);
 
   // ── Gradient Definitions ──
   static const LinearGradient primaryGradient = LinearGradient(
@@ -54,6 +68,18 @@ class AppTheme {
     colors: [Color(0xFF818CF8), Color(0xFF6366F1), Color(0xFFF43F5E)],
   );
 
+  static const LinearGradient lightAuthGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFFF8FAFC), Color(0xFFEEF2FF), Color(0xFFF8FAFC)],
+  );
+
+  static const LinearGradient onboardingGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFFEEF2FF), Color(0xFFFDF2F8), Color(0xFFEFF6FF)],
+  );
+
   // ── Shadow / Glow ──
   static List<BoxShadow> get glowShadow => [
     BoxShadow(
@@ -71,6 +97,19 @@ class AppTheme {
     ),
   ];
 
+  static List<BoxShadow> get lightCardShadowList => [
+    BoxShadow(
+      color: Colors.black.withOpacity(0.04),
+      blurRadius: 20,
+      offset: const Offset(0, 4),
+    ),
+    BoxShadow(
+      color: primary.withOpacity(0.03),
+      blurRadius: 40,
+      offset: const Offset(0, 8),
+    ),
+  ];
+
   // ── Border Radius ──
   static const double radiusSm = 10.0;
   static const double radiusMd = 16.0;
@@ -78,7 +117,7 @@ class AppTheme {
   static const double radiusXl = 24.0;
   static const double radiusFull = 100.0;
 
-  // ── ThemeData ──
+  // ── Dark ThemeData ──
   static ThemeData get darkTheme {
     return ThemeData(
       useMaterial3: true,
@@ -216,6 +255,54 @@ class AppTheme {
       ),
     );
   }
+
+  // ── Light ThemeData (for Auth/Onboarding) ──
+  static ThemeData get lightTheme {
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.light,
+      scaffoldBackgroundColor: lightBg,
+      colorScheme: const ColorScheme.light(
+        primary: primary,
+        secondary: accent,
+        surface: lightSurface,
+        error: error,
+        onPrimary: Colors.white,
+        onSecondary: Colors.white,
+        onSurface: lightTextPrimary,
+        onError: Colors.white,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: lightSurfaceAlt,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(radiusMd),
+          borderSide: const BorderSide(color: lightBorder, width: 1),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(radiusMd),
+          borderSide: const BorderSide(color: lightBorder, width: 1),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(radiusMd),
+          borderSide: const BorderSide(color: primary, width: 2),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(radiusMd),
+          borderSide: const BorderSide(color: error, width: 1.5),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(radiusMd),
+          borderSide: const BorderSide(color: error, width: 2),
+        ),
+        labelStyle: const TextStyle(color: lightTextSecondary, fontWeight: FontWeight.w500),
+        hintStyle: const TextStyle(color: lightTextMuted),
+        prefixIconColor: lightTextMuted,
+        suffixIconColor: lightTextMuted,
+      ),
+    );
+  }
 }
 
 // ── Reusable Widget Helpers ──
@@ -243,7 +330,7 @@ class GradientText extends StatelessWidget {
   }
 }
 
-/// Glassmorphism container
+/// Glassmorphism container (dark mode)
 class GlassCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
@@ -275,7 +362,7 @@ class GlassCard extends StatelessWidget {
   }
 }
 
-/// Neon Badge
+/// Neon Badge (dark mode)
 class NeonBadge extends StatelessWidget {
   final String label;
   final Color color;

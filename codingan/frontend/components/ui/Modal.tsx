@@ -1,4 +1,6 @@
-import { useEffect, useRef } from 'react';
+'use client';
+
+import { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import clsx from 'clsx';
@@ -21,10 +23,14 @@ const sizes = {
 };
 
 export default function Modal({
-  isOpen, onClose, title, children, size = 'md', className, showClose = true
+  isOpen,
+  onClose,
+  title,
+  children,
+  size = 'md',
+  className,
+  showClose = true,
 }: ModalProps) {
-  const overlayRef = useRef<HTMLDivElement>(null);
-
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     if (isOpen) {
@@ -43,43 +49,61 @@ export default function Modal({
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
           {/* Backdrop */}
           <motion.div
-            ref={overlayRef}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            className="absolute inset-0"
+            style={{ background: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(6px)' }}
             onClick={onClose}
           />
 
-          {/* Modal */}
+          {/* Modal Panel */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.92, y: 20 }}
+            initial={{ opacity: 0, scale: 0.93, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.92, y: 20 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+            exit={{ opacity: 0, scale: 0.93, y: 16 }}
+            transition={{ type: 'spring', stiffness: 320, damping: 30 }}
             className={clsx(
-              // FIX: Added max-h-[90vh] and flex-col with overflow-y-auto for pixel-perfect mobile modal responsiveness
-              'relative w-full card z-10 overflow-hidden max-h-[90vh] flex flex-col my-auto',
+              'relative w-full z-10 overflow-hidden max-h-[90vh] flex flex-col my-auto rounded-2xl',
               sizes[size],
               className
             )}
+            style={{
+              background: 'var(--sheet-bg)',
+              backdropFilter: 'blur(24px)',
+              border: '1px solid var(--glass-border)',
+              boxShadow: 'var(--shadow-sheet)',
+            }}
             onClick={(e) => e.stopPropagation()}
           >
+            {/* Header */}
             {(title || showClose) && (
-              <div className="flex items-center justify-between p-4 sm:p-6 border-b border-[hsl(var(--border-subtle))] shrink-0">
-                {title && <h2 className="text-base sm:text-lg font-bold text-[hsl(var(--text-primary))]">{title}</h2>}
+              <div
+                className="flex items-center justify-between p-4 sm:p-5 shrink-0"
+                style={{ borderBottom: '1px solid var(--divider)' }}
+              >
+                {title && (
+                  <h2 className="text-base sm:text-lg font-semibold" style={{ color: 'var(--text-1)' }}>
+                    {title}
+                  </h2>
+                )}
                 {showClose && (
                   <button
                     onClick={onClose}
-                    className="ml-auto w-8 h-8 flex items-center justify-center rounded-lg text-[hsl(var(--text-muted))] hover:text-[hsl(var(--text-primary))] hover:bg-[hsl(var(--bg-secondary))] transition-colors"
+                    className="ml-auto w-8 h-8 flex items-center justify-center rounded-lg transition-all duration-150 text-[var(--text-3)] hover:text-[var(--text-1)] hover:bg-[var(--glass-bg)]"
+                    aria-label="Close Modal"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 )}
               </div>
             )}
-            <div className="p-4 sm:p-6 overflow-y-auto flex-1">{children}</div>
+
+            {/* Body */}
+            <div className="p-4 sm:p-5 overflow-y-auto flex-1" style={{ color: 'var(--text-1)' }}>
+              {children}
+            </div>
           </motion.div>
         </div>
       )}

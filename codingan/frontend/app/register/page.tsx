@@ -8,12 +8,14 @@ import { getPostRegisterRoute } from '@/lib/utils/roles';
 import { useAuthStore } from '@/store/authStore';
 import {
   Ticket, Lock, Mail, User, Phone, ArrowRight, Loader2, Sparkles,
-  ShieldCheck, Eye, EyeOff, CheckCircle, Building2, Users, Briefcase
+  ShieldCheck, Eye, EyeOff, CheckCircle, Building2, Users, Briefcase,
+  Check
 } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
-import clsx from 'clsx';
 import { motion } from 'framer-motion';
+import { Logo } from '@/components/ui/Logo';
+import { cn } from '@/lib/utils';
 
 // Role descriptions
 const roles = [
@@ -89,12 +91,9 @@ export default function RegisterPage() {
   const handleSocialRegister = async (provider: string) => {
     setSocialLoading(provider);
     try {
-      const result = await signIn(provider, { callbackUrl: '/', redirect: false });
-      if (result?.error) toast.error(`Daftar dengan ${provider} gagal.`);
-      else if (result?.url) router.push(result.url);
+      await signIn(provider, { callbackUrl: '/auth/callback' });
     } catch {
-      toast.error('Terjadi kesalahan.');
-    } finally {
+      toast.error(`Daftar dengan ${provider} gagal. Periksa konfigurasi kredensial OAuth.`);
       setSocialLoading(null);
     }
   };
@@ -104,112 +103,175 @@ export default function RegisterPage() {
   const strengthColor = ['', 'bg-red-500', 'bg-amber-500', 'bg-emerald-500'][passwordStrength];
 
   return (
-    <div className="min-h-screen pt-16 pb-20 flex items-center justify-center px-4 relative overflow-hidden">
-      {/* Background glows */}
-      <div className="hero-glow top-10 left-1/4 w-[500px] h-[400px] bg-brand-500/8 pointer-events-none" />
-      <div className="hero-glow bottom-0 right-0 w-[300px] h-[300px] bg-accent-500/6 pointer-events-none" />
+    <div className="min-h-screen pt-24 pb-20 flex items-center justify-center px-4 relative">
+      {/* Background ambient accents */}
+      <div
+        className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] rounded-full pointer-events-none blur-[120px] -z-10"
+        style={{ background: 'var(--blob-1)' }}
+      />
 
       <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="w-full max-w-5xl grid grid-cols-1 md:grid-cols-5 card overflow-hidden shadow-card-dark border-brand-500/15"
+        initial={{ opacity: 0, y: 20, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
+        className="w-full max-w-5xl grid grid-cols-1 md:grid-cols-12 rounded-3xl overflow-hidden"
+        style={{
+          background: 'var(--glass-bg)',
+          backdropFilter: 'blur(24px)',
+          border: '1px solid var(--glass-border)',
+          boxShadow: 'var(--shadow-lg)',
+        }}
       >
-        {/* ── Left Visual Panel (2 cols) ── */}
-        <div className="hidden md:flex md:col-span-2 flex-col justify-between p-10 bg-gradient-to-br from-brand-950 via-[#0f0b30] to-[#12082a] border-r border-[hsl(var(--border-subtle))] relative overflow-hidden">
-          <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-brand-500/10 blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-16 left-0 w-48 h-48 rounded-full bg-accent-500/10 blur-3xl pointer-events-none" />
+        {/* ── Left Visual Panel (5 cols on md) ── */}
+        <div
+          className="hidden md:flex md:col-span-5 flex-col justify-between p-8 relative overflow-hidden"
+          style={{
+            background: 'linear-gradient(135deg, rgba(99,102,241,0.12) 0%, rgba(99,102,241,0.04) 100%)',
+            borderRight: '1px solid var(--glass-border)',
+          }}
+        >
+          <div className="space-y-6 relative z-10">
+            <Logo size="md" />
 
-          {/* Logo */}
-          <div className="relative z-10">
-            <Link href="/" className="flex items-center gap-2 mb-8">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white shadow-glow-sm">
-                <Ticket className="w-4 h-4" />
-              </div>
-              <span className="text-lg font-black text-white tracking-tight">TicketFlow</span>
-            </Link>
+            <div className="space-y-2">
+              <span
+                className="text-[11px] font-semibold px-2.5 py-1 rounded-full inline-flex items-center gap-1.5"
+                style={{
+                  background: 'var(--accent-soft)',
+                  color: 'var(--accent-text)',
+                  border: '1px solid var(--accent-border)',
+                }}
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[#6366F1]" /> Bergabung Gratis
+              </span>
+              <h2 className="text-xl font-bold tracking-tight" style={{ color: 'var(--text-1)' }}>
+                Mulai Pengalaman Ticketing Modern
+              </h2>
+              <p className="text-xs leading-relaxed" style={{ color: 'var(--text-2)' }}>
+                Daftar dalam hitungan detik. Nikmati ekosistem terpadu untuk pengunjung, event organizer, staff gate, dan vendor.
+              </p>
+            </div>
 
-            <span className="badge-info mb-4"><Sparkles className="w-3.5 h-3.5" /> Bergabung Gratis</span>
-            <h2 className="text-2xl font-black text-white leading-snug mt-2">
-              Mulai Pengalaman<br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-300 to-accent-400">Ticketing Modern</span>
-            </h2>
-            <p className="text-xs text-gray-400 mt-3 leading-relaxed">
-              Daftar dalam 60 detik. Dapatkan akses langsung ke tiket event konser, festival, dan seminar.
-            </p>
-
-            {/* Feature checklist */}
-            <div className="mt-8 space-y-3">
+            {/* Checklist */}
+            <div className="space-y-3 pt-2">
               {[
-                'E-Wallet cashless terintegrasi',
-                'QR Tiket terenkripsi AES-256',
-                'Notifikasi event via email & app',
-                'Dashboard organizer real-time',
-              ].map((item) => (
-                <div key={item} className="flex items-center gap-2.5">
-                  <CheckCircle className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-                  <span className="text-xs text-gray-300">{item}</span>
+                'E-Wallet cashless & top-up instan',
+                'QR Tiket dinamis terenkripsi AES-256',
+                'Notifikasi event & promo real-time',
+                'Dashboard organizer & laporan analitik',
+              ].map((item, idx) => (
+                <div key={idx} className="flex items-center gap-2.5">
+                  <div
+                    className="w-5 h-5 rounded-full flex items-center justify-center shrink-0"
+                    style={{ background: 'rgba(52,199,89,0.15)', color: '#34C759' }}
+                  >
+                    <Check className="w-3 h-3" />
+                  </div>
+                  <span className="text-xs font-medium" style={{ color: 'var(--text-1)' }}>
+                    {item}
+                  </span>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* User count social proof */}
-          <div className="relative z-10 flex items-center gap-3 p-4 rounded-2xl bg-white/5 border border-white/10">
-            <div className="flex -space-x-2">
-              {['A', 'B', 'C', 'D'].map((l, i) => (
-                <div key={l} className="w-7 h-7 rounded-full border-2 border-[#0f0b30] bg-gradient-to-br from-brand-400 to-accent-500 flex items-center justify-center text-white text-[10px] font-black" style={{ zIndex: 4 - i }}>
-                  {l}
-                </div>
-              ))}
-            </div>
-            <div>
-              <p className="text-xs font-bold text-white">10,000+ Pengguna</p>
-              <p className="text-[10px] text-gray-400">sudah bergabung minggu ini</p>
+          {/* Social Proof Badge */}
+          <div
+            className="p-3.5 rounded-2xl relative z-10 mt-6"
+            style={{
+              background: 'var(--glass-bg)',
+              border: '1px solid var(--glass-border)',
+            }}
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex -space-x-2">
+                {['#6366F1', '#34C759', '#FF9F0A', '#BF5AF2'].map((col, i) => (
+                  <div
+                    key={i}
+                    className="w-6 h-6 rounded-full border-2 flex items-center justify-center text-[9px] font-bold text-white"
+                    style={{
+                      backgroundColor: col,
+                      borderColor: 'var(--page-bg)',
+                      zIndex: 4 - i,
+                    }}
+                  >
+                    {String.fromCharCode(65 + i)}
+                  </div>
+                ))}
+              </div>
+              <div>
+                <p className="text-xs font-semibold" style={{ color: 'var(--text-1)' }}>
+                  10,000+ Pengguna Aktif
+                </p>
+                <p className="text-[10px]" style={{ color: 'var(--text-3)' }}>
+                  Bergabung di berbagai konser & seminar
+                </p>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* ── Right Form Panel (3 cols) ── */}
-        <div className="md:col-span-3 p-8 sm:p-10 flex flex-col justify-center space-y-5 bg-[hsl(var(--bg-card))]">
-          {/* Mobile logo */}
-          <Link href="/" className="md:hidden inline-flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white shadow-glow-sm">
-              <Ticket className="w-4 h-4" />
-            </div>
-            <span className="text-lg font-black gradient-text">SynapseTick</span>
-          </Link>
+        {/* ── Right Form Panel (7 cols on md) ── */}
+        <div className="md:col-span-7 p-6 sm:p-10 flex flex-col justify-center space-y-5">
+          <div className="md:hidden flex items-center justify-between mb-1">
+            <Logo size="md" />
+          </div>
 
           <div>
-            <h1 className="text-2xl font-black text-[hsl(var(--text-primary))]">Buat Akun Baru</h1>
-            <p className="text-sm text-[hsl(var(--text-muted))] mt-1">Pilih tipe akun dan isi formulir di bawah</p>
+            <h1 className="text-2xl font-bold tracking-tight" style={{ color: 'var(--text-1)' }}>
+              Buat Akun Baru 🚀
+            </h1>
+            <p className="text-sm mt-1" style={{ color: 'var(--text-2)' }}>
+              Pilih tipe akun dan lengkapi data dirimu
+            </p>
           </div>
 
           {/* Social Quick Register */}
-          <div className="flex gap-2">
+          <div className="grid grid-cols-2 gap-2.5">
             {socialProviders.map((p) => (
               <button
                 key={p.id}
+                type="button"
                 onClick={() => handleSocialRegister(p.id)}
                 disabled={!!socialLoading || loading}
-                className="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-semibold border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-secondary))] hover:bg-[hsl(var(--bg-secondary))] hover:border-brand-500/30 transition-all disabled:opacity-50"
+                className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-semibold transition-all duration-200 disabled:opacity-50"
+                style={{
+                  background: 'var(--glass-bg)',
+                  border: '1px solid var(--glass-border)',
+                  color: 'var(--text-1)',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = 'var(--glass-bg-hov)';
+                  e.currentTarget.style.borderColor = 'var(--glass-bord-h)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = 'var(--glass-bg)';
+                  e.currentTarget.style.borderColor = 'var(--glass-border)';
+                }}
               >
                 {socialLoading === p.id ? <Loader2 className="w-4 h-4 animate-spin" /> : p.icon}
-                <span className="text-[hsl(var(--text-secondary))]">{p.name}</span>
+                <span>{p.name}</span>
               </button>
             ))}
           </div>
 
           {/* Divider */}
           <div className="flex items-center gap-3">
-            <div className="flex-1 h-px bg-[hsl(var(--border-subtle))]" />
-            <span className="text-xs text-[hsl(var(--text-muted))]">atau daftar dengan email</span>
-            <div className="flex-1 h-px bg-[hsl(var(--border-subtle))]" />
+            <div className="flex-1 h-px" style={{ background: 'var(--divider)' }} />
+            <span className="text-xs font-medium" style={{ color: 'var(--text-3)' }}>
+              atau daftar dengan email
+            </span>
+            <div className="flex-1 h-px" style={{ background: 'var(--divider)' }} />
           </div>
 
           {/* Role Selector */}
           <div>
-            <p className="text-xs font-bold text-[hsl(var(--text-secondary))] uppercase tracking-wider mb-2">Tipe Akun</p>
+            <p
+              className="text-xs font-semibold uppercase tracking-wider mb-2"
+              style={{ color: 'var(--text-2)' }}
+            >
+              Tipe Akun
+            </p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {roles.map((r) => {
                 const Icon = r.icon;
@@ -219,15 +281,19 @@ export default function RegisterPage() {
                     key={r.id}
                     type="button"
                     onClick={() => setRole(r.id)}
-                    className={clsx(
-                      'flex flex-col items-center gap-1.5 py-3 px-2 rounded-xl text-[11px] font-bold transition-all duration-200 border text-center',
+                    className={cn(
+                      'flex flex-col items-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-semibold transition-all duration-200 text-center',
                       isSelected
-                        ? 'bg-brand-600/12 text-brand-600 dark:text-brand-400 border-brand-500/40 shadow-glow-sm'
-                        : 'text-[hsl(var(--text-muted))] border-[hsl(var(--border-subtle))] hover:border-[hsl(var(--border-color))] hover:text-[hsl(var(--text-secondary))]'
+                        ? 'text-[#6366F1] font-bold'
+                        : 'text-[var(--text-2)] hover:text-[var(--text-1)]'
                     )}
+                    style={{
+                      background: isSelected ? 'var(--accent-soft)' : 'var(--glass-bg)',
+                      border: isSelected ? '1px solid var(--accent-border)' : '1px solid var(--glass-border)',
+                    }}
                   >
-                    <Icon className={clsx('w-4 h-4', isSelected ? 'text-brand-500' : 'text-[hsl(var(--text-muted))]')} />
-                    {r.label}
+                    <Icon className={cn('w-4 h-4', isSelected ? 'text-[#6366F1]' : 'text-[var(--text-3)]')} />
+                    <span>{r.label}</span>
                   </button>
                 );
               })}
@@ -235,80 +301,234 @@ export default function RegisterPage() {
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-3">
+          <form onSubmit={handleSubmit} className="space-y-3.5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="text-xs font-bold text-[hsl(var(--text-secondary))] uppercase tracking-wider">Nama Lengkap</label>
-                <div className="relative">
-                  <User className="w-4 h-4 text-[hsl(var(--text-muted))] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input type="text" value={nama} onChange={(e) => setNama(e.target.value)} placeholder="Nama Anda" className="input-field pl-10" required />
+                <label
+                  className="block text-xs font-semibold tracking-wide"
+                  style={{ color: 'var(--text-2)' }}
+                >
+                  Nama Lengkap
+                </label>
+                <div className="relative flex items-center">
+                  <User
+                    className="w-4 h-4 absolute left-3.5 pointer-events-none"
+                    style={{ color: 'var(--text-3)' }}
+                  />
+                  <input
+                    type="text"
+                    value={nama}
+                    onChange={(e) => setNama(e.target.value)}
+                    placeholder="Nama Anda"
+                    className="w-full rounded-xl pl-10 pr-4 py-2 text-sm transition-all duration-200 outline-none"
+                    style={{
+                      background: 'var(--glass-bg)',
+                      border: '1px solid var(--glass-border)',
+                      color: 'var(--text-1)',
+                    }}
+                    onFocus={(e) => {
+                      e.currentTarget.style.borderColor = 'var(--accent-border)';
+                      e.currentTarget.style.background = 'var(--glass-bg-hov)';
+                    }}
+                    onBlur={(e) => {
+                      e.currentTarget.style.borderColor = 'var(--glass-border)';
+                      e.currentTarget.style.background = 'var(--glass-bg)';
+                    }}
+                    required
+                  />
                 </div>
               </div>
+
               <div className="space-y-1">
-                <label className="text-xs font-bold text-[hsl(var(--text-secondary))] uppercase tracking-wider">No. WhatsApp</label>
-                <div className="relative">
-                  <Phone className="w-4 h-4 text-[hsl(var(--text-muted))] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input type="text" value={noHp} onChange={(e) => setNoHp(e.target.value)} placeholder="08123456789" className="input-field pl-10" />
+                <label
+                  className="block text-xs font-semibold tracking-wide"
+                  style={{ color: 'var(--text-2)' }}
+                >
+                  No. WhatsApp
+                </label>
+                <div className="relative flex items-center">
+                  <Phone
+                    className="w-4 h-4 absolute left-3.5 pointer-events-none"
+                    style={{ color: 'var(--text-3)' }}
+                  />
+                  <input
+                    type="text"
+                    value={noHp}
+                    onChange={(e) => setNoHp(e.target.value)}
+                    placeholder="08123456789"
+                    className="w-full rounded-xl pl-10 pr-4 py-2 text-sm transition-all duration-200 outline-none"
+                    style={{
+                      background: 'var(--glass-bg)',
+                      border: '1px solid var(--glass-border)',
+                      color: 'var(--text-1)',
+                    }}
+                    onFocus={(e) => {
+                      e.currentTarget.style.borderColor = 'var(--accent-border)';
+                      e.currentTarget.style.background = 'var(--glass-bg-hov)';
+                    }}
+                    onBlur={(e) => {
+                      e.currentTarget.style.borderColor = 'var(--glass-border)';
+                      e.currentTarget.style.background = 'var(--glass-bg)';
+                    }}
+                  />
                 </div>
               </div>
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-bold text-[hsl(var(--text-secondary))] uppercase tracking-wider">Alamat Email</label>
-              <div className="relative">
-                <Mail className="w-4 h-4 text-[hsl(var(--text-muted))] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@email.com" className="input-field pl-10" required />
+              <label
+                className="block text-xs font-semibold tracking-wide"
+                style={{ color: 'var(--text-2)' }}
+              >
+                Alamat Email
+              </label>
+              <div className="relative flex items-center">
+                <Mail
+                  className="w-4 h-4 absolute left-3.5 pointer-events-none"
+                  style={{ color: 'var(--text-3)' }}
+                />
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="nama@email.com"
+                  className="w-full rounded-xl pl-10 pr-4 py-2 text-sm transition-all duration-200 outline-none"
+                  style={{
+                    background: 'var(--glass-bg)',
+                    border: '1px solid var(--glass-border)',
+                    color: 'var(--text-1)',
+                  }}
+                  onFocus={(e) => {
+                    e.currentTarget.style.borderColor = 'var(--accent-border)';
+                    e.currentTarget.style.background = 'var(--glass-bg-hov)';
+                  }}
+                  onBlur={(e) => {
+                    e.currentTarget.style.borderColor = 'var(--glass-border)';
+                    e.currentTarget.style.background = 'var(--glass-bg)';
+                  }}
+                  required
+                  autoComplete="email"
+                />
               </div>
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-bold text-[hsl(var(--text-secondary))] uppercase tracking-wider">Kata Sandi</label>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-[hsl(var(--text-muted))] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <label
+                className="block text-xs font-semibold tracking-wide"
+                style={{ color: 'var(--text-2)' }}
+              >
+                Kata Sandi
+              </label>
+              <div className="relative flex items-center">
+                <Lock
+                  className="w-4 h-4 absolute left-3.5 pointer-events-none"
+                  style={{ color: 'var(--text-3)' }}
+                />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimal 6 karakter"
-                  className="input-field pl-10 pr-11"
+                  className="w-full rounded-xl pl-10 pr-10 py-2 text-sm transition-all duration-200 outline-none"
+                  style={{
+                    background: 'var(--glass-bg)',
+                    border: '1px solid var(--glass-border)',
+                    color: 'var(--text-1)',
+                  }}
+                  onFocus={(e) => {
+                    e.currentTarget.style.borderColor = 'var(--accent-border)';
+                    e.currentTarget.style.background = 'var(--glass-bg-hov)';
+                  }}
+                  onBlur={(e) => {
+                    e.currentTarget.style.borderColor = 'var(--glass-border)';
+                    e.currentTarget.style.background = 'var(--glass-bg)';
+                  }}
                   required
+                  autoComplete="new-password"
                 />
-                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[hsl(var(--text-muted))] hover:text-[hsl(var(--text-secondary))] transition-colors">
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3.5 p-1 transition-colors"
+                  style={{ color: 'var(--text-3)' }}
+                  aria-label="Toggle password visibility"
+                >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
-              {/* Password Strength */}
+
+              {/* Password Strength Indicator */}
               {password.length > 0 && (
                 <div className="space-y-1 pt-1">
-                  <div className="flex gap-1">
+                  <div className="flex gap-1.5">
                     {[1, 2, 3].map((level) => (
-                      <div key={level} className={clsx('h-1 flex-1 rounded-full transition-all duration-300', passwordStrength >= level ? strengthColor : 'bg-[hsl(var(--border-color))]')} />
+                      <div
+                        key={level}
+                        className={cn(
+                          'h-1 flex-1 rounded-full transition-all duration-300',
+                          passwordStrength >= level ? strengthColor : 'bg-[var(--glass-border)]'
+                        )}
+                      />
                     ))}
                   </div>
-                  <p className={clsx('text-[11px] font-medium', passwordStrength === 1 ? 'text-red-500' : passwordStrength === 2 ? 'text-amber-500' : 'text-emerald-500')}>
+                  <p
+                    className={cn(
+                      'text-[11px] font-medium',
+                      passwordStrength === 1
+                        ? 'text-red-500'
+                        : passwordStrength === 2
+                        ? 'text-amber-500'
+                        : 'text-emerald-500'
+                    )}
+                  >
                     Kekuatan: {strengthLabel}
                   </p>
                 </div>
               )}
             </div>
 
-            <button type="submit" disabled={loading || !!socialLoading} id="register-submit" className="btn-primary w-full py-3.5 font-bold shadow-glow mt-1">
-              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : (
-                <>Buat Akun <ArrowRight className="w-4 h-4" /></>
+            <button
+              type="submit"
+              disabled={loading || !!socialLoading}
+              id="register-submit"
+              className="w-full py-3 px-4 rounded-xl font-semibold text-sm text-white flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed mt-3"
+              style={{
+                background: '#6366F1',
+                boxShadow: 'var(--shadow-accent)',
+              }}
+            >
+              {loading ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <>
+                  <span>Buat Akun Sekarang</span>
+                  <ArrowRight className="w-4 h-4" />
+                </>
               )}
             </button>
           </form>
 
-          <p className="text-center text-xs text-[hsl(var(--text-muted))]">
+          <p className="text-center text-xs" style={{ color: 'var(--text-2)' }}>
             Sudah punya akun?{' '}
-            <Link href="/login" className="text-brand-500 font-bold hover:underline">Masuk di sini</Link>
+            <Link
+              href="/login"
+              className="font-semibold transition-colors hover:underline"
+              style={{ color: '#6366F1' }}
+            >
+              Masuk di sini
+            </Link>
           </p>
 
-          <p className="text-center text-[10px] text-[hsl(var(--text-muted))] leading-relaxed">
+          <p className="text-center text-[11px] leading-relaxed" style={{ color: 'var(--text-3)' }}>
             Dengan mendaftar, kamu menyetujui{' '}
-            <Link href="/terms" className="underline hover:text-[hsl(var(--text-secondary))]">Syarat & Ketentuan</Link>
-            {' '}dan{' '}
-            <Link href="/privacy" className="underline hover:text-[hsl(var(--text-secondary))]">Kebijakan Privasi</Link>.
+            <Link href="/terms" className="underline hover:opacity-80">
+              Syarat & Ketentuan
+            </Link>{' '}
+            dan{' '}
+            <Link href="/privacy" className="underline hover:opacity-80">
+              Kebijakan Privasi
+            </Link>
+            .
           </p>
         </div>
       </motion.div>

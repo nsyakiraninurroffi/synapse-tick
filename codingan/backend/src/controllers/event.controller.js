@@ -107,7 +107,8 @@ const createEvent = async (req, res) => {
   }
 
   const {
-    namaEvent, lokasi, tanggal, kapasitas, logoUrl, bannerUrl, deskripsi, seats,
+    namaEvent, lokasi, lokasiDetail, latitude, longitude,
+    tanggal, tanggalSelesai, kapasitas, logoUrl, bannerUrl, layoutPlanUrl, deskripsi, seats,
     kategoriEvent, seatingType, jamBuka, jamTutup, syaratKetentuan, minAge, maxTicketPerUser,
   } = req.body;
 
@@ -117,18 +118,26 @@ const createEvent = async (req, res) => {
         organizerId: req.user.id,
         namaEvent,
         lokasi,
+        lokasiDetail: lokasiDetail || null,
+        latitude: latitude ? parseFloat(latitude) : null,
+        longitude: longitude ? parseFloat(longitude) : null,
         tanggal: new Date(tanggal),
+        tanggalSelesai: tanggalSelesai ? new Date(tanggalSelesai) : null,
         kapasitas: parseInt(kapasitas),
-        logoUrl,
-        bannerUrl,
-        deskripsi,
+        logoUrl: logoUrl || null,
+        bannerUrl: bannerUrl || null,
+        layoutPlanUrl: layoutPlanUrl || null,
+        deskripsi: deskripsi || null,
         kategoriEvent: kategoriEvent || 'konser',
         seatingType: seatingType || 'zone',
-        jamBuka,
-        jamTutup,
-        syaratKetentuan,
+        jamBuka: jamBuka || null,
+        jamTutup: jamTutup || null,
+        syaratKetentuan: syaratKetentuan || null,
         minAge: minAge ? parseInt(minAge) : null,
         maxTicketPerUser: maxTicketPerUser ? parseInt(maxTicketPerUser) : 4,
+        feePayer: ['buyer', 'organizer'].includes(req.body.feePayer) ? req.body.feePayer : 'organizer',
+        customDomain: req.body.customDomain ? String(req.body.customDomain).trim() : null,
+        hideWatermark: req.body.hideWatermark === true || req.body.hideWatermark === 'true',
         isPublished: req.body.isPublished !== undefined ? Boolean(req.body.isPublished) : true,
         seats: seats && seats.length > 0
           ? {
@@ -137,8 +146,11 @@ const createEvent = async (req, res) => {
                 harga: parseFloat(s.harga),
                 kuota: parseInt(s.kuota),
                 deskripsi: s.deskripsi || null,
-                benefits: s.benefits ? JSON.stringify(s.benefits) : null,
+                benefits: s.benefits ? (typeof s.benefits === 'string' ? s.benefits : JSON.stringify(s.benefits)) : null,
                 warna: s.warna || null,
+                isNumbered: Boolean(s.isNumbered),
+                totalRows: s.totalRows ? parseInt(s.totalRows) : null,
+                seatsPerRow: s.seatsPerRow ? parseInt(s.seatsPerRow) : null,
                 sortOrder: index,
               })),
             }
@@ -158,8 +170,10 @@ const createEvent = async (req, res) => {
 const updateEvent = async (req, res) => {
   const { id } = req.params;
   const {
-    namaEvent, lokasi, tanggal, kapasitas, logoUrl, bannerUrl, deskripsi, isPublished,
+    namaEvent, lokasi, lokasiDetail, latitude, longitude,
+    tanggal, tanggalSelesai, kapasitas, logoUrl, bannerUrl, layoutPlanUrl, deskripsi, isPublished,
     kategoriEvent, seatingType, jamBuka, jamTutup, syaratKetentuan, minAge, maxTicketPerUser,
+    feePayer, customDomain, hideWatermark,
   } = req.body;
 
   try {
@@ -174,10 +188,15 @@ const updateEvent = async (req, res) => {
       data: {
         ...(namaEvent && { namaEvent }),
         ...(lokasi && { lokasi }),
+        ...(lokasiDetail !== undefined && { lokasiDetail }),
+        ...(latitude !== undefined && { latitude: latitude ? parseFloat(latitude) : null }),
+        ...(longitude !== undefined && { longitude: longitude ? parseFloat(longitude) : null }),
         ...(tanggal && { tanggal: new Date(tanggal) }),
+        ...(tanggalSelesai !== undefined && { tanggalSelesai: tanggalSelesai ? new Date(tanggalSelesai) : null }),
         ...(kapasitas !== undefined && { kapasitas: parseInt(kapasitas) }),
         ...(logoUrl !== undefined && { logoUrl }),
         ...(bannerUrl !== undefined && { bannerUrl }),
+        ...(layoutPlanUrl !== undefined && { layoutPlanUrl }),
         ...(deskripsi !== undefined && { deskripsi }),
         ...(isPublished !== undefined && { isPublished }),
         ...(kategoriEvent && { kategoriEvent }),
@@ -187,6 +206,9 @@ const updateEvent = async (req, res) => {
         ...(syaratKetentuan !== undefined && { syaratKetentuan }),
         ...(minAge !== undefined && { minAge: minAge ? parseInt(minAge) : null }),
         ...(maxTicketPerUser !== undefined && { maxTicketPerUser: parseInt(maxTicketPerUser) }),
+        ...(feePayer && ['buyer', 'organizer'].includes(feePayer) && { feePayer }),
+        ...(customDomain !== undefined && { customDomain: customDomain ? String(customDomain).trim() : null }),
+        ...(hideWatermark !== undefined && { hideWatermark: hideWatermark === true || hideWatermark === 'true' }),
       },
       include: { seats: { orderBy: { sortOrder: 'asc' } } },
     });

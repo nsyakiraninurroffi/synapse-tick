@@ -2,12 +2,13 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { eventAPI } from '@/lib/api';
+import { eventAPI, subscriptionAPI } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
 import {
   Calendar, MapPin, Users, Ticket, Plus, Trash2, ArrowLeft,
   Image as ImageIcon, AlignLeft, Sparkles, CheckCircle2, Loader2, DollarSign, Layers,
-  Clock, Shield, Tag, Music, Mic2, Star, Film, Trophy, Palette, Check, ArrowRight
+  Clock, Shield, Tag, Music, Mic2, Star, Film, Trophy, Palette, Check, ArrowRight,
+  Crown, Globe, EyeOff, ShieldCheck, Lock
 } from 'lucide-react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
@@ -66,10 +67,14 @@ export default function CreateEventPage() {
     { kategori: 'Reguler Festival', harga: '300000', kuota: '400', deskripsi: 'Area festival standing', benefits: ['E-Wallet Ready'], warna: '#3B82F6' },
   ]);
 
-  // Form Step 3: Syarat & Batasan
+  // Form Step 3: Syarat, Monetisasi & Fitur Premium
   const [syaratKetentuan, setSyaratKetentuan] = useState('Wajib membawa kartu identitas sah. Dilarang membawa makanan dari luar.');
   const [minAge, setMinAge] = useState('12');
   const [maxTicketPerUser, setMaxTicketPerUser] = useState('4');
+  const [feePayer, setFeePayer] = useState<'organizer' | 'buyer'>('organizer');
+  const [hideWatermark, setHideWatermark] = useState(false);
+  const [customDomain, setCustomDomain] = useState('');
+  const [organizerTier, setOrganizerTier] = useState<any>(null);
 
   const [loading, setLoading] = useState(false);
 
@@ -82,6 +87,11 @@ export default function CreateEventPage() {
       toast.error('Akses khusus Event Organizer.');
       router.push('/');
     }
+
+    // Ambil info tier organizer untuk feature gating hints
+    subscriptionAPI.getMyTier()
+      .then((res) => setOrganizerTier(res.data.data))
+      .catch(() => {});
   }, [isAuthenticated, user, router]);
 
   const addSeatCategory = () => {
@@ -99,11 +109,8 @@ export default function CreateEventPage() {
 
   const updateSeat = (index: number, field: keyof SeatInput, value: any) => {
     const newSeats = [...seats];
-    newSeats[index][field] = value;
+    newSeats[index] = { ...newSeats[index], [field]: value };
     setSeats(newSeats);
-
-    const totalKuota = newSeats.reduce((sum, s) => sum + (parseInt(s.kuota) || 0), 0);
-    setKapasitas(totalKuota.toString());
   };
 
   const addBenefitToSeat = (seatIndex: number, benefitText: string) => {
@@ -143,11 +150,14 @@ export default function CreateEventPage() {
         syaratKetentuan,
         minAge: minAge ? parseInt(minAge) : null,
         maxTicketPerUser: parseInt(maxTicketPerUser),
+        feePayer,
+        hideWatermark,
+        customDomain: customDomain.trim() || undefined,
         seats,
       });
 
       toast.success('Event berhasil diterbitkan! 🎉');
-      router.push('/dashboard');
+      router.push('/dashboard/organizer');
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'Gagal membuat event.');
     } finally {
@@ -478,6 +488,159 @@ export default function CreateEventPage() {
                   placeholder="Tuliskan aturan masuk, larangan barang, atau protokol..."
                   className="input-field py-3 resize-none"
                 />
+              </div>
+
+              {/* ── SKEMA BIAYA LAYANAN (FEE PAYER) ── */}
+              <div className="pt-4 border-t border-white/10 space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold text-[hsl(var(--text-secondary))] uppercase tracking-wider flex items-center gap-2">
+                    <DollarSign className="w-4 h-4 text-emerald-400" /> Skema Pembebanan Biaya Platform (Fee Payer)
+                  </label>
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    Tarif Anda: {organizerTier?.serviceFeePercent || '5.0'}% / Tiket
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div
+                    onClick={() => setFeePayer('organizer')}
+                    className={`p-4 rounded-xl border cursor-pointer transition-all ${
+                      feePayer === 'organizer'
+                        ? 'bg-primary-500/10 border-primary-500 shadow-md'
+                        : 'bg-white/5 border-white/10 hover:border-white/20'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-xs font-bold text-white flex items-center gap-1.5">
+                        Ditanggung Organizer (All-in)
+                      </span>
+                      <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-primary-500/20 text-primary-300">
+                        Disukai Pengunjung
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-gray-400">
+                      Fee platform {organizerTier?.serviceFeePercent || '5'}% dipotong langsung dari keuntungan tiket. Pengunjung hanya membayar nominal tiket pas.
+                    </p>
+                  </div>
+
+                  <div
+                    onClick={() => setFeePayer('buyer')}
+                    className={`p-4 rounded-xl border cursor-pointer transition-all ${
+                      feePayer === 'buyer'
+                        ? 'bg-primary-500/10 border-primary-500 shadow-md'
+                        : 'bg-white/5 border-white/10 hover:border-white/20'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-xs font-bold text-white">
+                        Dibebankan ke Pembeli (Pass-Through)
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-gray-400">
+                      Biaya layanan platform ditambahkan ke invoice pembeli saat checkout. Organizer menerima 100% utuh dari harga dasar tiket.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* ── FITUR EKSKLUSIF TIER SAAS (FEATURE GATING) ── */}
+              <div className="pt-4 border-t border-white/10 space-y-4">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold text-[hsl(var(--text-secondary))] uppercase tracking-wider flex items-center gap-2">
+                    <Crown className="w-4 h-4 text-amber-400" /> Fitur Eksklusif SaaS Tier
+                  </label>
+                  <Link href="/dashboard/organizer/subscription" className="text-[11px] text-primary-400 hover:underline">
+                    Lihat Paket Langganan →
+                  </Link>
+                </div>
+
+                <div className="space-y-3">
+                  {/* Hapus Watermark */}
+                  {(() => {
+                    const isAllowedWatermark =
+                      organizerTier?.allowRemoveWatermark || ['pro', 'enterprise'].includes(organizerTier?.tier);
+
+                    return (
+                      <div className={`p-4 rounded-xl border flex items-center justify-between gap-4 ${
+                        isAllowedWatermark ? 'bg-white/5 border-white/10' : 'bg-white/[0.02] border-white/5 opacity-70'
+                      }`}>
+                        <div className="space-y-0.5">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-bold text-white flex items-center gap-1.5">
+                              <EyeOff className="w-3.5 h-3.5 text-primary-400" /> Hapus Watermark SynapseTick
+                            </span>
+                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                              isAllowedWatermark
+                                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                                : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                            }`}>
+                              {isAllowedWatermark ? 'Tersedia' : 'Memerlukan PRO'}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-gray-400">
+                            Hilangkan cap & branding SynapseTick pada file PDF E-Tiket pengunjung dan laman detail event.
+                          </p>
+                        </div>
+
+                        <input
+                          type="checkbox"
+                          checked={hideWatermark}
+                          disabled={!isAllowedWatermark}
+                          onChange={(e) => {
+                            if (!isAllowedWatermark) {
+                              toast.info('Fitur Hapus Watermark memerlukan paket Business Pro atau Enterprise.');
+                              return;
+                            }
+                            setHideWatermark(e.target.checked);
+                          }}
+                          className="w-5 h-5 accent-primary-500 cursor-pointer disabled:cursor-not-allowed"
+                        />
+                      </div>
+                    );
+                  })()}
+
+                  {/* Custom Domain */}
+                  {(() => {
+                    const isAllowedDomain =
+                      organizerTier?.allowCustomDomain || organizerTier?.tier === 'enterprise';
+
+                    return (
+                      <div className={`p-4 rounded-xl border space-y-2 ${
+                        isAllowedDomain ? 'bg-white/5 border-white/10' : 'bg-white/[0.02] border-white/5 opacity-70'
+                      }`}>
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-bold text-white flex items-center gap-1.5">
+                              <Globe className="w-3.5 h-3.5 text-amber-400" /> Custom Domain Event
+                            </span>
+                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                              isAllowedDomain
+                                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                                : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                            }`}>
+                              {isAllowedDomain ? 'Tersedia' : 'Eksklusif ENTERPRISE'}
+                            </span>
+                          </div>
+                        </div>
+
+                        <input
+                          type="text"
+                          value={customDomain}
+                          disabled={!isAllowedDomain}
+                          onChange={(e) => {
+                            if (!isAllowedDomain) {
+                              toast.info('Fitur Custom Domain hanya tersedia pada paket Enterprise VIP.');
+                              return;
+                            }
+                            setCustomDomain(e.target.value);
+                          }}
+                          placeholder={isAllowedDomain ? 'contoh: tiket.namaorganizer.com' : 'Terkunci — Hanya untuk paket Enterprise VIP'}
+                          className="input-field text-xs disabled:opacity-50 disabled:cursor-not-allowed"
+                        />
+                      </div>
+                    );
+                  })()}
+                </div>
               </div>
             </div>
 

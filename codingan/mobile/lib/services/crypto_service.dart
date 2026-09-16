@@ -40,6 +40,20 @@ class CryptoService {
     }
   }
 
+  /// Encrypt a payload map to base64 string for dynamic QR display
+  static String encryptQRToken(Map<String, dynamic> data) {
+    try {
+      final jsonStr = json.encode(data);
+      final key = enc.Key.fromUtf8(_aesKey.substring(0, 32));
+      final iv = enc.IV.fromLength(16);
+      final encrypter = enc.Encrypter(enc.AES(key, mode: enc.AESMode.cbc));
+      final encrypted = encrypter.encrypt(jsonStr, iv: iv);
+      return encrypted.base64;
+    } catch (_) {
+      return json.encode(data);
+    }
+  }
+
   /// EVP_BytesToKey implementation (MD5-based, matches CryptoJS default)
   static List<int> _evpBytesToKey(List<int> password, List<int> salt, int keySize) {
     final derived = <int>[];

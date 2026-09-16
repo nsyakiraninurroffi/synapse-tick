@@ -3,12 +3,27 @@
 import { useState, useEffect } from 'react';
 import { analyticsAPI } from '@/lib/api';
 import {
-  Wallet, Building2, ArrowDownRight, Clock, CheckCircle2, AlertCircle,
-  TrendingUp, CreditCard, ShieldCheck, ArrowLeft, RefreshCw, Send, DollarSign
+  Wallet,
+  Building2,
+  ArrowDownRight,
+  Clock,
+  CheckCircle2,
+  AlertCircle,
+  TrendingUp,
+  CreditCard,
+  ShieldCheck,
+  ArrowLeft,
+  RefreshCw,
+  Send,
+  DollarSign,
+  Gift,
+  Plus,
+  BarChart3
 } from 'lucide-react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
+import DashboardShell, { DashboardNavItem } from '@/components/layout/DashboardShell';
 
 interface WithdrawalRecord {
   id: string;
@@ -22,15 +37,24 @@ interface WithdrawalRecord {
 }
 
 const BANK_OPTIONS = [
-  { id: 'bca', name: 'Bank Central Asia (BCA)', logo: '🏦 BCA' },
-  { id: 'mandiri', name: 'Bank Mandiri', logo: '🏦 Mandiri' },
-  { id: 'bri', name: 'Bank Rakyat Indonesia (BRI)', logo: '🏦 BRI' },
-  { id: 'bni', name: 'Bank Negara Indonesia (BNI)', logo: '🏦 BNI' },
-  { id: 'jago', name: 'Bank Jago', logo: '🏦 Jago' },
+  { id: 'bca', name: 'Bank Central Asia (BCA)' },
+  { id: 'mandiri', name: 'Bank Mandiri' },
+  { id: 'bri', name: 'Bank Rakyat Indonesia (BRI)' },
+  { id: 'bni', name: 'Bank Negara Indonesia (BNI)' },
+  { id: 'jago', name: 'Bank Jago' },
+];
+
+const organizerNavItems: DashboardNavItem[] = [
+  { label: 'Overview Event', href: '/dashboard/organizer', icon: BarChart3 },
+  { label: 'Paket & Langganan (SaaS)', href: '/dashboard/organizer/subscription', icon: ShieldCheck },
+  { label: 'Tarik Dana Penjualan', href: '/dashboard/organizer/withdrawal', icon: DollarSign },
+  { label: 'Manajemen Promo', href: '/dashboard/organizer/promo', icon: Gift },
+  { label: 'Buat Event Baru', href: '/events/create', icon: Plus },
 ];
 
 export default function OrganizerWithdrawalPage() {
   const [loading, setLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [totalRevenue, setTotalRevenue] = useState(0);
   const [availableBalance, setAvailableBalance] = useState(0);
   const [pendingWithdrawal, setPendingWithdrawal] = useState(0);
@@ -51,20 +75,18 @@ export default function OrganizerWithdrawalPage() {
   }, []);
 
   const fetchData = async () => {
-    setLoading(true);
+    setIsRefreshing(true);
     try {
       const res = await analyticsAPI.getDashboard();
       const overview = res.data?.data?.overview || {};
       const rev = Number(overview.totalRevenue || 0);
       setTotalRevenue(rev);
 
-      // Load saved withdrawal history from localStorage
       const savedHistory = localStorage.getItem('organizer_withdrawals');
       let records: WithdrawalRecord[] = [];
       if (savedHistory) {
         records = JSON.parse(savedHistory);
       } else {
-        // Initial demo records
         records = [
           {
             id: 'WD-8821',
@@ -96,6 +118,7 @@ export default function OrganizerWithdrawalPage() {
       toast.error('Gagal memuat saldo organizer.');
     } finally {
       setLoading(false);
+      setIsRefreshing(false);
     }
   };
 
@@ -143,279 +166,305 @@ export default function OrganizerWithdrawalPage() {
       setAmountInput('');
       setSubmitting(false);
       toast.success(`Pengajuan penarikan Rp ${nominal.toLocaleString('id-ID')} berhasil dibuat!`);
-    }, 1000);
+    }, 800);
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-[80vh] flex items-center justify-center pt-20">
-        <div className="text-center space-y-3">
-          <RefreshCw className="w-10 h-10 text-brand-500 animate-spin mx-auto" />
-          <p className="text-sm text-[hsl(var(--text-muted))]">Memuat data saldo & penarikan dana...</p>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="pt-20 pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-      {/* ── Top Bar ── */}
-      <div className="flex items-center justify-between flex-wrap gap-4 border-b border-[hsl(var(--border-subtle))] pb-6">
-        <div>
-          <Link
-            href="/dashboard/organizer"
-            className="inline-flex items-center gap-1.5 text-xs text-[hsl(var(--text-muted))] hover:text-brand-500 mb-2 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" /> Kembali ke Dashboard
-          </Link>
-          <h1 className="text-2xl sm:text-4xl font-black text-[hsl(var(--text-primary))] flex items-center gap-3">
-            <Wallet className="w-8 h-8 text-brand-500" /> Pencairan Dana Organizer
-          </h1>
-          <p className="text-xs sm:text-sm text-[hsl(var(--text-secondary))] mt-1">
-            Tarik hasil penjualan tiket event Anda secara otomatis ke rekening bank resmi Anda
-          </p>
-        </div>
-        <span className="badge-success py-1.5 px-3 text-xs font-bold">
-          <ShieldCheck className="w-4 h-4" /> Verifikasi Otomatis Super Admin
-        </span>
-      </div>
-
-      {/* ── Balance Cards Grid ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        {/* Total Omset Event */}
-        <div className="card p-5 border border-brand-500/20 bg-brand-500/5 space-y-2">
-          <div className="flex items-center justify-between text-xs text-[hsl(var(--text-muted))] font-bold uppercase">
-            <span>Total Pendapatan Tiket</span>
-            <TrendingUp className="w-4 h-4 text-brand-500" />
-          </div>
-          <p className="text-2xl font-black text-brand-500">
-            Rp {totalRevenue.toLocaleString('id-ID')}
-          </p>
-          <p className="text-[11px] text-[hsl(var(--text-muted))]">Kotor sebelum potongan pencairan</p>
-        </div>
-
-        {/* Saldo Dapat Ditarik */}
-        <div className="card p-5 border border-emerald-500/30 bg-emerald-500/5 space-y-2">
-          <div className="flex items-center justify-between text-xs text-[hsl(var(--text-muted))] font-bold uppercase">
-            <span>Saldo Siap Ditarik</span>
-            <DollarSign className="w-4 h-4 text-emerald-500" />
-          </div>
-          <p className="text-2xl font-black text-emerald-500">
-            Rp {availableBalance.toLocaleString('id-ID')}
-          </p>
-          <p className="text-[11px] text-emerald-400 font-medium">Bisa ditarik ke rekening kapan saja</p>
-        </div>
-
-        {/* Sedang Diproses */}
-        <div className="card p-5 border border-amber-500/20 bg-amber-500/5 space-y-2">
-          <div className="flex items-center justify-between text-xs text-[hsl(var(--text-muted))] font-bold uppercase">
-            <span>Sedang Diproses</span>
-            <Clock className="w-4 h-4 text-amber-500" />
-          </div>
-          <p className="text-2xl font-black text-amber-500">
-            Rp {pendingWithdrawal.toLocaleString('id-ID')}
-          </p>
-          <p className="text-[11px] text-[hsl(var(--text-muted))]">Menunggu persetujuan admin</p>
-        </div>
-
-        {/* Total Sudah Dicairkan */}
-        <div className="card p-5 border border-blue-500/20 bg-blue-500/5 space-y-2">
-          <div className="flex items-center justify-between text-xs text-[hsl(var(--text-muted))] font-bold uppercase">
-            <span>Sudah Dicairkan</span>
-            <CheckCircle2 className="w-4 h-4 text-blue-500" />
-          </div>
-          <p className="text-2xl font-black text-blue-500">
-            Rp {withdrawnAmount.toLocaleString('id-ID')}
-          </p>
-          <p className="text-[11px] text-[hsl(var(--text-muted))]">Telah ditransfer ke rekening</p>
-        </div>
-      </div>
-
-      {/* ── Main Content Grid: Form + History ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-        {/* Form Request Payout — Left 1 Col */}
-        <div className="lg:col-span-1 card p-6 border border-[hsl(var(--border-subtle))] space-y-5">
-          <div className="border-b border-[hsl(var(--border-subtle))] pb-4">
-            <h2 className="text-lg font-bold text-[hsl(var(--text-primary))] flex items-center gap-2">
-              <Send className="w-5 h-5 text-brand-500" /> Form Tarik Dana
-            </h2>
-            <p className="text-xs text-[hsl(var(--text-muted))] mt-1">
-              Pengajuan akan diproses maksimal 1x24 jam kerja.
-            </p>
+    <DashboardShell
+      title="Pencairan Dana Penjualan Tiket"
+      subtitle="Tarik saldo omzet tiket event ke rekening bank terdaftar dengan proses settlement instan."
+      roleBadge="ORGANIZER HUB"
+      navItems={organizerNavItems}
+      actions={
+        <button
+          onClick={fetchData}
+          disabled={isRefreshing}
+          className="px-4 py-2.5 rounded-xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 hover:bg-[hsl(var(--bg-secondary))] text-xs font-bold text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--text-primary))] transition-all flex items-center gap-2 shadow-sm"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-brand-500' : ''}`} />
+          <span>{isRefreshing ? 'Sinkronisasi...' : 'Segarkan Saldo'}</span>
+        </button>
+      }
+    >
+      <div className="space-y-8">
+        
+        {/* KPI Balance Cards (Apple HIG Glassmorphism) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-xl p-5 shadow-sm space-y-3 relative overflow-hidden group">
+            <div className="flex items-center justify-between text-[hsl(var(--text-secondary))]">
+              <span className="text-[11px] font-bold uppercase tracking-wider">Total Omzet Tiket</span>
+              <div className="p-2.5 rounded-xl bg-brand-500/10 text-brand-500 border border-brand-500/20">
+                <TrendingUp className="w-4 h-4" />
+              </div>
+            </div>
+            <div>
+              <p className="text-2xl sm:text-3xl font-black text-[hsl(var(--text-primary))] tracking-tight tabular-nums">
+                Rp {totalRevenue.toLocaleString('id-ID')}
+              </p>
+              <p className="text-[11px] text-[hsl(var(--text-muted))] mt-1">
+                Kotor sebelum potongan penarikan
+              </p>
+            </div>
           </div>
 
-          <form onSubmit={handleWithdraw} className="space-y-4">
-            {/* Nominal */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-[hsl(var(--text-primary))] uppercase tracking-wider">
-                Nominal Penarikan (Rp)
-              </label>
-              <div className="relative">
-                <span className="absolute left-3.5 top-3 text-sm font-bold text-[hsl(var(--text-muted))]">Rp</span>
+          <div className="rounded-3xl border border-emerald-500/20 bg-emerald-500/5 backdrop-blur-xl p-5 shadow-sm space-y-3 relative overflow-hidden group">
+            <div className="flex items-center justify-between text-emerald-600 dark:text-emerald-400">
+              <span className="text-[11px] font-bold uppercase tracking-wider">Saldo Siap Ditarik</span>
+              <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+                <DollarSign className="w-4 h-4" />
+              </div>
+            </div>
+            <div>
+              <p className="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight tabular-nums">
+                Rp {availableBalance.toLocaleString('id-ID')}
+              </p>
+              <p className="text-[11px] text-[hsl(var(--text-muted))] mt-1">
+                Bisa ditarik ke rekening kapan saja
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-3xl border border-amber-500/20 bg-amber-500/5 backdrop-blur-xl p-5 shadow-sm space-y-3 relative overflow-hidden group">
+            <div className="flex items-center justify-between text-amber-600 dark:text-amber-400">
+              <span className="text-[11px] font-bold uppercase tracking-wider">Sedang Diproses</span>
+              <div className="p-2.5 rounded-xl bg-amber-500/10 text-amber-500 border border-amber-500/20">
+                <Clock className="w-4 h-4" />
+              </div>
+            </div>
+            <div>
+              <p className="text-2xl sm:text-3xl font-black text-amber-600 dark:text-amber-400 tracking-tight tabular-nums">
+                Rp {pendingWithdrawal.toLocaleString('id-ID')}
+              </p>
+              <p className="text-[11px] text-[hsl(var(--text-muted))] mt-1">
+                Menunggu validasi transfer bank
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-xl p-5 shadow-sm space-y-3 relative overflow-hidden group">
+            <div className="flex items-center justify-between text-[hsl(var(--text-secondary))]">
+              <span className="text-[11px] font-bold uppercase tracking-wider">Sudah Dicairkan</span>
+              <div className="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-500 border border-indigo-500/20">
+                <CheckCircle2 className="w-4 h-4" />
+              </div>
+            </div>
+            <div>
+              <p className="text-2xl sm:text-3xl font-black text-[hsl(var(--text-primary))] tracking-tight tabular-nums">
+                Rp {withdrawnAmount.toLocaleString('id-ID')}
+              </p>
+              <p className="text-[11px] text-[hsl(var(--text-muted))] mt-1">
+                Telah sukses masuk ke rekening bank
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Main Grid: Form + History */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          
+          {/* Withdrawal Form (Left) */}
+          <div className="lg:col-span-5 rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-2xl p-6 sm:p-8 shadow-sm space-y-5">
+            <div className="pb-4 border-b border-[hsl(var(--border-subtle))]">
+              <h3 className="text-base font-bold text-[hsl(var(--text-primary))] flex items-center gap-2">
+                <Send className="w-4 h-4 text-brand-500" />
+                <span>Pengajuan Penarikan Saldo</span>
+              </h3>
+              <p className="text-xs text-[hsl(var(--text-muted))] mt-0.5">
+                Pencairan dana diproses maksimal 1x24 jam kerja bank.
+              </p>
+            </div>
+
+            <form onSubmit={handleWithdraw} className="space-y-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-[hsl(var(--text-primary))]">
+                  Nominal Penarikan (Rp) <span className="text-red-500">*</span>
+                </label>
+                <div className="relative">
+                  <span className="absolute left-4 top-3 text-xs font-black text-[hsl(var(--text-muted))]">
+                    Rp
+                  </span>
+                  <input
+                    type="number"
+                    value={amountInput}
+                    onChange={(e) => setAmountInput(e.target.value)}
+                    placeholder="1000000"
+                    className="w-full pl-12 pr-4 py-3 rounded-2xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-secondary))] text-[hsl(var(--text-primary))] font-mono text-xs font-bold focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+                    min={100000}
+                    max={availableBalance}
+                    required
+                  />
+                </div>
+                <div className="flex justify-between text-[11px] text-[hsl(var(--text-muted))] pt-1">
+                  <span>Min: Rp 100.000</span>
+                  <button
+                    type="button"
+                    onClick={() => setAmountInput(String(availableBalance))}
+                    className="text-brand-500 font-bold hover:underline"
+                  >
+                    Tarik Seluruh Saldo
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-[hsl(var(--text-primary))]">
+                  Pilih Bank Tujuan
+                </label>
+                <select
+                  value={selectedBank}
+                  onChange={(e) => setSelectedBank(e.target.value)}
+                  className="w-full px-4 py-3 rounded-2xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-secondary))] text-[hsl(var(--text-primary))] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+                >
+                  {BANK_OPTIONS.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-[hsl(var(--text-primary))]">
+                  Nomor Rekening Bank <span className="text-red-500">*</span>
+                </label>
                 <input
-                  type="number"
-                  value={amountInput}
-                  onChange={(e) => setAmountInput(e.target.value)}
-                  placeholder="Contoh: 1000000"
-                  className="input-field pl-11 font-mono font-bold"
-                  min={100000}
-                  max={availableBalance}
+                  type="text"
+                  value={accountNumber}
+                  onChange={(e) => setAccountNumber(e.target.value)}
+                  placeholder="Contoh: 8830192811"
+                  className="w-full px-4 py-3 rounded-2xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-secondary))] text-[hsl(var(--text-primary))] font-mono text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500/40"
                   required
                 />
               </div>
-              <div className="flex justify-between text-[11px] text-[hsl(var(--text-muted))]">
-                <span>Min: Rp 100.000</span>
-                <button
-                  type="button"
-                  onClick={() => setAmountInput(String(availableBalance))}
-                  className="text-brand-500 font-bold hover:underline"
-                >
-                  Tarik Semua
-                </button>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-[hsl(var(--text-primary))]">
+                  Nama Pemilik Rekening <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={accountName}
+                  onChange={(e) => setAccountName(e.target.value)}
+                  placeholder="Sesuai pada buku tabungan"
+                  className="w-full px-4 py-3 rounded-2xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-secondary))] text-[hsl(var(--text-primary))] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+                  required
+                />
               </div>
-            </div>
 
-            {/* Bank Choice */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-[hsl(var(--text-primary))] uppercase tracking-wider">
-                Pilih Bank Tujuan
-              </label>
-              <select
-                value={selectedBank}
-                onChange={(e) => setSelectedBank(e.target.value)}
-                className="input-field font-medium text-sm"
+              <button
+                type="submit"
+                disabled={submitting || availableBalance < 100000}
+                className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-brand-500 to-indigo-600 hover:from-brand-600 hover:to-indigo-700 text-white font-extrabold text-xs shadow-xl shadow-brand-500/25 transition-all flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-50"
               >
-                {BANK_OPTIONS.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Account Number */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-[hsl(var(--text-primary))] uppercase tracking-wider">
-                Nomor Rekening
-              </label>
-              <input
-                type="text"
-                value={accountNumber}
-                onChange={(e) => setAccountNumber(e.target.value)}
-                placeholder="Contoh: 8830192811"
-                className="input-field font-mono"
-                required
-              />
-            </div>
-
-            {/* Account Name */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-[hsl(var(--text-primary))] uppercase tracking-wider">
-                Nama Pemilik Rekening
-              </label>
-              <input
-                type="text"
-                value={accountName}
-                onChange={(e) => setAccountName(e.target.value)}
-                placeholder="Sesuai buku tabungan"
-                className="input-field"
-                required
-              />
-            </div>
-
-            {/* Submit */}
-            <button
-              type="submit"
-              disabled={submitting || availableBalance < 100000}
-              className="btn-primary w-full py-3 text-sm font-bold flex items-center justify-center gap-2 shadow-glow"
-            >
-              {submitting ? (
-                <>
-                  <RefreshCw className="w-4 h-4 animate-spin" /> Mengirim...
-                </>
-              ) : (
-                <>
-                  <Send className="w-4 h-4" /> Ajukan Penarikan Sekarang
-                </>
-              )}
-            </button>
-          </form>
-        </div>
-
-        {/* History Table — Right 2 Cols */}
-        <div className="lg:col-span-2 card p-6 border border-[hsl(var(--border-subtle))] space-y-4">
-          <div className="flex items-center justify-between border-b border-[hsl(var(--border-subtle))] pb-4">
-            <h2 className="text-lg font-bold text-[hsl(var(--text-primary))] flex items-center gap-2">
-              <Clock className="w-5 h-5 text-brand-500" /> Riwayat Penarikan Dana
-            </h2>
-            <span className="text-xs text-[hsl(var(--text-muted))]">
-              Total: <strong>{history.length}</strong> Transaksi
-            </span>
+                {submitting ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span>Memproses Pengajuan...</span>
+                  </>
+                ) : (
+                  <>
+                    <Send className="w-4 h-4" />
+                    <span>Kirim Pengajuan Penarikan</span>
+                  </>
+                )}
+              </button>
+            </form>
           </div>
 
-          {history.length === 0 ? (
-            <div className="py-12 text-center space-y-2 text-[hsl(var(--text-muted))]">
-              <AlertCircle className="w-10 h-10 mx-auto text-[hsl(var(--text-muted))]" />
-              <p className="font-bold text-sm">Belum Ada Riwayat Penarikan</p>
-              <p className="text-xs">Gunakan form di samping untuk mengajukan penarikan pertama Anda.</p>
+          {/* History Table (Right) */}
+          <div className="lg:col-span-7 rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-2xl p-6 sm:p-8 shadow-sm space-y-4">
+            <div className="flex items-center justify-between pb-4 border-b border-[hsl(var(--border-subtle))]">
+              <div className="flex items-center gap-2">
+                <Clock className="w-4 h-4 text-[hsl(var(--text-muted))]" />
+                <h3 className="text-base font-bold text-[hsl(var(--text-primary))]">
+                  Riwayat Pengajuan Pencairan
+                </h3>
+              </div>
+              <span className="text-xs font-semibold text-[hsl(var(--text-muted))]">
+                {history.length} Catatan
+              </span>
             </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-[hsl(var(--border-subtle))] text-[hsl(var(--text-muted))] uppercase tracking-wider font-bold">
-                    <th className="py-3 px-2">ID Transaksi</th>
-                    <th className="py-3 px-2">Bank & Rekening</th>
-                    <th className="py-3 px-2">Nominal</th>
-                    <th className="py-3 px-2">Status</th>
-                    <th className="py-3 px-2">Tanggal</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[hsl(var(--border-subtle))]">
-                  {history.map((item) => (
-                    <tr key={item.id} className="hover:bg-[hsl(var(--bg-secondary))] transition-colors">
-                      <td className="py-3 px-2 font-mono font-bold text-brand-400">{item.id}</td>
-                      <td className="py-3 px-2">
-                        <p className="font-bold text-[hsl(var(--text-primary))]">{item.bankName}</p>
-                        <p className="text-[11px] text-[hsl(var(--text-muted))]">
-                          {item.accountNumber} a.n {item.accountName}
-                        </p>
-                      </td>
-                      <td className="py-3 px-2 font-mono font-bold text-emerald-400">
-                        Rp {item.nominal.toLocaleString('id-ID')}
-                      </td>
-                      <td className="py-3 px-2">
-                        {item.status === 'completed' && (
-                          <span className="badge-success text-[10px] py-0.5 px-2">
-                            <CheckCircle2 className="w-3 h-3" /> DICAIRKAN
-                          </span>
-                        )}
-                        {item.status === 'pending' && (
-                          <span className="badge-warning text-[10px] py-0.5 px-2">
-                            <Clock className="w-3 h-3" /> MENUNGGU ADMIN
-                          </span>
-                        )}
-                        {item.status === 'approved' && (
-                          <span className="badge-info text-[10px] py-0.5 px-2">
-                            <CheckCircle2 className="w-3 h-3" /> DISETUJUI
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-3 px-2 text-[hsl(var(--text-muted))]">
-                        {new Date(item.createdAt).toLocaleDateString('id-ID', {
-                          day: 'numeric',
-                          month: 'short',
-                          year: 'numeric',
-                        })}
-                      </td>
+
+            {history.length === 0 ? (
+              <div className="py-16 text-center space-y-2 text-[hsl(var(--text-muted))]">
+                <AlertCircle className="w-10 h-10 mx-auto opacity-30" />
+                <p className="font-bold text-xs">Belum Ada Riwayat Penarikan</p>
+                <p className="text-[11px]">Ajukan penarikan pertama Anda menggunakan formulir di samping.</p>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b border-[hsl(var(--border-subtle))] text-[hsl(var(--text-muted))] font-bold uppercase tracking-wider">
+                      <th className="py-3 px-3">ID Transaksi</th>
+                      <th className="py-3 px-3">Bank Tujuan</th>
+                      <th className="py-3 px-3">Nominal</th>
+                      <th className="py-3 px-3">Status</th>
+                      <th className="py-3 px-3">Tanggal</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+                  </thead>
+                  <tbody className="divide-y divide-[hsl(var(--border-subtle))]">
+                    {history.map((item) => (
+                      <tr
+                        key={item.id}
+                        className="hover:bg-[hsl(var(--bg-secondary))]/50 transition-colors"
+                      >
+                        <td className="py-3.5 px-3 font-mono font-bold text-brand-600 dark:text-brand-400">
+                          {item.id}
+                        </td>
+
+                        <td className="py-3.5 px-3">
+                          <p className="font-bold text-[hsl(var(--text-primary))]">{item.bankName}</p>
+                          <p className="text-[11px] text-[hsl(var(--text-muted))]">
+                            {item.accountNumber} • {item.accountName}
+                          </p>
+                        </td>
+
+                        <td className="py-3.5 px-3 font-bold font-mono text-emerald-500 text-sm">
+                          Rp {item.nominal.toLocaleString('id-ID')}
+                        </td>
+
+                        <td className="py-3.5 px-3">
+                          {item.status === 'completed' && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 text-[10px] font-bold border border-emerald-500/20">
+                              <CheckCircle2 className="w-3 h-3" /> DICAIRKAN
+                            </span>
+                          )}
+                          {item.status === 'pending' && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-500 text-[10px] font-bold border border-amber-500/20">
+                              <Clock className="w-3 h-3" /> DIPROSES
+                            </span>
+                          )}
+                          {item.status === 'approved' && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-500 text-[10px] font-bold border border-blue-500/20">
+                              <CheckCircle2 className="w-3 h-3" /> DISETUJUI
+                            </span>
+                          )}
+                          {item.status === 'rejected' && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-red-500/10 text-red-500 text-[10px] font-bold border border-red-500/20">
+                              DITOLAK
+                            </span>
+                          )}
+                        </td>
+
+                        <td className="py-3.5 px-3 text-[hsl(var(--text-muted))]">
+                          {new Date(item.createdAt).toLocaleDateString('id-ID', {
+                            day: 'numeric',
+                            month: 'short',
+                            year: 'numeric',
+                          })}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+
         </div>
+
       </div>
-    </div>
+    </DashboardShell>
   );
 }

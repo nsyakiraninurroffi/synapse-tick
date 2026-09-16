@@ -17,19 +17,25 @@ export default function CountdownTimer({ expiresAt, onExpire, className, compact
   });
 
   useEffect(() => {
-    if (remaining <= 0) {
-      onExpire?.();
-      return;
-    }
-    const interval = setInterval(() => {
+    const checkDiff = () => {
       const diff = new Date(expiresAt).getTime() - Date.now();
       const secs = Math.max(0, Math.floor(diff / 1000));
       setRemaining(secs);
       if (secs <= 0) {
-        clearInterval(interval);
         onExpire?.();
+        return false;
+      }
+      return true;
+    };
+
+    if (!checkDiff()) return;
+
+    const interval = setInterval(() => {
+      if (!checkDiff()) {
+        clearInterval(interval);
       }
     }, 1000);
+
     return () => clearInterval(interval);
   }, [expiresAt, onExpire]);
 

@@ -11,4 +11,27 @@ router.post('/book', authenticate, bookTicket);
 router.post('/:id/refresh-qr', authenticate, refreshQrToken);
 router.get('/:id', authenticate, getTicketById);
 
+// GET /api/tickets/:id/email-preview — Render HTML email preview in browser
+router.get('/:id/email-preview', async (req, res) => {
+  try {
+    const prisma = require('../config/prisma');
+    const { buildReceiptHTML } = require('../utils/emailService');
+    const ticket = await prisma.ticket.findUnique({
+      where: { id: req.params.id },
+      include: {
+        event: { include: { organizer: true } },
+        seat: true,
+        user: true,
+      },
+    });
+    if (!ticket) return res.status(404).send('<h1>Tiket tidak ditemukan</h1>');
+    const html = buildReceiptHTML({ ticket, event: ticket.event, seat: ticket.seat, user: ticket.user });
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    return res.send(html);
+  } catch (err) {
+    console.error('Email preview error:', err);
+    return res.status(500).send('<h1>Gagal memuat preview email</h1>');
+  }
+});
+
 module.exports = router;

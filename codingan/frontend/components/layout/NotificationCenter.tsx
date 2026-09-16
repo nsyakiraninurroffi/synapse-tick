@@ -53,17 +53,9 @@ export default function NotificationCenter() {
   };
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
+  const markAllAsRead = () => saveNotifications(notifications.map((n) => ({ ...n, isRead: true })));
+  const clearAll = () => saveNotifications([]);
 
-  const markAllAsRead = () => {
-    const updated = notifications.map((n) => ({ ...n, isRead: true }));
-    saveNotifications(updated);
-  };
-
-  const clearAll = () => {
-    saveNotifications([]);
-  };
-
-  // Close when clicking outside
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
@@ -74,12 +66,12 @@ export default function NotificationCenter() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const getIcon = (type: NotificationItem['type']) => {
+  const typeIcon = (type: NotificationItem['type']) => {
     switch (type) {
-      case 'ticket': return <Ticket className="w-4 h-4 text-brand-500" />;
-      case 'wallet': return <Wallet className="w-4 h-4 text-emerald-500" />;
-      case 'promo': return <Tag className="w-4 h-4 text-amber-500" />;
-      default: return <Info className="w-4 h-4 text-accent-500" />;
+      case 'ticket': return <Ticket className="w-3.5 h-3.5" style={{ color: '#6366F1' }} />;
+      case 'wallet': return <Wallet className="w-3.5 h-3.5 text-emerald-500" />;
+      case 'promo':  return <Tag className="w-3.5 h-3.5 text-amber-500" />;
+      default:       return <Info className="w-3.5 h-3.5" style={{ color: 'var(--accent-text)' }} />;
     }
   };
 
@@ -88,34 +80,61 @@ export default function NotificationCenter() {
       {/* Bell Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2.5 rounded-xl bg-[hsl(var(--bg-card))] border border-[hsl(var(--border-subtle))] text-[hsl(var(--text-secondary))] hover:text-brand-500 hover:border-brand-500/30 transition-all duration-200"
+        className="relative w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200"
+        style={{
+          color: 'var(--text-2)',
+          background: 'var(--glass-bg)',
+          border: '1px solid var(--glass-border)',
+        }}
+        onMouseEnter={e => {
+          e.currentTarget.style.color = '#6366F1';
+          e.currentTarget.style.borderColor = 'var(--accent-border)';
+          e.currentTarget.style.background = 'var(--accent-soft)';
+        }}
+        onMouseLeave={e => {
+          e.currentTarget.style.color = 'var(--text-2)';
+          e.currentTarget.style.borderColor = 'var(--glass-border)';
+          e.currentTarget.style.background = 'var(--glass-bg)';
+        }}
         aria-label="Notifikasi"
       >
-        <Bell className="w-4.5 h-4.5" />
+        <Bell className="w-4 h-4" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-brand-500 text-white text-[10px] font-black flex items-center justify-center shadow-glow-sm animate-pulse">
+          <span
+            className="absolute -top-1 -right-1 w-4.5 h-4.5 rounded-full text-white text-[9px] font-bold flex items-center justify-center pulse-soft"
+            style={{ background: '#6366F1', width: '18px', height: '18px' }}
+          >
             {unreadCount}
           </span>
         )}
       </button>
 
-      {/* Notification Dropdown Drawer */}
+      {/* Dropdown */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.95 }}
+            initial={{ opacity: 0, y: 8, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.95 }}
-            transition={{ duration: 0.2 }}
-            className="absolute right-0 mt-3 w-80 sm:w-96 card p-0 overflow-hidden shadow-card-dark border-brand-500/20 z-50"
+            exit={{ opacity: 0, y: 8, scale: 0.96 }}
+            transition={{ duration: 0.18, ease: [0.25, 0.46, 0.45, 0.94] }}
+            className="absolute right-0 mt-3 w-80 sm:w-96 overflow-hidden z-50 rounded-2xl"
+            style={{
+              background: 'var(--sheet-bg)',
+              backdropFilter: 'blur(24px)',
+              border: '1px solid var(--glass-border)',
+              boxShadow: 'var(--shadow-sheet)',
+            }}
           >
             {/* Header */}
-            <div className="p-4 bg-[hsl(var(--bg-secondary))] border-b border-[hsl(var(--border-subtle))] flex items-center justify-between">
+            <div
+              className="px-4 py-3.5 flex items-center justify-between"
+              style={{ borderBottom: '1px solid var(--divider)' }}
+            >
               <div className="flex items-center gap-2">
-                <Bell className="w-4 h-4 text-brand-500" />
-                <h4 className="text-sm font-bold text-[hsl(var(--text-primary))]">Notifikasi</h4>
+                <Bell className="w-4 h-4" style={{ color: '#6366F1' }} />
+                <h4 className="text-sm font-semibold" style={{ color: 'var(--text-1)' }}>Notifikasi</h4>
                 {unreadCount > 0 && (
-                  <span className="badge-info text-[10px] font-bold py-0.5">{unreadCount} baru</span>
+                  <span className="badge badge-accent text-[10px] py-0.5">{unreadCount} baru</span>
                 )}
               </div>
               <div className="flex items-center gap-1">
@@ -124,14 +143,20 @@ export default function NotificationCenter() {
                     <button
                       onClick={markAllAsRead}
                       title="Tandai semua dibaca"
-                      className="p-1.5 rounded-lg text-xs text-[hsl(var(--text-muted))] hover:text-brand-500 hover:bg-[hsl(var(--bg-card))] transition-colors"
+                      className="p-1.5 rounded-lg transition-colors"
+                      style={{ color: 'var(--text-3)' }}
+                      onMouseEnter={e => { e.currentTarget.style.color = '#6366F1'; e.currentTarget.style.background = 'var(--accent-soft)'; }}
+                      onMouseLeave={e => { e.currentTarget.style.color = 'var(--text-3)'; e.currentTarget.style.background = 'transparent'; }}
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={clearAll}
                       title="Hapus semua"
-                      className="p-1.5 rounded-lg text-xs text-[hsl(var(--text-muted))] hover:text-red-500 hover:bg-[hsl(var(--bg-card))] transition-colors"
+                      className="p-1.5 rounded-lg transition-colors"
+                      style={{ color: 'var(--text-3)' }}
+                      onMouseEnter={e => { e.currentTarget.style.color = 'var(--danger)'; e.currentTarget.style.background = 'rgba(255,69,58,0.08)'; }}
+                      onMouseLeave={e => { e.currentTarget.style.color = 'var(--text-3)'; e.currentTarget.style.background = 'transparent'; }}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -139,7 +164,10 @@ export default function NotificationCenter() {
                 )}
                 <button
                   onClick={() => setIsOpen(false)}
-                  className="p-1.5 rounded-lg text-[hsl(var(--text-muted))] hover:text-[hsl(var(--text-primary))]"
+                  className="p-1.5 rounded-lg transition-colors"
+                  style={{ color: 'var(--text-3)' }}
+                  onMouseEnter={e => e.currentTarget.style.color = 'var(--text-1)'}
+                  onMouseLeave={e => e.currentTarget.style.color = 'var(--text-3)'}
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -147,31 +175,36 @@ export default function NotificationCenter() {
             </div>
 
             {/* List */}
-            <div className="max-h-80 overflow-y-auto divide-y divide-[hsl(var(--border-subtle))] no-scrollbar">
+            <div className="max-h-80 overflow-y-auto no-scrollbar">
               {notifications.length === 0 ? (
                 <div className="p-8 text-center space-y-2">
-                  <Bell className="w-8 h-8 text-[hsl(var(--text-muted))] mx-auto opacity-30" />
-                  <p className="text-xs text-[hsl(var(--text-muted))]">Belum ada notifikasi.</p>
+                  <Bell className="w-8 h-8 mx-auto opacity-20" style={{ color: 'var(--text-3)' }} />
+                  <p className="text-xs" style={{ color: 'var(--text-3)' }}>Belum ada notifikasi.</p>
                 </div>
               ) : (
                 notifications.map((n) => (
                   <div
                     key={n.id}
-                    className={`p-4 transition-colors flex items-start gap-3 ${
-                      n.isRead ? 'bg-[hsl(var(--bg-card))] opacity-80' : 'bg-brand-500/5 font-medium'
-                    }`}
+                    className="p-4 flex items-start gap-3 transition-colors"
+                    style={{
+                      background: !n.isRead ? 'var(--accent-soft)' : 'transparent',
+                      borderBottom: '1px solid var(--divider)',
+                    }}
                   >
-                    <div className="p-2 rounded-xl bg-[hsl(var(--bg-secondary))] border border-[hsl(var(--border-subtle))] flex-shrink-0 mt-0.5">
-                      {getIcon(n.type)}
+                    <div
+                      className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
+                      style={{ background: 'var(--glass-bg)', border: '1px solid var(--glass-border)' }}
+                    >
+                      {typeIcon(n.type)}
                     </div>
-                    <div className="flex-1 space-y-1">
-                      <div className="flex items-center justify-between">
-                        <p className="text-xs font-bold text-[hsl(var(--text-primary))]">{n.title}</p>
-                        <span className="text-[10px] text-[hsl(var(--text-muted))]">
+                    <div className="flex-1 space-y-0.5 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs font-semibold truncate" style={{ color: 'var(--text-1)' }}>{n.title}</p>
+                        <span className="text-[10px] shrink-0" style={{ color: 'var(--text-3)' }}>
                           {new Date(n.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </span>
                       </div>
-                      <p className="text-xs text-[hsl(var(--text-secondary))] leading-relaxed">{n.message}</p>
+                      <p className="text-xs leading-relaxed" style={{ color: 'var(--text-2)' }}>{n.message}</p>
                     </div>
                   </div>
                 ))

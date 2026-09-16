@@ -3,6 +3,7 @@ const jwt = require('jsonwebtoken');
 const { validationResult } = require('express-validator');
 const prisma = require('../config/prisma');
 const crypto = require('crypto');
+const { validateNIK, validateNIB, validateNPWP } = require('../utils/kyc.validator');
 
 const generateToken = (user) => {
   return jwt.sign(
@@ -20,8 +21,31 @@ const register = async (req, res) => {
     return res.status(422).json({ success: false, message: errorMsg, errors: errors.array() });
   }
 
-  const { nama, email, password, role } = req.body;
+  const { nama, email, password, role, nikKtp, namaPerusahaan, nib, npwpPerusahaan } = req.body;
   const normalizedEmail = email ? email.trim().toLowerCase() : '';
+  const assignedRole = role || 'pengunjung';
+
+  // 1. Validasi NIK KTP khusus Pengunjung
+  let cleanNik = null;
+  if (assignedRole === 'pengunjung') {
+    if (!nikKtp) {
+      return res.status(422).json({
+        success: false,
+        message: 'NIK KTP 16 digit wajib diisi untuk verifikasi identitas pengunjung.',
+      });
+    }
+    const nikCheck = validateNIK(nikKtp);
+    if (!nikCheck.valid) {
+      return res.status(422).json({ success: false, message: nikCheck.message });
+    }
+    cleanNik = nikKtp.trim();
+
+    // Check duplicate NIK
+    const existingNik = await prisma.user.findUnique({ where: { nikKtp: cleanNik } });
+    if (existingNik) {
+      return res.status(409).json({ success: false, message: 'NIK KTP sudah terdaftar pada akun lain.' });
+    }
+  }
 
   try {
     const existingUser = await prisma.user.findUnique({ where: { email: normalizedEmail } });
@@ -30,7 +54,6 @@ const register = async (req, res) => {
     }
 
     const hashedPassword = await bcrypt.hash(password, 12);
-    const assignedRole = role || 'pengunjung';
 
     const user = await prisma.user.create({
       data: {
@@ -38,8 +61,19 @@ const register = async (req, res) => {
         email: normalizedEmail,
         password: hashedPassword,
         role: assignedRole,
+        nikKtp: cleanNik,
+        isKycVerified: assignedRole === 'pengunjung' ? true : false,
+        kycVerifiedAt: assignedRole === 'pengunjung' ? new Date() : null,
       },
-      select: { id: true, nama: true, email: true, role: true, createdAt: true },
+      select: {
+        id: true,
+        nama: true,
+        email: true,
+        role: true,
+        nikKtp: true,
+        isKycVerified: true,
+        createdAt: true,
+      },
     });
 
     // Auto-create wallet for pengunjung & vendor
@@ -51,13 +85,40 @@ const register = async (req, res) => {
       });
     }
 
+    // Auto-create subscription (Free Tier) & empty profile for organizer
+    let organizerProfile = null;
+    let subscription = null;
+    if (user.role === 'organizer') {
+      subscription = await prisma.subscription.create({
+        data: {
+          userId: user.id,
+          tier: 'free',
+          activeEventLimit: 2,
+          serviceFeePercent: 5.0,
+        },
+      });
+
+      if (namaPerusahaan && nib && npwpPerusahaan) {
+        organizerProfile = await prisma.organizerProfile.create({
+          data: {
+            userId: user.id,
+            namaPerusahaan: namaPerusahaan.trim(),
+            nib: nib.trim(),
+            npwpPerusahaan: npwpPerusahaan.trim(),
+            kycStatus: 'pending',
+          },
+        });
+      }
+    }
+
     const token = generateToken(user);
     return res.status(201).json({
       success: true,
       message: 'Registrasi berhasil!',
       data: {
-        user: { ...user, wallet },
+        user: { ...user, wallet, organizerProfile, subscription },
         token,
+        requiresNikCompletion: false, // Manual register always completes NIK upfront
       },
     });
   } catch (error) {
@@ -82,6 +143,8 @@ const login = async (req, res) => {
       where: { email: normalizedEmail },
       include: {
         wallet: { select: { id: true, saldo: true, nfcUid: true } },
+        organizerProfile: true,
+        subscription: true,
       },
     });
 
@@ -97,10 +160,23 @@ const login = async (req, res) => {
     const token = generateToken(user);
     const { password: _, ...userWithoutPassword } = user;
 
+    // NIK completion check (pengunjung only)
+    const requiresNikCompletion = user.role === 'pengunjung' && !user.nikKtp;
+
+    // Include organizer KYC status for dashboard banner (never blocks login)
+    const organizerKycStatus = user.role === 'organizer'
+      ? (user.organizerProfile?.kycStatus ?? 'unverified')
+      : null;
+
     return res.json({
       success: true,
       message: 'Login berhasil!',
-      data: { user: userWithoutPassword, token },
+      data: {
+        user: userWithoutPassword,
+        token,
+        requiresNikCompletion,
+        organizerKycStatus,
+      },
     });
   } catch (error) {
     console.error('Login error:', error);
@@ -114,10 +190,21 @@ const getMe = async (req, res) => {
     const user = await prisma.user.findUnique({
       where: { id: req.user.id },
       select: {
-        id: true, nama: true, email: true, role: true, createdAt: true,
+        id: true,
+        nama: true,
+        email: true,
+        role: true,
+        noHp: true,
+        nikKtp: true,
+        isKycVerified: true,
+        kycVerifiedAt: true,
+        createdAt: true,
         wallet: { select: { id: true, saldo: true, nfcUid: true } },
+        organizerProfile: true,
+        subscription: true,
       },
     });
+
     if (!user) {
       return res.status(404).json({ success: false, message: 'User tidak ditemukan.' });
     }
@@ -128,14 +215,155 @@ const getMe = async (req, res) => {
   }
 };
 
+// PUT /api/auth/kyc-ktp — Pengunjung submit/update NIK KTP
+const submitKycKtp = async (req, res) => {
+  const { nikKtp, ktpPhotoUrl } = req.body;
+  const userId = req.user.id;
+
+  const nikCheck = validateNIK(nikKtp);
+  if (!nikCheck.valid) {
+    return res.status(400).json({ success: false, message: nikCheck.message });
+  }
+
+  try {
+    const cleanNik = nikKtp.trim();
+    const existing = await prisma.user.findFirst({
+      where: { nikKtp: cleanNik, NOT: { id: userId } },
+    });
+
+    if (existing) {
+      return res.status(409).json({ success: false, message: 'NIK KTP sudah terdaftar pada akun lain.' });
+    }
+
+    const updatedUser = await prisma.user.update({
+      where: { id: userId },
+      data: {
+        nikKtp: cleanNik,
+        ktpPhotoUrl: ktpPhotoUrl || null,
+        isKycVerified: true,
+        kycVerifiedAt: new Date(),
+      },
+      select: {
+        id: true,
+        nama: true,
+        email: true,
+        nikKtp: true,
+        isKycVerified: true,
+        kycVerifiedAt: true,
+      },
+    });
+
+    return res.json({
+      success: true,
+      message: 'Verifikasi NIK KTP berhasil!',
+      data: updatedUser,
+    });
+  } catch (error) {
+    console.error('SubmitKycKtp error:', error);
+    return res.status(500).json({ success: false, message: 'Gagal memperbarui data KYC KTP.' });
+  }
+};
+
+// POST /api/auth/organizer-kyc — Organizer submit NIB & NPWP legalities
+const submitOrganizerKyc = async (req, res) => {
+  const {
+    namaPerusahaan,
+    nib,
+    npwpPerusahaan,
+    dokumenLegalitasUrl,
+    alamatKantor,
+    penanggungJawab,
+    noTelpKantor,
+  } = req.body;
+
+  const userId = req.user.id;
+
+  if (!namaPerusahaan || !nib || !npwpPerusahaan) {
+    return res.status(400).json({
+      success: false,
+      message: 'Nama Perusahaan, NIB, dan NPWP wajib diisi.',
+    });
+  }
+
+  const nibCheck = validateNIB(nib);
+  if (!nibCheck.valid) {
+    return res.status(400).json({ success: false, message: nibCheck.message });
+  }
+
+  const npwpCheck = validateNPWP(npwpPerusahaan);
+  if (!npwpCheck.valid) {
+    return res.status(400).json({ success: false, message: npwpCheck.message });
+  }
+
+  try {
+    const profile = await prisma.organizerProfile.upsert({
+      where: { userId },
+      update: {
+        namaPerusahaan: namaPerusahaan.trim(),
+        nib: nibCheck.cleanValue,
+        npwpPerusahaan: npwpCheck.cleanValue,
+        dokumenLegalitasUrl: dokumenLegalitasUrl || null,
+        alamatKantor: alamatKantor || null,
+        penanggungJawab: penanggungJawab || null,
+        noTelpKantor: noTelpKantor || null,
+        kycStatus: 'pending',
+        rejectionReason: null,
+      },
+      create: {
+        userId,
+        namaPerusahaan: namaPerusahaan.trim(),
+        nib: nibCheck.cleanValue,
+        npwpPerusahaan: npwpCheck.cleanValue,
+        dokumenLegalitasUrl: dokumenLegalitasUrl || null,
+        alamatKantor: alamatKantor || null,
+        penanggungJawab: penanggungJawab || null,
+        noTelpKantor: noTelpKantor || null,
+        kycStatus: 'pending',
+      },
+    });
+
+    return res.json({
+      success: true,
+      message: 'Pengajuan legalitas perusahaan berhasil dikirim! Menunggu verifikasi Super Admin.',
+      data: profile,
+    });
+  } catch (error) {
+    console.error('SubmitOrganizerKyc error:', error);
+    if (error.code === 'P2002') {
+      return res.status(409).json({ success: false, message: 'NIB atau NPWP Perusahaan sudah terdaftar.' });
+    }
+    return res.status(500).json({ success: false, message: 'Gagal mengajukan verifikasi legalitas.' });
+  }
+};
+
+// GET /api/auth/organizer-kyc
+const getOrganizerKyc = async (req, res) => {
+  try {
+    const profile = await prisma.organizerProfile.findUnique({
+      where: { userId: req.user.id },
+    });
+
+    return res.json({
+      success: true,
+      data: profile || { kycStatus: 'unverified' },
+    });
+  } catch (error) {
+    console.error('GetOrganizerKyc error:', error);
+    return res.status(500).json({ success: false, message: 'Gagal mengambil status KYC.' });
+  }
+};
+
 // PUT /api/auth/profile
 const updateProfile = async (req, res) => {
-  const { nama } = req.body;
+  const { nama, noHp } = req.body;
   try {
     const user = await prisma.user.update({
       where: { id: req.user.id },
-      data: { nama },
-      select: { id: true, nama: true, email: true, role: true },
+      data: {
+        ...(nama && { nama: nama.trim() }),
+        ...(noHp && { noHp: noHp.trim() }),
+      },
+      select: { id: true, nama: true, email: true, role: true, noHp: true },
     });
     return res.json({ success: true, message: 'Profil berhasil diperbarui.', data: user });
   } catch (error) {
@@ -145,9 +373,8 @@ const updateProfile = async (req, res) => {
 };
 
 // POST /api/auth/social-login
-// Called by NextAuth signIn callback to sync OAuth user with our DB
 const socialLogin = async (req, res) => {
-  const { provider, providerId, email, nama, avatar } = req.body;
+  const { provider, providerId, email, nama } = req.body;
 
   if (!provider || !email) {
     return res.status(400).json({ success: false, message: 'provider dan email wajib diisi.' });
@@ -156,36 +383,44 @@ const socialLogin = async (req, res) => {
   const normalizedEmail = email.trim().toLowerCase();
 
   try {
-    // Try find existing user by email
     let user = await prisma.user.findUnique({
       where: { email: normalizedEmail },
-      include: { wallet: { select: { id: true, saldo: true, nfcUid: true } } },
+      include: {
+        wallet: { select: { id: true, saldo: true, nfcUid: true } },
+        organizerProfile: true,
+        subscription: true,
+      },
     });
 
+    let isNewUser = false;
+
     if (!user) {
-      // Auto-register new user from social provider
+      isNewUser = true;
       const randomPassword = crypto.randomBytes(32).toString('hex');
       const hashedPassword = await bcrypt.hash(randomPassword, 12);
 
+      const avatar = req.body.avatar || req.body.avatarUrl || null;
       user = await prisma.user.create({
         data: {
           nama: nama || email.split('@')[0],
           email: normalizedEmail,
           password: hashedPassword,
           role: 'pengunjung',
-          // Store provider info if schema supports it, else just create user
+          provider: provider,
+          avatarUrl: avatar,
+          isKycVerified: false,
         },
-        include: { wallet: { select: { id: true, saldo: true, nfcUid: true } } },
+        include: {
+          wallet: { select: { id: true, saldo: true, nfcUid: true } },
+          organizerProfile: true,
+          subscription: true,
+        },
       });
 
-      // Auto-create wallet for new social user
+      // Auto-create wallet for new social login user
       if (!user.wallet) {
         await prisma.wallet.create({
           data: { userId: user.id, saldo: 0 },
-        });
-        user = await prisma.user.findUnique({
-          where: { id: user.id },
-          include: { wallet: { select: { id: true, saldo: true, nfcUid: true } } },
         });
       }
     }
@@ -193,10 +428,17 @@ const socialLogin = async (req, res) => {
     const { password: _, ...userWithoutPassword } = user;
     const token = generateToken(user);
 
+    // Check if user still needs to complete NIK KTP verification
+    const requiresNikCompletion = !user.nikKtp;
+
     return res.json({
       success: true,
-      message: user ? 'Login sosial berhasil.' : 'Registrasi via sosial berhasil.',
-      data: { user: userWithoutPassword, token },
+      message: isNewUser ? 'Akun baru berhasil dibuat via social login.' : 'Login sosial berhasil.',
+      data: {
+        user: userWithoutPassword,
+        token,
+        requiresNikCompletion,
+      },
     });
   } catch (error) {
     console.error('SocialLogin error:', error);
@@ -204,4 +446,13 @@ const socialLogin = async (req, res) => {
   }
 };
 
-module.exports = { register, login, getMe, updateProfile, socialLogin };
+module.exports = {
+  register,
+  login,
+  getMe,
+  submitKycKtp,
+  submitOrganizerKyc,
+  getOrganizerKyc,
+  updateProfile,
+  socialLogin,
+};

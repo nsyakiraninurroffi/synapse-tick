@@ -12,7 +12,7 @@ export function getDashboardRoute(role: UserRole | string): string {
     return '/dashboard/admin';
   }
   const routes: Record<string, string> = {
-    pengunjung: '/my-tickets',
+    pengunjung: '/dashboard/pengunjung',
     organizer: '/dashboard/organizer',
     staff: '/dashboard/staff',
     vendor: '/dashboard/vendor',
@@ -23,7 +23,10 @@ export function getDashboardRoute(role: UserRole | string): string {
 }
 
 /** After register specifically, first-time experience */
-export function getPostRegisterRoute(role: UserRole | string): string {
+export function getPostRegisterRoute(role: UserRole | string, requiresNikCompletion?: boolean): string {
+  if (requiresNikCompletion) {
+    return '/auth/complete-profile';
+  }
   const normalized = String(role || '').toLowerCase();
   if (normalized.includes('admin') || normalized === 'superadmin') {
     return '/dashboard/admin';

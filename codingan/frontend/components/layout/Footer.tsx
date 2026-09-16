@@ -1,5 +1,7 @@
+'use client';
+
 import Link from 'next/link';
-import { Ticket, Mail, MapPin, Phone, Github, Twitter, Instagram } from 'lucide-react';
+import { Ticket, Mail, MapPin, Twitter, Instagram, Github } from 'lucide-react';
 
 const footerLinks = {
   platform: [
@@ -15,43 +17,58 @@ const footerLinks = {
     { label: 'Vendor Panel', href: '/dashboard/vendor' },
   ],
   support: [
-    { label: 'Pusat Bantuan', href: '#' },
-    { label: 'Syarat & Ketentuan', href: '#' },
-    { label: 'Kebijakan Privasi', href: '#' },
-    { label: 'Hubungi Kami', href: '#' },
+    { label: 'Pusat Bantuan', href: '/help' },
+    { label: 'Syarat & Ketentuan', href: '/terms' },
+    { label: 'Kebijakan Privasi', href: '/privacy' },
+    { label: 'Hubungi Kami', href: '/contact' },
   ],
 };
 
+const socials = [
+  { icon: Twitter, href: 'https://twitter.com', label: 'Twitter' },
+  { icon: Instagram, href: 'https://instagram.com/nssyyayy', label: 'Instagram' },
+  { icon: Github, href: 'https://github.com/nsyakiraninurroffi', label: 'GitHub' },
+];
+
 export default function Footer() {
   return (
-    <footer className="relative border-t border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-secondary))]">
-      {/* Decorative glow */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[500px] h-[1px] bg-gradient-to-r from-transparent via-brand-500/40 to-transparent" />
+    <footer className="relative border-t" style={{ borderColor: 'var(--divider)', background: 'var(--glass-bg)', backdropFilter: 'blur(24px) saturate(180%)' }}>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      {/* Top accent gradient line */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] max-w-full h-px"
+        style={{ background: 'linear-gradient(90deg, transparent, rgba(var(--brand-primary-rgb), 0.4), rgba(236,72,153,0.3), transparent)' }} />
+
+      {/* Ambient corner glow */}
+      <div className="absolute top-0 left-0 w-80 h-80 pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(var(--brand-primary-rgb), 0.04) 0%, transparent 70%)', filter: 'blur(60px)' }} />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
+
           {/* Brand Column */}
-          <div className="lg:col-span-2 space-y-4">
+          <div className="lg:col-span-2 space-y-5">
             <Link href="/" className="flex items-center gap-2.5 group w-fit">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white shadow-glow-sm group-hover:shadow-glow transition-all">
+              <div className="w-9 h-9 rounded-xl flex items-center justify-center text-white transition-all duration-200 group-hover:scale-105 group-hover:shadow-[var(--shadow-glow)]"
+                style={{ background: 'var(--brand-gradient)' }}>
                 <Ticket className="w-4.5 h-4.5" />
               </div>
-              <span className="text-xl font-black gradient-text tracking-tight">SynapseTick</span>
+              <span className="text-xl font-bold tracking-tight text-[var(--text-1)]">
+                Synapse<span className="text-brand-500">Tick</span>
+              </span>
             </Link>
-            <p className="text-sm text-[hsl(var(--text-secondary))] leading-relaxed max-w-xs">
+            <p className="text-body-sm leading-relaxed max-w-xs text-[var(--text-2)]">
               Platform SaaS Ticketing #1 Indonesia. Beli tiket event, kelola booth vendor, dan scan gate — semua dalam satu ekosistem cashless.
             </p>
-            <div className="flex items-center gap-3 pt-2">
-              {[
-                { icon: Twitter, href: '#', label: 'Twitter' },
-                { icon: Instagram, href: '#', label: 'Instagram' },
-                { icon: Github, href: '#', label: 'GitHub' },
-              ].map(({ icon: Icon, href, label }) => (
+            <div className="flex items-center gap-2.5 pt-1">
+              {socials.map(({ icon: Icon, href, label }) => (
                 <a
                   key={label}
                   href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   aria-label={label}
-                  className="w-9 h-9 rounded-xl bg-[hsl(var(--bg-card))] border border-[hsl(var(--border-subtle))] flex items-center justify-center text-[hsl(var(--text-muted))] hover:text-brand-500 hover:border-brand-500/30 transition-all duration-200"
+                  className="w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200 border text-[var(--text-3)] hover:text-brand-500 hover:border-[var(--accent-border)] hover:bg-[var(--accent-soft)] hover:scale-105 active:scale-95"
+                  style={{ borderColor: 'var(--glass-border)', background: 'var(--glass-bg)' }}
                 >
                   <Icon className="w-4 h-4" />
                 </a>
@@ -59,60 +76,44 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Platform Links */}
-          <div className="space-y-4">
-            <h4 className="text-xs font-bold text-[hsl(var(--text-primary))] uppercase tracking-wider">Platform</h4>
-            <ul className="space-y-2.5">
-              {footerLinks.platform.map((link) => (
-                <li key={link.label}>
-                  <Link href={link.href} className="text-sm text-[hsl(var(--text-secondary))] hover:text-brand-500 transition-colors">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Organizer Links */}
-          <div className="space-y-4">
-            <h4 className="text-xs font-bold text-[hsl(var(--text-primary))] uppercase tracking-wider">Organizer</h4>
-            <ul className="space-y-2.5">
-              {footerLinks.organizer.map((link) => (
-                <li key={link.label}>
-                  <Link href={link.href} className="text-sm text-[hsl(var(--text-secondary))] hover:text-brand-500 transition-colors">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Support Links */}
-          <div className="space-y-4">
-            <h4 className="text-xs font-bold text-[hsl(var(--text-primary))] uppercase tracking-wider">Bantuan</h4>
-            <ul className="space-y-2.5">
-              {footerLinks.support.map((link) => (
-                <li key={link.label}>
-                  <Link href={link.href} className="text-sm text-[hsl(var(--text-secondary))] hover:text-brand-500 transition-colors">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {/* Link Columns */}
+          {[
+            { heading: 'Platform', links: footerLinks.platform },
+            { heading: 'Organizer', links: footerLinks.organizer },
+            { heading: 'Bantuan', links: footerLinks.support },
+          ].map(({ heading, links }) => (
+            <div key={heading} className="space-y-4">
+              <h4 className="text-caption uppercase text-[var(--text-1)]">
+                {heading}
+              </h4>
+              <ul className="space-y-2.5">
+                {links.map((link) => (
+                  <li key={link.label}>
+                    <Link
+                      href={link.href}
+                      className="text-sm transition-colors duration-150 text-[var(--text-2)] hover:text-brand-500"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-12 pt-8 border-t border-[hsl(var(--border-subtle))] flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-[hsl(var(--text-muted))]">
-            © {new Date().getFullYear()} SynapseTick. All rights reserved.
+        <div className="mt-12 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 border-t"
+          style={{ borderColor: 'var(--divider)' }}>
+          <p className="text-xs text-[var(--text-3)]">
+            &copy; {new Date().getFullYear()} SynapseTick. All rights reserved.
           </p>
-          <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1.5 text-xs text-[hsl(var(--text-muted))]">
-              <Mail className="w-3.5 h-3.5" /> support@synapsetick.id
+          <div className="flex items-center gap-4 flex-wrap">
+            <span className="flex items-center gap-1.5 text-xs text-[var(--text-3)]">
+              <Mail className="w-3.5 h-3.5" /> nesyakiraninurroff@gmail.com
             </span>
-            <span className="flex items-center gap-1.5 text-xs text-[hsl(var(--text-muted))]">
-              <MapPin className="w-3.5 h-3.5" /> Jakarta, Indonesia
+            <span className="flex items-center gap-1.5 text-xs text-[var(--text-3)]">
+              <MapPin className="w-3.5 h-3.5" /> Cianjur, Jawa Barat, Indonesia
             </span>
           </div>
         </div>

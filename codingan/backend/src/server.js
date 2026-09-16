@@ -14,6 +14,11 @@ const walletRoutes = require('./routes/wallet.routes');
 const vendorRoutes = require('./routes/vendor.routes');
 const analyticsRoutes = require('./routes/analytics.routes');
 const promoRoutes = require('./routes/promo.routes');
+const withdrawalRoutes = require('./routes/withdrawal.routes');
+const adminRoutes = require('./routes/admin.routes');
+const subscriptionRoutes = require('./routes/subscription.routes');
+const aiRoutes = require('./routes/ai.routes');
+const refundRoutes = require('./routes/refund.routes');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -24,7 +29,9 @@ app.use(cors({
   origin: [
     process.env.FRONTEND_URL || 'http://localhost:3000',
     'http://127.0.0.1:3000',
-    'http://localhost:3001'
+    'http://localhost:3001',
+    'http://localhost:3002',
+    'http://127.0.0.1:3002'
   ],
   credentials: true,
 }));
@@ -56,6 +63,21 @@ app.get('/health', (req, res) => {
   });
 });
 
+// Root Route — informasi API
+app.get('/', (req, res) => {
+  res.json({
+    success: true,
+    message: 'SynapseTick API Server',
+    version: '1.0.0',
+    docs: {
+      health: '/health',
+      api: '/api/*',
+      frontend: process.env.FRONTEND_URL || 'http://localhost:3000',
+    },
+    hint: 'Buka frontend di http://localhost:3000 untuk mengakses website.',
+  });
+});
+
 // API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/events', eventRoutes);
@@ -66,6 +88,11 @@ app.use('/api/wallet', walletRoutes);
 app.use('/api/vendors', vendorRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/promo', promoRoutes);
+app.use('/api/withdrawals', withdrawalRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api/subscription', subscriptionRoutes);
+app.use('/api/ai', aiRoutes);
+app.use('/api/refunds', refundRoutes);
 
 // 404 Handler
 app.use((req, res) => {
@@ -81,10 +108,46 @@ app.use((err, req, res, next) => {
   });
 });
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`🚀 Server running on http://localhost:${PORT}`);
   console.log(`📚 Health check: http://localhost:${PORT}/health`);
   console.log(`🌍 Environment: ${process.env.NODE_ENV}`);
+});
+
+// Graceful EADDRINUSE handling — auto-retry after killing stale process
+server.on('error', (err) => {
+  if (err.code === 'EADDRINUSE') {
+    console.warn(`⚠️ Port ${PORT} sedang digunakan. Mencoba menutup proses lama...`);
+    const { exec } = require('child_process');
+    const killCmd = process.platform === 'win32'
+      ? `netstat -ano | findstr :${PORT} | findstr LISTENING`
+      : `lsof -ti:${PORT}`;
+    exec(killCmd, (_, stdout) => {
+      if (stdout && process.platform === 'win32') {
+        const pid = stdout.trim().split(/\s+/).pop();
+        if (pid && !isNaN(pid)) {
+          exec(`taskkill /PID ${pid} /F`, () => {
+            console.log(`✅ Proses PID ${pid} dihentikan. Restart server dalam 2 detik...`);
+            setTimeout(() => app.listen(PORT), 2000);
+          });
+        }
+      } else if (stdout) {
+        exec(`kill -9 ${stdout.trim()}`, () => {
+          setTimeout(() => app.listen(PORT), 2000);
+        });
+      }
+    });
+  } else {
+    console.error('❌ Server error:', err);
+  }
+});
+
+// Global crash prevention — keep server alive during demo
+process.on('uncaughtException', (err) => {
+  console.error('🔥 Uncaught Exception (server tetap berjalan):', err.message);
+});
+process.on('unhandledRejection', (reason) => {
+  console.error('🔥 Unhandled Rejection (server tetap berjalan):', reason);
 });
 
 module.exports = app;

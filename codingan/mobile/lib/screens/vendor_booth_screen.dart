@@ -33,7 +33,7 @@ class _VendorBoothScreenState extends State<VendorBoothScreen> {
   List<Map<String, dynamic>> _recentTransactions = [];
   bool _loadingTrx = false;
 
-  final List<double> _quickAmounts = [15000, 25000, 50000, 75000];
+  final List<double> _quickAmounts = [15000, 25000, 50000, 100000];
 
   @override
   void initState() {
@@ -66,11 +66,16 @@ class _VendorBoothScreenState extends State<VendorBoothScreen> {
         });
       }
     } catch (_) {}
-    setState(() => _loadingTrx = false);
+    if (mounted) setState(() => _loadingTrx = false);
   }
 
   void _startScan() {
-    setState(() { _isScanning = true; _scannedWalletId = null; _lastTransaction = null; _error = null; });
+    setState(() {
+      _isScanning = true;
+      _scannedWalletId = null;
+      _lastTransaction = null;
+      _error = null;
+    });
     _scanCtrl.start();
   }
 
@@ -80,13 +85,58 @@ class _VendorBoothScreenState extends State<VendorBoothScreen> {
     if (raw == null || raw.isEmpty) return;
 
     _scanCtrl.stop();
-    setState(() { _scannedWalletId = raw; _isScanning = false; });
+    setState(() {
+      _scannedWalletId = raw;
+      _isScanning = false;
+    });
+  }
+
+  void _showManualWalletDialog() {
+    final ctrl = TextEditingController(text: _scannedWalletId ?? 'syakiraninurroff@gmail.com');
+    showDialog(
+      context: context,
+      builder: (dCtx) => AlertDialog(
+        title: const Row(
+          children: [
+            Icon(Icons.person_search_rounded, color: AppTheme.primary),
+            SizedBox(width: 8),
+            Text('Input Wallet ID / Email', style: TextStyle(fontSize: 16)),
+          ],
+        ),
+        content: TextField(
+          controller: ctrl,
+          keyboardType: TextInputType.emailAddress,
+          decoration: const InputDecoration(
+            labelText: 'Email / Wallet ID Penonton',
+            hintText: 'nama@email.com',
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dCtx), child: const Text('Batal')),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(dCtx);
+              if (ctrl.text.isNotEmpty) {
+                setState(() => _scannedWalletId = ctrl.text.trim());
+              }
+            },
+            child: const Text('Gunakan'),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _processPayment() async {
     final nominal = double.tryParse(_nominalCtrl.text.trim());
-    if (_scannedWalletId == null) { setState(() => _error = 'Scan QR wallet terlebih dahulu.'); return; }
-    if (nominal == null || nominal < 1000) { setState(() => _error = 'Nominal minimal Rp 1.000.'); return; }
+    if (_scannedWalletId == null) {
+      setState(() => _error = 'Scan QR Wallet atau input email penonton terlebih dahulu.');
+      return;
+    }
+    if (nominal == null || nominal < 1000) {
+      setState(() => _error = 'Nominal minimal Rp 1.000.');
+      return;
+    }
 
     final connectivity = context.read<ConnectivityProvider>();
     if (!connectivity.isOnline) {
@@ -94,7 +144,10 @@ class _VendorBoothScreenState extends State<VendorBoothScreen> {
       return;
     }
 
-    setState(() { _isProcessing = true; _error = null; });
+    setState(() {
+      _isProcessing = true;
+      _error = null;
+    });
     final auth = context.read<AuthProvider>();
 
     try {
@@ -104,7 +157,7 @@ class _VendorBoothScreenState extends State<VendorBoothScreen> {
         body: json.encode({
           'walletIdentifier': _scannedWalletId,
           'nominal': nominal,
-          'keterangan': _keteranganCtrl.text.trim().isEmpty ? 'Pembelian di booth' : _keteranganCtrl.text.trim(),
+          'keterangan': _keteranganCtrl.text.trim().isEmpty ? 'Pembelian di booth F&B' : _keteranganCtrl.text.trim(),
         }),
       );
 
@@ -123,7 +176,7 @@ class _VendorBoothScreenState extends State<VendorBoothScreen> {
     } catch (e) {
       setState(() => _error = 'Koneksi gagal: $e');
     } finally {
-      setState(() => _isProcessing = false);
+      if (mounted) setState(() => _isProcessing = false);
     }
   }
 
@@ -140,348 +193,425 @@ class _VendorBoothScreenState extends State<VendorBoothScreen> {
   @override
   Widget build(BuildContext context) {
     final connectivity = context.watch<ConnectivityProvider>();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final fmt = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
 
     return Scaffold(
-      backgroundColor: AppTheme.surfaceVariant,
+      backgroundColor: isDark ? AppTheme.bgPrimary : AppTheme.lightBg,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Header
-              Row(
-                children: [
-                  const Icon(Icons.storefront_rounded, color: AppTheme.primary, size: 24),
-                  const SizedBox(width: 8),
-                  const Text('Vendor Booth', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
-                  const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: connectivity.isOnline ? AppTheme.success.withOpacity(0.15) : AppTheme.error.withOpacity(0.15),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: connectivity.isOnline ? AppTheme.success.withOpacity(0.4) : AppTheme.error.withOpacity(0.4)),
-                    ),
-                    child: Text(
-                      connectivity.isOnline ? '● Online' : '● Offline',
-                      style: TextStyle(
-                        color: connectivity.isOnline ? AppTheme.success : AppTheme.error,
-                        fontSize: 11, fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-
-              // Revenue Card
+              // Vendor Revenue Summary Card
               Container(
-                width: double.infinity,
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF064E3B), Color(0xFF065F46)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppTheme.success.withOpacity(0.3)),
+                  gradient: AppTheme.primaryGradient,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: AppTheme.glowShadow,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
                   children: [
-                    Text('Total Pendapatan Hari Ini', style: TextStyle(color: AppTheme.success.withOpacity(0.8), fontSize: 13)),
-                    const SizedBox(height: 4),
-                    Text(
-                      fmt.format(_totalRevenue),
-                      style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'TOTAL PENDAPATAN BOOTH HARI INI',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.8,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            fmt.format(_totalRevenue),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 26,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    Text('${_recentTransactions.length} transaksi', style: TextStyle(color: AppTheme.success.withOpacity(0.7), fontSize: 12)),
+                    IconButton(
+                      icon: _loadingTrx
+                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                          : const Icon(Icons.refresh_rounded, color: Colors.white),
+                      onPressed: _loadingTrx ? null : _loadTransactions,
+                    ),
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
-
-              // Success Result
-              if (_lastTransaction != null)
+              if (!connectivity.isOnline) ...[
+                const SizedBox(height: 12),
                 Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   decoration: BoxDecoration(
-                    color: AppTheme.success.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppTheme.success.withOpacity(0.4)),
+                    color: AppTheme.warning.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppTheme.warning.withValues(alpha: 0.3)),
                   ),
-                  child: Column(
+                  child: const Row(
                     children: [
-                      const Icon(Icons.check_circle_rounded, color: AppTheme.success, size: 40),
-                      const SizedBox(height: 8),
-                      const Text('Pembayaran Berhasil!', style: TextStyle(color: AppTheme.success, fontSize: 16, fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 8),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text('Nominal', style: TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
-                          Text(fmt.format(double.tryParse(_lastTransaction!['nominal']?.toString() ?? '0') ?? 0),
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-                        ],
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text('Pelanggan', style: TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
-                          Text(_lastTransaction!['holder']?.toString() ?? '-', style: const TextStyle(color: Colors.white)),
-                        ],
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text('Saldo Sesudah', style: TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
-                          Text(fmt.format(double.tryParse(_lastTransaction!['saldoSesudah']?.toString() ?? '0') ?? 0),
-                            style: const TextStyle(color: AppTheme.success, fontWeight: FontWeight.w700)),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      ElevatedButton(
-                        onPressed: _reset,
-                        style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primary, minimumSize: const Size(double.infinity, 44)),
-                        child: const Text('Transaksi Baru'),
-                      ),
-                    ],
-                  ),
-                )
-              else ...[
-                // Scan / Input panel
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppTheme.cardBg,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppTheme.border.withOpacity(0.5)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('Scan QR / NFC Wallet Pelanggan',
-                        style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600)),
-                      const SizedBox(height: 12),
-
-                      // Scanner or scanned result
-                      if (_isScanning)
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: SizedBox(
-                            height: 200,
-                            child: MobileScanner(controller: _scanCtrl, onDetect: _onQRDetected),
-                          ),
-                        )
-                      else if (_scannedWalletId != null)
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: AppTheme.primary.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppTheme.primary.withOpacity(0.4)),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.qr_code_rounded, color: AppTheme.primary, size: 20),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text('Wallet terdeteksi', style: TextStyle(color: AppTheme.primary, fontSize: 12, fontWeight: FontWeight.w600)),
-                                    Text(
-                                      _scannedWalletId!.length > 20
-                                          ? '...${_scannedWalletId!.substring(_scannedWalletId!.length - 20)}'
-                                          : _scannedWalletId!,
-                                      style: const TextStyle(color: Colors.white, fontSize: 12, fontFamily: 'monospace'),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              GestureDetector(
-                                onTap: _reset,
-                                child: const Icon(Icons.close, color: AppTheme.textSecondary, size: 18),
-                              ),
-                            ],
-                          ),
-                        )
-                      else
-                        ElevatedButton.icon(
-                          onPressed: _startScan,
-                          icon: const Icon(Icons.qr_code_scanner),
-                          label: const Text('Scan QR Wallet'),
-                          style: ElevatedButton.styleFrom(
-                            minimumSize: const Size(double.infinity, 48),
-                            backgroundColor: AppTheme.surface,
-                            foregroundColor: Colors.white,
-                            side: BorderSide(color: AppTheme.primary.withOpacity(0.5)),
-                          ),
+                      Icon(Icons.wifi_off_rounded, color: AppTheme.warning, size: 18),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Mode Offline — Transaksi booth membutuhkan koneksi internet.',
+                          style: TextStyle(color: AppTheme.warning, fontSize: 12, fontWeight: FontWeight.w600),
                         ),
-
-                      const SizedBox(height: 14),
-
-                      // Quick amounts
-                      const Text('Nominal Cepat', style: TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: _quickAmounts.map((a) =>
-                          GestureDetector(
-                            onTap: () => setState(() => _nominalCtrl.text = a.toInt().toString()),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                              decoration: BoxDecoration(
-                                color: _nominalCtrl.text == a.toInt().toString()
-                                    ? AppTheme.primary.withOpacity(0.3)
-                                    : AppTheme.surface,
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: _nominalCtrl.text == a.toInt().toString()
-                                      ? AppTheme.primary
-                                      : AppTheme.border.withOpacity(0.5),
-                                ),
-                              ),
-                              child: Text(
-                                fmt.format(a),
-                                style: TextStyle(
-                                  color: _nominalCtrl.text == a.toInt().toString() ? AppTheme.primary : AppTheme.textSecondary,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ).toList(),
-                      ),
-
-                      const SizedBox(height: 12),
-
-                      // Nominal input
-                      TextField(
-                        controller: _nominalCtrl,
-                        keyboardType: TextInputType.number,
-                        style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
-                        decoration: InputDecoration(
-                          labelText: 'Nominal (Rp)',
-                          prefixText: 'Rp ',
-                          prefixStyle: const TextStyle(color: AppTheme.textSecondary),
-                          hintText: '0',
-                        ),
-                        onChanged: (_) => setState(() {}),
-                      ),
-                      const SizedBox(height: 10),
-
-                      TextField(
-                        controller: _keteranganCtrl,
-                        style: const TextStyle(color: Colors.white),
-                        decoration: const InputDecoration(labelText: 'Keterangan (opsional)', hintText: 'Nasi goreng + es teh'),
-                      ),
-
-                      if (_error != null) ...[
-                        const SizedBox(height: 10),
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: AppTheme.error.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: AppTheme.error.withOpacity(0.3)),
-                          ),
-                          child: Text(_error!, style: const TextStyle(color: AppTheme.error, fontSize: 13)),
-                        ),
-                      ],
-
-                      const SizedBox(height: 14),
-
-                      ElevatedButton.icon(
-                        onPressed: _isProcessing ? null : _processPayment,
-                        icon: _isProcessing
-                            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                            : const Icon(Icons.payment_rounded),
-                        label: Text(_isProcessing ? 'Memproses...' : 'Proses Pembayaran'),
-                        style: ElevatedButton.styleFrom(minimumSize: const Size(double.infinity, 52)),
                       ),
                     ],
                   ),
                 ),
               ],
+              const SizedBox(height: 20),
 
-              const SizedBox(height: 16),
-
-              // Recent Transactions
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('Transaksi Terbaru', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
-                  GestureDetector(
-                    onTap: _loadTransactions,
-                    child: const Icon(Icons.refresh, color: AppTheme.textSecondary, size: 18),
+              // Success Transaction Banner
+              if (_lastTransaction != null) ...[
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: AppTheme.success.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppTheme.success.withValues(alpha: 0.4)),
                   ),
-                ],
-              ),
-              const SizedBox(height: 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Row(
+                        children: [
+                          Icon(Icons.check_circle_rounded, color: AppTheme.success, size: 22),
+                          SizedBox(width: 8),
+                          Text(
+                            'Transaksi Berhasil!',
+                            style: TextStyle(color: AppTheme.success, fontWeight: FontWeight.w800, fontSize: 15),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Nominal: ${fmt.format(_lastTransaction!['nominal'] ?? 0)}',
+                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                      ),
+                      if (_lastTransaction!['keterangan'] != null)
+                        Text(
+                          'Keterangan: ${_lastTransaction!['keterangan']}',
+                          style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+                        ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: _reset,
+                        icon: const Icon(Icons.add_rounded, size: 18),
+                        label: const Text('Transaksi Baru'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppTheme.success,
+                          side: const BorderSide(color: AppTheme.success),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
 
-              if (_loadingTrx)
-                const Center(child: Padding(padding: EdgeInsets.all(20), child: CircularProgressIndicator(color: AppTheme.primary)))
-              else if (_recentTransactions.isEmpty)
+              // Scanner view if scanning
+              if (_isScanning)
+                Container(
+                  height: 280,
+                  decoration: BoxDecoration(
+                    color: Colors.black,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  clipBehavior: Clip.hardEdge,
+                  child: Stack(
+                    children: [
+                      MobileScanner(
+                        controller: _scanCtrl,
+                        onDetect: _onQRDetected,
+                      ),
+                      Positioned(
+                        top: 12,
+                        right: 12,
+                        child: IconButton(
+                          icon: const Icon(Icons.close_rounded, color: Colors.white),
+                          onPressed: () => setState(() => _isScanning = false),
+                        ),
+                      ),
+                      Positioned(
+                        bottom: 12,
+                        left: 0,
+                        right: 0,
+                        child: const Text(
+                          'Arahkan kamera ke QR E-Wallet Penonton',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Colors.white, fontSize: 12),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else ...[
+                // Payment Form Card
                 Container(
                   padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(color: AppTheme.cardBg, borderRadius: BorderRadius.circular(12)),
-                  child: Center(
-                    child: Column(
-                      children: [
-                        Icon(Icons.receipt_long_outlined, color: AppTheme.textSecondary.withOpacity(0.4), size: 40),
-                        const SizedBox(height: 8),
-                        Text('Belum ada transaksi.', style: TextStyle(color: AppTheme.textSecondary)),
-                      ],
+                  decoration: BoxDecoration(
+                    color: isDark ? AppTheme.surface : Colors.white,
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: isDark ? AppTheme.cardShadow : AppTheme.lightCardShadowList,
+                    border: Border.all(
+                      color: isDark ? AppTheme.borderColor : AppTheme.lightBorder,
                     ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Kasir Transaksi F&B / Merch',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                              color: isDark ? AppTheme.textPrimary : AppTheme.lightTextPrimary,
+                            ),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.qr_code_scanner_rounded, color: AppTheme.primary),
+                            onPressed: _startScan,
+                            tooltip: 'Scan QR Wallet',
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+
+                      // Scanned Wallet Info or Scan Button
+                      if (_scannedWalletId != null)
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppTheme.success.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: AppTheme.success.withOpacity(0.3)),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.check_circle_rounded, color: AppTheme.success, size: 20),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  'Terhubung: $_scannedWalletId',
+                                  style: const TextStyle(color: AppTheme.success, fontSize: 12, fontWeight: FontWeight.w700),
+                                ),
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.close_rounded, size: 16, color: AppTheme.success),
+                                onPressed: () => setState(() => _scannedWalletId = null),
+                              ),
+                            ],
+                          ),
+                        )
+                      else
+                        Row(
+                          children: [
+                            Expanded(
+                              child: ElevatedButton.icon(
+                                onPressed: _startScan,
+                                icon: const Icon(Icons.qr_code_scanner_rounded, size: 18),
+                                label: const Text('Scan QR Wallet Penonton'),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppTheme.primary,
+                                  foregroundColor: Colors.white,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            IconButton(
+                              onPressed: _showManualWalletDialog,
+                              icon: const Icon(Icons.keyboard_outlined, color: AppTheme.primary),
+                              tooltip: 'Input Email/Wallet Manual',
+                            ),
+                          ],
+                        ),
+                      const SizedBox(height: 16),
+
+                      // Nominal Field
+                      TextFormField(
+                        controller: _nominalCtrl,
+                        keyboardType: TextInputType.number,
+                        style: TextStyle(
+                          color: isDark ? AppTheme.textPrimary : AppTheme.lightTextPrimary,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        decoration: const InputDecoration(
+                          labelText: 'Nominal Transaksi (Rp)',
+                          hintText: '25.000',
+                          prefixIcon: Icon(Icons.attach_money_rounded, size: 20),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+
+                      // Quick Amount Chips
+                      Wrap(
+                        spacing: 8,
+                        children: _quickAmounts.map((amt) {
+                          return ChoiceChip(
+                            label: Text('Rp ${fmt.format(amt).replaceAll('Rp ', '')}'),
+                            selected: _nominalCtrl.text == amt.toInt().toString(),
+                            onSelected: (_) {
+                              setState(() => _nominalCtrl.text = amt.toInt().toString());
+                            },
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: 14),
+
+                      // Description Field
+                      TextFormField(
+                        controller: _keteranganCtrl,
+                        style: TextStyle(
+                          color: isDark ? AppTheme.textPrimary : AppTheme.lightTextPrimary,
+                          fontSize: 14,
+                        ),
+                        decoration: const InputDecoration(
+                          labelText: 'Keterangan (Opsional)',
+                          hintText: 'Paket Burger + Es Teh',
+                          prefixIcon: Icon(Icons.restaurant_menu_rounded, size: 18),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+
+                      // Error message
+                      if (_error != null)
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 14),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppTheme.error.withOpacity(0.08),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: AppTheme.error.withOpacity(0.2)),
+                          ),
+                          child: Text(_error!, style: const TextStyle(color: AppTheme.error, fontSize: 12)),
+                        ),
+
+                      // Submit Payment Button
+                      SizedBox(
+                        height: 52,
+                        child: ElevatedButton(
+                          onPressed: _isProcessing ? null : _processPayment,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppTheme.primary,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                          ),
+                          child: _isProcessing
+                              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                              : const Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.point_of_sale_rounded, size: 20),
+                                    SizedBox(width: 8),
+                                    Text('Proses Potong Saldo E-Wallet', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                                  ],
+                                ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 24),
+
+              // Recent Transactions Section
+              Text(
+                'RIWAYAT TRANSAKSI BOOTH',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  color: isDark ? AppTheme.textMuted : AppTheme.lightTextMuted,
+                  letterSpacing: 0.8,
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              if (_recentTransactions.isEmpty)
+                Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: isDark ? AppTheme.surface : Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: isDark ? AppTheme.borderColor : AppTheme.lightBorder),
+                  ),
+                  child: const Center(
+                    child: Text('Belum ada transaksi hari ini.', style: TextStyle(fontSize: 13, color: AppTheme.lightTextMuted)),
                   ),
                 )
               else
-                Container(
-                  decoration: BoxDecoration(
-                    color: AppTheme.cardBg,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppTheme.border.withOpacity(0.5)),
-                  ),
-                  child: ListView.separated(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: _recentTransactions.take(10).length,
-                    separatorBuilder: (_, __) => Divider(color: AppTheme.border.withOpacity(0.3), height: 1),
-                    itemBuilder: (ctx, i) {
-                      final trx = _recentTransactions[i];
-                      final nominal = double.tryParse(trx['nominal']?.toString() ?? '0') ?? 0;
-                      final holder = (trx['wallet'] as Map?)
-                          ?['user']
-                          ?['nama'] as String? ?? '-';
-                      final waktu = trx['waktu'] != null
-                          ? DateFormat('HH:mm, d MMM').format(DateTime.parse(trx['waktu'].toString()))
-                          : '-';
-                      return ListTile(
-                        leading: Container(
-                          width: 40, height: 40,
-                          decoration: BoxDecoration(
-                            color: AppTheme.success.withOpacity(0.15),
-                            borderRadius: BorderRadius.circular(10),
+                ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: _recentTransactions.length,
+                  itemBuilder: (ctx, i) {
+                    final trx = _recentTransactions[i];
+                    final nominal = double.tryParse(trx['nominal']?.toString() ?? '0') ?? 0;
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: isDark ? AppTheme.surface : Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: isDark ? AppTheme.borderColor : AppTheme.lightBorder),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: AppTheme.success.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: const Icon(Icons.check_circle_outline_rounded, color: AppTheme.success, size: 20),
                           ),
-                          child: const Icon(Icons.arrow_downward_rounded, color: AppTheme.success, size: 20),
-                        ),
-                        title: Text(holder, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
-                        subtitle: Text(waktu, style: TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
-                        trailing: Text(
-                          fmt.format(nominal),
-                          style: const TextStyle(color: AppTheme.success, fontWeight: FontWeight.w700, fontSize: 14),
-                        ),
-                      );
-                    },
-                  ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  trx['keterangan'] ?? 'Pembelian di booth',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    color: isDark ? AppTheme.textPrimary : AppTheme.lightTextPrimary,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  trx['userEmail'] ?? 'Penonton',
+                                  style: const TextStyle(fontSize: 11, color: AppTheme.lightTextMuted),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Text(
+                            fmt.format(nominal),
+                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppTheme.success),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
                 ),
-              const SizedBox(height: 20),
             ],
           ),
         ),

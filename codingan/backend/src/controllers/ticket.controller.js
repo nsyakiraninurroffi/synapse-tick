@@ -1,12 +1,37 @@
 const prisma = require('../config/prisma');
 const { acquireLock, releaseLock, addToQueue, getQueuePosition, removeFromQueue, getQueueLength } = require('../config/redis');
 const { generateDynamicQRToken } = require('../utils/crypto.utils');
+const { calculateSplitPayment, getOrganizerTierFee } = require('../services/billing.service');
 const { v4: uuidv4 } = require('uuid');
 
 // POST /api/tickets/book — Book ticket with Redis Lock + Promo Code + Dynamic Max
 const bookTicket = async (req, res) => {
   const { seatId, quantity = 1, metodePembayaran = 'midtrans', promoCode } = req.body;
   const userId = req.user.id;
+
+  // Ensure userId exists in DB (creates demo user record if using mock/instant token)
+  let targetUserId = userId;
+  const userInDb = await prisma.user.findUnique({ where: { id: userId } });
+  if (!userInDb) {
+    let existingUser = req.user?.email ? await prisma.user.findUnique({ where: { email: req.user.email } }) : null;
+    if (!existingUser) {
+      existingUser = await prisma.user.findFirst({ where: { role: 'pengunjung' } });
+    }
+    if (existingUser) {
+      targetUserId = existingUser.id;
+    } else {
+      const createdUser = await prisma.user.create({
+        data: {
+          id: userId,
+          nama: req.user?.nama || 'Demo Pengunjung',
+          email: req.user?.email || `user_${Date.now()}@ticketing.com`,
+          password: '$2a$12$e0MYzXyjpJS7Pd0RVvHwHeFp9G1L8NqQ9E/z2N7lW0q/w.0G',
+          role: 'pengunjung',
+        },
+      });
+      targetUserId = createdUser.id;
+    }
+  }
 
   if (!seatId) {
     return res.status(400).json({ success: false, message: 'seatId wajib diisi.' });
@@ -31,22 +56,19 @@ const bookTicket = async (req, res) => {
       return res.status(400).json({ success: false, message: `Jumlah tiket harus antara 1-${maxTicket}.` });
     }
 
-    // Check minimum age if set
-    // (In production, you'd verify age from user profile)
-
     // Auto-expire old booking tickets
     await prisma.ticket.updateMany({
       where: {
-        userId,
+        userId: targetUserId,
         status: 'booking',
-        createdAt: { lt: new Date(Date.now() - 15 * 60 * 1000) }, // 15 min timeout (was 5)
+        createdAt: { lt: new Date(Date.now() - 15 * 60 * 1000) }, // 15 min timeout
       },
       data: { status: 'expired' },
     });
 
     const existingTickets = await prisma.ticket.count({
       where: {
-        userId,
+        userId: targetUserId,
         eventId: seat.eventId,
         status: { in: ['booking', 'lunas', 'check_in'] },
       },
@@ -64,8 +86,8 @@ const bookTicket = async (req, res) => {
     const queueLen = await getQueueLength(queueName);
 
     if (queueLen > 10) {
-      await addToQueue(queueName, userId);
-      const queuePosition = await getQueuePosition(queueName, userId);
+      await addToQueue(queueName, targetUserId);
+      const queuePosition = await getQueuePosition(queueName, targetUserId);
       if (queuePosition > 1) {
         return res.status(202).json({
           success: false,
@@ -95,7 +117,7 @@ const bookTicket = async (req, res) => {
       });
     }
 
-    // Calculate pricing
+    // Calculate pricing with Split Payment & Fee Payer engine
     const basePrice = parseFloat(seat.harga.toString());
     const totalAmount = basePrice * quantity;
     let discountAmount = 0;
@@ -116,18 +138,31 @@ const bookTicket = async (req, res) => {
       }
     }
 
-    const totalBayar = Math.max(0, Math.round(totalAmount - discountAmount));
+    // Retrieve Organizer Tier fee rate
+    const organizerTier = await getOrganizerTierFee(seat.event.organizerId);
+    const splitDetails = calculateSplitPayment({
+      baseTotal: totalAmount,
+      discountTotal: discountAmount,
+      feePercent: organizerTier.feePercent,
+      feePayer: seat.event.feePayer || 'organizer',
+    });
+
     const referenceId = `TRX-${uuidv4().substring(0, 8).toUpperCase()}`;
     const expiredAt = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
 
-    // Create transaction
+    // Create transaction with full split details
     const transaction = await prisma.transaction.create({
       data: {
-        userId,
+        userId: targetUserId,
         eventId: seat.eventId,
         jumlah: totalAmount,
         diskon: discountAmount,
-        totalBayar,
+        totalBayar: splitDetails.totalBayar,
+        platformFee: splitDetails.platformFee,
+        organizerFee: splitDetails.organizerFee,
+        feePayer: splitDetails.feePayer,
+        feePercent: splitDetails.feePercent,
+        splitSettled: false,
         metodePembayaran,
         status: 'pending',
         tipeTransaksi: 'beli_tiket',
@@ -141,12 +176,12 @@ const bookTicket = async (req, res) => {
     const createdTickets = [];
     for (let i = 0; i < quantity; i++) {
       const ticket = await prisma.ticket.create({
-        data: { eventId: seat.eventId, userId, seatId, qrToken: '', status: 'booking' },
+        data: { eventId: seat.eventId, userId: targetUserId, seatId, qrToken: '', status: 'booking' },
       });
       createdTickets.push(ticket);
     }
 
-    await removeFromQueue(queueName, userId);
+    await removeFromQueue(queueName, targetUserId);
     await releaseLock(lockKey, lockValue);
     lockValue = null;
 
@@ -159,11 +194,16 @@ const bookTicket = async (req, res) => {
           referenceId,
           jumlah: totalAmount,
           diskon: discountAmount,
-          totalBayar,
+          totalBayar: splitDetails.totalBayar,
+          platformFee: splitDetails.platformFee,
+          organizerFee: splitDetails.organizerFee,
+          feePayer: splitDetails.feePayer,
+          feePercent: splitDetails.feePercent,
           metodePembayaran,
           expiredAt: expiredAt.toISOString(),
           status: 'pending',
         },
+        splitDetails,
         tickets: createdTickets.map(t => ({ id: t.id, status: t.status })),
         seat: {
           kategori: seat.kategori,

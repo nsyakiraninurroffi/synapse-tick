@@ -1,7 +1,17 @@
 const express = require('express');
 const { body } = require('express-validator');
-const { register, login, getMe, updateProfile, socialLogin } = require('../controllers/auth.controller');
+const {
+  register,
+  login,
+  getMe,
+  submitKycKtp,
+  submitOrganizerKyc,
+  getOrganizerKyc,
+  updateProfile,
+  socialLogin,
+} = require('../controllers/auth.controller');
 const { authenticate } = require('../middlewares/auth.middleware');
+const { requireRole } = require('../middlewares/security.middleware');
 
 const router = express.Router();
 
@@ -19,7 +29,7 @@ router.post('/login', [
   body('password').notEmpty().withMessage('Password wajib diisi.'),
 ], login);
 
-// POST /api/auth/social-login — OAuth social login callback (Google, Facebook, TikTok)
+// POST /api/auth/social-login
 router.post('/social-login', [
   body('provider').notEmpty().withMessage('Provider wajib diisi.'),
   body('email').isEmail().normalizeEmail().withMessage('Email tidak valid.'),
@@ -27,6 +37,16 @@ router.post('/social-login', [
 
 // GET /api/auth/me
 router.get('/me', authenticate, getMe);
+
+// PUT & PATCH /api/auth/kyc-ktp & /api/auth/nik — Pengunjung KYC
+router.put('/kyc-ktp', authenticate, submitKycKtp);
+router.patch('/kyc-ktp', authenticate, submitKycKtp);
+router.patch('/nik', authenticate, submitKycKtp);
+router.put('/nik', authenticate, submitKycKtp);
+
+// POST & GET /api/auth/organizer-kyc — Organizer NIB & NPWP
+router.post('/organizer-kyc', authenticate, requireRole('organizer'), submitOrganizerKyc);
+router.get('/organizer-kyc', authenticate, requireRole('organizer'), getOrganizerKyc);
 
 // PUT /api/auth/profile
 router.put('/profile', authenticate, [

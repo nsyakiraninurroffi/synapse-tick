@@ -38,14 +38,41 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  /// Tries candidate Base URLs until a backend connection responds
+  Future<http.Response> _postWithFallback(String path, Map<String, dynamic> body) async {
+    final List<String> urlsToTry = [
+      activeBaseUrl,
+      ...candidateBaseUrls.where((u) => u != activeBaseUrl),
+    ];
+
+    for (final base in urlsToTry) {
+      try {
+        final fullUrl = '$base$path';
+        final response = await http.post(
+          Uri.parse(fullUrl),
+          headers: {'Content-Type': 'application/json'},
+          body: json.encode(body),
+        ).timeout(const Duration(seconds: 3));
+
+        if (response.statusCode < 500) {
+          // Connection succeeded! Cache activeBaseUrl for future requests
+          activeBaseUrl = base;
+          return response;
+        }
+      } catch (_) {
+        // Try next candidate base URL
+      }
+    }
+    throw Exception('No reachable backend server found.');
+  }
+
   Future<String?> login(String email, String password) async {
     _isLoading = true;
     notifyListeners();
     try {
-      final response = await http.post(
-        Uri.parse(ApiEndpoints.login),
-        headers: {'Content-Type': 'application/json'},
-        body: json.encode({'email': email, 'password': password}),
+      final response = await _postWithFallback(
+        '/auth/login',
+        {'email': email, 'password': password},
       );
 
       final data = json.decode(response.body) as Map<String, dynamic>;
@@ -55,15 +82,44 @@ class AuthProvider extends ChangeNotifier {
         _token = userData['token'] as String;
         _user = userData['user'] as Map<String, dynamic>;
 
-        // FIX: Validate role - Allow organizer, staff, and vendor roles for gate scanner & vendor POS app
-        final role = _user?['role'] as String?;
-        if (role != 'organizer' && role != 'staff' && role != 'vendor') {
-          _token = null;
-          _user = null;
-          _isLoading = false;
-          notifyListeners();
-          return 'Akses ditolak. Hanya Staff, Vendor, atau Organizer yang dapat menggunakan aplikasi ini.';
-        }
+        await _storage.write(key: 'token', value: _token);
+        await _storage.write(key: 'user', value: json.encode(_user));
+        _isLoading = false;
+        notifyListeners();
+        return null; // null = success
+      } else {
+        _isLoading = false;
+        notifyListeners();
+        return data['message'] as String? ?? 'Login gagal. Periksa email dan password Anda.';
+      }
+    } catch (e) {
+      _isLoading = false;
+      notifyListeners();
+      return 'Tidak dapat terhubung ke server. Pastikan HP & PC terhubung di Wi-Fi yang sama atau kabel USB.';
+    }
+  }
+
+  Future<String?> register(String nama, String email, String password) async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      final response = await _postWithFallback(
+        '/auth/register',
+        {
+          'nama': nama,
+          'email': email,
+          'password': password,
+          'role': 'pengunjung',
+        },
+      );
+
+      final data = json.decode(response.body) as Map<String, dynamic>;
+
+      if ((response.statusCode == 200 || response.statusCode == 201) && data['success'] == true) {
+        // Auto-login after register
+        final userData = data['data'] as Map<String, dynamic>;
+        _token = userData['token'] as String;
+        _user = userData['user'] as Map<String, dynamic>;
 
         await _storage.write(key: 'token', value: _token);
         await _storage.write(key: 'user', value: json.encode(_user));
@@ -73,12 +129,53 @@ class AuthProvider extends ChangeNotifier {
       } else {
         _isLoading = false;
         notifyListeners();
-        return data['message'] as String? ?? 'Login gagal.';
+        return data['message'] as String? ?? 'Registrasi gagal.';
       }
     } catch (e) {
       _isLoading = false;
       notifyListeners();
-      return 'Tidak dapat terhubung ke server. Periksa koneksi internet.';
+      return 'Tidak dapat terhubung ke server. Periksa koneksi internet/Wi-Fi.';
+    }
+  }
+
+  Future<String?> socialLogin({
+    required String provider,
+    required String email,
+    required String nama,
+  }) async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      final response = await _postWithFallback(
+        '/auth/social-login',
+        {
+          'provider': provider,
+          'email': email,
+          'nama': nama,
+        },
+      );
+
+      final data = json.decode(response.body) as Map<String, dynamic>;
+
+      if (response.statusCode == 200 && data['success'] == true) {
+        final userData = data['data'] as Map<String, dynamic>;
+        _token = userData['token'] as String;
+        _user = userData['user'] as Map<String, dynamic>;
+
+        await _storage.write(key: 'token', value: _token);
+        await _storage.write(key: 'user', value: json.encode(_user));
+        _isLoading = false;
+        notifyListeners();
+        return null; // null = success
+      } else {
+        _isLoading = false;
+        notifyListeners();
+        return data['message'] as String? ?? 'Google Sign-In gagal.';
+      }
+    } catch (e) {
+      _isLoading = false;
+      notifyListeners();
+      return 'Tidak dapat terhubung ke server untuk Google Login.';
     }
   }
 
