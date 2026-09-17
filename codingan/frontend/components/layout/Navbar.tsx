@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import NotificationCenter from '@/components/layout/NotificationCenter';
+import { Logo } from '@/components/ui/Logo';
 import clsx from 'clsx';
 import { toast } from 'sonner';
 
@@ -115,15 +116,7 @@ export default function Navbar() {
             } : undefined}
           >
             {/* ─── Logo ─── */}
-            <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-              <div className="w-8 h-8 rounded-xl flex items-center justify-center transition-all duration-200 group-hover:scale-105 group-hover:shadow-[var(--shadow-glow)]"
-                style={{ background: 'var(--brand-gradient)' }}>
-                <Ticket className="w-4 h-4 text-white" strokeWidth={2.5} />
-              </div>
-              <span className="text-base font-bold tracking-tight text-[var(--text-1)]">
-                Synapse<span className="text-brand-500">Tick</span>
-              </span>
-            </Link>
+            <Logo size="md" href="/" />
 
             {/* ─── Desktop Nav Links ─── */}
             <div className="hidden md:flex items-center gap-0.5">
@@ -341,15 +334,9 @@ export default function Navbar() {
             >
               {/* Header */}
               <div className="flex items-center justify-between p-5 border-b" style={{ borderColor: 'var(--divider)' }}>
-                <Link href="/" className="flex items-center gap-2" onClick={() => setMobileOpen(false)}>
-                  <div className="w-7 h-7 rounded-lg flex items-center justify-center text-white"
-                    style={{ background: 'var(--brand-gradient)' }}>
-                    <Ticket className="w-3.5 h-3.5" />
-                  </div>
-                  <span className="font-bold text-[var(--text-1)]">
-                    Synapse<span className="text-brand-500">Tick</span>
-                  </span>
-                </Link>
+                <div onClick={() => setMobileOpen(false)}>
+                  <Logo size="sm" href="/" />
+                </div>
                 <button
                   onClick={() => setMobileOpen(false)}
                   className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors text-[var(--text-3)] hover:text-[var(--text-1)] hover:bg-[var(--glass-bg)]"

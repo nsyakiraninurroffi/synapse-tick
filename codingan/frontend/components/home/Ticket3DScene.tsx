@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
+import { LogoMark } from '@/components/ui/Logo';
 import { QrCode, ShieldCheck, Ticket, Wifi, Fingerprint } from 'lucide-react';
 
 /**
@@ -82,8 +83,8 @@ export default function Ticket3DScene() {
         <div className="ticket3d-content">
           {/* Header */}
           <div className="ticket3d-header">
-            <div className="ticket3d-logo">
-              <Ticket className="w-5 h-5" />
+            <div className="ticket3d-logo flex items-center gap-2">
+              <LogoMark size={22} />
               <span>SynapseTick</span>
             </div>
             <span className="ticket3d-badge">

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Logo } from '@/components/ui/Logo';
 import { Ticket, Mail, MapPin, Twitter, Instagram, Github } from 'lucide-react';
 
 const footerLinks = {
@@ -47,15 +48,7 @@ export default function Footer() {
 
           {/* Brand Column */}
           <div className="lg:col-span-2 space-y-5">
-            <Link href="/" className="flex items-center gap-2.5 group w-fit">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center text-white transition-all duration-200 group-hover:scale-105 group-hover:shadow-[var(--shadow-glow)]"
-                style={{ background: 'var(--brand-gradient)' }}>
-                <Ticket className="w-4.5 h-4.5" />
-              </div>
-              <span className="text-xl font-bold tracking-tight text-[var(--text-1)]">
-                Synapse<span className="text-brand-500">Tick</span>
-              </span>
-            </Link>
+            <Logo size="lg" href="/" subtitle="Platform Tiket & Smart Access" />
             <p className="text-body-sm leading-relaxed max-w-xs text-[var(--text-2)]">
               Layanan pembelian tiket event resmi, sistem verifikasi gerbang masuk cepat, dan kemudahan transaksi venue terpadu.
             </p>

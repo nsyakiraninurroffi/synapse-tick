@@ -6,7 +6,8 @@ import { useSession } from 'next-auth/react';
 import { useAuthStore } from '@/store/authStore';
 import { authAPI } from '@/lib/api';
 import { getDashboardRoute } from '@/lib/utils/roles';
-import { Loader2, Ticket } from 'lucide-react';
+import { Logo } from '@/components/ui/Logo';
+import { Loader2 } from 'lucide-react';
 
 /**
  * OAuth Callback Bridge Page
@@ -75,11 +76,8 @@ export default function AuthCallbackPage() {
     <div className="min-h-screen flex items-center justify-center px-4">
       <div className="text-center space-y-6">
         {/* Logo */}
-        <div className="flex items-center justify-center gap-2.5 mb-4">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white shadow-glow-sm">
-            <Ticket className="w-5 h-5" />
-          </div>
-          <span className="text-xl font-black gradient-text tracking-tight">SynapseTick</span>
+        <div className="flex justify-center mb-4">
+          <Logo size="lg" />
         </div>
 
         {error ? (
