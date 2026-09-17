@@ -8,8 +8,9 @@ import {
   Ticket, Calendar, MapPin, ShieldCheck, RefreshCw, Download, ArrowLeft,
   CheckCircle2, Clock, AlertTriangle, Sparkles, ExternalLink, CalendarPlus,
   Share2, Apple, RotateCcw, XCircle, Copy, Check, Wallet, ShieldAlert,
-  FileText, Printer, Loader2
+  FileText, Printer, Loader2, MessageSquare
 } from 'lucide-react';
+import WhatsAppPreviewModal from '@/components/notification/WhatsAppPreviewModal';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import Link from 'next/link';
@@ -110,6 +111,7 @@ export default function TicketDetailPage() {
 
   // Refund State
   const [isRefundModalOpen, setIsRefundModalOpen] = useState(false);
+  const [isWhatsAppModalOpen, setIsWhatsAppModalOpen] = useState(false);
   const [refundReason, setRefundReason] = useState('Jadwal bentrok / berhalangan hadir');
   const [refundSubmitting, setRefundSubmitting] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -298,6 +300,16 @@ export default function TicketDetailPage() {
               <FileText className="w-3.5 h-3.5" />
             )}
             <span>Unduh PDF Resmi</span>
+          </button>
+          <button
+            type="button"
+            id="btn-whatsapp-notifications"
+            onClick={() => setIsWhatsAppModalOpen(true)}
+            className="px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-emerald-400 border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 transition-all active:scale-95 shadow-sm"
+          >
+            <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Notifikasi WhatsApp</span>
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
           </button>
           <button
             type="button"
@@ -574,6 +586,45 @@ export default function TicketDetailPage() {
           </div>
         )}
 
+        {/* WhatsApp Gateway Realtime Card */}
+        <div className="p-6 sm:p-8 pt-0 print:hidden">
+          <div
+            className="p-4 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 transition-all"
+            style={{
+              background: 'rgba(16, 185, 129, 0.06)',
+              border: '1px solid rgba(16, 185, 129, 0.2)',
+            }}
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#00a884]/20 border border-[#00a884]/30 text-[#00a884] flex items-center justify-center shrink-0">
+                <MessageSquare className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-1.5">
+                  <p className="text-xs font-bold" style={{ color: 'var(--text-1)' }}>
+                    WhatsApp Gateway Terverifikasi
+                  </p>
+                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400">
+                    Resmi ✓
+                  </span>
+                </div>
+                <p className="text-[11px]" style={{ color: 'var(--text-3)' }}>
+                  Konfirmasi tiket, pas masuk gate, dan refund otomatis dikirim realtime ke WhatsApp Anda.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              id="btn-card-open-whatsapp"
+              onClick={() => setIsWhatsAppModalOpen(true)}
+              className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#00a884] hover:bg-[#00a884]/90 text-white transition-all shrink-0 flex items-center gap-1.5 shadow-sm active:scale-95"
+            >
+              <span>Buka Obrolan WhatsApp</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
         {/* Ticket Footer */}
         <div
           className="px-6 sm:px-8 py-3.5 flex items-center justify-between text-xs"
@@ -709,6 +760,14 @@ export default function TicketDetailPage() {
           </div>
         </div>
       )}
+
+      {/* ── Modal Notifikasi WhatsApp Gateway ── */}
+      <WhatsAppPreviewModal
+        isOpen={isWhatsAppModalOpen}
+        onClose={() => setIsWhatsAppModalOpen(false)}
+        ticketId={ticket.id}
+        eventTitle={ticket.event.namaEvent}
+      />
     </div>
   );
 }

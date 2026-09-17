@@ -1,4 +1,5 @@
 const prisma = require('../config/prisma');
+const { sendRefundWhatsApp } = require('../utils/whatsappService');
 
 /**
  * POST /api/refunds/request
@@ -17,7 +18,7 @@ const requestRefund = async (req, res) => {
     const ticket = await prisma.ticket.findUnique({
       where: { id: ticketId },
       include: {
-        user: { select: { id: true, nama: true, email: true } },
+        user: { select: { id: true, nama: true, email: true, noHp: true } },
         event: { select: { id: true, namaEvent: true, tanggal: true, tanggalSelesai: true } },
         seat: { select: { id: true, kategori: true, harga: true } },
         refundRequest: true,
@@ -111,6 +112,21 @@ const requestRefund = async (req, res) => {
     });
 
     const newSaldo = parseFloat(result.wallet.saldo.toString());
+
+    // Async trigger WhatsApp Refund notification
+    setImmediate(async () => {
+      try {
+        await sendRefundWhatsApp({
+          ticket,
+          event: ticket.event,
+          user: ticket.user,
+          nominal: refundAmount,
+          kategori: ticket.seat.kategori,
+        });
+      } catch (waErr) {
+        console.warn('[WhatsApp Gateway] Refund notification error:', waErr.message);
+      }
+    });
 
     return res.status(201).json({
       success: true,

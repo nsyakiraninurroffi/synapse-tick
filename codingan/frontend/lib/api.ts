@@ -169,5 +169,12 @@ export const refundAPI = {
   getOrganizerRefunds: () => api.get('/refunds/organizer'),
 };
 
+// WhatsApp Gateway & Notifications
+export const notificationAPI = {
+  getTicketWhatsApp: (ticketId: string) => api.get(`/notifications/whatsapp/ticket/${ticketId}`),
+  getMyWhatsApp: () => api.get('/notifications/whatsapp/my'),
+  simulateResend: (ticketId: string, type?: string) => api.post('/notifications/whatsapp/simulate-resend', { ticketId, type }),
+};
+
 export default api;
 

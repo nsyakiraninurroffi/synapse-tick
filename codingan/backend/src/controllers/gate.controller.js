@@ -1,5 +1,6 @@
 const prisma = require('../config/prisma');
 const { decryptQRToken } = require('../utils/crypto.utils');
+const { sendGateCheckInWhatsApp } = require('../utils/whatsappService');
 
 // POST /api/gate/verify - Verify QR Code at Gate (Online mode)
 const verifyGate = async (req, res) => {
@@ -127,10 +128,26 @@ const verifyGate = async (req, res) => {
         checkInAt: new Date(),
       },
       include: {
-        user: { select: { id: true, nama: true, email: true } },
+        user: { select: { id: true, nama: true, email: true, noHp: true } },
         event: { select: { namaEvent: true, lokasi: true } },
         seat: { select: { kategori: true } },
       },
+    });
+
+    // Async trigger WhatsApp Gate Check-In notification
+    setImmediate(async () => {
+      try {
+        await sendGateCheckInWhatsApp({
+          ticket: updatedTicket,
+          event: updatedTicket.event,
+          seat: updatedTicket.seat,
+          user: updatedTicket.user,
+          staffName: req.user?.nama || 'Petugas Scanner Gate 1',
+          gateName: 'Gate Utama (Fast Lane)',
+        });
+      } catch (waErr) {
+        console.warn('[WhatsApp Gateway] Check-in notification error:', waErr.message);
+      }
     });
 
     return res.json({

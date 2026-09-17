@@ -1,6 +1,7 @@
 const prisma = require('../config/prisma');
 const { generateDynamicQRToken } = require('../utils/crypto.utils');
 const { sendTicketReceipt } = require('../utils/emailService');
+const { sendTicketPurchaseWhatsApp } = require('../utils/whatsappService');
 const { createSnapTransaction, verifyNotification, checkTransactionStatus } = require('../utils/midtrans');
 const { settleTransactionSplit } = require('../services/billing.service');
 
@@ -221,11 +222,16 @@ const midtransNotification = async (req, res) => {
               try {
                 const user = await prisma.user.findUnique({
                   where: { id: transaction.userId },
-                  select: { id: true, nama: true, email: true },
+                  select: { id: true, nama: true, email: true, noHp: true },
                 });
                 if (user) {
                   for (const ticket of updatedTickets) {
                     await sendTicketReceipt({ ticket: { id: ticket.id }, event: ticket.event, seat: ticket.seat, user });
+                    try {
+                      await sendTicketPurchaseWhatsApp({ ticket: { id: ticket.id }, event: ticket.event, seat: ticket.seat, user });
+                    } catch (waErr) {
+                      console.warn('[WhatsApp] Failed to send ticket purchase notice:', waErr.message);
+                    }
                   }
                 }
               } catch (emailErr) {
@@ -350,11 +356,16 @@ const mockPaymentSuccess = async (req, res) => {
           try {
             const user = await prisma.user.findUnique({
               where: { id: transaction.userId },
-              select: { id: true, nama: true, email: true },
+              select: { id: true, nama: true, email: true, noHp: true },
             });
             if (user) {
               for (const ticket of updatedTickets) {
                 await sendTicketReceipt({ ticket: { id: ticket.id, qrToken: ticket.qrToken }, event: ticket.event, seat: ticket.seat, user, transaction });
+                try {
+                  await sendTicketPurchaseWhatsApp({ ticket: { id: ticket.id }, event: ticket.event, seat: ticket.seat, user });
+                } catch (waErr) {
+                  console.warn('[WhatsApp] Failed to send ticket purchase notice:', waErr.message);
+                }
               }
             }
           } catch (emailErr) {
