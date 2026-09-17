@@ -21,17 +21,20 @@ const register = async (req, res) => {
     return res.status(422).json({ success: false, message: errorMsg, errors: errors.array() });
   }
 
-  const { nama, email, password, role, nikKtp, namaPerusahaan, nib, npwpPerusahaan } = req.body;
+  const {
+    nama, email, password, role, nikKtp,
+    namaPerusahaan, nib, npwpPerusahaan, penanggungJawab, alamatKantor, noTelpKantor
+  } = req.body;
   const normalizedEmail = email ? email.trim().toLowerCase() : '';
   const assignedRole = role || 'pengunjung';
 
-  // 1. Validasi NIK KTP khusus Pengunjung
+  // 1. Validasi Wajib NIK KTP 16 digit (Anti-Calo & Anti-Akun Ganda)
   let cleanNik = null;
-  if (assignedRole === 'pengunjung') {
+  if (nikKtp || assignedRole === 'pengunjung' || assignedRole === 'organizer') {
     if (!nikKtp) {
       return res.status(422).json({
         success: false,
-        message: 'NIK KTP 16 digit wajib diisi untuk verifikasi identitas pengunjung.',
+        message: 'NIK KTP 16 digit wajib diisi untuk verifikasi identitas resmi.',
       });
     }
     const nikCheck = validateNIK(nikKtp);
@@ -40,10 +43,44 @@ const register = async (req, res) => {
     }
     cleanNik = nikKtp.trim();
 
-    // Check duplicate NIK
+    // Check duplicate NIK across all accounts
     const existingNik = await prisma.user.findUnique({ where: { nikKtp: cleanNik } });
     if (existingNik) {
-      return res.status(409).json({ success: false, message: 'NIK KTP sudah terdaftar pada akun lain.' });
+      return res.status(409).json({
+        success: false,
+        message: 'NIK KTP sudah terdaftar pada akun lain. Satu NIK hanya berlaku untuk satu akun SynapseTick.',
+      });
+    }
+  }
+
+  // 2. Validasi Data Perusahaan jika mendaftar sebagai Organizer
+  let cleanNib = null;
+  let cleanNpwp = null;
+  if (assignedRole === 'organizer' && (namaPerusahaan || nib || npwpPerusahaan)) {
+    if (nib) {
+      const nibCheck = validateNIB(nib);
+      if (!nibCheck.valid) {
+        return res.status(422).json({ success: false, message: nibCheck.message });
+      }
+      cleanNib = nibCheck.cleanValue || nib.trim();
+
+      const existingNib = await prisma.organizerProfile.findUnique({ where: { nib: cleanNib } });
+      if (existingNib) {
+        return res.status(409).json({ success: false, message: 'Nomor Induk Berusaha (NIB) sudah terdaftar pada akun organizer lain.' });
+      }
+    }
+
+    if (npwpPerusahaan) {
+      const npwpCheck = validateNPWP(npwpPerusahaan);
+      if (!npwpCheck.valid) {
+        return res.status(422).json({ success: false, message: npwpCheck.message });
+      }
+      cleanNpwp = npwpCheck.cleanValue || npwpPerusahaan.trim();
+
+      const existingNpwp = await prisma.organizerProfile.findUnique({ where: { npwpPerusahaan: cleanNpwp } });
+      if (existingNpwp) {
+        return res.status(409).json({ success: false, message: 'NPWP Perusahaan sudah terdaftar pada akun organizer lain.' });
+      }
     }
   }
 
@@ -62,8 +99,8 @@ const register = async (req, res) => {
         password: hashedPassword,
         role: assignedRole,
         nikKtp: cleanNik,
-        isKycVerified: assignedRole === 'pengunjung' ? true : false,
-        kycVerifiedAt: assignedRole === 'pengunjung' ? new Date() : null,
+        isKycVerified: cleanNik ? true : false,
+        kycVerifiedAt: cleanNik ? new Date() : null,
       },
       select: {
         id: true,
@@ -85,7 +122,7 @@ const register = async (req, res) => {
       });
     }
 
-    // Auto-create subscription (Free Tier) & empty profile for organizer
+    // Auto-create subscription (Free Tier) & company profile for organizer
     let organizerProfile = null;
     let subscription = null;
     if (user.role === 'organizer') {
@@ -98,14 +135,18 @@ const register = async (req, res) => {
         },
       });
 
-      if (namaPerusahaan && nib && npwpPerusahaan) {
+      if (namaPerusahaan && cleanNib && cleanNpwp) {
         organizerProfile = await prisma.organizerProfile.create({
           data: {
             userId: user.id,
             namaPerusahaan: namaPerusahaan.trim(),
-            nib: nib.trim(),
-            npwpPerusahaan: npwpPerusahaan.trim(),
-            kycStatus: 'pending',
+            nib: cleanNib,
+            npwpPerusahaan: cleanNpwp,
+            penanggungJawab: penanggungJawab ? penanggungJawab.trim() : user.nama,
+            alamatKantor: alamatKantor ? alamatKantor.trim() : null,
+            noTelpKantor: noTelpKantor ? noTelpKantor.trim() : null,
+            kycStatus: 'verified',
+            verifiedAt: new Date(),
           },
         });
       }

@@ -1,15 +1,15 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { signIn } from 'next-auth/react';
 import { authAPI } from '@/lib/api';
-import { getPostRegisterRoute } from '@/lib/utils/roles';
+import { getPostRegisterRoute, getDashboardRoute } from '@/lib/utils/roles';
 import { useAuthStore } from '@/store/authStore';
 import {
   Ticket, Lock, Mail, User, Phone, ArrowRight, Loader2, Sparkles,
   ShieldCheck, Eye, EyeOff, CheckCircle, Building2, Users, Briefcase,
-  Check
+  Check, CreditCard, FileText, MapPin, Building, ShieldAlert, BadgeCheck
 } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
@@ -20,7 +20,7 @@ import { cn } from '@/lib/utils';
 // Role descriptions
 const roles = [
   { id: 'pengunjung', label: 'Pengunjung', icon: Users, desc: 'Beli tiket & nikmati event' },
-  { id: 'organizer', label: 'Organizer', icon: Building2, desc: 'Buat & kelola event' },
+  { id: 'organizer', label: 'Organizer', icon: Building2, desc: 'Buat & kelola event resmi' },
   { id: 'staff', label: 'Staff Gate', icon: ShieldCheck, desc: 'Scan & verifikasi tiket' },
   { id: 'vendor', label: 'Vendor', icon: Briefcase, desc: 'Kelola booth & merchant' },
 ] as const;
@@ -52,16 +52,33 @@ const socialProviders = [
 
 export default function RegisterPage() {
   const router = useRouter();
-  const setAuth = useAuthStore((state) => state.setAuth);
+  const { isAuthenticated, user, setAuth } = useAuthStore();
+
+  // If already logged in, immediately redirect to their role dashboard
+  useEffect(() => {
+    if (isAuthenticated && user?.role) {
+      router.replace(getDashboardRoute(user.role));
+    }
+  }, [isAuthenticated, user, router]);
 
   const [nama, setNama] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [noHp, setNoHp] = useState('');
+  const [nikKtp, setNikKtp] = useState('');
   const [role, setRole] = useState<'pengunjung' | 'organizer' | 'staff' | 'vendor'>('pengunjung');
   const [loading, setLoading] = useState(false);
   const [socialLoading, setSocialLoading] = useState<string | null>(null);
+
+  // Data Legalitas Perusahaan (Wajib Organizer)
+  const [namaPerusahaan, setNamaPerusahaan] = useState('');
+  const [nib, setNib] = useState('');
+  const [npwpPerusahaan, setNpwpPerusahaan] = useState('');
+  const [penanggungJawab, setPenanggungJawab] = useState('');
+  const [alamatKantor, setAlamatKantor] = useState('');
+
+  const isNikValid = nikKtp.length === 16 && /^\d{16}$/.test(nikKtp);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -74,13 +91,42 @@ export default function RegisterPage() {
       return;
     }
 
+    // Validasi NIK KTP Wajib (16 digit)
+    if (role === 'pengunjung' || role === 'organizer' || nikKtp) {
+      if (!nikKtp || !isNikValid) {
+        toast.error('NIK KTP wajib 16 digit angka resmi (Anti-Calo & Akun Ganda).');
+        return;
+      }
+    }
+
+    // Validasi Legalitas Perusahaan Organizer
+    if (role === 'organizer') {
+      if (!namaPerusahaan.trim() || !nib.trim() || !npwpPerusahaan.trim()) {
+        toast.error('Organizer wajib mengisi data legalitas: Nama Perusahaan, NIB, & NPWP.');
+        return;
+      }
+    }
+
     setLoading(true);
     try {
-      const res = await authAPI.register({ nama, email, password, noHp, role });
-      const { user, token } = res.data.data;
-      setAuth(user, token);
-      toast.success(`Selamat datang, ${user.nama}! Akun berhasil dibuat 🎉`);
-      router.push(getPostRegisterRoute(role));
+      const res = await authAPI.register({
+        nama,
+        email,
+        password,
+        noHp,
+        role,
+        nikKtp: nikKtp || undefined,
+        namaPerusahaan: role === 'organizer' ? namaPerusahaan.trim() : undefined,
+        nib: role === 'organizer' ? nib.trim() : undefined,
+        npwpPerusahaan: role === 'organizer' ? npwpPerusahaan.trim() : undefined,
+        penanggungJawab: role === 'organizer' ? (penanggungJawab.trim() || nama) : undefined,
+        alamatKantor: role === 'organizer' ? alamatKantor.trim() : undefined,
+      });
+      const { user: registeredUser, token } = res.data.data;
+      setAuth(registeredUser, token);
+      toast.success(`Selamat datang, ${registeredUser.nama}! Akun terverifikasi berhasil dibuat 🎉`);
+      const targetRoute = getPostRegisterRoute(role);
+      router.replace(targetRoute);
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'Pendaftaran gagal. Coba lagi.');
     } finally {
@@ -411,6 +457,225 @@ export default function RegisterPage() {
                 />
               </div>
             </div>
+
+            {/* NIK KTP Field (Anti-Calo & Akun Ganda) */}
+            <div className="space-y-1">
+              <div className="flex items-center justify-between">
+                <label
+                  className="block text-xs font-semibold tracking-wide"
+                  style={{ color: 'var(--text-2)' }}
+                >
+                  NIK KTP (16 Digit Resmi) <span className="text-rose-500">*</span>
+                </label>
+                <span
+                  className={cn(
+                    'text-[10px] font-semibold px-2 py-0.5 rounded-md transition-colors',
+                    isNikValid
+                      ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                      : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                  )}
+                >
+                  {nikKtp.length}/16 Digit
+                </span>
+              </div>
+              <div className="relative flex items-center">
+                <CreditCard
+                  className="w-4 h-4 absolute left-3.5 pointer-events-none"
+                  style={{ color: 'var(--text-3)' }}
+                />
+                <input
+                  type="text"
+                  maxLength={16}
+                  value={nikKtp}
+                  onChange={(e) => setNikKtp(e.target.value.replace(/\D/g, '').slice(0, 16))}
+                  placeholder="3201234567890001 (16 digit angka)"
+                  className="w-full rounded-xl pl-10 pr-24 py-2 text-sm font-mono tracking-wider transition-all duration-200 outline-none"
+                  style={{
+                    background: 'var(--glass-bg)',
+                    border: isNikValid ? '1px solid #10B981' : '1px solid var(--glass-border)',
+                    color: 'var(--text-1)',
+                  }}
+                  onFocus={(e) => {
+                    e.currentTarget.style.borderColor = isNikValid ? '#10B981' : 'var(--accent-border)';
+                    e.currentTarget.style.background = 'var(--glass-bg-hov)';
+                  }}
+                  onBlur={(e) => {
+                    e.currentTarget.style.borderColor = isNikValid ? '#10B981' : 'var(--glass-border)';
+                    e.currentTarget.style.background = 'var(--glass-bg)';
+                  }}
+                  required
+                />
+                {nikKtp.length > 0 && (
+                  <div className="absolute right-3 flex items-center gap-1 pointer-events-none">
+                    {isNikValid ? (
+                      <span className="flex items-center gap-1 text-[11px] font-semibold text-emerald-500">
+                        <BadgeCheck className="w-4 h-4 text-emerald-500" />
+                        Valid
+                      </span>
+                    ) : (
+                      <span className="text-[10px] text-amber-500 font-medium">
+                        Kurang {16 - nikKtp.length}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+              <p className="text-[11px]" style={{ color: 'var(--text-3)' }}>
+                1 NIK = 1 Akun resmi. Mencegah calo tiket & duplikasi akun sesuai identitas sah KTP RI.
+              </p>
+            </div>
+
+            {/* Organizer Legal Company Data Card */}
+            {role === 'organizer' && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                className="p-4 rounded-2xl space-y-3"
+                style={{
+                  background: 'var(--accent-soft)',
+                  border: '1px solid var(--accent-border)',
+                }}
+              >
+                <div className="flex items-center justify-between pb-2 border-b border-[var(--divider)]">
+                  <div className="flex items-center gap-2">
+                    <div className="w-7 h-7 rounded-lg bg-indigo-600/20 text-indigo-500 flex items-center justify-center">
+                      <Building2 className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-bold" style={{ color: 'var(--text-1)' }}>
+                        Data Legalitas Perusahaan (Wajib Organizer)
+                      </h4>
+                      <p className="text-[10px]" style={{ color: 'var(--text-3)' }}>
+                        Verifikasi KYC bisnis resmi berbadan hukum RI
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-400">
+                    KYC Wajib
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {/* Nama Perusahaan */}
+                  <div className="space-y-1">
+                    <label className="block text-[11px] font-semibold" style={{ color: 'var(--text-2)' }}>
+                      Nama PT / CV / Event Organizer <span className="text-rose-500">*</span>
+                    </label>
+                    <div className="relative flex items-center">
+                      <Building className="w-4 h-4 absolute left-3 pointer-events-none" style={{ color: 'var(--text-3)' }} />
+                      <input
+                        type="text"
+                        value={namaPerusahaan}
+                        onChange={(e) => setNamaPerusahaan(e.target.value)}
+                        placeholder="PT Mahakarya Kreasi Nusantara"
+                        className="w-full rounded-xl pl-9 pr-3 py-2 text-xs transition-all duration-200 outline-none"
+                        style={{
+                          background: 'var(--glass-bg)',
+                          border: '1px solid var(--glass-border)',
+                          color: 'var(--text-1)',
+                        }}
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  {/* NIB */}
+                  <div className="space-y-1">
+                    <label className="block text-[11px] font-semibold" style={{ color: 'var(--text-2)' }}>
+                      NIB (Nomor Induk Berusaha - 13 digit) <span className="text-rose-500">*</span>
+                    </label>
+                    <div className="relative flex items-center">
+                      <FileText className="w-4 h-4 absolute left-3 pointer-events-none" style={{ color: 'var(--text-3)' }} />
+                      <input
+                        type="text"
+                        maxLength={13}
+                        value={nib}
+                        onChange={(e) => setNib(e.target.value.replace(/\D/g, '').slice(0, 13))}
+                        placeholder="Contoh: 1234567890123"
+                        className="w-full rounded-xl pl-9 pr-3 py-2 text-xs font-mono transition-all duration-200 outline-none"
+                        style={{
+                          background: 'var(--glass-bg)',
+                          border: '1px solid var(--glass-border)',
+                          color: 'var(--text-1)',
+                        }}
+                        required
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {/* NPWP Perusahaan */}
+                  <div className="space-y-1">
+                    <label className="block text-[11px] font-semibold" style={{ color: 'var(--text-2)' }}>
+                      NPWP Perusahaan (15/16 Digit) <span className="text-rose-500">*</span>
+                    </label>
+                    <div className="relative flex items-center">
+                      <CreditCard className="w-4 h-4 absolute left-3 pointer-events-none" style={{ color: 'var(--text-3)' }} />
+                      <input
+                        type="text"
+                        maxLength={16}
+                        value={npwpPerusahaan}
+                        onChange={(e) => setNpwpPerusahaan(e.target.value.replace(/\D/g, '').slice(0, 16))}
+                        placeholder="0123456789012345"
+                        className="w-full rounded-xl pl-9 pr-3 py-2 text-xs font-mono transition-all duration-200 outline-none"
+                        style={{
+                          background: 'var(--glass-bg)',
+                          border: '1px solid var(--glass-border)',
+                          color: 'var(--text-1)',
+                        }}
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  {/* Penanggung Jawab */}
+                  <div className="space-y-1">
+                    <label className="block text-[11px] font-semibold" style={{ color: 'var(--text-2)' }}>
+                      Nama Penanggung Jawab / Direktur
+                    </label>
+                    <div className="relative flex items-center">
+                      <User className="w-4 h-4 absolute left-3 pointer-events-none" style={{ color: 'var(--text-3)' }} />
+                      <input
+                        type="text"
+                        value={penanggungJawab}
+                        onChange={(e) => setPenanggungJawab(e.target.value)}
+                        placeholder={nama || "Nama Direktur / PIC"}
+                        className="w-full rounded-xl pl-9 pr-3 py-2 text-xs transition-all duration-200 outline-none"
+                        style={{
+                          background: 'var(--glass-bg)',
+                          border: '1px solid var(--glass-border)',
+                          color: 'var(--text-1)',
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Alamat Domisili Kantor */}
+                <div className="space-y-1">
+                  <label className="block text-[11px] font-semibold" style={{ color: 'var(--text-2)' }}>
+                    Alamat Kantor / Domisili Usaha
+                  </label>
+                  <div className="relative flex items-start">
+                    <MapPin className="w-4 h-4 absolute left-3 top-2.5 pointer-events-none" style={{ color: 'var(--text-3)' }} />
+                    <textarea
+                      rows={2}
+                      value={alamatKantor}
+                      onChange={(e) => setAlamatKantor(e.target.value)}
+                      placeholder="Jl. Sudirman Kav. 52-53, SCBD, Jakarta Selatan"
+                      className="w-full rounded-xl pl-9 pr-3 py-2 text-xs transition-all duration-200 outline-none resize-none"
+                      style={{
+                        background: 'var(--glass-bg)',
+                        border: '1px solid var(--glass-border)',
+                        color: 'var(--text-1)',
+                      }}
+                    />
+                  </div>
+                </div>
+              </motion.div>
+            )}
 
             <div className="space-y-1">
               <label

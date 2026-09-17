@@ -32,7 +32,7 @@ export function getPostRegisterRoute(role: UserRole | string, requiresNikComplet
     return '/dashboard/admin';
   }
   const routes: Record<string, string> = {
-    pengunjung: '/events',          // Jelajahi event pertama kali
+    pengunjung: '/dashboard/pengunjung',
     organizer: '/dashboard/organizer',
     staff: '/dashboard/staff',
     vendor: '/dashboard/vendor',

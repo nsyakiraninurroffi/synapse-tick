@@ -103,7 +103,15 @@ const SOCIAL_PROVIDERS = [
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const setAuth = useAuthStore((state) => state.setAuth);
+  const { isAuthenticated, user, setAuth } = useAuthStore();
+
+  // If user is already authenticated, immediately redirect to their role dashboard
+  useEffect(() => {
+    if (isAuthenticated && user?.role) {
+      const targetRoute = getDashboardRoute(user.role);
+      router.replace(targetRoute);
+    }
+  }, [isAuthenticated, user, router]);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -172,7 +180,7 @@ function LoginForm() {
 
     toast.success(`Selamat datang kembali, ${user.nama}! 👋`);
     const targetRoute = getDashboardRoute(user.role);
-    router.push(targetRoute);
+    router.replace(targetRoute);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

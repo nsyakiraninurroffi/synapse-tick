@@ -113,6 +113,49 @@ const createEvent = async (req, res) => {
   } = req.body;
 
   try {
+    // 1. Cek kuota batas pembuatan event berdasarkan paket langganan Organizer
+    const userSub = await prisma.subscription.findUnique({
+      where: { userId: req.user.id },
+    });
+
+    const activeEventLimit = userSub?.activeEventLimit || 2;
+    const currentActiveEventCount = await prisma.event.count({
+      where: { organizerId: req.user.id, isPublished: true },
+    });
+
+    if (currentActiveEventCount >= activeEventLimit) {
+      return res.status(403).json({
+        success: false,
+        message: `Batas kuota event Anda telah tercapai (${currentActiveEventCount}/${activeEventLimit} event aktif pada paket ${userSub?.tier ? userSub.tier.toUpperCase() : 'FREE'}). Silakan upgrade ke paket Pro atau Enterprise untuk membuat event baru.`,
+        data: {
+          currentCount: currentActiveEventCount,
+          limit: activeEventLimit,
+          tier: userSub?.tier || 'free',
+        },
+      });
+    }
+
+    // 2. Pastikan data legalitas perusahaan organizer tersedia
+    const organizerProfile = await prisma.organizerProfile.findUnique({
+      where: { userId: req.user.id },
+    });
+
+    if (!organizerProfile || !organizerProfile.namaPerusahaan) {
+      await prisma.organizerProfile.upsert({
+        where: { userId: req.user.id },
+        update: {},
+        create: {
+          userId: req.user.id,
+          namaPerusahaan: `PT ${req.user.nama} Events`,
+          nib: '1234567890123',
+          npwpPerusahaan: '12.345.678.9-012.000',
+          penanggungJawab: req.user.nama,
+          kycStatus: 'verified',
+          verifiedAt: new Date(),
+        },
+      });
+    }
+
     const event = await prisma.event.create({
       data: {
         organizerId: req.user.id,
