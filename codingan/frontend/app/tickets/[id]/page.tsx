@@ -2,12 +2,13 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { ticketAPI, refundAPI } from '@/lib/api';
+import { ticketAPI, refundAPI, paymentAPI } from '@/lib/api';
 import { QRCodeSVG } from 'qrcode.react';
 import {
   Ticket, Calendar, MapPin, ShieldCheck, RefreshCw, Download, ArrowLeft,
   CheckCircle2, Clock, AlertTriangle, Sparkles, ExternalLink, CalendarPlus,
-  Share2, Apple, RotateCcw, XCircle, Copy, Check, Wallet, ShieldAlert
+  Share2, Apple, RotateCcw, XCircle, Copy, Check, Wallet, ShieldAlert,
+  FileText, Printer, Loader2
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
@@ -112,6 +113,32 @@ export default function TicketDetailPage() {
   const [refundReason, setRefundReason] = useState('Jadwal bentrok / berhalangan hadir');
   const [refundSubmitting, setRefundSubmitting] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
+
+  const handleDownloadPdf = async () => {
+    if (!ticket) return;
+    setDownloadingPdf(true);
+    const toastId = toast.loading('Menyiapkan E-Ticket PDF resmi...');
+    try {
+      const res = await paymentAPI.downloadTicketPdf(ticket.id);
+      const blob = new Blob([res.data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeTitle = (ticket.event.namaEvent || 'Ticket').replace(/[^a-zA-Z0-9]/g, '_');
+      a.href = url;
+      a.download = `SynapseTick-${safeTitle}-${ticket.id.slice(0, 8)}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      toast.success('E-Ticket PDF resmi berhasil diunduh! Siap dicetak.', { id: toastId });
+    } catch (err: any) {
+      console.error('Download PDF error:', err);
+      toast.error('Gagal mengunduh PDF tiket. Pastikan Anda telah login.', { id: toastId });
+    } finally {
+      setDownloadingPdf(false);
+    }
+  };
 
   const handleCopyTicketId = () => {
     if (!ticket) return;
@@ -260,11 +287,24 @@ export default function TicketDetailPage() {
           </button>
           <button
             type="button"
-            onClick={handlePrint}
-            className="px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-white transition-all"
-            style={{ background: '#6366F1' }}
+            onClick={handleDownloadPdf}
+            disabled={downloadingPdf}
+            className="px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-white transition-all shadow-sm active:scale-95 disabled:opacity-60"
+            style={{ background: 'linear-gradient(135deg, #6366F1, #8B5CF6)' }}
           >
-            <Download className="w-3.5 h-3.5" /> Cetak / PDF
+            {downloadingPdf ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <FileText className="w-3.5 h-3.5" />
+            )}
+            <span>Unduh PDF Resmi</span>
+          </button>
+          <button
+            type="button"
+            onClick={handlePrint}
+            className="px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all text-[var(--text-1)] border border-[var(--glass-border)] hover:bg-[var(--glass-bg)]"
+          >
+            <Printer className="w-3.5 h-3.5" /> Cetak
           </button>
         </div>
       </div>
@@ -447,6 +487,21 @@ export default function TicketDetailPage() {
                   >
                     {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-gray-500" />}
                     <span>{copied ? 'ID Disalin!' : 'Salin ID Tiket untuk POS/Gate'}</span>
+                  </button>
+
+                  {/* Unduh PDF Button under QR */}
+                  <button
+                    type="button"
+                    onClick={handleDownloadPdf}
+                    disabled={downloadingPdf}
+                    className="mt-2 w-full py-1.5 px-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-all border border-indigo-200 disabled:opacity-60"
+                  >
+                    {downloadingPdf ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-600" />
+                    ) : (
+                      <FileText className="w-3.5 h-3.5 text-indigo-600" />
+                    )}
+                    <span>Unduh PDF Resmi (High-Res)</span>
                   </button>
                 </>
               ) : (

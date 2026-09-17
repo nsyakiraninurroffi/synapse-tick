@@ -23,7 +23,11 @@ import {
   Layers,
   Search,
   AlertCircle,
-  ShieldCheck
+  ShieldCheck,
+  FileSpreadsheet,
+  FileText,
+  Download,
+  Loader2
 } from 'lucide-react';
 
 import { format } from 'date-fns';
@@ -62,6 +66,61 @@ export default function OrganizerDashboard() {
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [exportingCsv, setExportingCsv] = useState(false);
+  const [exportingPdf, setExportingPdf] = useState(false);
+  const [exportingEventId, setExportingEventId] = useState<string | null>(null);
+
+  const handleExportCsv = async (eventId?: string) => {
+    if (eventId) setExportingEventId(eventId);
+    else setExportingCsv(true);
+    const toastId = toast.loading('Menyiapkan file CSV/Excel...');
+    try {
+      const res = await analyticsAPI.exportCsv(eventId ? { eventId } : undefined);
+      const blob = new Blob([res.data], { type: 'text/csv;charset=utf-8;' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const timestamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = eventId 
+        ? `Laporan_Penjualan_Event_${eventId.slice(0, 8)}_${timestamp}.csv`
+        : `Laporan_Penjualan_Semua_Event_${timestamp}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      toast.success('Laporan penjualan CSV berhasil diunduh!', { id: toastId });
+    } catch (err) {
+      console.error(err);
+      toast.error('Gagal mengekspor laporan CSV.', { id: toastId });
+    } finally {
+      setExportingCsv(false);
+      setExportingEventId(null);
+    }
+  };
+
+  const handleExportPdf = async (eventId?: string) => {
+    setExportingPdf(true);
+    const toastId = toast.loading('Menghasilkan dokumen Settlement PDF resmi...');
+    try {
+      const res = await analyticsAPI.exportPdf(eventId ? { eventId } : undefined);
+      const blob = new Blob([res.data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const timestamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `Settlement_Report_SynapseTick_${timestamp}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      toast.success('Dokumen Settlement PDF resmi berhasil diunduh!', { id: toastId });
+    } catch (err) {
+      console.error(err);
+      toast.error('Gagal mengekspor settlement PDF.', { id: toastId });
+    } finally {
+      setExportingPdf(false);
+    }
+  };
 
   const fetchData = async () => {
     try {
@@ -133,7 +192,7 @@ export default function OrganizerDashboard() {
       roleBadge="ORGANIZER RESMI"
       navItems={organizerNavItems}
       actions={
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 flex-wrap">
           <button
             onClick={fetchData}
             disabled={isRefreshing}
@@ -142,6 +201,37 @@ export default function OrganizerDashboard() {
           >
             <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-brand-500' : ''}`} />
           </button>
+
+          {/* Export CSV Button */}
+          <button
+            onClick={() => handleExportCsv()}
+            disabled={exportingCsv}
+            className="px-3.5 py-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm active:scale-95 disabled:opacity-60"
+            title="Ekspor seluruh data penjualan ke Microsoft Excel / CSV"
+          >
+            {exportingCsv ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <FileSpreadsheet className="w-4 h-4" />
+            )}
+            <span>Ekspor Excel/CSV</span>
+          </button>
+
+          {/* Export Settlement PDF Button */}
+          <button
+            onClick={() => handleExportPdf()}
+            disabled={exportingPdf}
+            className="px-3.5 py-2.5 rounded-xl border border-purple-500/30 bg-purple-500/10 hover:bg-purple-500/20 text-purple-600 dark:text-purple-400 text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm active:scale-95 disabled:opacity-60"
+            title="Unduh Executive Settlement Report resmi format PDF"
+          >
+            {exportingPdf ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <FileText className="w-4 h-4" />
+            )}
+            <span>Settlement PDF</span>
+          </button>
+
           <Link
             href="/events/create"
             className="px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition-all shadow-md shadow-brand-500/25 flex items-center gap-1.5"
@@ -437,6 +527,20 @@ export default function OrganizerDashboard() {
                             <BarChart3 className="w-3.5 h-3.5 text-brand-500" />
                             <span>Analitik</span>
                           </Link>
+
+                          <button
+                            onClick={() => handleExportCsv(evt.id)}
+                            disabled={exportingEventId === evt.id}
+                            className="px-2.5 py-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/5 hover:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold text-[11px] transition-all flex items-center gap-1"
+                            title="Unduh daftar pembeli event ini (.csv)"
+                          >
+                            {exportingEventId === evt.id ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <Download className="w-3.5 h-3.5" />
+                            )}
+                            <span>CSV</span>
+                          </button>
 
                           <button
                             onClick={() => handleTogglePublish(evt.id)}

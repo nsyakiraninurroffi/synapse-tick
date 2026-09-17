@@ -1,12 +1,17 @@
 const jwt = require('jsonwebtoken');
 
 const authenticate = (req, res, next) => {
+  let token = null;
   const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return res.status(401).json({ success: false, message: 'Token tidak ditemukan. Silakan login.' });
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    token = authHeader.split(' ')[1];
+  } else if (req.query?.token) {
+    token = req.query.token;
   }
 
-  const token = authHeader.split(' ')[1];
+  if (!token) {
+    return res.status(401).json({ success: false, message: 'Token tidak ditemukan. Silakan login.' });
+  }
 
   // Demo token fallback — ONLY in development mode for instant testing
   if (process.env.NODE_ENV === 'development' && token === 'mock-demo-jwt-token') {

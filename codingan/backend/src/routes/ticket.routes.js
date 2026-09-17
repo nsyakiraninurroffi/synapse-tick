@@ -1,5 +1,6 @@
 const express = require('express');
 const { bookTicket, getMyTickets, getTicketById, checkQueuePosition, refreshQrToken } = require('../controllers/ticket.controller');
+const { downloadTicketPdf } = require('../controllers/payment.controller');
 const { authenticate, authorize } = require('../middlewares/auth.middleware');
 
 const router = express.Router();
@@ -9,6 +10,10 @@ router.get('/queue/:eventId', authenticate, checkQueuePosition);
 router.post('/book', authenticate, bookTicket);
 // FIX: Added route for dynamic 30s QR code refresh
 router.post('/:id/refresh-qr', authenticate, refreshQrToken);
+router.get('/:id/pdf', authenticate, (req, res, next) => {
+  req.params.ticketId = req.params.id;
+  return downloadTicketPdf(req, res, next);
+});
 router.get('/:id', authenticate, getTicketById);
 
 // GET /api/tickets/:id/email-preview — Render HTML email preview in browser

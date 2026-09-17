@@ -103,6 +103,8 @@ export const vendorAPI = {
 export const analyticsAPI = {
   getDashboard: () => api.get('/analytics/dashboard'),
   getEventAnalytics: (eventId: string) => api.get(`/analytics/events/${eventId}`),
+  exportCsv: (params?: { eventId?: string }) => api.get('/analytics/export/csv', { params, responseType: 'blob' }),
+  exportPdf: (params?: { eventId?: string }) => api.get('/analytics/export/pdf', { params, responseType: 'blob' }),
 };
 
 // Promo Codes
