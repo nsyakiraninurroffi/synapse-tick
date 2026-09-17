@@ -344,7 +344,7 @@ export default function RegisterPage() {
                   className="block text-xs font-semibold tracking-wide"
                   style={{ color: 'var(--text-2)' }}
                 >
-                  No. WhatsApp
+                  Nomor Handphone
                 </label>
                 <div className="relative flex items-center">
                   <Phone

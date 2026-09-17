@@ -65,17 +65,20 @@ export default function TicketsPage() {
     fetchTickets();
   }, [isAuthenticated, router]);
 
-  const handleSendWhatsApp = (t: TicketItem) => {
-    const text = encodeURIComponent(
-      `Halo! Berikut tautan E-Ticket resmi SynapseTick untuk event *${t.event.namaEvent}* (${t.seat.kategori}).\nBuka E-Ticket di sini: ${window.location.origin}/tickets/${t.id}`
-    );
-    window.open(`https://wa.me/?text=${text}`, '_blank');
+  const handleShareTicket = (t: TicketItem) => {
+    const url = `${window.location.origin}/tickets/${t.id}`;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(url);
+      toast.success('Tautan e-tiket resmi berhasil disalin ke clipboard!');
+    } else {
+      toast.success(`Tautan tiket: ${url}`);
+    }
   };
 
   const handleTransferSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!targetContact) {
-      toast.error('Masukkan email atau no WhatsApp penerima.');
+      toast.error('Masukkan email atau no. handphone penerima.');
       return;
     }
 
@@ -217,9 +220,9 @@ export default function TicketsPage() {
                       <QrCode className="w-3.5 h-3.5" /> Buka E-Ticket
                     </Link>
                     <button
-                      onClick={() => handleSendWhatsApp(t)}
+                      onClick={() => handleShareTicket(t)}
                       className="btn-ghost btn-sm px-3 text-xs"
-                      title="Kirim via WhatsApp"
+                      title="Salin Tautan E-Tiket"
                     >
                       <Share2 className="w-3.5 h-3.5" />
                     </button>
@@ -275,7 +278,7 @@ export default function TicketsPage() {
 
                 <form onSubmit={handleTransferSubmit} className="space-y-4">
                   <div className="space-y-1.5">
-                    <label className="type-label-sm text-on-variant">Email atau No. WhatsApp Penerima</label>
+                    <label className="type-label-sm text-on-variant">Email atau No. Handphone Penerima</label>
                     <input
                       type="text"
                       value={targetContact}
