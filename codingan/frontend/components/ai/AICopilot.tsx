@@ -31,6 +31,43 @@ interface ChatMessage {
   timestamp: string;
 }
 
+/**
+ * Format markdown for AI chat bubble
+ */
+function renderAIMarkdown(text: string) {
+  return text.split('\n').map((line, lIdx) => {
+    const parts = line.split(/(\*\*[^*]+\*\*|_[^_]+_|`[^`]+`)/g);
+    return (
+      <span key={lIdx} className="block min-h-[1.1rem]">
+        {parts.map((p, pIdx) => {
+          if (p.startsWith('**') && p.endsWith('**')) {
+            return (
+              <strong key={pIdx} className="font-bold text-[var(--text-1)]">
+                {p.slice(2, -2)}
+              </strong>
+            );
+          }
+          if (p.startsWith('_') && p.endsWith('_')) {
+            return (
+              <em key={pIdx} className="italic opacity-80">
+                {p.slice(1, -1)}
+              </em>
+            );
+          }
+          if (p.startsWith('`') && p.endsWith('`')) {
+            return (
+              <code key={pIdx} className="px-1.5 py-0.5 rounded bg-black/10 dark:bg-white/10 font-mono text-[11px] text-indigo-500 border border-indigo-500/20">
+                {p.slice(1, -1)}
+              </code>
+            );
+          }
+          return p;
+        })}
+      </span>
+    );
+  });
+}
+
 export default function AICopilot() {
   const pathname = usePathname();
   const { user, isAuthenticated } = useAuthStore();
@@ -51,7 +88,7 @@ export default function AICopilot() {
           {
             id: 'init-org',
             sender: 'assistant',
-            text: `Halo **${user?.nama || 'Organizer'}**! Saya adalah **AI Copilot Manajemen Event** Anda. Anda dapat menanyakan analitik penjualan tiket, merancang draf konser baru, atau meninjau prosedur pencairan dana payout.`,
+            text: `Halo ${user?.nama || 'Organizer'}! Saya asisten cerdas SynapseTick untuk mendukung pengelolaan event Anda. Silakan pilih topik bantuan di bawah atau ajukan pertanyaan langsung.`,
             timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           },
         ]);
@@ -60,7 +97,7 @@ export default function AICopilot() {
           {
             id: 'init-buyer',
             sender: 'assistant',
-            text: `Halo **${user?.nama || 'Sahabat SynapseTick'}**! Saya adalah **Concierge AI Event** pribadi Anda. Cari event favorit, cek harga tiket, atau tanyakan ketentuan refund & gelang cashless langsung di sini.`,
+            text: `Halo ${user?.nama || 'Pengunjung'}! Saya asisten cerdas SynapseTick. Butuh informasi konser musik, panduan check-in gate, atau syarat refund? Silakan pilih topik di bawah atau tanyakan apa saja.`,
             timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           },
         ]);
@@ -317,6 +354,69 @@ export default function AICopilot() {
 
             {/* Message Stream */}
             <div className="flex-1 overflow-y-auto p-4 space-y-4">
+              {/* Modern Structured Welcome Hub (shown when starting chat) */}
+              {messages.length <= 1 && (
+                <div
+                  className="p-4 sm:p-5 rounded-3xl border space-y-4 shadow-sm"
+                  style={{
+                    background: 'linear-gradient(135deg, rgba(99,102,241,0.06) 0%, rgba(168,85,247,0.04) 100%)',
+                    borderColor: 'var(--glass-border)',
+                  }}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#6366F1] to-purple-600 text-white flex items-center justify-center shadow-md shrink-0">
+                      <Sparkles className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-bold tracking-tight text-[var(--text-1)]">
+                        Halo, {user?.nama || (isOrganizer ? 'Organizer' : 'Pengunjung')} 👋
+                      </h4>
+                      <p className="text-xs text-[var(--text-3)] leading-snug">
+                        {isOrganizer
+                          ? 'Asisten resmi SynapseTick siap membantu analitik omzet, kuota tiket, dan panduan event.'
+                          : 'Asisten resmi SynapseTick siap membantu rekomendasi konser, panduan gate, dan refund tiket.'}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* 2x2 Quick Assistance Grid */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                    {(isOrganizer
+                      ? [
+                          { title: '📊 Analisis Penjualan', desc: 'Cek ringkasan omzet dan transaksi tiket', query: 'Tampilkan analitik penjualan tiket dan omzet event saya' },
+                          { title: '🎫 Draf Event Baru', desc: 'Panduan mengatur kuota dan kategori tiket', query: 'Bagaimana langkah membuat event dan mengatur kuota tiket?' },
+                          { title: '💰 Prosedur Settlement', desc: 'Informasi pencairan dana omzet ke rekening', query: 'Jelaskan prosedur dan jadwal pencairan dana settlement' },
+                          { title: '🛡️ Keamanan Gate Scanner', desc: 'Validasi QR tiket dan kontrol arus masuk', query: 'Bagaimana cara kerja validasi gate scanner anti-calo?' },
+                        ]
+                      : [
+                          { title: '🎟️ Rekomendasi Event', desc: 'Cari jadwal konser dan festival musik terbaru', query: 'Rekomendasikan konser musik dan event terpopuler saat ini' },
+                          { title: '🚪 Panduan Gate Masuk', desc: 'Cara scan QR tiket dan penukaran gelang', query: 'Bagaimana cara validasi tiket di gate masuk?' },
+                          { title: '💳 E-Wallet & Cashless', desc: 'Penggunaan saldo dompet di booth makanan', query: 'Jelaskan cara penggunaan saldo e-wallet di venue event' },
+                          { title: '💸 Ketentuan Refund', desc: 'Syarat pembatalan dan pengembalian dana', query: 'Bagaimana syarat dan cara pengajuan refund tiket?' },
+                        ]
+                    ).map((card, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => handleSend(card.query)}
+                        className="text-left p-3 rounded-2xl border transition-all hover:scale-[1.02] active:scale-[0.98] group shadow-sm"
+                        style={{
+                          background: 'var(--glass-bg)',
+                          borderColor: 'var(--glass-border)',
+                        }}
+                      >
+                        <p className="text-xs font-bold text-[var(--text-1)] group-hover:text-[#6366F1] transition-colors">
+                          {card.title}
+                        </p>
+                        <p className="text-[11px] text-[var(--text-3)] mt-0.5 leading-snug">
+                          {card.desc}
+                        </p>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {messages.map((msg) => {
                 const isUser = msg.sender === 'user';
                 return (
@@ -347,7 +447,7 @@ export default function AICopilot() {
                             : {}
                         }
                       >
-                        <p className="whitespace-pre-line font-medium">{msg.text}</p>
+                        <div className="space-y-0.5">{renderAIMarkdown(msg.text)}</div>
                         <span
                           className={`text-[9px] block text-right mt-1 font-mono ${
                             isUser ? 'text-white/60' : 'text-[var(--text-3)]'

@@ -66,8 +66,8 @@ export default function HeroSection({
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
                 </span>
-                <span className="text-zinc-500 dark:text-zinc-400">
-                  Platform SaaS Ticketing & Smart Access #1 di Indonesia
+                <span className="text-zinc-600 dark:text-zinc-300 font-medium">
+                  Sistem Manajemen Tiket & Kontrol Akses Event
                 </span>
               </span>
             </motion.div>
@@ -77,9 +77,9 @@ export default function HeroSection({
               variants={HERO_ANIM.item}
               className="text-4xl sm:text-5xl md:text-6xl lg:text-[4.2rem] font-display font-black tracking-tight leading-[1.04] mb-5"
             >
-              <span className="text-zinc-900 dark:text-white">Event Impian Kamu,</span>
+              <span className="text-zinc-900 dark:text-white">Beli & Kelola Tiket</span>
               <br />
-              <span className="holo-text">Tanpa Hambatan.</span>
+              <span className="holo-text">Lebih Mudah & Aman.</span>
             </motion.h1>
 
             {/* Subtitle */}
@@ -87,9 +87,8 @@ export default function HeroSection({
               variants={HERO_ANIM.item}
               className="text-body-md sm:text-body-lg text-zinc-500 dark:text-zinc-400 max-w-xl mx-auto lg:mx-0 mb-8 leading-relaxed text-balance"
             >
-              Pesan tiket konser, festival, dan seminar favoritmu secara instan. 
-              Validasi scanner gate 0.3 detik anti-calo, ekosistem e-wallet cashless, 
-              dan pembayaran aman via Midtrans.
+              Pesan tiket event resmi tanpa antre, validasi gerbang masuk dengan QR dinamis, 
+              serta kemudahan transaksi di venue dalam satu sistem yang cepat dan terpercaya.
             </motion.p>
 
             {/* Search Form */}

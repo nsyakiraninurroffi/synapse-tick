@@ -17,7 +17,7 @@ let messageLog = [];
 
 const SENDER_INFO = {
   name: 'SynapseTick Official',
-  phone: '+62 811-9988-7766',
+  phone: '+62 878-2008-6222',
   badge: 'VERIFIED_BUSINESS',
   avatar: '/logo.png',
 };

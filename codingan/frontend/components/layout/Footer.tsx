@@ -57,8 +57,19 @@ export default function Footer() {
               </span>
             </Link>
             <p className="text-body-sm leading-relaxed max-w-xs text-[var(--text-2)]">
-              Platform SaaS Ticketing #1 Indonesia. Beli tiket event, kelola booth vendor, dan scan gate — semua dalam satu ekosistem cashless.
+              Layanan pembelian tiket event resmi, sistem verifikasi gerbang masuk cepat, dan kemudahan transaksi venue terpadu.
             </p>
+            <div className="flex items-center gap-2 text-xs font-semibold text-emerald-500 pt-1">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <a
+                href="https://wa.me/6287820086222?text=Halo%20SynapseTick%20Official%2C%20saya%20memerlukan%20informasi%20bantuan%20layanan%20tiket."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:underline flex items-center gap-1.5"
+              >
+                <span>WhatsApp Official: 0878-2008-6222</span>
+              </a>
+            </div>
             <div className="flex items-center gap-2.5 pt-1">
               {socials.map(({ icon: Icon, href, label }) => (
                 <a

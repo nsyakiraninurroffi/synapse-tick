@@ -305,11 +305,11 @@ export default function TicketDetailPage() {
             type="button"
             id="btn-whatsapp-notifications"
             onClick={() => setIsWhatsAppModalOpen(true)}
-            className="px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-emerald-400 border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 transition-all active:scale-95 shadow-sm"
+            className="px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-emerald-500 border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 transition-all active:scale-95 shadow-sm"
           >
-            <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Notifikasi WhatsApp</span>
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <MessageSquare className="w-3.5 h-3.5 text-emerald-500" />
+            <span>WhatsApp (087820086222)</span>
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
           </button>
           <button
             type="button"
@@ -596,20 +596,20 @@ export default function TicketDetailPage() {
             }}
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#00a884]/20 border border-[#00a884]/30 text-[#00a884] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-500 flex items-center justify-center shrink-0">
                 <MessageSquare className="w-5 h-5" />
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
                   <p className="text-xs font-bold" style={{ color: 'var(--text-1)' }}>
-                    WhatsApp Gateway Terverifikasi
+                    Layanan WhatsApp Resmi (0878-2008-6222)
                   </p>
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400">
+                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-500">
                     Resmi ✓
                   </span>
                 </div>
                 <p className="text-[11px]" style={{ color: 'var(--text-3)' }}>
-                  Konfirmasi tiket, pas masuk gate, dan refund otomatis dikirim realtime ke WhatsApp Anda.
+                  Kirim salinan tiket, bagikan ke teman, atau hubungi langsung CS resmi SynapseTick via WhatsApp.
                 </p>
               </div>
             </div>
@@ -617,9 +617,9 @@ export default function TicketDetailPage() {
               type="button"
               id="btn-card-open-whatsapp"
               onClick={() => setIsWhatsAppModalOpen(true)}
-              className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#00a884] hover:bg-[#00a884]/90 text-white transition-all shrink-0 flex items-center gap-1.5 shadow-sm active:scale-95"
+              className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-600 text-white transition-all shrink-0 flex items-center gap-1.5 shadow-sm active:scale-95"
             >
-              <span>Buka Obrolan WhatsApp</span>
+              <span>Buka Layanan WhatsApp</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -761,12 +761,14 @@ export default function TicketDetailPage() {
         </div>
       )}
 
-      {/* ── Modal Notifikasi WhatsApp Gateway ── */}
+      {/* ── Modal Layanan WhatsApp Gateway ── */}
       <WhatsAppPreviewModal
         isOpen={isWhatsAppModalOpen}
         onClose={() => setIsWhatsAppModalOpen(false)}
         ticketId={ticket.id}
         eventTitle={ticket.event.namaEvent}
+        ticketCategory={ticket.seat.kategori}
+        holderName={ticket.user.nama}
       />
     </div>
   );

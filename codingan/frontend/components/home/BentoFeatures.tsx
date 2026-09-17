@@ -12,31 +12,31 @@ const FEATURES = [
     desc: 'Antrian cerdas berbasis Redis menangani lonjakan jutaan request tiket tanpa server crash saat war tiket berlangsung.',
     color: 'text-brand-500',
     colorBg: 'var(--state-info-bg)',
-    badge: 'Kapasitas 100K RPS',
+    badge: 'Sistem Antrian Cerdas',
   },
   {
     icon: ShieldCheck,
     title: 'Dynamic QR Anti-Calo',
-    desc: 'Kode QR tiket diperbarui otomatis setiap 30 detik berbasis HMAC-SHA256 untuk memblokir duplikasi screenshot calo.',
+    desc: 'Kode QR tiket diperbarui otomatis setiap 30 detik untuk mencegah kecurangan dan duplikasi tiket oleh calo.',
     color: 'text-pink-500',
     colorBg: 'rgba(236,72,153,0.1)',
-    badge: 'AES-256 Encrypted',
+    badge: 'Tervalidasi Aman',
   },
   {
     icon: CreditCard,
     title: 'Cashless E-Wallet Venue',
-    desc: 'Dompet digital terintegrasi untuk transaksi tap NFC cepat di booth tenant makanan, minuman, dan merchandise resmi.',
+    desc: 'Dompet digital terintegrasi untuk transaksi cepat di booth tenant makanan, minuman, dan merchandise resmi.',
     color: 'text-emerald-500',
     colorBg: 'var(--state-success-bg)',
-    badge: 'Tap NFC 0.5s',
+    badge: 'Belanja Praktis',
   },
   {
     icon: ScanLine,
     title: 'Offline Gate Scanner',
-    desc: 'Validasi tiket 0.3 detik tetap berjalan lancar dan akurat meski koneksi internet venue terputus total.',
+    desc: 'Validasi tiket tetap berjalan cepat dan akurat meski koneksi internet di lokasi event mengalami kendala.',
     color: 'text-amber-500',
     colorBg: 'var(--state-warning-bg)',
-    badge: 'Offline SQLite Sync',
+    badge: 'Mendukung Offline',
   },
 ];
 
@@ -44,9 +44,9 @@ export default function BentoFeatures() {
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 cv-auto">
       <SectionHeader
-        label="⚡ Arsitektur Enterprise"
+        label="Fitur Unggulan"
         title={<>Mengapa Memilih <span className="holo-text">SynapseTick?</span></>}
-        description="Infrastruktur enterprise dirancang untuk keamanan tinggi, performa kilat, dan kenyamanan terbaik."
+        description="Dirancang untuk kenyamanan pengunjung, kecepatan validasi gerbang masuk, dan kemudahan manajemen acara."
       />
 
       {/* Bento Grid */}

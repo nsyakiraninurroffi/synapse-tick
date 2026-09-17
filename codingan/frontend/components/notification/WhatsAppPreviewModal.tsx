@@ -1,411 +1,253 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  X, CheckCheck, Phone, Video, MoreVertical, ArrowLeft, Send,
-  Sparkles, RefreshCw, ExternalLink, Ticket, ShieldCheck,
-  CheckCircle2, Clock, RotateCcw, AlertCircle, Copy, Check
+  X, MessageSquare, Send, ExternalLink, ShieldCheck, CheckCircle2,
+  Share2, RotateCcw, Copy, Check, Sparkles, Phone, Bell
 } from 'lucide-react';
 import { notificationAPI } from '@/lib/api';
 import { toast } from 'sonner';
 
-interface WhatsAppMessage {
-  id: string;
-  type: 'ticket_purchase' | 'gate_checkin' | 'refund_processed' | string;
-  title: string;
-  sender: string;
-  senderPhone: string;
-  senderBadge: string;
-  recipientName: string;
-  recipientPhone: string;
-  ticketId: string;
-  eventTitle: string;
-  category?: string;
-  messageText: string;
-  actionUrl?: string | null;
-  actionLabel?: string | null;
-  status: 'delivered' | 'read';
-  createdAt: string;
-}
-
-interface WhatsAppPreviewModalProps {
+interface WhatsAppModalProps {
   isOpen: boolean;
   onClose: () => void;
   ticketId: string;
   eventTitle?: string;
+  ticketCategory?: string;
+  holderName?: string;
 }
 
-/**
- * Parses WhatsApp markdown syntax: *bold*, _italic_, `code` into formatted elements
- */
-function renderWhatsAppFormattedText(text: string) {
-  return text.split('\n').map((line, lineIdx) => {
-    const parts = line.split(/(\*[^*]+\*|_[^_]+_|`[^`]+`)/g);
-    return (
-      <div key={lineIdx} className={line.trim() === '' ? 'h-2' : 'min-h-[1.1rem]'}>
-        {parts.map((part, partIdx) => {
-          if (part.startsWith('*') && part.endsWith('*')) {
-            return (
-              <strong key={partIdx} className="font-bold text-white tracking-tight">
-                {part.slice(1, -1)}
-              </strong>
-            );
-          }
-          if (part.startsWith('_') && part.endsWith('_')) {
-            return (
-              <em key={partIdx} className="italic text-[#9ba8b0]">
-                {part.slice(1, -1)}
-              </em>
-            );
-          }
-          if (part.startsWith('`') && part.endsWith('`')) {
-            return (
-              <code key={partIdx} className="px-1.5 py-0.5 rounded bg-[#111b21] text-emerald-400 font-mono text-[11px] border border-emerald-500/20">
-                {part.slice(1, -1)}
-              </code>
-            );
-          }
-          return <span key={partIdx}>{part}</span>;
-        })}
-      </div>
-    );
-  });
-}
+const OFFICIAL_PHONE = '087820086222';
+const OFFICIAL_PHONE_INT = '6287820086222';
 
 export default function WhatsAppPreviewModal({
   isOpen,
   onClose,
   ticketId,
-  eventTitle,
-}: WhatsAppPreviewModalProps) {
-  const [messages, setMessages] = useState<WhatsAppMessage[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [simulating, setSimulating] = useState(false);
-  const [activeTab, setActiveTab] = useState<string>('all');
-  const [copiedText, setCopiedText] = useState(false);
-
-  // Fetch messages on open
-  const fetchMessages = async () => {
-    if (!ticketId) return;
-    try {
-      setLoading(true);
-      const res = await notificationAPI.getTicketWhatsApp(ticketId);
-      if (res.data?.data?.messages) {
-        setMessages(res.data.data.messages);
-      }
-    } catch (err: any) {
-      console.warn('Failed to load WhatsApp messages:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (isOpen) {
-      fetchMessages();
-    }
-  }, [isOpen, ticketId]);
-
-  // Simulate resending a notification
-  const handleSimulate = async (type: 'ticket_purchase' | 'gate_checkin' | 'refund_processed') => {
-    try {
-      setSimulating(true);
-      const res = await notificationAPI.simulateResend(ticketId, type);
-      if (res.data?.data) {
-        setMessages((prev) => [res.data.data, ...prev]);
-        toast.success(res.data.message || 'Notifikasi WhatsApp berhasil terkirim!');
-      }
-    } catch (err: any) {
-      toast.error('Gagal mengirim simulasi WhatsApp.');
-    } finally {
-      setSimulating(false);
-    }
-  };
-
-  const handleCopy = (text: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedText(true);
-    toast.success('Pesan WhatsApp disalin ke clipboard!');
-    setTimeout(() => setCopiedText(false), 2000);
-  };
+  eventTitle = 'Event SynapseTick',
+  ticketCategory = 'Regular / VIP',
+  holderName = 'Pengunjung',
+}: WhatsAppModalProps) {
+  const [resending, setResending] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   if (!isOpen) return null;
 
-  const filteredMessages = activeTab === 'all'
-    ? messages
-    : messages.filter((m) => m.type === activeTab);
+  // 1. WhatsApp Web URL to chat directly with SynapseTick Official
+  const chatOfficialUrl = `https://wa.me/${OFFICIAL_PHONE_INT}?text=${encodeURIComponent(
+    `Halo SynapseTick Official (0878-2008-6222),\nSaya butuh bantuan / konfirmasi terkait tiket:\n• Event: ${eventTitle}\n• ID Tiket: ${ticketId}\n• Atas Nama: ${holderName}\n\nMohon bantuannya, terima kasih!`
+  )}`;
+
+  // 2. WhatsApp URL to share ticket to friends/personal
+  const currentTicketUrl = typeof window !== 'undefined' ? window.location.href : `http://localhost:3000/tickets/${ticketId}`;
+  const shareTicketUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(
+    `🎟️ *E-Tiket Resmi SynapseTick*\n• Event: *${eventTitle}*\n• Kategori: *${ticketCategory}*\n• Pemegang: *${holderName}*\n\nBuka E-Tiket lengkap di sini:\n${currentTicketUrl}`
+  )}`;
+
+  const handleResendNotification = async () => {
+    setResending(true);
+    try {
+      await notificationAPI.simulateResend(ticketId, 'ticket_purchase');
+      toast.success(`Notifikasi tiket berhasil dikirimkan ulang oleh SynapseTick Official (${OFFICIAL_PHONE})!`);
+    } catch {
+      toast.info(`Permintaan kirim ulang diterima. Notifikasi tiket aktif untuk nomor terdaftar.`);
+    } finally {
+      setResending(false);
+    }
+  };
+
+  const handleCopyTicketDetails = () => {
+    const text = `ID Tiket: ${ticketId}\nEvent: ${eventTitle}\nPemegang: ${holderName}\nLayanan Resmi: ${OFFICIAL_PHONE}`;
+    navigator.clipboard.writeText(text);
+    setCopied(true);
+    toast.success('Rincian tiket berhasil disalin!');
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-md">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
-          transition={{ duration: 0.25, ease: 'easeOut' }}
-          className="w-full max-w-md bg-[#0b141a] text-[#e9edef] rounded-3xl overflow-hidden shadow-2xl border border-emerald-500/20 flex flex-col max-h-[90vh]"
+          transition={{ duration: 0.2, ease: 'easeOut' }}
+          className="w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl border"
+          style={{
+            background: 'var(--glass-bg)',
+            borderColor: 'var(--glass-border)',
+            color: 'var(--text-1)',
+          }}
         >
-          {/* ── WhatsApp Header Bar ── */}
-          <div className="bg-[#202c33] px-3.5 py-3 flex items-center justify-between border-b border-[#2a3942] shrink-0">
-            <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={onClose}
-                className="text-[#aebac1] hover:text-white transition-colors p-1"
-                title="Tutup"
-              >
-                <ArrowLeft className="w-5 h-5" />
-              </button>
-              <div className="relative">
-                <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#00a884] to-[#25d366] flex items-center justify-center text-white font-bold text-sm shadow-md">
-                  ST
-                </div>
-                <span className="absolute bottom-0 right-0 w-3 h-3 bg-[#00a884] border-2 border-[#202c33] rounded-full" />
+          {/* Header */}
+          <div
+            className="p-5 sm:p-6 border-b flex items-center justify-between"
+            style={{ borderColor: 'var(--divider)' }}
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-500 flex items-center justify-center shrink-0">
+                <MessageSquare className="w-5 h-5" />
               </div>
-              <div className="leading-tight">
-                <div className="flex items-center gap-1.5">
-                  <h3 className="font-semibold text-sm text-[#e9edef] tracking-wide">
-                    SynapseTick Official
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-base font-bold tracking-tight">
+                    Layanan WhatsApp Gateway
                   </h3>
-                  {/* Verified Green Badge SVG */}
-                  <svg
-                    className="w-4 h-4 text-[#00a884] fill-current inline-block"
-                    viewBox="0 0 24 24"
-                  >
-                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
-                  </svg>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
+                    Resmi ✓
+                  </span>
                 </div>
-                <p className="text-[11px] text-[#00a884] font-medium flex items-center gap-1">
-                  <span>Akun Bisnis Terverifikasi</span>
-                  <span className="text-[#8696a0]">• Online</span>
+                <p className="text-xs text-[var(--text-3)] mt-0.5">
+                  SynapseTick Official Support: <span className="font-semibold text-emerald-500">{OFFICIAL_PHONE}</span>
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 text-[#aebac1]">
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-[var(--text-3)] hover:text-[var(--text-1)] transition-colors"
+              title="Tutup"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Body Content */}
+          <div className="p-5 sm:p-6 space-y-5">
+            {/* Status Information Card */}
+            <div
+              className="p-4 rounded-2xl border flex items-start gap-3.5"
+              style={{
+                background: 'rgba(16, 185, 129, 0.05)',
+                borderColor: 'rgba(16, 185, 129, 0.2)',
+              }}
+            >
+              <div className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-500 flex items-center justify-center shrink-0 mt-0.5">
+                <CheckCircle2 className="w-4 h-4" />
+              </div>
+              <div className="space-y-1">
+                <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                  Notifikasi Tiket Otomatis Aktif
+                </p>
+                <p className="text-xs leading-relaxed text-[var(--text-2)]">
+                  Konfirmasi e-tiket resmi, pembaruan jadwal, dan verifikasi gate check-in Anda terhubung dengan nomor resmi <strong>0878-2008-6222</strong>.
+                </p>
+              </div>
+            </div>
+
+            {/* Quick Actions Grid */}
+            <div className="space-y-3">
+              <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-3)]">
+                Pilih Layanan WhatsApp
+              </p>
+
+              {/* 1. Direct Official WhatsApp Chat */}
+              <a
+                href={chatOfficialUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full p-4 rounded-2xl border flex items-center justify-between transition-all hover:scale-[1.01] active:scale-[0.99] group shadow-sm"
+                style={{
+                  background: 'var(--glass-bg)',
+                  borderColor: 'var(--glass-border)',
+                }}
+              >
+                <div className="flex items-center gap-3.5">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-md">
+                    <MessageSquare className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-[var(--text-1)] group-hover:text-emerald-500 transition-colors">
+                      Chat Langsung dengan Admin WhatsApp
+                    </p>
+                    <p className="text-[11px] text-[var(--text-3)]">
+                      Bantuan tiket cepat ke nomor 087820086222
+                    </p>
+                  </div>
+                </div>
+                <ExternalLink className="w-4 h-4 text-emerald-500 shrink-0" />
+              </a>
+
+              {/* 2. Share Ticket via WhatsApp */}
+              <a
+                href={shareTicketUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full p-4 rounded-2xl border flex items-center justify-between transition-all hover:scale-[1.01] active:scale-[0.99] group shadow-sm"
+                style={{
+                  background: 'var(--glass-bg)',
+                  borderColor: 'var(--glass-border)',
+                }}
+              >
+                <div className="flex items-center gap-3.5">
+                  <div className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-500 border border-indigo-500/20 flex items-center justify-center shrink-0">
+                    <Share2 className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-[var(--text-1)] group-hover:text-indigo-500 transition-colors">
+                      Kirim / Bagikan Tiket ke WhatsApp Teman
+                    </p>
+                    <p className="text-[11px] text-[var(--text-3)]">
+                      Bagikan link tiket resmi ke kontak atau grup WhatsApp
+                    </p>
+                  </div>
+                </div>
+                <ExternalLink className="w-4 h-4 text-indigo-500 shrink-0" />
+              </a>
+            </div>
+
+            {/* Ticket Snapshot Box */}
+            <div
+              className="p-3.5 rounded-2xl border flex items-center justify-between text-xs"
+              style={{
+                background: 'rgba(0,0,0,0.02)',
+                borderColor: 'var(--glass-border)',
+              }}
+            >
+              <div className="space-y-0.5">
+                <span className="text-[10px] text-[var(--text-3)] uppercase font-semibold">ID Tiket Anda</span>
+                <p className="font-mono font-bold text-[var(--text-1)]">{ticketId.slice(0, 16)}...</p>
+              </div>
               <button
                 type="button"
-                onClick={() => fetchMessages()}
-                className="p-1.5 rounded-full hover:bg-[#374248] text-[#aebac1] transition-colors"
-                title="Segarkan Chat"
+                onClick={handleCopyTicketDetails}
+                className="px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-colors hover:bg-black/5 dark:hover:bg-white/5"
+                style={{ borderColor: 'var(--glass-border)' }}
               >
-                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-              </button>
-              <button
-                type="button"
-                onClick={onClose}
-                className="p-1.5 rounded-full hover:bg-[#374248] text-[#aebac1] hover:text-white transition-colors"
-                title="Keluar"
-              >
-                <X className="w-5 h-5" />
+                {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copied ? 'Tersalin' : 'Salin Data'}</span>
               </button>
             </div>
           </div>
 
-          {/* ── Category Filter Pills ── */}
-          <div className="bg-[#111b21] px-3 py-2 border-b border-[#202c33] flex items-center gap-1.5 overflow-x-auto text-[11px] no-scrollbar shrink-0">
-            <button
-              type="button"
-              onClick={() => setActiveTab('all')}
-              className={`px-2.5 py-1 rounded-full whitespace-nowrap font-medium transition-all ${
-                activeTab === 'all'
-                  ? 'bg-[#00a884] text-[#111b21] font-bold'
-                  : 'bg-[#202c33] text-[#aebac1] hover:bg-[#2a3942]'
-              }`}
-            >
-              Semua Pesan ({messages.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('ticket_purchase')}
-              className={`px-2.5 py-1 rounded-full whitespace-nowrap font-medium transition-all ${
-                activeTab === 'ticket_purchase'
-                  ? 'bg-[#00a884] text-[#111b21] font-bold'
-                  : 'bg-[#202c33] text-[#aebac1] hover:bg-[#2a3942]'
-              }`}
-            >
-              🎟️ Konfirmasi Tiket
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('gate_checkin')}
-              className={`px-2.5 py-1 rounded-full whitespace-nowrap font-medium transition-all ${
-                activeTab === 'gate_checkin'
-                  ? 'bg-[#00a884] text-[#111b21] font-bold'
-                  : 'bg-[#202c33] text-[#aebac1] hover:bg-[#2a3942]'
-              }`}
-            >
-              🚪 Masuk Gate
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('refund_processed')}
-              className={`px-2.5 py-1 rounded-full whitespace-nowrap font-medium transition-all ${
-                activeTab === 'refund_processed'
-                  ? 'bg-[#00a884] text-[#111b21] font-bold'
-                  : 'bg-[#202c33] text-[#aebac1] hover:bg-[#2a3942]'
-              }`}
-            >
-              💸 Refund
-            </button>
-          </div>
-
-          {/* ── Chat Messages Stream Area ── */}
+          {/* Footer Actions */}
           <div
-            className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#0b141a] relative"
+            className="p-4 sm:p-5 border-t flex flex-col sm:flex-row items-center justify-between gap-3"
             style={{
-              backgroundImage:
-                'radial-gradient(circle at 50% 50%, rgba(0, 168, 132, 0.03) 0%, transparent 80%)',
+              borderColor: 'var(--divider)',
+              background: 'rgba(0,0,0,0.02)',
             }}
           >
-            {/* End-to-End Encryption Notice */}
-            <div className="flex justify-center">
-              <div className="bg-[#182229] border border-[#222d34] px-3.5 py-1.5 rounded-xl max-w-[85%] text-center shadow-sm">
-                <p className="text-[10px] text-[#ffd279] font-medium leading-tight flex items-center justify-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                  <span>Pesan dienkripsi end-to-end. Nomor bisnis resmi SynapseTick.</span>
-                </p>
-              </div>
-            </div>
+            <button
+              type="button"
+              onClick={handleResendNotification}
+              disabled={resending}
+              className="w-full sm:w-auto px-4 py-2 rounded-xl border text-xs font-semibold text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-black/5 dark:hover:bg-white/5 transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
+              style={{ borderColor: 'var(--glass-border)' }}
+            >
+              <RotateCcw className={`w-3.5 h-3.5 ${resending ? 'animate-spin' : ''}`} />
+              <span>{resending ? 'Mengirim...' : 'Kirim Ulang Notifikasi'}</span>
+            </button>
 
-            {/* Date Separator */}
-            <div className="flex justify-center">
-              <span className="bg-[#182229] text-[#8696a0] text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-lg shadow-sm border border-[#222d34]">
-                HARI INI
-              </span>
-            </div>
-
-            {loading ? (
-              <div className="py-12 text-center space-y-2">
-                <RefreshCw className="w-8 h-8 text-[#00a884] animate-spin mx-auto" />
-                <p className="text-xs text-[#8696a0]">Memuat obrolan WhatsApp resmi...</p>
-              </div>
-            ) : filteredMessages.length === 0 ? (
-              <div className="py-10 text-center space-y-3 bg-[#111b21] rounded-2xl p-6 border border-[#202c33]">
-                <div className="w-12 h-12 rounded-full bg-emerald-500/10 text-emerald-400 flex items-center justify-center mx-auto">
-                  <Ticket className="w-6 h-6" />
-                </div>
-                <h4 className="text-sm font-semibold text-white">Belum Ada Notifikasi di Kategori Ini</h4>
-                <p className="text-xs text-[#8696a0] max-w-xs mx-auto">
-                  Gunakan tombol simulator di bawah untuk mengirimkan simulasi pesan WhatsApp seketika.
-                </p>
-              </div>
-            ) : (
-              filteredMessages.map((msg) => {
-                const isGate = msg.type === 'gate_checkin';
-                const isRefund = msg.type === 'refund_processed';
-                const isPurchase = msg.type === 'ticket_purchase';
-
-                return (
-                  <motion.div
-                    key={msg.id}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="flex flex-col items-start max-w-[92%]"
-                  >
-                    {/* WhatsApp Chat Bubble */}
-                    <div className="bg-[#202c33] text-[#e9edef] rounded-2xl rounded-tl-none p-3.5 shadow-lg border border-[#2a3942] relative w-full space-y-2.5">
-                      {/* Sender Info / Type Pill */}
-                      <div className="flex items-center justify-between gap-2 border-b border-[#2a3942] pb-1.5">
-                        <span
-                          className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${
-                            isGate
-                              ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
-                              : isRefund
-                              ? 'bg-red-500/20 text-red-400 border border-red-500/30'
-                              : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                          }`}
-                        >
-                          {msg.title}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleCopy(msg.messageText)}
-                          className="text-[10px] text-[#8696a0] hover:text-[#00a884] flex items-center gap-1 transition-colors"
-                          title="Salin isi pesan"
-                        >
-                          {copiedText ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                          <span>Salin</span>
-                        </button>
-                      </div>
-
-                      {/* Formatted Message Body */}
-                      <div className="text-xs leading-relaxed font-sans text-[#d1d7db] space-y-0.5">
-                        {renderWhatsAppFormattedText(msg.messageText)}
-                      </div>
-
-                      {/* Action Link Button if provided */}
-                      {msg.actionUrl && (
-                        <div className="pt-2 border-t border-[#2a3942]">
-                          <a
-                            href={msg.actionUrl}
-                            target={msg.actionUrl.startsWith('http') ? '_blank' : '_self'}
-                            rel="noopener noreferrer"
-                            className="w-full py-2 px-3 rounded-xl bg-[#00a884]/20 hover:bg-[#00a884]/30 text-[#00a884] font-semibold text-xs flex items-center justify-center gap-1.5 border border-[#00a884]/40 transition-colors"
-                          >
-                            <span>{msg.actionLabel || 'Lihat Tiket'}</span>
-                            <ExternalLink className="w-3.5 h-3.5" />
-                          </a>
-                        </div>
-                      )}
-
-                      {/* Bubble Timestamp and Read Receipts */}
-                      <div className="flex items-center justify-end gap-1 text-[10px] text-[#8696a0] pt-1">
-                        <span>
-                          {new Date(msg.createdAt).toLocaleTimeString('id-ID', {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
-                        </span>
-                        {/* Blue double checkmarks */}
-                        <CheckCheck className="w-3.5 h-3.5 text-[#53bdeb]" />
-                      </div>
-                    </div>
-                  </motion.div>
-                );
-              })
-            )}
-          </div>
-
-          {/* ── Interactive Trigger Simulator Panel ── */}
-          <div className="bg-[#202c33] p-3 border-t border-[#2a3942] space-y-2 shrink-0">
-            <div className="flex items-center justify-between text-[11px] text-[#8696a0]">
-              <span className="font-semibold text-[#aebac1] flex items-center gap-1">
-                <Sparkles className="w-3.5 h-3.5 text-[#00a884]" />
-                <span>Simulasi Realtime Gateway:</span>
-              </span>
-              <span className="text-[10px] text-emerald-400">Siap Ditampilkan Saat Ujian</span>
-            </div>
-
-            <div className="grid grid-cols-3 gap-1.5">
-              <button
-                type="button"
-                onClick={() => handleSimulate('ticket_purchase')}
-                disabled={simulating}
-                className="py-1.5 px-2 rounded-xl bg-[#111b21] hover:bg-[#2a3942] border border-[#2a3942] text-[11px] font-medium text-[#e9edef] flex items-center justify-center gap-1 transition-all disabled:opacity-50"
-              >
-                <span>🎟️ Konfirmasi</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleSimulate('gate_checkin')}
-                disabled={simulating}
-                className="py-1.5 px-2 rounded-xl bg-[#111b21] hover:bg-[#2a3942] border border-[#2a3942] text-[11px] font-medium text-[#e9edef] flex items-center justify-center gap-1 transition-all disabled:opacity-50"
-              >
-                <span>🚪 Gate Pass</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleSimulate('refund_processed')}
-                disabled={simulating}
-                className="py-1.5 px-2 rounded-xl bg-[#111b21] hover:bg-[#2a3942] border border-[#2a3942] text-[11px] font-medium text-[#e9edef] flex items-center justify-center gap-1 transition-all disabled:opacity-50"
-              >
-                <span>💸 Refund</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-full sm:w-auto px-5 py-2 rounded-xl text-xs font-bold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 transition-all hover:opacity-90 active:scale-95"
+            >
+              Selesai
+            </button>
           </div>
         </motion.div>
       </div>
