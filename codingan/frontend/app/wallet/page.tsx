@@ -118,7 +118,7 @@ export default function WalletPage() {
       if (res.data.success) {
         setTopUpStep('success');
         fetchWallet();
-        toast.success(`🎉 Saldo +Rp ${Number(amount).toLocaleString('id-ID')} berhasil ditambahkan!`);
+        toast.success(`Saldo +Rp ${Number(amount).toLocaleString('id-ID')} berhasil ditambahkan!`);
       }
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'Konfirmasi pembayaran gagal.');

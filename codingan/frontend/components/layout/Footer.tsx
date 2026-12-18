@@ -26,9 +26,9 @@ const footerLinks = {
 };
 
 const socials = [
-  { icon: Twitter, href: 'https://twitter.com', label: 'Twitter' },
-  { icon: Instagram, href: 'https://instagram.com/nssyyayy', label: 'Instagram' },
-  { icon: Github, href: 'https://github.com/nsyakiraninurroffi', label: 'GitHub' },
+  { icon: Twitter, href: 'https://twitter.com/synapsetick', label: 'Twitter' },
+  { icon: Instagram, href: 'https://instagram.com/synapsetick', label: 'Instagram' },
+  { icon: Github, href: 'https://github.com/synapsetick', label: 'GitHub' },
 ];
 
 export default function Footer() {
@@ -103,10 +103,10 @@ export default function Footer() {
           </p>
           <div className="flex items-center gap-4 flex-wrap">
             <span className="flex items-center gap-1.5 text-xs text-[var(--text-3)]">
-              <Mail className="w-3.5 h-3.5" /> nesyakiraninurroff@gmail.com
+              <Mail className="w-3.5 h-3.5" /> support@synapsetick.id
             </span>
             <span className="flex items-center gap-1.5 text-xs text-[var(--text-3)]">
-              <MapPin className="w-3.5 h-3.5" /> Cianjur, Jawa Barat, Indonesia
+              <MapPin className="w-3.5 h-3.5" /> Indonesia
             </span>
           </div>
         </div>

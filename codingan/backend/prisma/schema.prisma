@@ -217,6 +217,7 @@ model BillingHistory {
   subscription    Subscription?     @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
   user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([status])
   @@map("billing_histories")
 }
 
@@ -257,6 +258,8 @@ model Event {
   promoCodes   PromoCode[]
   refundRequests RefundRequest[]
 
+  @@index([isPublished, kategoriEvent])
+  @@index([tanggal])
   @@map("events")
 }
 
@@ -296,6 +299,7 @@ model Ticket {
   seat  Seat  @relation(fields: [seatId], references: [id], onDelete: Cascade)
   refundRequest RefundRequest?
 
+  @@index([status])
   @@map("tickets")
 }
 
@@ -326,6 +330,7 @@ model Transaction {
   event     Event?     @relation(fields: [eventId], references: [id], onDelete: SetNull)
   promoCode PromoCode? @relation(fields: [promoCodeId], references: [id])
 
+  @@index([status])
   @@map("transactions")
 }
 
@@ -424,5 +429,6 @@ model RefundRequest {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   event  Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
 
+  @@index([status])
   @@map("refund_requests")
 }

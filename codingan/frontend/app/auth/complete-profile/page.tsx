@@ -52,7 +52,7 @@ export default function CompleteProfilePage() {
     try {
       await authAPI.submitKycKtp({ nikKtp: nik.trim() });
       setNikCompleted();
-      toast.success('NIK KTP berhasil diverifikasi! 🎉');
+      toast.success('NIK KTP berhasil diverifikasi!');
       router.replace('/events');
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'Gagal menyimpan NIK. Coba lagi.');
@@ -104,7 +104,7 @@ export default function CompleteProfilePage() {
                   onClick={() => { setNik('3201150501990001'); setTouched(true); }}
                   className="text-[11px] text-amber-400 hover:text-amber-300 font-semibold underline underline-offset-2 transition-colors cursor-pointer"
                 >
-                  ✨ Isi Contoh NIK Demo
+                  Isi Contoh NIK Demo
                 </button>
               </div>
               <div className="relative">

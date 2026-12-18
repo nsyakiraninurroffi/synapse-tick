@@ -79,7 +79,7 @@ export default function CheckoutPage() {
       link.click();
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
-      toast.success('Tiket PDF berhasil diunduh! 📄🎉');
+      toast.success('Tiket PDF berhasil diunduh!');
     } catch (err: any) {
       console.error('Download PDF error:', err);
       toast.error('Gagal mengunduh PDF tiket. Silakan coba kembali.');
@@ -144,6 +144,9 @@ export default function CheckoutPage() {
   if (isSuccess) {
     return (
       <div className="min-h-screen pt-24 pb-24 px-4 sm:px-6 lg:px-8 max-w-3xl mx-auto space-y-8">
+        {/* Checkout Step Indicator */}
+        <CheckoutStepper current={2} />
+
         {/* Animated Success Banner */}
         <motion.div
           initial={{ opacity: 0, scale: 0.96, y: 15 }}
@@ -173,11 +176,11 @@ export default function CheckoutPage() {
               E-Ticket Resmi Anda Telah Terbit!
             </h1>
             <p className="text-sm max-w-lg mx-auto" style={{ color: 'var(--text-2)' }}>
-              Transaksi selesai dan tiket digital resmi Anda telah aktif dengan dynamic QR code anti-screenshot.
+              Transaksi selesai dan tiket digital Anda telah aktif serta siap digunakan untuk masuk venue.
             </p>
           </div>
 
-          {/* Gmail Delivery Notice Card */}
+          {/* E-Ticket Delivery Notice Card */}
           <div
             className="relative z-10 p-4 rounded-2xl border text-left flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm"
             style={{
@@ -191,24 +194,22 @@ export default function CheckoutPage() {
               </div>
               <div className="space-y-0.5">
                 <p className="text-xs font-bold" style={{ color: 'var(--text-1)' }}>
-                  E-Ticket PDF Telah Dikirim ke Gmail
+                  E-Ticket Siap Digunakan
                 </p>
                 <p className="text-[11px]" style={{ color: 'var(--text-2)' }}>
-                  File tiket PDF resmi beresolusi tinggi dengan barcode gate access telah otomatis dikirimkan ke:{' '}
-                  <strong className="text-[#6366F1]">{transaction.user?.email || 'email terdaftar Anda'}</strong>
-                </p>
-                <p className="text-[10px] text-emerald-500 font-semibold">
-                  ✓ Siap dicetak atau disimpan di smartphone Anda
+                  Tiket digital Anda aktif dan bisa langsung digunakan untuk masuk venue. Unduh atau cetak PDF-nya
+                  dari halaman ini, dan simpan juga di{' '}
+                  <strong className="text-[#6366F1]">{transaction.user?.email || 'akun Anda'}</strong>.
                 </p>
                 {primaryTicket && (
                   <div className="pt-1.5">
                     <a
-                      href={`http://localhost:3001/api/tickets/${primaryTicket.id}/email-preview`}
+                      href={`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api'}/tickets/${primaryTicket.id}/email-preview`}
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#6366F1]/15 hover:bg-[#6366F1]/25 text-[#818CF8] text-[11px] font-bold border border-[#6366F1]/30 transition-all cursor-pointer"
                     >
-                      <span>📧 Lihat Format Email Gmail yang Dikirimkan</span>
+                      <span>Lihat Format E-Ticket</span>
                       <span className="text-[10px]">↗</span>
                     </a>
                   </div>
@@ -384,7 +385,7 @@ export default function CheckoutPage() {
           >
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4" />
-              <span>Tiket Resmi & Sah • Terproteksi HMAC-SHA256 Security Token</span>
+              <span>Tiket Resmi & Sah • Terverifikasi SynapseTick</span>
             </div>
             <span className="font-mono text-[10px] font-bold">STATUS: LUNAS</span>
           </div>
@@ -396,6 +397,9 @@ export default function CheckoutPage() {
   // If PENDING or FAILED: Render Checkout Flow
   return (
     <div className="min-h-screen pt-24 pb-24 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto space-y-6">
+      {/* Checkout Step Indicator */}
+      <CheckoutStepper current={1} />
+
       {/* Header Back Link */}
       <Link
         href="/events"
@@ -572,6 +576,64 @@ export default function CheckoutPage() {
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+/* ── Checkout progress stepper: Pesan → Bayar → Selesai ── */
+function CheckoutStepper({ current }: { current: 1 | 2 }) {
+  const steps = [
+    { label: 'Pesan Tiket', desc: 'Pilih kursi & jumlah' },
+    { label: 'Pembayaran', desc: 'Selesaikan pembayaran' },
+    { label: 'E-Ticket', desc: 'Tiket siap digunakan' },
+  ];
+  return (
+    <div
+      className="flex items-center justify-center gap-2 sm:gap-3 max-w-xl mx-auto"
+      aria-label="Tahap checkout"
+    >
+      {steps.map((s, i) => {
+        const stepNum = i + 1;
+        const done = stepNum < current;
+        const active = stepNum === current;
+        return (
+          <div key={s.label} className="flex items-center gap-2 sm:gap-3">
+            <div className="flex items-center gap-2">
+              <span
+                className="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 transition-all"
+                style={{
+                  background: done || active ? '#6366F1' : 'var(--glass-bg)',
+                  color: done || active ? '#fff' : 'var(--text-3)',
+                  border: done || active ? 'none' : '1px solid var(--glass-border)',
+                }}
+              >
+                {done ? (
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                ) : (
+                  stepNum
+                )}
+              </span>
+              <div className="hidden sm:block">
+                <p
+                  className="text-[11px] font-bold leading-tight"
+                  style={{ color: active ? 'var(--text-1)' : 'var(--text-3)' }}
+                >
+                  {s.label}
+                </p>
+                <p className="text-[9px] leading-tight" style={{ color: 'var(--text-3)' }}>
+                  {s.desc}
+                </p>
+              </div>
+            </div>
+            {i < steps.length - 1 && (
+              <div
+                className="w-6 sm:w-10 h-px"
+                style={{ background: stepNum < current ? '#6366F1' : 'var(--glass-border)' }}
+              />
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

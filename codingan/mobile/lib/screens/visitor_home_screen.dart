@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:intl/intl.dart';
 import '../providers/auth_provider.dart';
-import '../services/crypto_service.dart';
 import '../theme/app_theme.dart';
 
 class VisitorHomeScreen extends StatefulWidget {

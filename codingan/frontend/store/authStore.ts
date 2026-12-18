@@ -28,13 +28,46 @@ interface AuthState {
   setNikCompleted: () => void;
 }
 
+// Synchronous initial state resolution from localStorage
+const getInitialAuthState = () => {
+  if (typeof window !== 'undefined') {
+    try {
+      const token = localStorage.getItem('token');
+      const userStr = localStorage.getItem('user');
+      const nikFlag = localStorage.getItem('requiresNikCompletion') === 'true';
+      const kycStatus = localStorage.getItem('organizerKycStatus');
+      if (token && userStr) {
+        const user = JSON.parse(userStr);
+        return {
+          user,
+          token,
+          isAuthenticated: true,
+          requiresNikCompletion: nikFlag,
+          organizerKycStatus: kycStatus,
+        };
+      }
+    } catch {
+      // ignore
+    }
+  }
+  return {
+    user: null,
+    token: null,
+    isAuthenticated: false,
+    requiresNikCompletion: false,
+    organizerKycStatus: null,
+  };
+};
+
+const initialState = getInitialAuthState();
+
 export const useAuthStore = create<AuthState>((set, get) => ({
-  user: null,
-  token: null,
+  user: initialState.user,
+  token: initialState.token,
   isLoading: false,
-  isAuthenticated: false,
-  requiresNikCompletion: false,
-  organizerKycStatus: null,
+  isAuthenticated: initialState.isAuthenticated,
+  requiresNikCompletion: initialState.requiresNikCompletion,
+  organizerKycStatus: initialState.organizerKycStatus,
 
   setAuth: (user: User, token: string, requiresNik = false, kycStatus: string | null = null) => {
     if (typeof window !== 'undefined') {

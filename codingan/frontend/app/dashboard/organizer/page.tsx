@@ -55,7 +55,7 @@ const organizerNavItems: DashboardNavItem[] = [
 
 export default function OrganizerDashboard() {
   const router = useRouter();
-  const { isAuthenticated, user } = useAuthStore();
+  const { isAuthenticated, user, loadFromStorage } = useAuthStore();
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [events, setEvents] = useState<any[]>([]);
   const [refundData, setRefundData] = useState<{ totalRefundCount: number; totalRefundAmount: number; refunds: any[] }>({
@@ -142,16 +142,27 @@ export default function OrganizerDashboard() {
   };
 
   useEffect(() => {
-    if (!isAuthenticated) {
-      router.push('/login');
-      return;
+    loadFromStorage();
+  }, [loadFromStorage]);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('token');
+      if (!token && !isAuthenticated) {
+        window.location.href = '/login';
+        return;
+      }
     }
-    if (user?.role !== 'organizer') {
-      toast.error('Akses khusus penyelenggara acara (organizer).');
-      router.push('/');
-      return;
+    if (isAuthenticated && user?.role) {
+      if (user.role !== 'organizer' && user.role !== 'admin' && user.role !== 'superadmin') {
+        toast.error('Akses khusus penyelenggara acara (organizer).');
+        router.replace('/');
+        return;
+      }
     }
-    fetchData();
+    if (isAuthenticated) {
+      fetchData();
+    }
   }, [isAuthenticated, user, router]);
 
   const handleTogglePublish = async (eventId: string) => {

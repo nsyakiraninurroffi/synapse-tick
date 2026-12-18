@@ -8,19 +8,19 @@ const TESTIMONIALS = [
   {
     name: 'Anisa Rahma',
     role: 'Pengunjung Konser Musik',
-    text: 'Beli tiket di SynapseTick super cepat! QR code langsung muncul dan update otomatis. Pas di gate tinggal scan 0.3 detik langsung masuk, anti ribet!',
+    text: 'Beli tiket di SynapseTick praktis. QR code langsung muncul di halaman tiket dan diperbarui otomatis, jadi tinggal tunjukkan saat di gate.',
     rating: 5,
   },
   {
     name: 'Budi Santoso',
     role: 'Promotor & Event Organizer',
-    text: 'Dashboard analytics-nya sangat lengkap. Real-time tracking penjualan tiket dan okupansi per zona bikin manajemen gate jauh lebih tenang.',
-    rating: 5,
+    text: 'Dashboard analytics-nya lengkap. Tracking penjualan tiket dan okupansi per zona membantu mengatur alur masuk penonton.',
+    rating: 4,
   },
   {
     name: 'Citra Dewi',
     role: 'Staff Gate Access',
-    text: 'Fitur scanner offline-first sangat membantu saat sinyal venue padat. Check-in penonton tetap kilat tanpa delay satu detik pun!',
+    text: 'Scanner gate-nya responsif dan ada mode manual untuk barcode-gun, jadi tetap bisa check-in meski kamera bermasalah.',
     rating: 5,
   },
 ];
@@ -29,7 +29,7 @@ export default function TestimonialSection() {
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 cv-auto">
       <SectionHeader
-        label="💬 Testimoni"
+        label="Testimoni"
         title={<>Kata Mereka Tentang <span className="holo-text">SynapseTick</span></>}
       />
 

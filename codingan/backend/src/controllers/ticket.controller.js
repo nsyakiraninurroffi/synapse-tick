@@ -281,7 +281,24 @@ const getTicketById = async (req, res) => {
     // Parse benefits
     ticket.seat.benefits = ticket.seat.benefits ? JSON.parse(ticket.seat.benefits) : [];
 
-    return res.json({ success: true, data: ticket });
+    // Find the pending payment transaction for this ticket so the visitor
+    // can resume checkout if they land here before paying.
+    let paymentReferenceId = null;
+    if (ticket.status === 'booking') {
+      const pendingTx = await prisma.transaction.findFirst({
+        where: {
+          userId: ticket.userId,
+          eventId: ticket.eventId,
+          tipeTransaksi: 'beli_tiket',
+          status: 'pending',
+        },
+        orderBy: { createdAt: 'desc' },
+        select: { referenceId: true },
+      });
+      paymentReferenceId = pendingTx?.referenceId || null;
+    }
+
+    return res.json({ success: true, data: { ...ticket, paymentReferenceId } });
   } catch (error) {
     console.error('GetTicketById error:', error);
     return res.status(500).json({ success: false, message: 'Terjadi kesalahan server.' });

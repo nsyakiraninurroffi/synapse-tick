@@ -103,7 +103,7 @@ export function FloorPlan({ seats, selectedSeatId, onSelectSeat }: FloorPlanProp
         {/* ── STAGE / PANGGUNG UTAMA ── */}
         <div className="relative z-10 mx-auto max-w-md text-center py-3 px-6 rounded-2xl bg-gradient-to-r from-brand-600 via-indigo-500 to-accent-600 text-white font-black text-xs tracking-widest uppercase shadow-glow-sm flex items-center justify-center gap-2 border border-white/20">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-          ✨ PANGGUNG UTAMA / MAIN STAGE ✨
+          PANGGUNG UTAMA / MAIN STAGE
         </div>
 
         {/* ── STAGE SOUND & LIGHTING ARC ── */}
@@ -138,7 +138,7 @@ export function FloorPlan({ seats, selectedSeatId, onSelectSeat }: FloorPlanProp
                   </span>
                   {seat.tersedia > 0 && seat.tersedia <= 10 && (
                     <span className="badge-error text-[10px] py-0 px-1.5 animate-pulse font-bold">
-                      ⚡ Sisa {seat.tersedia}!
+                      Sisa {seat.tersedia}!
                     </span>
                   )}
                   {isSelected && (

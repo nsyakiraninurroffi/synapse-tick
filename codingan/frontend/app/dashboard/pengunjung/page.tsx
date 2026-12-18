@@ -36,39 +36,47 @@ const pengunjungNavItems: DashboardNavItem[] = [
 
 export default function PengunjungDashboard() {
   const router = useRouter();
-  const { isAuthenticated, user } = useAuthStore();
+  const { isAuthenticated, user, loadFromStorage } = useAuthStore();
   const [tickets, setTickets] = useState<any[]>([]);
   const [wallet, setWallet] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!isAuthenticated) {
-      router.push('/login');
-      return;
-    }
+    loadFromStorage();
+  }, [loadFromStorage]);
 
-    const fetchData = async () => {
-      try {
-        const [ticketsRes, walletRes] = await Promise.allSettled([
-          ticketAPI.getMyTickets(),
-          walletAPI.getBalance(),
-        ]);
+  const fetchData = async () => {
+    try {
+      const [ticketsRes, walletRes] = await Promise.allSettled([
+        ticketAPI.getMyTickets(),
+        walletAPI.getBalance(),
+      ]);
 
-        if (ticketsRes.status === 'fulfilled') {
-          setTickets(ticketsRes.value.data.data ?? []);
-        }
-        if (walletRes.status === 'fulfilled') {
-          setWallet(walletRes.value.data.data);
-        }
-      } catch {
-        // Graceful fallback
-      } finally {
-        setLoading(false);
+      if (ticketsRes.status === 'fulfilled') {
+        setTickets(ticketsRes.value.data.data ?? []);
       }
-    };
+      if (walletRes.status === 'fulfilled') {
+        setWallet(walletRes.value.data.data);
+      }
+    } catch {
+      // Graceful fallback
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    fetchData();
-  }, [isAuthenticated, router]);
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('token');
+      if (!token && !isAuthenticated) {
+        window.location.href = '/login';
+        return;
+      }
+    }
+    if (isAuthenticated) {
+      fetchData();
+    }
+  }, [isAuthenticated]);
 
   const activeTickets = tickets.filter(
     (t) => t.status === 'lunas' || t.status === 'booking' || t.status === 'valid'
@@ -76,7 +84,7 @@ export default function PengunjungDashboard() {
 
   return (
     <DashboardShell
-      title={`Halo, ${user?.nama?.split(' ')[0] || 'Pengunjung'}! 👋`}
+      title={`Halo, ${user?.nama?.split(' ')[0] || 'Pengunjung'}!`}
       subtitle="Selamat datang di Portal Pengunjung SynapseTick. Kelola e-tiket dan dompet cashless Anda dengan mudah."
       roleBadge="PENGUNJUNG VERIFIKASI"
       navItems={pengunjungNavItems}

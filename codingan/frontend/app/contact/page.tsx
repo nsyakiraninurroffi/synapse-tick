@@ -34,7 +34,7 @@ export default function ContactPage() {
     setTimeout(() => {
       setIsSending(false);
       setSubmitted(true);
-      toast.success('Pesan Anda berhasil terkirim! Tim kami akan merespons secepatnya. 🚀');
+      toast.success('Pesan Anda berhasil terkirim. Tim kami akan merespons secepatnya.');
     }, 600);
   };
 
@@ -169,7 +169,7 @@ export default function ContactPage() {
           <div className="lg:col-span-7">
             <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-2xl p-7 sm:p-10 shadow-sm">
               <h2 className="text-2xl font-black text-[hsl(var(--text-primary))] tracking-tight">
-                Kirim Pesan Langsung ✉️
+                Kirim Pesan Langsung
               </h2>
               <p className="text-xs text-[hsl(var(--text-secondary))] mt-1 mb-8">
                 Isi formulir di bawah ini dengan detail kebutuhan atau pertanyaan Anda.

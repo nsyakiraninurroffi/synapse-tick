@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/authStore';
-import { analyticsAPI, adminAPI } from '@/lib/api';
+import { adminAPI } from '@/lib/api';
 import {
   ShieldAlert,
   TrendingUp,
@@ -17,8 +17,6 @@ import {
   RefreshCw,
   DollarSign,
   Filter,
-  Lock,
-  Unlock,
   ShieldCheck,
   FileText
 } from 'lucide-react';
@@ -35,7 +33,8 @@ interface PayoutRequest {
   bankName: string;
   accountNumber: string;
   accountName: string;
-  status: 'pending' | 'completed' | 'rejected';
+  status: 'pending' | 'approved' | 'rejected';
+  note?: string | null;
   createdAt: string;
 }
 
@@ -61,8 +60,13 @@ interface TenantUser {
   id: string;
   nama: string;
   email: string;
-  role: 'superadmin' | 'organizer' | 'staff' | 'vendor' | 'pengunjung';
-  status: 'active' | 'suspended';
+  role: string;
+  isKycVerified: boolean;
+  organizerNamaPerusahaan?: string | null;
+  organizerKycStatus?: string | null;
+  totalTickets: number;
+  totalEvents: number;
+  totalTransactions: number;
   createdAt: string;
 }
 
@@ -73,99 +77,94 @@ const adminNavItems: DashboardNavItem[] = [
 
 export default function SuperAdminDashboard() {
   const router = useRouter();
-  const { isAuthenticated, user } = useAuthStore();
+  const { isAuthenticated, user, loadFromStorage } = useAuthStore();
 
+  // ── State Declarations ──
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [totalGmv, setTotalGmv] = useState(0);
   const [saasFeeRevenue, setSaasFeeRevenue] = useState(0);
-
-  // Live Organizer KYC
   const [organizerKycs, setOrganizerKycs] = useState<OrganizerKycItem[]>([]);
-  const [kycLoading, setKycLoading] = useState(false);
-
-  // Withdrawal requests
   const [payouts, setPayouts] = useState<PayoutRequest[]>([]);
-  const [filterStatus, setFilterStatus] = useState<'all' | 'pending' | 'completed'>('all');
-
-  // Users management
+  const [kycLoading, setKycLoading] = useState(false);
+  const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const [filterStatus, setFilterStatus] = useState<'all' | 'pending' | 'approved'>('all');
   const [userSearch, setUserSearch] = useState('');
-  const [users, setUsers] = useState<TenantUser[]>([
-    { id: 'u-1', nama: 'Nesya Kirani (Organizer)', email: 'organizer@synapsetick.com', role: 'organizer', status: 'active', createdAt: '2026-01-15' },
-    { id: 'u-2', nama: 'Demo Staff Gate', email: 'staff@synapsetick.com', role: 'staff', status: 'active', createdAt: '2026-02-01' },
-    { id: 'u-3', nama: 'Demo Vendor Booth', email: 'vendor@synapsetick.com', role: 'vendor', status: 'active', createdAt: '2026-02-10' },
-    { id: 'u-4', nama: 'Demo Pengunjung', email: 'pengunjung@synapsetick.com', role: 'pengunjung', status: 'active', createdAt: '2026-03-01' },
-    { id: 'u-5', nama: 'Super Admin HQ', email: 'admin@synapsetick.com', role: 'superadmin', status: 'active', createdAt: '2026-01-01' },
-  ]);
+  const [users, setUsers] = useState<TenantUser[]>([]);
 
   useEffect(() => {
-    if (!isAuthenticated) {
-      router.push('/login');
-      return;
+    loadFromStorage();
+  }, [loadFromStorage]);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('token');
+      if (!token && !isAuthenticated) {
+        window.location.href = '/login';
+        return;
+      }
     }
-    fetchData();
-  }, [isAuthenticated, router]);
+    if (isAuthenticated) {
+      fetchData();
+    }
+  }, [isAuthenticated]);
+
+  /* ── Map real API responses to local shapes ── */
+  const mapWithdrawal = (w: any): PayoutRequest => ({
+    id: w.id,
+    organizerName: w.user?.nama || 'Organizer',
+    organizerEmail: w.user?.email || '-',
+    nominal: Number(w.jumlah || 0),
+    bankName: w.bankName,
+    accountNumber: w.accountNumber,
+    accountName: w.accountName,
+    status: w.status,
+    note: w.note ?? null,
+    createdAt: w.createdAt,
+  });
+
+  const mapUser = (u: any): TenantUser => ({
+    id: u.id,
+    nama: u.nama,
+    email: u.email,
+    role: u.role,
+    isKycVerified: Boolean(u.isKycVerified),
+    organizerNamaPerusahaan: u.organizerProfile?.namaPerusahaan ?? null,
+    organizerKycStatus: u.organizerProfile?.kycStatus ?? null,
+    totalTickets: u._count?.tickets ?? 0,
+    totalEvents: u._count?.events ?? 0,
+    totalTransactions: u._count?.transactions ?? 0,
+    createdAt: u.createdAt,
+  });
 
   const fetchData = async () => {
     setIsRefreshing(true);
     try {
-      const [analyticsRes, kycRes] = await Promise.allSettled([
-        analyticsAPI.getDashboard(),
+      const [adminRes, kycRes, withdrawalsRes, usersRes] = await Promise.allSettled([
+        adminAPI.getDashboard(),
         adminAPI.getOrganizerKycList(),
+        adminAPI.getAllWithdrawals({ limit: 50 }),
+        adminAPI.getUsers({ limit: 100 }),
       ]);
 
-      if (analyticsRes.status === 'fulfilled') {
-        const overview = analyticsRes.value.data?.data?.overview || {};
-        const rev = Number(overview.totalRevenue || 128500000);
+      if (adminRes.status === 'fulfilled') {
+        const summary = adminRes.value.data?.data?.summary || {};
+        const rev = Number(summary.totalRevenue || 0);
         setTotalGmv(rev);
         setSaasFeeRevenue(rev * 0.05);
       }
 
       if (kycRes.status === 'fulfilled' && kycRes.value.data?.data) {
         setOrganizerKycs(kycRes.value.data.data);
-      } else {
-        // Fallback demo KYC item if none submitted
-        setOrganizerKycs([
-          {
-            id: 'kyc-demo-1',
-            userId: 'u-1',
-            namaPerusahaan: 'PT SynapseTick Promotor Indonesia',
-            nib: '1234567890123',
-            npwpPerusahaan: '123456789012345',
-            penanggungJawab: 'Nesya Kirani Nurroffi',
-            kycStatus: 'verified',
-            createdAt: new Date().toISOString(),
-            user: {
-              id: 'u-1',
-              nama: 'Nesya Kirani (Organizer)',
-              email: 'organizer@synapsetick.com',
-            },
-          },
-        ]);
       }
 
-      // Load withdrawals
-      const savedWithdrawals = localStorage.getItem('organizer_withdrawals');
-      let records: PayoutRequest[] = [];
-      if (savedWithdrawals) {
-        records = JSON.parse(savedWithdrawals);
-      } else {
-        records = [
-          {
-            id: 'WD-9012',
-            organizerName: 'Soundwave Indonesia',
-            organizerEmail: 'organizer@synapsetick.com',
-            nominal: 5000000,
-            bankName: 'Bank Central Asia (BCA)',
-            accountNumber: '8830192811',
-            accountName: 'Soundwave Official',
-            status: 'pending',
-            createdAt: new Date().toISOString(),
-          },
-        ];
-        localStorage.setItem('organizer_withdrawals', JSON.stringify(records));
+      if (withdrawalsRes.status === 'fulfilled' && withdrawalsRes.value.data?.data) {
+        setPayouts(withdrawalsRes.value.data.data.map(mapWithdrawal));
       }
-      setPayouts(records);
+
+      if (usersRes.status === 'fulfilled' && usersRes.value.data?.data) {
+        setUsers(usersRes.value.data.data.map(mapUser));
+      }
     } catch {
       toast.error('Gagal memuat data governance.');
     } finally {
@@ -203,40 +202,39 @@ export default function SuperAdminDashboard() {
     }
   };
 
-  const handleApprovePayout = (payoutId: string) => {
-    const updated = payouts.map((p) =>
-      p.id === payoutId ? { ...p, status: 'completed' as const } : p
-    );
-    setPayouts(updated);
-    localStorage.setItem('organizer_withdrawals', JSON.stringify(updated));
-    toast.success(`Pencairan dana ${payoutId} berhasil disetujui & diproses transfer.`);
+  const handleApprovePayout = async (payoutId: string) => {
+    setActionLoading(payoutId);
+    try {
+      await adminAPI.processWithdrawal(payoutId, { action: 'approved' });
+      toast.success(`Pencairan dana ${payoutId} disetujui.`);
+      fetchData();
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || 'Gagal menyetujui pencairan.');
+    } finally {
+      setActionLoading(null);
+    }
   };
 
-  const handleRejectPayout = (payoutId: string) => {
-    const updated = payouts.map((p) =>
-      p.id === payoutId ? { ...p, status: 'rejected' as const } : p
-    );
-    setPayouts(updated);
-    localStorage.setItem('organizer_withdrawals', JSON.stringify(updated));
-    toast.error(`Pencairan dana ${payoutId} telah ditolak.`);
-  };
-
-  const handleToggleUserStatus = (userId: string) => {
-    setUsers((prev) =>
-      prev.map((u) => {
-        if (u.id === userId) {
-          const nextStatus = u.status === 'active' ? 'suspended' : 'active';
-          toast.info(`Status akun ${u.nama} diubah menjadi ${nextStatus.toUpperCase()}`);
-          return { ...u, status: nextStatus };
-        }
-        return u;
-      })
-    );
+  const handleRejectPayout = async (payoutId: string) => {
+    const note = prompt('Masukkan alasan penolakan pencairan dana:');
+    setActionLoading(payoutId);
+    try {
+      await adminAPI.processWithdrawal(payoutId, {
+        action: 'rejected',
+        note: note || undefined,
+      });
+      toast.success(`Pencairan dana ${payoutId} telah ditolak.`);
+      fetchData();
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || 'Gagal menolak pencairan.');
+    } finally {
+      setActionLoading(null);
+    }
   };
 
   const filteredPayouts = payouts.filter((p) => {
     if (filterStatus === 'pending') return p.status === 'pending';
-    if (filterStatus === 'completed') return p.status === 'completed';
+    if (filterStatus === 'approved') return p.status === 'approved';
     return true;
   });
 
@@ -433,7 +431,7 @@ export default function SuperAdminDashboard() {
             </div>
 
             <div className="flex items-center gap-1.5 p-1 rounded-2xl clear-glass">
-              {(['all', 'pending', 'completed'] as const).map((st) => (
+              {(['all', 'pending', 'approved'] as const).map((st) => (
                 <button
                   key={st}
                   onClick={() => setFilterStatus(st)}
@@ -477,9 +475,9 @@ export default function SuperAdminDashboard() {
                       Rp {Number(item.nominal).toLocaleString('id-ID')}
                     </td>
                     <td className="py-3.5 px-3">
-                      {item.status === 'completed' && (
+                      {item.status === 'approved' && (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 text-[10px] font-bold border border-emerald-500/20">
-                          <CheckCircle2 className="w-3 h-3" /> DITRANSFER
+                          <CheckCircle2 className="w-3 h-3" /> DISETUJUI
                         </span>
                       )}
                       {item.status === 'pending' && (
@@ -498,12 +496,14 @@ export default function SuperAdminDashboard() {
                         <div className="flex items-center justify-end gap-2">
                           <button
                             onClick={() => handleApprovePayout(item.id)}
+                            disabled={actionLoading === item.id}
                             className="btn-primary btn-sm text-[11px] py-1 px-3 shadow-sm"
                           >
-                            Setujui & Transfer
+                            {actionLoading === item.id ? 'Memproses...' : 'Setujui'}
                           </button>
                           <button
                             onClick={() => handleRejectPayout(item.id)}
+                            disabled={actionLoading === item.id}
                             className="btn-glass btn-sm text-red-500 text-[11px] py-1 px-3"
                           >
                             Tolak
@@ -529,7 +529,7 @@ export default function SuperAdminDashboard() {
                 <span>Otorisasi & Manajemen Akun Tenant</span>
               </h3>
               <p className="text-xs text-zinc-500 mt-0.5">
-                Kontrol hak akses dan status suspensi seluruh akun pengguna di ekosistem platform
+                Daftar seluruh akun pengguna beserta peran, status legalitas, dan aktivitasnya
               </p>
             </div>
 
@@ -550,10 +550,10 @@ export default function SuperAdminDashboard() {
               <thead>
                 <tr className="border-b border-black/[0.06] dark:border-white/[0.08] text-zinc-400 font-bold uppercase tracking-wider">
                   <th className="py-3 px-3">Nama Pengguna</th>
-                  <th className="py-3 px-3">Alamat Email</th>
-                  <th className="py-3 px-3">Role Sistem</th>
-                  <th className="py-3 px-3">Status Akun</th>
-                  <th className="py-3 px-3 text-right">Aksi Suspensi</th>
+                  <th className="py-3 px-3">Email</th>
+                  <th className="py-3 px-3">Role</th>
+                  <th className="py-3 px-3">Legalitas / Organizer</th>
+                  <th className="py-3 px-3">Aktivitas</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-black/[0.04] dark:divide-white/[0.06]">
@@ -574,37 +574,41 @@ export default function SuperAdminDashboard() {
                       </span>
                     </td>
                     <td className="py-3.5 px-3">
-                      {u.status === 'active' ? (
-                        <span className="text-emerald-500 font-bold flex items-center gap-1 text-[11px]">
-                          <CheckCircle2 className="w-3.5 h-3.5" /> Aktif
-                        </span>
+                      {u.role === 'organizer' ? (
+                        <div>
+                          <p className="font-semibold text-zinc-700 dark:text-zinc-200 text-[11px]">
+                            {u.organizerNamaPerusahaan || '-'}
+                          </p>
+                          <p className="text-[10px] text-zinc-400">
+                            KYC:{' '}
+                            {u.organizerKycStatus === 'verified' ? (
+                              <span className="text-emerald-500 font-bold">Terverifikasi</span>
+                            ) : u.organizerKycStatus === 'pending' ? (
+                              <span className="text-amber-500 font-bold">Pending</span>
+                            ) : u.organizerKycStatus === 'rejected' ? (
+                              <span className="text-rose-500 font-bold">Ditolak</span>
+                            ) : (
+                              <span className="text-zinc-400">Belum mengajui</span>
+                            )}
+                          </p>
+                        </div>
                       ) : (
-                        <span className="text-red-500 font-bold flex items-center gap-1 text-[11px]">
-                          <XCircle className="w-3.5 h-3.5" /> Ditangguhkan
+                        <span className="text-[11px]">
+                          {u.isKycVerified ? (
+                            <span className="text-emerald-500 font-bold flex items-center gap-1">
+                              <CheckCircle2 className="w-3 h-3" /> KYC Terverifikasi
+                            </span>
+                          ) : (
+                            <span className="text-zinc-400">Belum verifikasi KYC</span>
+                          )}
                         </span>
                       )}
                     </td>
-                    <td className="py-3.5 px-3 text-right">
-                      {u.role !== 'superadmin' && (
-                        <button
-                          onClick={() => handleToggleUserStatus(u.id)}
-                          className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all inline-flex items-center gap-1 border ${
-                            u.status === 'active'
-                              ? 'border-red-500/20 bg-red-500/10 text-red-500 hover:bg-red-500/20'
-                              : 'border-emerald-500/20 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/20'
-                          }`}
-                        >
-                          {u.status === 'active' ? (
-                            <>
-                              <Lock className="w-3 h-3" /> Suspend Akun
-                            </>
-                          ) : (
-                            <>
-                              <Unlock className="w-3 h-3" /> Aktifkan Kembali
-                            </>
-                          )}
-                        </button>
-                      )}
+                    <td className="py-3.5 px-3">
+                      <div className="text-[11px] text-zinc-500 dark:text-zinc-400 space-y-0.5">
+                        <p>{u.totalTickets} tiket · {u.totalEvents} event</p>
+                        <p>{u.totalTransactions} transaksi</p>
+                      </div>
                     </td>
                   </tr>
                 ))}

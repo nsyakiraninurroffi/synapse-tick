@@ -359,7 +359,7 @@ export default function CreateEventPage() {
         })),
       });
 
-      toast.success('Event berhasil dibuat & diterbitkan secara resmi! 🎉');
+      toast.success('Event berhasil dibuat & diterbitkan secara resmi!');
       router.push('/dashboard/organizer');
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'Gagal membuat event.');
@@ -1158,7 +1158,7 @@ export default function CreateEventPage() {
                         : 'border-[hsl(var(--border-subtle))] text-[hsl(var(--text-muted))]'
                     )}
                   >
-                    🚫 No Re-Entry (Sekali Keluar Hangus)
+                    No Re-Entry (Sekali Keluar Hangus)
                   </button>
                   <button
                     type="button"
@@ -1170,7 +1170,7 @@ export default function CreateEventPage() {
                         : 'border-[hsl(var(--border-subtle))] text-[hsl(var(--text-muted))]'
                     )}
                   >
-                    🎫 Re-Entry Diizinkan (Dengan Wristband)
+                    Re-Entry Diizinkan (Dengan Wristband)
                   </button>
                 </div>
               </div>
@@ -1453,7 +1453,7 @@ export default function CreateEventPage() {
                 ) : isQuotaExceeded ? (
                   'Kuota Event Penuh — Upgrade Paket'
                 ) : (
-                  'Terbitkan Event Resmi Sekarang 🚀'
+                  'Terbitkan Event Resmi Sekarang'
                 )}
               </button>
             </div>

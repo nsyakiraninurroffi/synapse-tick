@@ -112,7 +112,7 @@ export default function PromoManagerPage() {
         kuota: Number(kuota),
         berlakuSampai,
       });
-      toast.success(`Kode promo "${kode.toUpperCase()}" berhasil diterbitkan! 🎉`);
+      toast.success(`Kode promo "${kode.toUpperCase()}" berhasil diterbitkan!`);
       setKode('');
       setDiskon('');
       setKuota('');

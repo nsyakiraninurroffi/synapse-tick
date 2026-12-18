@@ -22,16 +22,16 @@ export default function EventGrid({ events, loading, activeCategory }: EventGrid
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true }}
         >
-          <span className="section-label mb-3">🔥 Pilihan Terpopuler</span>
+          <span className="section-label mb-3">Pilihan Terpopuler</span>
           <h2 className="text-display-sm sm:text-display-md font-display text-zinc-900 dark:text-white mt-2 tracking-tight">
             Jelajahi Event Pilihan
           </h2>
           <p className="text-body-sm text-zinc-500 dark:text-zinc-400 mt-1.5">
-            {activeCategory ? `Menampilkan kategori ${activeCategory}` : 'Event bergaransi resmi dengan konfirmasi instan'}
+            {activeCategory ? `Menampilkan kategori ${activeCategory}` : 'Katalog event resmi dengan tiket digital'}
           </p>
         </motion.div>
         <Link href="/events" className="text-xs font-bold text-brand-500 hover:text-brand-400 flex items-center gap-1 transition-colors group">
-          Lihat Semua Event ({events.length}+)
+          Lihat Semua Event ({events.length})
           <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
         </Link>
       </div>

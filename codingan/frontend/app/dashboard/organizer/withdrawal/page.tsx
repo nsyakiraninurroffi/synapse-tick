@@ -23,7 +23,9 @@ import {
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
+import { useRouter } from 'next/navigation';
 import DashboardShell, { DashboardNavItem } from '@/components/layout/DashboardShell';
+import { useAuthStore } from '@/store/authStore';
 
 interface WithdrawalRecord {
   id: string;
@@ -53,6 +55,8 @@ const organizerNavItems: DashboardNavItem[] = [
 ];
 
 export default function OrganizerWithdrawalPage() {
+  const router = useRouter();
+  const { isAuthenticated, user } = useAuthStore();
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [totalRevenue, setTotalRevenue] = useState(0);
@@ -69,6 +73,15 @@ export default function OrganizerWithdrawalPage() {
 
   // History State
   const [history, setHistory] = useState<WithdrawalRecord[]>([]);
+
+  // Auth & role guard: only organizers (and admins) may access
+  useEffect(() => {
+    if (!isAuthenticated) {
+      router.push('/login');
+    } else if (!['organizer', 'admin', 'superadmin'].includes(user?.role ?? '')) {
+      router.push('/dashboard');
+    }
+  }, [isAuthenticated, user, router]);
 
   useEffect(() => {
     fetchData();

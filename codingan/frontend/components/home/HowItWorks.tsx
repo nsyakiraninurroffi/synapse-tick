@@ -24,7 +24,7 @@ const STEPS = [
   {
     step: '03',
     title: 'Scan QR di Gate',
-    desc: 'Dapatkan tiket digital dengan QR dinamis terenkripsi. Cukup scan 0.3 detik di pintu masuk venue.',
+    desc: 'Dapatkan tiket digital dengan QR dinamis. Tunjukkan atau scan di pintu masuk venue.',
     icon: ScanLine,
     color: 'var(--state-warning)',
     colorBg: 'var(--state-warning-bg)',
@@ -35,9 +35,9 @@ export default function HowItWorks() {
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 cv-auto">
       <SectionHeader
-        label="🎯 Praktis & Mudah"
+        label="Praktis & Mudah"
         title={<>Bagaimana Cara <span className="holo-text">Kerjanya?</span></>}
-        description="Tiga langkah instan mulai dari memilih event hingga memasuki gate venue"
+        description="Tiga langkah dari memilih event hingga memasuki gate venue"
       />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-14 relative">

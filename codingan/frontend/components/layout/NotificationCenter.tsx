@@ -22,14 +22,6 @@ const DEFAULT_NOTIFICATIONS: NotificationItem[] = [
     timestamp: new Date().toISOString(),
     isRead: false,
   },
-  {
-    id: 'notif-2',
-    type: 'wallet',
-    title: 'Saldo E-Wallet Demo',
-    message: 'Saldo demo Rp 500.000 telah aktif. Siap digunakan untuk transaksi cashless!',
-    timestamp: new Date(Date.now() - 3600000).toISOString(),
-    isRead: false,
-  },
 ];
 
 export default function NotificationCenter() {

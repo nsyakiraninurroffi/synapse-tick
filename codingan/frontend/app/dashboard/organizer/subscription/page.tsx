@@ -20,7 +20,9 @@ import {
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
+import { useRouter } from 'next/navigation';
 import DashboardShell, { DashboardNavItem } from '@/components/layout/DashboardShell';
+import { useAuthStore } from '@/store/authStore';
 
 const organizerNavItems: DashboardNavItem[] = [
   { label: 'Overview Event', href: '/dashboard/organizer', icon: BarChart3 },
@@ -31,12 +33,23 @@ const organizerNavItems: DashboardNavItem[] = [
 ];
 
 export default function OrganizerSubscriptionPage() {
+  const router = useRouter();
+  const { isAuthenticated, user } = useAuthStore();
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [myTier, setMyTier] = useState<any>(null);
   const [plans, setPlans] = useState<any[]>([]);
   const [billingHistory, setBillingHistory] = useState<any[]>([]);
   const [upgradingTier, setUpgradingTier] = useState<string | null>(null);
+
+  // Auth & role guard: only organizers (and admins) may access
+  useEffect(() => {
+    if (!isAuthenticated) {
+      router.push('/login');
+    } else if (!['organizer', 'admin', 'superadmin'].includes(user?.role ?? '')) {
+      router.push('/dashboard');
+    }
+  }, [isAuthenticated, user, router]);
 
   const fetchData = async () => {
     try {

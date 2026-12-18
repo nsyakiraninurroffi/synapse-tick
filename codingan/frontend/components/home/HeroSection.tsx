@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Search, Sparkles } from 'lucide-react';
+import { Search } from 'lucide-react';
 import clsx from 'clsx';
 import Ticket3DScene from './Ticket3DScene';
 import FloatingParticles from './FloatingParticles';
@@ -67,7 +67,7 @@ export default function HeroSection({
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
                 </span>
                 <span className="text-zinc-600 dark:text-zinc-300 font-medium">
-                  Sistem Manajemen Tiket & Kontrol Akses Event
+                  Platform Tiket Event Resmi Indonesia
                 </span>
               </span>
             </motion.div>
@@ -109,7 +109,7 @@ export default function HeroSection({
                   />
                 </div>
                 <button type="submit" className="btn-primary btn-sm rounded-full px-6 shadow-none flex-shrink-0">
-                  <Sparkles className="w-3.5 h-3.5" />
+                  <Search className="w-3.5 h-3.5" />
                   Cari
                 </button>
               </div>

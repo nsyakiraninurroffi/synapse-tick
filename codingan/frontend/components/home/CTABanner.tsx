@@ -25,10 +25,10 @@ export default function CTABanner() {
             <span className="badge-holo mb-4 inline-flex">Untuk Organizer & Promotor</span>
             <h2 className="text-display-sm sm:text-display-md font-display text-zinc-900 dark:text-white mt-1 leading-tight tracking-tight">
               Siap Selenggarakan<br />
-              <span className="holo-text">Event Bintang Lima?</span>
+              <span className="holo-text">Event Berikutnya?</span>
             </h2>
             <p className="text-body-sm sm:text-body-md text-zinc-500 dark:text-zinc-400 mt-4 leading-relaxed">
-              Analytics real-time, gate scanning offline 0.3s, integrasi merchant cashless, dan verifikasi KYC instan — semua dalam satu platform.
+              Analytics real-time, gate scanner via kamera atau barcode-gun, integrasi merchant cashless, dan verifikasi KYC — semua dalam satu platform.
             </p>
           </div>
 

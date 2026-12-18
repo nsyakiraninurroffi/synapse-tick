@@ -19,11 +19,18 @@ import {
   Receipt,
   Nfc,
   Building2,
-  Calendar
+  Calendar,
+  Camera,
+  Keyboard,
+  QrCode,
+  Zap,
+  RotateCcw
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
 import DashboardShell, { DashboardNavItem } from '@/components/layout/DashboardShell';
+import CameraQrScanner from '@/components/scanner/CameraQrScanner';
+import clsx from 'clsx';
 
 const vendorNavItems: DashboardNavItem[] = [
   { label: 'POS Kasir Booth', href: '/dashboard/vendor', icon: Store },
@@ -32,7 +39,11 @@ const vendorNavItems: DashboardNavItem[] = [
 
 export default function VendorDashboard() {
   const router = useRouter();
-  const { isAuthenticated, user } = useAuthStore();
+  const { isAuthenticated, user, loadFromStorage } = useAuthStore();
+
+  // Scan & POS mode
+  const [scanMode, setScanMode] = useState<'camera' | 'manual'>('camera');
+  const [scannedCustomerInfo, setScannedCustomerInfo] = useState<string | null>(null);
 
   // Payment form state
   const [walletId, setWalletId] = useState('');
@@ -55,17 +66,30 @@ export default function VendorDashboard() {
   const [registering, setRegistering] = useState(false);
   const [showRegister, setShowRegister] = useState(false);
 
+  // Load auth state on mount
   useEffect(() => {
-    if (!isAuthenticated) {
-      router.push('/login');
-      return;
+    loadFromStorage();
+  }, [loadFromStorage]);
+
+  // Safe role & auth check
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('token');
+      if (!token && !isAuthenticated) {
+        window.location.href = '/login';
+        return;
+      }
     }
-    if (user?.role !== 'vendor' && user?.role !== 'organizer' && user?.role !== 'admin') {
-      toast.error('Akses khusus Vendor F&B & Merchandise.');
-      router.push('/');
-      return;
+    if (isAuthenticated && user?.role) {
+      if (user.role !== 'vendor' && user.role !== 'organizer' && user.role !== 'admin' && user.role !== 'superadmin') {
+        toast.error('Akses khusus Vendor F&B & Merchandise.');
+        router.replace('/');
+        return;
+      }
     }
-    fetchData();
+    if (isAuthenticated) {
+      fetchData();
+    }
   }, [isAuthenticated, user, router]);
 
   const fetchData = async () => {
@@ -94,10 +118,32 @@ export default function VendorDashboard() {
     }
   };
 
+  // QR Code detection callback from Camera
+  const handleQrDetected = (decodedText: string) => {
+    if (!decodedText || !decodedText.trim()) return;
+    let extractedId = decodedText.trim();
+    let customerName = 'Pengunjung Event';
+
+    // Parse JSON if QR contains encoded object
+    try {
+      if (decodedText.startsWith('{')) {
+        const parsed = JSON.parse(decodedText);
+        extractedId = parsed.walletId || parsed.nfcUid || parsed.qrToken || parsed.id || extractedId;
+        if (parsed.nama || parsed.holder || parsed.user) {
+          customerName = parsed.nama || parsed.holder || parsed.user;
+        }
+      }
+    } catch {}
+
+    setWalletId(extractedId);
+    setScannedCustomerInfo(`E-Wallet: ${extractedId} (${customerName})`);
+    toast.success(`QR E-Wallet Terdeteksi! Silakan tentukan nominal pembayaran.`);
+  };
+
   const handlePayment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!walletId || !nominal) {
-      toast.error('Wallet ID / NFC UID dan nominal wajib diisi.');
+      toast.error('Wallet ID / QR Pengunjung dan nominal wajib diisi.');
       return;
     }
     if (parseFloat(nominal) < 1000) {
@@ -117,9 +163,10 @@ export default function VendorDashboard() {
       setWalletId('');
       setNominal('');
       setKeterangan('');
+      setScannedCustomerInfo(null);
       fetchData();
     } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Transaksi gagal. Periksa saldo pembeli.');
+      toast.error(err.response?.data?.message || 'Transaksi gagal. Periksa ID wallet & saldo pembeli.');
     } finally {
       setPaying(false);
     }
@@ -147,15 +194,15 @@ export default function VendorDashboard() {
     }
   };
 
-  const quickNominals = [10000, 25000, 50000, 100000];
+  const quickNominals = [10000, 25000, 35000, 50000, 75000, 100000];
 
   return (
     <DashboardShell
-      title="Konsol Kasir Cashless Vendor"
+      title="Konsol Kasir Cashless & Scanner QR Vendor"
       subtitle={
         vendorInfo
-          ? `Booth Aktif: ${vendorInfo.namaBooth} • Terminal POS Siap Menerima Pembayaran`
-          : 'Kelola kasir mandiri dan transaksi instan booth event Anda.'
+          ? `Booth Aktif: ${vendorInfo.namaBooth} • Terminal POS & Scanner QR Kamera Siap Digunakan`
+          : 'Kelola kasir mandiri, kamera pemindai QR, dan transaksi instan booth event Anda.'
       }
       roleBadge="VENDOR RESMI"
       navItems={vendorNavItems}
@@ -180,8 +227,7 @@ export default function VendorDashboard() {
       }
     >
       <div className="space-y-8">
-        
-        {/* KPI Summary Cards (Apple HIG Glassmorphism) */}
+        {/* KPI Summary Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
           <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-xl p-6 shadow-sm space-y-3 relative overflow-hidden group">
             <div className="flex items-center justify-between text-[hsl(var(--text-secondary))]">
@@ -317,39 +363,102 @@ export default function VendorDashboard() {
           )}
         </AnimatePresence>
 
-        {/* POS Cashless Terminal Form (Glassmorphism Card) */}
+        {/* ── POS Cashless Terminal & Camera QR Scanner Section ── */}
         <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-2xl p-6 sm:p-8 shadow-sm space-y-6">
-          <div className="flex items-center justify-between pb-4 border-b border-[hsl(var(--border-subtle))]">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[hsl(var(--border-subtle))]">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-xl bg-brand-500/10 text-brand-500 flex items-center justify-center">
                 <CreditCard className="w-4 h-4" />
               </div>
               <div>
                 <h3 className="text-base font-bold text-[hsl(var(--text-primary))]">
-                  Terminal Kasir (Debit E-Wallet)
+                  Terminal Kasir (Debit E-Wallet & QR Pemindai)
                 </h3>
                 <p className="text-xs text-[hsl(var(--text-muted))]">
-                  Tap kartu NFC pembeli atau masukkan nomor Wallet ID untuk transaksi instan
+                  Arahkan kamera ke QR Code e-wallet pembeli atau input UID kartu secara instan
                 </p>
               </div>
             </div>
-            <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 flex items-center gap-1.5">
-              <Nfc className="w-3.5 h-3.5" />
-              <span>NFC Ready</span>
-            </span>
+
+            {/* Scan Mode Toggle Buttons */}
+            <div className="flex items-center p-1 rounded-xl bg-[hsl(var(--bg-secondary))] border border-[hsl(var(--border-subtle))]">
+              <button
+                type="button"
+                onClick={() => setScanMode('camera')}
+                className={clsx(
+                  'py-1.5 px-3 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5',
+                  scanMode === 'camera'
+                    ? 'bg-brand-600 text-white shadow-sm'
+                    : 'text-[hsl(var(--text-muted))] hover:text-white'
+                )}
+              >
+                <Camera className="w-3.5 h-3.5" />
+                <span>Kamera Scanner</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setScanMode('manual')}
+                className={clsx(
+                  'py-1.5 px-3 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5',
+                  scanMode === 'manual'
+                    ? 'bg-brand-600 text-white shadow-sm'
+                    : 'text-[hsl(var(--text-muted))] hover:text-white'
+                )}
+              >
+                <Keyboard className="w-3.5 h-3.5" />
+                <span>Input Manual</span>
+              </button>
+            </div>
           </div>
 
+          {/* ── Mode Kamera Scanner QR Live ── */}
+          {scanMode === 'camera' && (
+            <div className="space-y-4">
+              <CameraQrScanner
+                onScan={handleQrDetected}
+                title="Kamera Pemindai E-Wallet Pengunjung"
+                subtitle="Minta pembeli membuka menu 'Dompet Cashless' di aplikasi dan arahkan QR ke kamera"
+                placeholderHint="Posisikan QR E-Wallet pengunjung di dalam bingkai"
+                cooldownMs={2500}
+              />
+            </div>
+          )}
+
+          {/* Status Banner when Customer QR is Detected */}
+          {scannedCustomerInfo && (
+            <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                <span className="font-bold text-emerald-400">
+                  {scannedCustomerInfo}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setWalletId('');
+                  setScannedCustomerInfo(null);
+                }}
+                className="text-[11px] text-zinc-400 hover:text-white underline"
+              >
+                Hapus
+              </button>
+            </div>
+          )}
+
+          {/* POS Payment Form */}
           <form onSubmit={handlePayment} className="space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[hsl(var(--text-primary))]">
-                  Wallet ID / UID Gelang NFC <span className="text-red-500">*</span>
+                <label className="text-xs font-bold text-[hsl(var(--text-primary))] flex items-center justify-between">
+                  <span>Wallet ID / UID Gelang NFC <span className="text-red-500">*</span></span>
+                  {walletId && <span className="text-[10px] text-emerald-400 font-normal">Terisi otomatis dari scan</span>}
                 </label>
                 <input
                   type="text"
                   value={walletId}
                   onChange={(e) => setWalletId(e.target.value)}
-                  placeholder="Scan kartu atau tempel UID di sini..."
+                  placeholder="Scan QR kamera atau tempel UID di sini..."
                   className="w-full px-4 py-3 rounded-2xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-secondary))] text-[hsl(var(--text-primary))] font-mono text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/40"
                   required
                 />
@@ -379,7 +488,7 @@ export default function VendorDashboard() {
 
             {/* Quick Nominal Chips */}
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[11px] font-bold text-[hsl(var(--text-muted))]">Pintasan Cepat:</span>
+              <span className="text-[11px] font-bold text-[hsl(var(--text-muted))]">Pintasan Harga:</span>
               {quickNominals.map((amt) => (
                 <button
                   type="button"
@@ -403,6 +512,26 @@ export default function VendorDashboard() {
                 placeholder="Contoh: 2x Paket Ayam Bakar, 1x Es Jeruk"
                 className="w-full px-4 py-3 rounded-2xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-secondary))] text-[hsl(var(--text-primary))] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500/40"
               />
+            </div>
+
+            {/* Quick Demo Simulation Button */}
+            <div className="p-3 rounded-xl bg-[hsl(var(--bg-secondary))] border border-[hsl(var(--border-subtle))] flex items-center justify-between text-xs">
+              <span className="text-[11px] text-[hsl(var(--text-muted))]">
+                Uji Coba Transaksi:
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setWalletId('WAL-DEMO-PENGUNJUNG-500K');
+                  setNominal('35000');
+                  setKeterangan('1x Kopi Latte & Donat Cokelat');
+                  setScannedCustomerInfo('E-Wallet: Nesya Kirani (Saldo 500K)');
+                  toast.info('Data demo pengunjung berhasil dimuat! Klik tombol bayar di bawah.');
+                }}
+                className="text-[11px] font-bold text-brand-400 hover:text-brand-300 transition-colors"
+              >
+                + Muat Akun Pengunjung Demo (Saldo 500K)
+              </button>
             </div>
 
             <button
@@ -431,7 +560,7 @@ export default function VendorDashboard() {
               animate={{ opacity: 1, scale: 1 }}
               className="p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-1.5"
             >
-              <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
+              <p className="text-sm font-bold text-emerald-400 flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4" /> Pembayaran Berhasil Diterima!
               </p>
               <p className="text-xs text-[hsl(var(--text-secondary))]">
@@ -443,64 +572,58 @@ export default function VendorDashboard() {
           )}
         </div>
 
-        {/* Transaction History Section */}
-        <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-2xl p-6 sm:p-8 shadow-sm space-y-4">
+        {/* Real-time Order & Sales History Table */}
+        <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-xl p-6 sm:p-8 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
+            <h3 className="text-base font-bold text-[hsl(var(--text-primary))] flex items-center gap-2">
               <Clock className="w-4 h-4 text-[hsl(var(--text-muted))]" />
-              <h4 className="text-base font-bold text-[hsl(var(--text-primary))]">
-                Riwayat Transaksi Penjualan Booth
-              </h4>
-            </div>
-            <span className="text-xs font-semibold text-[hsl(var(--text-muted))]">
+              <span>Riwayat Transaksi Penjualan Booth</span>
+            </h3>
+            <span className="text-xs font-bold text-[hsl(var(--text-muted))]">
               {transactions.length} Transaksi
             </span>
           </div>
 
           {transactions.length === 0 ? (
-            <div className="py-12 text-center text-xs text-[hsl(var(--text-muted))] space-y-2">
+            <div className="text-center py-12 text-[hsl(var(--text-muted))] space-y-2">
               <Package className="w-8 h-8 mx-auto opacity-30" />
-              <p>Belum ada transaksi penjualan tercatat.</p>
+              <p className="text-xs font-medium">Belum ada transaksi penjualan pada sesi booth ini.</p>
             </div>
           ) : (
-            <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
-              {transactions.map((trx: any) => (
-                <div
-                  key={trx.id}
-                  className="flex items-center justify-between gap-3 p-4 rounded-2xl border border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-secondary))]/50 hover:bg-[hsl(var(--bg-secondary))] transition-all text-xs"
-                >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-500 flex-shrink-0">
-                      <DollarSign className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="font-bold text-[hsl(var(--text-primary))] truncate">
-                        {trx.wallet?.user?.nama || 'Pelanggan Cashless'}
-                      </p>
-                      <p className="text-[11px] text-[hsl(var(--text-muted))] truncate">
-                        {trx.keterangan || 'Pembelian di booth'}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="text-right flex-shrink-0">
-                    <p className="font-black text-emerald-500 text-sm">
-                      +Rp {parseFloat(trx.nominal).toLocaleString('id-ID')}
-                    </p>
-                    <p className="text-[10px] text-[hsl(var(--text-muted))] font-mono">
-                      {new Date(trx.waktu).toLocaleTimeString('id-ID', {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}{' '}
-                      WIB
-                    </p>
-                  </div>
-                </div>
-              ))}
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[hsl(var(--border-subtle))] text-[hsl(var(--text-muted))] font-semibold">
+                    <th className="pb-3">Waktu</th>
+                    <th className="pb-3">Pelanggan</th>
+                    <th className="pb-3">Keterangan</th>
+                    <th className="pb-3">Metode</th>
+                    <th className="pb-3 text-right">Nominal</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[hsl(var(--border-subtle))]">
+                  {transactions.map((t) => (
+                    <tr key={t.id} className="text-[hsl(var(--text-primary))]">
+                      <td className="py-3 font-mono text-[hsl(var(--text-muted))]">
+                        {new Date(t.createdAt).toLocaleTimeString('id-ID')}
+                      </td>
+                      <td className="py-3 font-bold">{t.wallet?.user?.nama || 'Pelanggan'}</td>
+                      <td className="py-3 text-[hsl(var(--text-secondary))]">{t.keterangan || 'Order F&B'}</td>
+                      <td className="py-3">
+                        <span className="px-2 py-0.5 rounded bg-[hsl(var(--bg-secondary))] text-[10px] font-bold text-[hsl(var(--text-secondary))]">
+                          {t.wallet?.nfcUid ? 'Kartu NFC' : 'QR E-Wallet'}
+                        </span>
+                      </td>
+                      <td className="py-3 font-black text-right text-emerald-400">
+                        +Rp {t.nominal?.toLocaleString('id-ID')}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
         </div>
-
       </div>
     </DashboardShell>
   );

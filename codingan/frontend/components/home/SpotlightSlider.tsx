@@ -1,7 +1,7 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Calendar, MapPin, ShieldCheck, ArrowRight, Radio, QrCode } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Calendar, MapPin, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import clsx from 'clsx';
 
@@ -27,7 +27,6 @@ interface SpotlightSliderProps {
   activeSlide: number;
   setActiveSlide: (fn: (s: number) => number) => void;
   setIsPaused: (val: boolean) => void;
-  qrTimer: number;
 }
 
 export default function SpotlightSlider({
@@ -35,7 +34,6 @@ export default function SpotlightSlider({
   activeSlide,
   setActiveSlide,
   setIsPaused,
-  qrTimer,
 }: SpotlightSliderProps) {
   const currentTicket = tickets[activeSlide];
 
@@ -48,9 +46,9 @@ export default function SpotlightSlider({
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true }}
         >
-          <span className="section-label mb-2">✦ Spotlight Pass</span>
+          <span className="section-label mb-2">Spotlight</span>
           <h2 className="text-heading-lg sm:text-display-sm font-display text-zinc-900 dark:text-white mt-2">
-            Tiket Unggulan Eksklusif
+            Tiket Unggulan
           </h2>
         </motion.div>
 
@@ -101,10 +99,11 @@ export default function SpotlightSlider({
                       <span className="badge-holo">{currentTicket.badge}</span>
                       <span className="text-caption text-zinc-500 dark:text-zinc-400">{currentTicket.kategori}</span>
                     </div>
-                    <span className="text-caption font-mono flex items-center gap-1.5 px-3 py-1 rounded-full"
-                      style={{ background: 'var(--state-success-bg)', color: 'var(--state-success)', border: '1px solid var(--state-success-border)' }}>
-                      <ShieldCheck className="w-3.5 h-3.5" /> NIK KTP Validated
-                    </span>
+                    {currentTicket.organizer && (
+                      <span className="text-caption text-zinc-500 dark:text-zinc-400">
+                        {currentTicket.organizer}
+                      </span>
+                    )}
                   </div>
 
                   <h3 className="text-2xl sm:text-4xl font-display font-black text-zinc-900 dark:text-white tracking-tight mb-2 leading-tight">
@@ -144,9 +143,11 @@ export default function SpotlightSlider({
                   <div>
                     <span className="text-caption text-zinc-400 uppercase block mb-0.5">Harga Tiket</span>
                     <span className="text-2xl font-black text-zinc-900 dark:text-white font-mono">{currentTicket.harga}</span>
-                    <span className="text-xs font-bold ml-2" style={{ color: 'var(--state-danger)' }}>
-                      Sisa {currentTicket.sisa} tiket!
-                    </span>
+                    {currentTicket.sisa > 0 && currentTicket.sisa <= 50 && (
+                      <span className="text-xs font-bold ml-2" style={{ color: 'var(--state-danger)' }}>
+                        Sisa {currentTicket.sisa} tiket
+                      </span>
+                    )}
                   </div>
                   <Link
                     href={`/event/${currentTicket.eventId}`}
@@ -157,38 +158,46 @@ export default function SpotlightSlider({
                 </div>
               </div>
 
-              {/* Right: QR Stub */}
-              <div className="lg:col-span-4 p-6 sm:p-8 border-t lg:border-t-0 lg:border-l flex flex-col justify-between items-center text-center"
+              {/* Right: Event Visual */}
+              <div className="lg:col-span-4 p-6 sm:p-8 border-t lg:border-t-0 lg:border-l flex flex-col justify-between"
                 style={{ borderColor: 'var(--divider)' }}>
                 <div className="w-full">
-                  <div className="flex justify-between items-center text-caption text-zinc-400 uppercase mb-5">
-                    <span>Gate Pass</span>
-                    <span className="flex items-center gap-1.5" style={{ color: 'var(--state-success)' }}>
-                      <Radio className="w-3 h-3 animate-pulse" /> Live
-                    </span>
-                  </div>
-
-                  {/* QR Box */}
-                  <div className="w-40 h-40 mx-auto bg-white p-3 rounded-3xl shadow-lg flex flex-col items-center justify-center mb-4 relative overflow-hidden">
-                    <div className="w-full h-full border-2 border-dashed border-zinc-300 rounded-2xl flex items-center justify-center relative">
-                      <QrCode className="w-24 h-24 text-zinc-800" />
-                      {/* Scan line */}
-                      <div className="absolute left-0 right-0 h-0.5 bg-brand-500 animate-scan-line" style={{ boxShadow: '0 0 8px rgba(99,102,241,0.5)' }} />
+                  <p className="text-caption text-zinc-400 uppercase mb-4">Event</p>
+                  {currentTicket.image ? (
+                    <div className="w-full aspect-[4/3] rounded-2xl overflow-hidden shadow-md mb-4 bg-zinc-100 dark:bg-zinc-800">
+                      <img
+                        src={currentTicket.image}
+                        alt={currentTicket.nama}
+                        className="w-full h-full object-cover"
+                        loading="lazy"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).style.display = 'none';
+                        }}
+                      />
                     </div>
+                  ) : (
+                    <div className="w-full aspect-[4/3] rounded-2xl mb-4 flex items-center justify-center"
+                      style={{ background: 'var(--accent-soft)' }}>
+                      <Calendar className="w-10 h-10 text-[#6366F1]" />
+                    </div>
+                  )}
+
+                  {currentTicket.waktu && (
+                    <div className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-white">
+                      <Calendar className="w-4 h-4 text-[#6366F1]" />
+                      <span>{currentTicket.waktu}</span>
+                    </div>
+                  )}
+                </div>
+
+                {currentTicket.sisa > 0 && currentTicket.sisa <= 50 && (
+                  <div className="w-full mt-6 pt-4 border-t"
+                    style={{ borderColor: 'var(--divider)' }}>
+                    <p className="text-xs font-semibold" style={{ color: 'var(--state-danger)' }}>
+                      Sisa {currentTicket.sisa} tiket untuk kategori ini
+                    </p>
                   </div>
-
-                  <p className="text-sm font-bold text-zinc-900 dark:text-white">QR Dinamis Anti-Calo</p>
-                  <p className="text-caption text-zinc-500 dark:text-zinc-400 mt-1">
-                    Rotasi token otomatis dalam{' '}
-                    <strong className="text-brand-500 dark:text-brand-300 font-mono">{qrTimer}s</strong>
-                  </p>
-                </div>
-
-                <div className="w-full mt-6 pt-4 border-t text-caption text-zinc-500 font-mono space-y-0.5"
-                  style={{ borderColor: 'var(--divider)' }}>
-                  <p>{currentTicket.gate}</p>
-                  <p className="truncate">UID: SEC_PASS_{currentTicket.id.toUpperCase()}</p>
-                </div>
+                )}
               </div>
 
             </div>

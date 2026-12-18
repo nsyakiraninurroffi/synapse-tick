@@ -14,10 +14,15 @@ export default function EventCard({ event, index }: EventCardProps) {
   const lowestPrice = event.seats && event.seats.length > 0
     ? Math.min(...event.seats.map((s: any) => s.harga))
     : 0;
-  const totalQuota = event.seats?.reduce((acc: number, s: any) => acc + (s.kuota || 0), 0) || 100;
-  const totalSold = event.seats?.reduce((acc: number, s: any) => acc + (s.terisi || 0), 0) || 0;
-  const occupancy = totalQuota > 0 ? Math.round((totalSold / totalQuota) * 100) : 0;
-  const isAlmostFull = occupancy > 80;
+  const hasSeatData = event.seats && event.seats.length > 0;
+  const totalQuota = hasSeatData
+    ? event.seats.reduce((acc: number, s: any) => acc + (s.kuota || 0), 0)
+    : 0;
+  const totalSold = hasSeatData
+    ? event.seats.reduce((acc: number, s: any) => acc + (s.terisi || 0), 0)
+    : 0;
+  const occupancy = totalQuota > 0 ? Math.round((totalSold / totalQuota) * 100) : null;
+  const isAlmostFull = occupancy !== null && occupancy > 80;
 
   const dateStr = new Date(event.tanggal).toLocaleDateString('id-ID', {
     day: 'numeric',
@@ -39,8 +44,8 @@ export default function EventCard({ event, index }: EventCardProps) {
         {/* Thumbnail */}
         <div className="relative h-52 overflow-hidden">
           <img
-            src={event.bannerUrl || 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=1200&q=80'}
-            alt={event.nama}
+            src={event.bannerUrl || event.logoUrl || 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=1200&q=80'}
+            alt={event.namaEvent || event.nama || 'Event'}
             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
             loading="lazy"
             onError={(e) => {
@@ -53,7 +58,7 @@ export default function EventCard({ event, index }: EventCardProps) {
           {/* Category badge */}
           <div className="absolute top-3.5 left-3.5">
             <span className="badge-info text-[10px] backdrop-blur-md">
-              {event.kategori || 'Event'}
+              {event.kategoriEvent || event.kategori || 'Event'}
             </span>
           </div>
 
@@ -72,7 +77,7 @@ export default function EventCard({ event, index }: EventCardProps) {
         {/* Body */}
         <div className="p-5">
           <h3 className="font-display font-bold text-zinc-900 dark:text-white text-base line-clamp-1 group-hover:text-brand-500 transition-colors duration-200">
-            {event.nama}
+            {event.namaEvent || event.nama}
           </h3>
           <p className="text-caption text-zinc-500 dark:text-zinc-400 mt-0.5 line-clamp-1">
             {event.organizer?.nama || 'Official Organizer'}
@@ -95,21 +100,23 @@ export default function EventCard({ event, index }: EventCardProps) {
             </div>
           </div>
 
-          {/* Progress */}
-          <div className="mt-4 pt-3.5 border-t" style={{ borderColor: 'var(--divider)' }}>
-            <div className="flex justify-between text-caption mb-2">
-              <span className="text-zinc-500 dark:text-zinc-400">{totalSold} terjual</span>
-              <span className={clsx('font-bold', isAlmostFull ? 'text-rose-500' : 'text-emerald-500')}>
-                {100 - occupancy}% tersisa
-              </span>
+          {/* Progress — only when real seat data is available */}
+          {occupancy !== null && (
+            <div className="mt-4 pt-3.5 border-t" style={{ borderColor: 'var(--divider)' }}>
+              <div className="flex justify-between text-caption mb-2">
+                <span className="text-zinc-500 dark:text-zinc-400">{totalSold} terjual</span>
+                <span className={clsx('font-bold', isAlmostFull ? 'text-rose-500' : 'text-emerald-500')}>
+                  {100 - occupancy}% tersisa
+                </span>
+              </div>
+              <div className="progress-bar">
+                <div
+                  className={isAlmostFull ? 'progress-fill-danger' : 'progress-fill'}
+                  style={{ width: `${Math.min(occupancy, 100)}%` }}
+                />
+              </div>
             </div>
-            <div className="progress-bar">
-              <div
-                className={isAlmostFull ? 'progress-fill-danger' : 'progress-fill'}
-                style={{ width: `${Math.min(occupancy, 100)}%` }}
-              />
-            </div>
-          </div>
+          )}
 
           {/* Footer */}
           <div className="flex items-center justify-between mt-4 pt-3.5 border-t" style={{ borderColor: 'var(--divider)' }}>

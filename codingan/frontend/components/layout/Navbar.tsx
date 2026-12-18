@@ -78,18 +78,21 @@ export default function Navbar() {
 
   const handleLogout = () => {
     logout();
-    toast.success('Berhasil logout. Sampai jumpa! 👋');
+    toast.success('Berhasil logout. Sampai jumpa!');
     router.push('/');
   };
 
+  const isAuth = mounted && isAuthenticated;
+  const currentUser = mounted ? user : null;
+
   const filteredLinks = navLinks.filter(l => {
-    if (l.requireAuth && !isAuthenticated) return false;
-    if (l.roles && user?.role && !l.roles.includes(user.role)) return false;
+    if (l.requireAuth && !isAuth) return false;
+    if (l.roles && currentUser?.role && !l.roles.includes(currentUser.role)) return false;
     return true;
   });
 
-  const userInitial = user?.nama?.charAt(0).toUpperCase() || 'U';
-  const dashboardItems = user?.role ? getRoleDashboardItems(user.role) : [];
+  const userInitial = currentUser?.nama?.charAt(0).toUpperCase() || 'U';
+  const dashboardItems = currentUser?.role ? getRoleDashboardItems(currentUser.role) : [];
 
   return (
     <>
@@ -144,9 +147,9 @@ export default function Navbar() {
                 );
               })}
 
-              {isAuthenticated && user?.role && user.role !== 'pengunjung' && (
+              {isAuth && currentUser?.role && currentUser.role !== 'pengunjung' && (
                 <Link
-                  href={getDashboardRoute(user.role)}
+                  href={getDashboardRoute(currentUser.role)}
                   className={clsx(
                     'relative px-3.5 py-2 rounded-xl text-[13px] font-medium transition-all duration-200',
                     pathname.startsWith('/dashboard')
@@ -183,10 +186,10 @@ export default function Navbar() {
                 </button>
               )}
 
-              {isAuthenticated && <NotificationCenter />}
+              {isAuth && <NotificationCenter />}
 
               {/* Auth: User Menu or Login/Register */}
-              {isAuthenticated ? (
+              {isAuth ? (
                 <div className="relative ml-1">
                   <button
                     id="user-menu-btn"
@@ -203,8 +206,8 @@ export default function Navbar() {
                       {userInitial}
                     </div>
                     <div className="text-left leading-none">
-                      <p className="text-xs font-semibold text-[var(--text-1)]">{user?.nama?.split(' ')[0]}</p>
-                      <p className="text-[10px] capitalize mt-0.5 text-[var(--text-3)]">{user?.role ? getRoleLabel(user.role) : ''}</p>
+                      <p className="text-xs font-semibold text-[var(--text-1)]">{currentUser?.nama?.split(' ')[0]}</p>
+                      <p className="text-[10px] capitalize mt-0.5 text-[var(--text-3)]">{currentUser?.role ? getRoleLabel(currentUser.role) : ''}</p>
                     </div>
                     <ChevronDown className={clsx('w-3.5 h-3.5 text-[var(--text-3)] transition-transform duration-200', userMenuOpen && 'rotate-180')} />
                   </button>
@@ -229,8 +232,8 @@ export default function Navbar() {
                         >
                           {/* User info */}
                           <div className="px-3 py-2.5 mb-1 border-b" style={{ borderColor: 'var(--divider)' }}>
-                            <p className="text-sm font-semibold truncate text-[var(--text-1)]">{user?.nama}</p>
-                            <p className="text-xs truncate text-[var(--text-3)]">{user?.email}</p>
+                            <p className="text-sm font-semibold truncate text-[var(--text-1)]">{currentUser?.nama}</p>
+                            <p className="text-xs truncate text-[var(--text-3)]">{currentUser?.email}</p>
                           </div>
 
                           {/* Dashboard items */}
@@ -243,7 +246,7 @@ export default function Navbar() {
                             </Link>
                           ))}
 
-                          {user?.role !== 'pengunjung' && (
+                          {currentUser?.role === 'pengunjung' && (
                             <>
                               <Link href="/my-tickets" onClick={() => setUserMenuOpen(false)}
                                 className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm transition-all duration-150 text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-[var(--glass-bg)]">
@@ -346,7 +349,7 @@ export default function Navbar() {
               </div>
 
               {/* User Card */}
-              {isAuthenticated && (
+              {isAuth && currentUser && (
                 <div className="p-4 m-4 mb-0 rounded-2xl"
                   style={{ background: 'var(--glass-bg)', border: '1px solid var(--glass-border)' }}>
                   <div className="flex items-center gap-3">
@@ -355,8 +358,8 @@ export default function Navbar() {
                       {userInitial}
                     </div>
                     <div>
-                      <p className="font-semibold text-sm text-[var(--text-1)]">{user?.nama}</p>
-                      <p className="text-xs text-[var(--text-3)]">{user?.role ? getRoleLabel(user.role) : ''}</p>
+                      <p className="font-semibold text-sm text-[var(--text-1)]">{currentUser.nama}</p>
+                      <p className="text-xs text-[var(--text-3)]">{currentUser.role ? getRoleLabel(currentUser.role) : ''}</p>
                     </div>
                   </div>
                 </div>
@@ -389,7 +392,7 @@ export default function Navbar() {
                   );
                 })}
 
-                {isAuthenticated && dashboardItems.length > 0 && (
+                {isAuth && dashboardItems.length > 0 && (
                   <>
                     <div className="pt-3 pb-1 px-4">
                       <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-3)]">Dashboard</p>
@@ -429,7 +432,7 @@ export default function Navbar() {
                     {theme === 'dark' ? 'Mode Terang' : 'Mode Gelap'}
                   </button>
                 )}
-                {isAuthenticated ? (
+                {isAuth ? (
                   <button
                     onClick={() => { setMobileOpen(false); handleLogout(); }}
                     className="flex items-center gap-3 w-full px-4 py-2.5 rounded-xl text-sm transition-all duration-150 text-rose-500 hover:bg-[var(--state-danger-bg)]"

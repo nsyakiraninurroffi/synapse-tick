@@ -5,14 +5,13 @@ import { NextAuthProvider } from '@/components/providers/NextAuthProvider';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import AmbientBackground from '@/components/home/AmbientBackground';
-import AICopilot from '@/components/ai/AICopilot';
 import { Toaster } from 'sonner';
 
 export const metadata: Metadata = {
   title: 'SynapseTick — Platform Tiket Event Premium',
   description: 'Platform SaaS Ticketing Event Modern dengan Teknologi Cashless NFC/QR, Gate Access Control, dan Virtual Queue.',
   keywords: ['tiket event', 'ticketing', 'gate access', 'cashless', 'e-ticket', 'synapse tick'],
-  authors: [{ name: 'Nesya Kirani Nurroffi' }],
+  authors: [{ name: 'SynapseTick' }],
   openGraph: {
     title: 'SynapseTick — Platform Tiket Event Premium',
     description: 'Beli tiket event favoritmu dengan mudah, aman, dan cashless.',
@@ -53,7 +52,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               {children}
             </main>
             <Footer />
-            <AICopilot />
 
             <Toaster
               position="top-right"

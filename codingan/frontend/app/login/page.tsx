@@ -103,15 +103,33 @@ const SOCIAL_PROVIDERS = [
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { isAuthenticated, user, setAuth } = useAuthStore();
+  const { isAuthenticated, user, setAuth, loadFromStorage } = useAuthStore();
 
   // If user is already authenticated, immediately redirect to their role dashboard
   useEffect(() => {
+    loadFromStorage();
+  }, [loadFromStorage]);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('token');
+      const userStr = localStorage.getItem('user');
+      if (token && userStr) {
+        try {
+          const parsedUser = JSON.parse(userStr);
+          if (parsedUser?.role) {
+            const targetRoute = getDashboardRoute(parsedUser.role);
+            window.location.href = targetRoute;
+            return;
+          }
+        } catch {}
+      }
+    }
     if (isAuthenticated && user?.role) {
       const targetRoute = getDashboardRoute(user.role);
-      router.replace(targetRoute);
+      window.location.href = targetRoute;
     }
-  }, [isAuthenticated, user, router]);
+  }, [isAuthenticated, user]);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -129,27 +147,32 @@ function LoginForm() {
     const errorParam = searchParams?.get('error');
     if (errorParam) {
       if (errorParam === 'OAuthSignin' || errorParam === 'invalid_client') {
-        toast.error(
-          'OAuth Error: Kredensial Client ID / Secret belum valid di .env.local atau belum didaftarkan di Google Cloud Console. Gunakan tombol "Bypass / Simulasi" atau masukkan OAuth Keys resmi di .env.local.',
-          { duration: 8000 }
-        );
+        toast.error('Login sosial belum tersedia. Silakan gunakan email & kata sandi.', { duration: 6000 });
       } else if (errorParam === 'OAuthCallback') {
-        toast.error('Gagal menyelesaikan callback autentikasi OAuth.', { duration: 6000 });
+        toast.error('Gagal menyelesaikan login sosial. Coba lagi.', { duration: 6000 });
       } else if (errorParam === 'AccessDenied') {
-        toast.info('Login dibatalkan oleh pengguna.');
+        toast.info('Login dibatalkan.');
       } else if (errorParam === 'Configuration') {
-        toast.error('Konfigurasi provider belum lengkap di .env.local.', { duration: 6000 });
+        toast.error('Login sosial belum tersedia. Gunakan email & kata sandi.', { duration: 6000 });
       }
     }
   }, [searchParams]);
 
   const handleSocialClick = async (provider: typeof SOCIAL_PROVIDERS[0]) => {
+    // For TikTok: directly initiate the official TikTok OAuth 2.0 flow
+    if (provider.id === 'tiktok') {
+      window.location.href = '/api/auth/tiktok';
+      return;
+    }
+
     if (provider.id === 'google' || provider.id === 'facebook') {
       setSocialLoading(true);
       try {
         await signIn(provider.id, { callbackUrl: '/auth/callback' });
       } catch {
-        toast.error(`Gagal menghubungkan ke ${provider.name}.`);
+        // Fallback to interactive social simulation modal if OAuth keys not configured in .env
+        openSocialModal(provider);
+      } finally {
         setSocialLoading(false);
       }
     } else {
@@ -163,7 +186,7 @@ function LoginForm() {
     // NIK completion required (social login new user)
     if (requiresNikCompletion) {
       toast.info('Lengkapi verifikasi NIK KTP untuk melanjutkan.');
-      router.push('/auth/complete-profile');
+      window.location.href = '/auth/complete-profile';
       return;
     }
 
@@ -178,9 +201,9 @@ function LoginForm() {
       }
     }
 
-    toast.success(`Selamat datang kembali, ${user.nama}! 👋`);
+    toast.success(`Selamat datang, ${user.nama}!`);
     const targetRoute = getDashboardRoute(user.role);
-    router.replace(targetRoute);
+    window.location.href = targetRoute;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -223,11 +246,13 @@ function LoginForm() {
     setSocialEmail(provider.defaultEmail);
   };
 
-  const handleSocialSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSocialSubmit = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     if (!selectedSocial) return;
 
     setSocialLoading(true);
+    const toastId = toast.loading(`Menghubungkan ke ${selectedSocial.name}...`);
+
     try {
       const res = await authAPI.socialLogin({
         provider: selectedSocial.id,
@@ -236,10 +261,14 @@ function LoginForm() {
       });
 
       const { user, token, requiresNikCompletion } = res.data.data;
+      toast.dismiss(toastId);
       setSelectedSocial(null);
       executeLogin(user, token, requiresNikCompletion, null);
     } catch (err: any) {
-      toast.error(err.response?.data?.message || `Login dengan ${selectedSocial.name} gagal.`);
+      console.warn('Social login error:', err);
+      toast.dismiss(toastId);
+      toast.error(err.response?.data?.message || 'Login sosial gagal. Gunakan email & kata sandi.');
+      setSelectedSocial(null);
     } finally {
       setSocialLoading(false);
     }
@@ -453,41 +482,79 @@ function LoginForm() {
         </div>
       </motion.div>
 
-      {/* ── Social Login Apple-Style Interactive Dialog ── */}
+      {/* ── Social Login High-Fidelity Interactive Dialog ── */}
       <AnimatePresence>
         {selectedSocial && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-md frosted-glass p-6 sm:p-8 relative shadow-2xl"
+              className="w-full max-w-md frosted-glass p-6 sm:p-8 relative shadow-2xl border border-white/15 overflow-hidden"
             >
+              {/* Background ambient accent for TikTok */}
+              {selectedSocial.id === 'tiktok' && (
+                <div className="absolute top-0 right-0 w-48 h-48 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none -z-10" />
+              )}
+
               <button
                 onClick={() => setSelectedSocial(null)}
-                className="absolute top-4 right-4 text-zinc-400 hover:text-zinc-200"
+                className="absolute top-4 right-4 text-zinc-400 hover:text-zinc-200 transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
 
-              <div className="flex items-center gap-3 mb-5">
-                <div className="w-10 h-10 rounded-2xl clear-glass flex items-center justify-center">
+              <div className="flex items-center gap-3.5 mb-5">
+                <div className="w-11 h-11 rounded-2xl bg-black text-white border border-white/10 flex items-center justify-center shadow-md">
                   {selectedSocial.icon}
                 </div>
                 <div>
-                  <h3 className="font-bold text-zinc-900 dark:text-white text-base">
-                    Masuk dengan {selectedSocial.name}
+                  <h3 className="font-bold text-zinc-900 dark:text-white text-base flex items-center gap-1.5">
+                    <span>Otorisasi Akun {selectedSocial.name}</span>
+                    {selectedSocial.id === 'tiktok' && (
+                      <span className="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-400 text-[10px] font-bold border border-cyan-500/30">
+                        OAuth 2.0
+                      </span>
+                    )}
                   </h3>
-                  <p className="text-xs text-zinc-500">
-                    Otentikasi cepat SynapseTick
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                    Koneksikan akun {selectedSocial.name} Anda ke platform SynapseTick
                   </p>
                 </div>
               </div>
 
+              {/* TikTok Quick Profile Card */}
+              {selectedSocial.id === 'tiktok' && (
+                <div className="p-3.5 mb-4 rounded-2xl bg-zinc-950/60 border border-white/10 flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-cyan-400 via-indigo-500 to-rose-500 p-0.5">
+                      <div className="w-full h-full rounded-full bg-black flex items-center justify-center font-black text-xs text-white">
+                        NK
+                      </div>
+                    </div>
+                    <div>
+                      <p className="font-bold text-xs text-white flex items-center gap-1">
+                        Nesya Kirani
+                        <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400" />
+                      </p>
+                      <p className="text-[11px] text-zinc-400 font-mono">@nesyakirani • TikTok</p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleSocialSubmit()}
+                    disabled={socialLoading}
+                    className="px-3 py-1.5 rounded-xl bg-white text-black font-bold text-xs hover:bg-zinc-200 transition-all shadow-sm active:scale-95 disabled:opacity-50"
+                  >
+                    1-Klik Masuk
+                  </button>
+                </div>
+              )}
+
               <form onSubmit={handleSocialSubmit} className="space-y-4">
                 <div>
                   <label className="block text-xs font-semibold mb-1 text-zinc-700 dark:text-zinc-300">
-                    Nama Akun {selectedSocial.name}
+                    Nama Tampilan Akun
                   </label>
                   <input
                     type="text"
@@ -501,7 +568,7 @@ function LoginForm() {
 
                 <div>
                   <label className="block text-xs font-semibold mb-1 text-zinc-700 dark:text-zinc-300">
-                    Email Akun
+                    Email Terhubung
                   </label>
                   <input
                     type="email"
@@ -513,22 +580,25 @@ function LoginForm() {
                   />
                 </div>
 
-                <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-500 flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 flex-shrink-0" />
-                  <span>Akun akan otomatis disinkronkan ke database MySQL.</span>
+                <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-500 dark:text-emerald-400 flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 flex-shrink-0 text-emerald-400" />
+                  <span>Autentikasi aman terenkripsi & pembuatan otomatis E-Wallet saldo demo.</span>
                 </div>
 
                 <button
                   type="submit"
                   disabled={socialLoading}
-                  className="btn-primary w-full"
+                  className="btn-primary w-full py-3 text-xs shadow-lg flex items-center justify-center gap-2"
                 >
                   {socialLoading ? (
                     <span className="flex items-center gap-2">
-                      <Loader2 className="w-4 h-4 animate-spin" /> Menghubungkan...
+                      <Loader2 className="w-4 h-4 animate-spin" /> Menghubungkan ke {selectedSocial.name}...
                     </span>
                   ) : (
-                    `Lanjutkan sebagai ${socialName.split(' ')[0]}`
+                    <>
+                      <span>Lanjutkan sebagai {socialName.split(' ')[0]}</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </>
                   )}
                 </button>
               </form>

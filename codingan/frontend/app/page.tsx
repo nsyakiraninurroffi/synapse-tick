@@ -10,167 +10,42 @@ import HowItWorks from '@/components/home/HowItWorks';
 import PlatformMetrics from '@/components/home/PlatformMetrics';
 import TestimonialSection from '@/components/home/TestimonialSection';
 import CTABanner from '@/components/home/CTABanner';
+import { INDONESIAN_EVENTS } from '@/lib/data/indonesianEvents';
 
-/* ── VIP SPOTLIGHT TICKET PASSES DATA ── */
-const SLIDER_TICKETS: SliderTicket[] = [
-  {
-    id: 'slider-01',
-    eventId: 'event-demo-001',
-    nama: 'Java Jazz Festival 2026',
-    tier: 'VVIP 3-Days All Access Pass',
-    kategori: 'Konser Musik',
-    tanggal: '15 - 17 Mei 2026',
-    waktu: '16:00 - 23:30 WIB',
-    lokasi: 'JIExpo Kemayoran, Jakarta Pusat',
-    gate: 'Pintu Masuk VVIP Lobby A',
-    harga: 'Rp 1.850.000',
-    sisa: 18,
-    image: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=1200&q=80',
-    organizer: 'PT Java Festival Production',
-    badge: 'Tier Terbatas',
-  },
-  {
-    id: 'slider-02',
-    eventId: 'event-demo-003',
-    nama: 'We The Fest 2026',
-    tier: 'GA Early Entry (3-Day Pass)',
-    kategori: 'Festival Musik & Seni',
-    tanggal: '24 - 26 Juli 2026',
-    waktu: '14:00 - Selesai WIB',
-    lokasi: 'GBK Sports Complex, Senayan, Jakarta',
-    gate: 'Gate Selatan Plaza Timur',
-    harga: 'Rp 1.250.000',
-    sisa: 42,
-    image: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1200&q=80',
-    organizer: 'Ismaya Live',
-    badge: 'Hampir Habis',
-  },
-  {
-    id: 'slider-03',
-    eventId: 'event-demo-005',
-    nama: 'El Clasico: Persija vs Persib',
-    tier: 'VIP Barat Royal Lounge',
-    kategori: 'Pertandingan Olahraga',
-    tanggal: '05 September 2026',
-    waktu: '15:30 WIB Kickoff',
-    lokasi: 'Stadion Utama Gelora Bung Karno',
-    gate: 'Pintu Barat Utama',
-    harga: 'Rp 450.000',
-    sisa: 8,
-    image: 'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=1200&q=80',
-    organizer: 'PT Liga Indonesia Baru',
-    badge: 'Laga Akbar',
-  },
-  {
-    id: 'slider-04',
-    eventId: 'event-demo-002',
-    nama: 'TEDxJakarta: Reshaping Future',
-    tier: 'Executive In-Person Pass',
-    kategori: 'Seminar & Konferensi',
-    tanggal: '20 Juni 2026',
-    waktu: '09:00 - 17:00 WIB',
-    lokasi: 'Teater Besar Taman Ismail Marzuki',
-    gate: 'Lobby Teater Lantai 2',
-    harga: 'Rp 500.000',
-    sisa: 25,
-    image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&q=80',
-    organizer: 'Komunitas TEDx Indonesia',
-    badge: 'Eksklusif',
-  },
-];
-
-/* ── FALLBACK EVENT DATA ── */
-const FALLBACK_EVENTS = [
-  {
-    id: 'event-demo-001',
-    nama: 'Java Jazz Festival 2026',
-    kategori: 'Konser',
-    deskripsi: 'Festival jazz internasional terbesar di Asia Tenggara menghadirkan musisi kelas dunia dan legenda jazz Indonesia.',
-    tanggal: '2026-05-15T18:00:00.000Z',
-    lokasi: 'JIExpo Kemayoran, Jakarta Pusat',
-    bannerUrl: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=1200&q=80',
-    organizer: { nama: 'PT Java Festival Production' },
-    seats: [
-      { id: 's1', kategori: 'Reguler Pass', harga: 450000, kuota: 500, terisi: 410 },
-      { id: 's2', kategori: 'VIP Daily', harga: 850000, kuota: 200, terisi: 175 },
-    ],
-    status: 'PUBLISHED',
-  },
-  {
-    id: 'event-demo-003',
-    nama: 'We The Fest 2026 (3-Day Pass)',
-    kategori: 'Festival',
-    deskripsi: 'A summer festival of music, arts, fashion and food di jantung kota Jakarta.',
-    tanggal: '2026-07-24T15:00:00.000Z',
-    lokasi: 'GBK Sports Complex, Senayan, Jakarta',
-    bannerUrl: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1200&q=80',
-    organizer: { nama: 'Ismaya Live' },
-    seats: [
-      { id: 's3', kategori: 'GA 3-Day', harga: 950000, kuota: 400, terisi: 365 },
-      { id: 's4', kategori: 'VVIP 3-Day', harga: 2200000, kuota: 100, terisi: 92 },
-    ],
-    status: 'PUBLISHED',
-  },
-  {
-    id: 'event-demo-002',
-    nama: 'TEDxJakarta 2026: Reshaping Future',
-    kategori: 'Seminar',
-    deskripsi: 'Konferensi ide-ide transformatif dari para inovator, ilmuwan, dan kreator terkemuka Indonesia.',
-    tanggal: '2026-06-20T09:00:00.000Z',
-    lokasi: 'Teater Besar Taman Ismail Marzuki, Jakarta Pusat',
-    bannerUrl: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&q=80',
-    organizer: { nama: 'Komunitas TEDx Indonesia' },
-    seats: [
-      { id: 's5', kategori: 'Reguler In-Person', harga: 250000, kuota: 300, terisi: 195 },
-      { id: 's6', kategori: 'VIP Front Row', harga: 500000, kuota: 80, terisi: 68 },
-    ],
-    status: 'PUBLISHED',
-  },
-  {
-    id: 'event-demo-004',
-    nama: 'Teater Koma: Lakon Sampek Engtay',
-    kategori: 'Teater',
-    deskripsi: 'Karya legendaris panggung seni teater tentang cinta, takdir, dan tradisi seni panggung Indonesia.',
-    tanggal: '2026-08-10T19:30:00.000Z',
-    lokasi: 'Gedung Kesenian Jakarta, Pasar Baru',
-    bannerUrl: 'https://images.unsplash.com/photo-1469488865564-c2de10f69f96?w=1200&q=80',
-    organizer: { nama: 'Yayasan Teater Koma' },
-    seats: [
-      { id: 's7', kategori: 'Balkon', harga: 150000, kuota: 150, terisi: 110 },
-      { id: 's8', kategori: 'VIP Utama', harga: 350000, kuota: 100, terisi: 85 },
-    ],
-    status: 'PUBLISHED',
-  },
-  {
-    id: 'event-demo-005',
-    nama: 'El Clasico Indonesia: Persija vs Persib',
-    kategori: 'Olahraga',
-    deskripsi: 'Laga sarat gengsi dan rivalitas sengit Liga 1 Indonesia di Stadion Utama GBK.',
-    tanggal: '2026-09-05T15:30:00.000Z',
-    lokasi: 'Stadion Utama Gelora Bung Karno, Senayan',
-    bannerUrl: 'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=1200&q=80',
-    organizer: { nama: 'PT Liga Indonesia Baru' },
-    seats: [
-      { id: 's9', kategori: 'Tribun Timur', harga: 125000, kuota: 800, terisi: 785 },
-      { id: 's10', kategori: 'VIP Barat', harga: 300000, kuota: 200, terisi: 198 },
-    ],
-    status: 'PUBLISHED',
-  },
-  {
-    id: 'event-demo-006',
-    nama: 'Art Jakarta 2026: Contemporary Fair',
-    kategori: 'Pameran',
-    deskripsi: 'Pameran seni rupa kontemporer internasional menghadirkan galeri seni terkemuka dari seluruh penjuru Asia.',
-    tanggal: '2026-10-12T10:00:00.000Z',
-    lokasi: 'Hutan Kota Plataran, GBK Senayan, Jakarta',
-    bannerUrl: 'https://images.unsplash.com/photo-1561214115-f2f134cc4912?w=1200&q=80',
-    organizer: { nama: 'Art Jakarta Fair Inc.' },
-    seats: [
-      { id: 's11', kategori: 'General Day Pass', harga: 125000, kuota: 600, terisi: 350 },
-    ],
-    status: 'PUBLISHED',
-  },
-];
+/* ── Map real events → spotlight slider tickets ── */
+const buildSliderTickets = (events: any[]): SliderTicket[] =>
+  events.slice(0, 4).map((e) => {
+    const seats = Array.isArray(e.seats) ? e.seats : [];
+    const cheapest = seats.length
+      ? Math.min(...seats.map((s: any) => Number(s.harga)))
+      : 0;
+    const firstSeat = seats[0] || {};
+    const kuota = Number(firstSeat.kuota || 0);
+    const terisi = Number(firstSeat.terisi || 0);
+    const sisa = Math.max(0, kuota - terisi);
+    return {
+      id: e.id,
+      eventId: e.id,
+      nama: e.namaEvent || 'Event',
+      tier: firstSeat.kategori || 'Reguler',
+      kategori: e.kategoriEvent || 'Event',
+      tanggal: e.tanggal
+        ? new Date(e.tanggal).toLocaleDateString('id-ID', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          })
+        : '',
+      waktu: e.jamBuka ? `${e.jamBuka} WIB` : '',
+      lokasi: e.lokasi || '',
+      gate: 'Gate Utama',
+      harga: cheapest > 0 ? `Rp ${cheapest.toLocaleString('id-ID')}` : 'Gratis',
+      sisa,
+      image: e.bannerUrl || e.logoUrl || '',
+      organizer: e.organizer?.nama || '',
+      badge: e.kategoriEvent || 'Spotlight',
+    };
+  });
 
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -180,29 +55,21 @@ const FALLBACK_EVENTS = [
 export default function HomePage() {
   /* ── State ── */
   const [events, setEvents] = useState<any[]>([]);
+  const [sliderTickets, setSliderTickets] = useState<SliderTicket[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState('');
   const [activeSlide, setActiveSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const [qrTimer, setQrTimer] = useState(30);
-
-  /* ── QR countdown ── */
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setQrTimer(c => (c <= 1 ? 30 : c - 1));
-    }, 1000);
-    return () => clearInterval(interval);
-  }, []);
 
   /* ── Auto-play slider (6s) ── */
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused || sliderTickets.length === 0) return;
     const timer = setInterval(() => {
-      setActiveSlide(s => (s + 1) % SLIDER_TICKETS.length);
+      setActiveSlide(s => (s + 1) % sliderTickets.length);
     }, 6000);
     return () => clearInterval(timer);
-  }, [isPaused]);
+  }, [isPaused, sliderTickets.length]);
 
   /* ── Fetch events ── */
   const fetchEvents = async (q = '', cat = '') => {
@@ -211,6 +78,7 @@ export default function HomePage() {
       const res = await eventAPI.getAll({ search: q, kategori: cat, limit: 6 });
       if (res.data?.data && Array.isArray(res.data.data) && res.data.data.length > 0) {
         setEvents(res.data.data);
+        setSliderTickets(buildSliderTickets(res.data.data));
       } else {
         applyFallback(q, cat);
       }
@@ -222,12 +90,27 @@ export default function HomePage() {
   };
 
   const applyFallback = (q: string, cat: string) => {
-    let filtered = FALLBACK_EVENTS;
-    if (cat) filtered = filtered.filter(e => e.kategori.toLowerCase() === cat.toLowerCase());
-    if (q) filtered = filtered.filter(e =>
-      e.nama.toLowerCase().includes(q.toLowerCase()) || e.lokasi.toLowerCase().includes(q.toLowerCase())
-    );
-    setEvents(filtered);
+    let filtered: any[] = INDONESIAN_EVENTS;
+    if (cat) {
+      const catLow = cat.toLowerCase();
+      filtered = filtered.filter(e => {
+        const evCat = (e.kategoriEvent || '').toLowerCase();
+        if (catLow === 'pameran') return evCat === 'exhibition' || evCat === 'pameran';
+        if (catLow === 'stand-up comedy') return evCat === 'lainnya';
+        if (catLow === 'teater') return evCat === 'theater' || evCat === 'teater';
+        return evCat === catLow;
+      });
+    }
+    if (q) {
+      const qLow = q.toLowerCase();
+      filtered = filtered.filter(e =>
+        (e.namaEvent || '').toLowerCase().includes(qLow) ||
+        (e.lokasi || '').toLowerCase().includes(qLow)
+      );
+    }
+    const result = filtered.slice(0, 6);
+    setEvents(result);
+    setSliderTickets(buildSliderTickets(result));
   };
 
   useEffect(() => { fetchEvents(); }, []);
@@ -243,7 +126,7 @@ export default function HomePage() {
     fetchEvents(search, next);
   };
 
-  const categories = ['Konser', 'Festival', 'Seminar', 'Teater', 'Olahraga', 'Pameran'];
+  const categories = ['Konser', 'Festival', 'Olahraga', 'Seminar', 'Pameran', 'Teater', 'Stand-Up Comedy', 'Workshop'];
 
   /* ── Render ── */
   return (
@@ -259,14 +142,15 @@ export default function HomePage() {
         categories={categories}
       />
 
-      {/* 2. Spotlight VIP Slider */}
-      <SpotlightSlider
-        tickets={SLIDER_TICKETS}
-        activeSlide={activeSlide}
-        setActiveSlide={setActiveSlide}
-        setIsPaused={setIsPaused}
-        qrTimer={qrTimer}
-      />
+      {/* 2. Spotlight Slider — menampilkan event asli dari katalog */}
+      {sliderTickets.length > 0 && (
+        <SpotlightSlider
+          tickets={sliderTickets}
+          activeSlide={activeSlide}
+          setActiveSlide={setActiveSlide}
+          setIsPaused={setIsPaused}
+        />
+      )}
 
       {/* 3. Event Grid */}
       <EventGrid

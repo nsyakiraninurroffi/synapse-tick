@@ -10,8 +10,10 @@ import { FloorPlan } from '@/components/ui/FloorPlan';
 import {
   MapPin, Calendar, Users, Ticket, Clock, Shield, Minus, Plus,
   CheckCircle, AlertCircle, Loader2, ArrowLeft, Zap, Lock, Tag,
-  Info, Sparkles, Check, Music, Mic2, Star, Film, Trophy, Palette, AlertTriangle
+  Info, Sparkles, Check, Music, Mic2, Star, Film, Trophy, Palette, AlertTriangle,
+  Laugh, Utensils
 } from 'lucide-react';
+import { INDONESIAN_EVENTS } from '@/lib/data/indonesianEvents';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import Link from 'next/link';
@@ -55,12 +57,14 @@ interface Event {
 }
 
 const categoryBadgeMap: Record<string, { label: string; icon: any; color: string }> = {
-  konser: { label: 'Konser Musik 🎵', icon: Music, color: 'bg-indigo-500/10 text-indigo-500 border-indigo-500/20' },
-  seminar: { label: 'Seminar & Talk 🎤', icon: Mic2, color: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' },
-  festival: { label: 'Festival 🎪', icon: Star, color: 'bg-amber-500/10 text-amber-500 border-amber-500/20' },
-  theater: { label: 'Teater & Drama 🎭', icon: Film, color: 'bg-rose-500/10 text-rose-500 border-rose-500/20' },
-  olahraga: { label: 'Olahraga ⚽', icon: Trophy, color: 'bg-blue-500/10 text-blue-500 border-blue-500/20' },
-  exhibition: { label: 'Exhibition 🎨', icon: Palette, color: 'bg-cyan-500/10 text-cyan-500 border-cyan-500/20' },
+  konser: { label: 'Konser Musik', icon: Music, color: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20' },
+  seminar: { label: 'Seminar & Talk', icon: Mic2, color: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' },
+  festival: { label: 'Festival Musik & Seni', icon: Star, color: 'bg-pink-500/10 text-pink-400 border-pink-500/20' },
+  theater: { label: 'Teater & Drama', icon: Film, color: 'bg-rose-500/10 text-rose-400 border-rose-500/20' },
+  olahraga: { label: 'Olahraga & Turnamen', icon: Trophy, color: 'bg-blue-500/10 text-blue-400 border-blue-500/20' },
+  exhibition: { label: 'Pameran & Expo', icon: Palette, color: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20' },
+  lainnya: { label: 'Stand-Up Comedy', icon: Laugh, color: 'bg-amber-500/10 text-amber-400 border-amber-500/20' },
+  workshop: { label: 'Workshop & Kuliner', icon: Utensils, color: 'bg-teal-500/10 text-teal-400 border-teal-500/20' },
 };
 
 export default function EventDetailPage() {
@@ -68,9 +72,23 @@ export default function EventDetailPage() {
   const router = useRouter();
   const { isAuthenticated } = useAuthStore();
 
-  const [event, setEvent] = useState<Event | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [selectedSeat, setSelectedSeat] = useState<Seat | null>(null);
+  const fallbackInitial = INDONESIAN_EVENTS.find((e) => e.id === eventId);
+  const normalizedInitial: any = fallbackInitial ? {
+    ...fallbackInitial,
+    seats: fallbackInitial.seats.map((s: any, idx: number) => ({
+      ...s,
+      id: s.id || `seat-${fallbackInitial.id}-${idx}`,
+      terjual: s.terjual || 0,
+      tersedia: s.tersedia !== undefined ? s.tersedia : s.kuota,
+      benefits: s.benefits || [],
+    })),
+  } : null;
+
+  const [event, setEvent] = useState<Event | null>(normalizedInitial);
+  const [loading, setLoading] = useState(!normalizedInitial);
+  const [selectedSeat, setSelectedSeat] = useState<Seat | null>(
+    normalizedInitial?.seats?.[0] || null
+  );
   const [quantity, setQuantity] = useState(1);
 
   // Promo Code State
@@ -84,18 +102,49 @@ export default function EventDetailPage() {
     const fetchEvent = async () => {
       try {
         const res = await eventAPI.getById(eventId as string);
-        const eventData = res.data.data;
-        setEvent(eventData);
-        if (eventData.seats && eventData.seats.length > 0) {
-          const available = eventData.seats.find((s: Seat) => s.tersedia > 0);
-          setSelectedSeat(available || null);
+        const eventData = res.data?.data;
+        if (eventData) {
+          if (Array.isArray(eventData.seats)) {
+            eventData.seats = eventData.seats.map((s: any) => ({
+              ...s,
+              terjual: s.terjual || 0,
+              tersedia: s.tersedia !== undefined ? s.tersedia : Math.max(0, (s.kuota || 0) - (s.terjual || 0)),
+              benefits: typeof s.benefits === 'string' ? JSON.parse(s.benefits || '[]') : (s.benefits || []),
+            }));
+          }
+          setEvent(eventData);
+          if (eventData.seats && eventData.seats.length > 0) {
+            const available = eventData.seats.find((s: Seat) => s.tersedia > 0) || eventData.seats[0];
+            setSelectedSeat(available || null);
+          }
+          setLoading(false);
+          return;
         }
-      } catch {
-        toast.error('Event tidak ditemukan.');
-        router.push('/');
-      } finally {
-        setLoading(false);
+      } catch (err) {
+        console.warn('Backend event fetch failed, checking local Indonesian event dataset:', err);
       }
+
+      // Check fallback from INDONESIAN_EVENTS
+      const fallback = INDONESIAN_EVENTS.find((e) => e.id === eventId);
+      if (fallback) {
+        const normalizedFallback: any = {
+          ...fallback,
+          seats: fallback.seats.map((s: any, idx: number) => ({
+            ...s,
+            id: s.id || `seat-${fallback.id}-${idx}`,
+            terjual: s.terjual || 0,
+            tersedia: s.tersedia !== undefined ? s.tersedia : s.kuota,
+          })),
+        };
+        setEvent(normalizedFallback);
+        if (normalizedFallback.seats?.length > 0) {
+          setSelectedSeat(normalizedFallback.seats[0]);
+        }
+      } else {
+        toast.error('Event tidak ditemukan.');
+        router.push('/events');
+      }
+      setLoading(false);
     };
     fetchEvent();
   }, [eventId, router]);
@@ -186,6 +235,10 @@ export default function EventDetailPage() {
             <img
               src={event.bannerUrl || event.logoUrl}
               alt={event.namaEvent}
+              decoding="async"
+              onError={(e) => {
+                (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=1200&q=80';
+              }}
               className="w-full h-full object-cover"
             />
             <div
@@ -369,7 +422,8 @@ export default function EventDetailPage() {
             <div className="space-y-3">
               {event.seats.map((seat) => {
                 const isSelected = selectedSeat?.id === seat.id;
-                const isSoldOut = seat.tersedia <= 0;
+                const availableCount = seat.tersedia !== undefined ? seat.tersedia : Math.max(0, (seat.kuota || 0) - (seat.terjual || 0));
+                const isSoldOut = availableCount <= 0;
 
                 return (
                   <div
@@ -405,13 +459,13 @@ export default function EventDetailPage() {
                           <Badge variant="danger" size="sm">
                             Habis
                           </Badge>
-                        ) : seat.tersedia <= 10 ? (
+                        ) : availableCount <= 15 ? (
                           <Badge variant="warning" size="sm">
-                            Tersisa {seat.tersedia}
+                            Tersisa {availableCount}
                           </Badge>
                         ) : (
                           <Badge variant="success" size="sm">
-                            Tersedia ({seat.tersedia})
+                            Tersedia ({availableCount})
                           </Badge>
                         )}
                       </div>
