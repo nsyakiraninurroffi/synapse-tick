@@ -1,4 +1,5 @@
 const { validationResult } = require('express-validator');
+const { Prisma } = require('@prisma/client');
 const prisma = require('../config/prisma');
 
 // GET /api/events — List all published events (with category filter)
@@ -16,8 +17,9 @@ const getAllEvents = async (req, res) => {
         ],
       }),
       ...(kategori && { kategoriEvent: kategori }),
-      // ?seated=1 → hanya event dengan denah kursi 3D (Event.layout terisi)
-      ...(req.query.seated && { seatingType: 'numbered' }),
+      // ?seated=1 → hanya event dengan denah kursi 3D (Event.layout terisi).
+      // Event 'numbered' lama (denah 2D) tidak ikut, supaya tidak menutupi event stadion.
+      ...(req.query.seated && { layout: { not: Prisma.DbNull } }),
     };
 
     const [events, total] = await Promise.all([
