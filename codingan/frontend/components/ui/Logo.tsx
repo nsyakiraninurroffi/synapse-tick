@@ -47,28 +47,28 @@ export function LogoMark({
       viewBox="0 0 48 48"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className={cn('flex-shrink-0 select-none drop-shadow-[0_2px_10px_rgba(99,102,241,0.25)]', className)}
+      className={cn('flex-shrink-0 select-none drop-shadow-[0_2px_10px_rgba(255,201,51,0.25)]', className)}
     >
       <defs>
         {/* Background gradient — deep futuristic cosmic indigo */}
         <linearGradient id={bgGradId} x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#1E1B4B" />
-          <stop offset="50%" stopColor="#312E81" />
-          <stop offset="100%" stopColor="#4338CA" />
+          <stop offset="0%" stopColor="#070A14" />
+          <stop offset="50%" stopColor="#10182B" />
+          <stop offset="100%" stopColor="#CC8F0B" />
         </linearGradient>
 
         {/* Squircle border highlight */}
         <linearGradient id={borderGradId} x1="2" y1="2" x2="46" y2="46" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="rgba(255, 255, 255, 0.4)" />
-          <stop offset="50%" stopColor="rgba(129, 140, 248, 0.5)" />
+          <stop offset="50%" stopColor="rgba(255,209,63, 0.5)" />
           <stop offset="100%" stopColor="rgba(6, 182, 212, 0.4)" />
         </linearGradient>
 
         {/* Synapse energy line gradient: Cyan -> Indigo -> Purple -> Emerald Tick */}
         <linearGradient id={strokeGradId} x1="12" y1="36" x2="36" y2="12" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#06B6D4" />
-          <stop offset="35%" stopColor="#6366F1" />
-          <stop offset="70%" stopColor="#A855F7" />
+          <stop offset="0%" stopColor="#FFF1B8" />
+          <stop offset="35%" stopColor="#FFC933" />
+          <stop offset="70%" stopColor="#FF9F1C" />
           <stop offset="100%" stopColor="#10B981" />
         </linearGradient>
 
@@ -154,7 +154,7 @@ export function LogoMark({
       <circle cx="21.5" cy="24" r="1.8" fill="#C084FC" />
 
       {/* Node 3: Verification Valley Node (Indigo) */}
-      <circle cx="19" cy="35" r="2" fill="#818CF8" />
+      <circle cx="19" cy="35" r="2" fill="#FFD13F" />
 
       {/* Node 4: Verified Access Apex Node (Radiant Mint Tick Peak) */}
       <circle cx="34.5" cy="14.5" r="2.6" fill="#34D399" />
@@ -178,7 +178,7 @@ export function LogoWordmark({
     <div className={cn('flex flex-col select-none', className)}>
       <span className={cn(text, 'font-extrabold tracking-tight flex items-center leading-none')}>
         <span style={{ color: 'var(--text-1)' }}>Synapse</span>
-        <span className="bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-400 bg-clip-text text-transparent font-black ml-0.5">
+        <span className="bg-gradient-to-r from-[#FFE08A] via-[#FFC933] to-[#FF9F1C] bg-clip-text text-transparent font-black ml-0.5">
           Tick
         </span>
         {/* Live Synaptic Pulse Beacon */}

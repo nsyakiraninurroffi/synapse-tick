@@ -308,7 +308,7 @@ export default function StaffDashboard() {
             className={clsx(
               'flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2',
               scanMode === 'camera'
-                ? 'bg-brand-600 text-white shadow-glow-sm'
+                ? 'bg-brand-600 text-[#1A1300] shadow-glow-sm'
                 : 'text-[hsl(var(--text-muted))] hover:text-white'
             )}
           >
@@ -321,7 +321,7 @@ export default function StaffDashboard() {
             className={clsx(
               'flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2',
               scanMode === 'manual'
-                ? 'bg-brand-600 text-white shadow-glow-sm'
+                ? 'bg-brand-600 text-[#1A1300] shadow-glow-sm'
                 : 'text-[hsl(var(--text-muted))] hover:text-white'
             )}
           >
@@ -382,7 +382,7 @@ export default function StaffDashboard() {
               <button
                 type="submit"
                 disabled={scanResult === 'scanning' || !qrInput.trim()}
-                className="px-6 py-3.5 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition-all shadow-md shadow-brand-500/20 flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50"
+                className="px-6 py-3.5 rounded-2xl bg-brand-500 hover:bg-brand-600 text-[#1A1300] text-xs font-bold transition-all shadow-md shadow-brand-500/20 flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50"
               >
                 <Zap className="w-4 h-4" />
                 <span>Verifikasi Masuk</span>

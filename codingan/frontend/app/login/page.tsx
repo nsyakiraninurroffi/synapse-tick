@@ -279,9 +279,9 @@ function LoginForm() {
     <div className="min-h-screen pt-24 pb-20 flex items-center justify-center px-4 relative">
       {/* Background ambient radial glow */}
       <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] rounded-full pointer-events-none -z-10"
-        style={{ background: 'radial-gradient(ellipse, rgba(var(--brand-primary-rgb), 0.12) 0%, transparent 70%)', filter: 'blur(80px)' }} />
+        style={{ background: 'radial-gradient(ellipse, rgba(var(--brand-primary-rgb), 0.12) 0%, transparent 70%)' }} />
       <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] rounded-full pointer-events-none -z-10"
-        style={{ background: 'radial-gradient(circle, rgba(236,72,153,0.08) 0%, transparent 70%)', filter: 'blur(100px)' }} />
+        style={{ background: 'radial-gradient(circle, rgba(255,138,61,0.08) 0%, transparent 70%)' }} />
 
       <motion.div
         initial={{ opacity: 0, y: 20, scale: 0.98 }}

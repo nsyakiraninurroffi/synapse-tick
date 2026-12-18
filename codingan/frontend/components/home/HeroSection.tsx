@@ -42,10 +42,10 @@ export default function HeroSection({
 
       {/* Dramatic ambient glow behind hero */}
       <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] rounded-full pointer-events-none -z-10"
-        style={{ background: 'radial-gradient(ellipse, rgba(var(--brand-primary-rgb), 0.12) 0%, transparent 70%)', filter: 'blur(80px)' }}
+        style={{ background: 'radial-gradient(ellipse, rgba(var(--brand-primary-rgb), 0.12) 0%, transparent 70%)' }}
       />
       <div className="absolute top-1/2 right-0 w-[500px] h-[500px] rounded-full pointer-events-none -z-10"
-        style={{ background: 'radial-gradient(circle, rgba(236, 72, 153, 0.08) 0%, transparent 70%)', filter: 'blur(100px)' }}
+        style={{ background: 'radial-gradient(circle, rgba(255,138,61, 0.08) 0%, transparent 70%)' }}
       />
 
       {/* Main layout: text left, 3D ticket right on desktop */}

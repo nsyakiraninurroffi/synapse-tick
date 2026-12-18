@@ -187,7 +187,7 @@ export default function EventDetailPage() {
     return (
       <div className="min-h-[80vh] flex items-center justify-center pt-24">
         <div className="text-center space-y-3">
-          <Loader2 className="w-10 h-10 text-[#6366F1] animate-spin mx-auto" />
+          <Loader2 className="w-10 h-10 text-[#FFC933] animate-spin mx-auto" />
           <p className="text-sm font-medium" style={{ color: 'var(--text-2)' }}>
             Memuat detail event...
           </p>
@@ -309,7 +309,7 @@ export default function EventDetailPage() {
               <div className="flex items-start gap-3">
                 <div
                   className="p-2.5 rounded-xl shrink-0"
-                  style={{ background: 'var(--accent-soft)', color: '#6366F1' }}
+                  style={{ background: 'var(--accent-soft)', color: '#FFC933' }}
                 >
                   <Calendar className="w-5 h-5" />
                 </div>
@@ -494,7 +494,7 @@ export default function EventDetailPage() {
                       </div>
 
                       <div className="text-left sm:text-right">
-                        <p className="text-xl font-bold" style={{ color: '#6366F1' }}>
+                        <p className="text-xl font-bold" style={{ color: '#FFC933' }}>
                           Rp {Number(seat.harga).toLocaleString('id-ID')}
                         </p>
                       </div>
@@ -562,7 +562,7 @@ export default function EventDetailPage() {
                   {event.seats.map((seat) => (
                     <li key={seat.id} className="flex items-center justify-between gap-3 text-sm">
                       <span className="flex items-center gap-2 font-semibold" style={{ color: 'var(--text-1)' }}>
-                        <span className="h-3 w-3 rounded-sm" style={{ background: seat.warna || '#6366F1' }} />
+                        <span className="h-3 w-3 rounded-sm" style={{ background: seat.warna || '#FFC933' }} />
                         {seat.kategori}
                       </span>
                       <span style={{ color: 'var(--text-2)' }}>Rp {Number(seat.harga).toLocaleString('id-ID')}</span>
@@ -608,7 +608,7 @@ export default function EventDetailPage() {
                   <p className="font-bold text-base" style={{ color: 'var(--text-1)' }}>
                     {selectedSeat.kategori}
                   </p>
-                  <p className="text-sm font-semibold" style={{ color: '#6366F1' }}>
+                  <p className="text-sm font-semibold" style={{ color: '#FFC933' }}>
                     Rp {Number(selectedSeat.harga).toLocaleString('id-ID')} / tiket
                   </p>
                 </div>
@@ -666,7 +666,7 @@ export default function EventDetailPage() {
               {/* Promo Code Input Box */}
               <div className="space-y-2 pt-2" style={{ borderTop: '1px solid var(--divider)' }}>
                 <label className="text-xs font-semibold flex items-center gap-1" style={{ color: 'var(--text-2)' }}>
-                  <Tag className="w-3.5 h-3.5 text-[#6366F1]" /> Kode Promo
+                  <Tag className="w-3.5 h-3.5 text-[#FFC933]" /> Kode Promo
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -738,7 +738,7 @@ export default function EventDetailPage() {
                   style={{ borderTop: '1px solid var(--divider)' }}
                 >
                   <span style={{ color: 'var(--text-1)' }}>Total Bayar</span>
-                  <span className="text-2xl font-bold" style={{ color: '#6366F1' }}>
+                  <span className="text-2xl font-bold" style={{ color: '#FFC933' }}>
                     Rp {finalPrice.toLocaleString('id-ID')}
                   </span>
                 </div>
@@ -751,7 +751,7 @@ export default function EventDetailPage() {
                 disabled={checkout.isProcessing || !selectedSeat}
                 className="w-full py-3.5 px-4 rounded-xl font-semibold text-sm text-white flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed shadow-[var(--shadow-accent)]"
                 style={{
-                  background: '#6366F1',
+                  background: '#FFC933',
                 }}
               >
                 {checkout.isProcessing ? (
@@ -769,7 +769,7 @@ export default function EventDetailPage() {
 
               {!isAuthenticated && (
                 <p className="text-center text-xs" style={{ color: 'var(--text-3)' }}>
-                  <Link href="/login" className="font-semibold hover:underline" style={{ color: '#6366F1' }}>
+                  <Link href="/login" className="font-semibold hover:underline" style={{ color: '#FFC933' }}>
                     Masuk
                   </Link>{' '}
                   untuk pesan tiket

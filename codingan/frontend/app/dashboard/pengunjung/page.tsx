@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ticketAPI, walletAPI } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
+import { useMounted } from '@/lib/hooks/useMounted';
 import {
   Ticket,
   Wallet,
@@ -36,7 +37,9 @@ const pengunjungNavItems: DashboardNavItem[] = [
 
 export default function PengunjungDashboard() {
   const router = useRouter();
-  const { isAuthenticated, user, loadFromStorage } = useAuthStore();
+  const { isAuthenticated, user: storedUser, loadFromStorage } = useAuthStore();
+  const mounted = useMounted();
+  const user = mounted ? storedUser : null; // sama dengan HTML server di render pertama
   const [tickets, setTickets] = useState<any[]>([]);
   const [wallet, setWallet] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -91,7 +94,7 @@ export default function PengunjungDashboard() {
       actions={
         <Link
           href="/events"
-          className="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition-all shadow-md shadow-brand-500/25 flex items-center gap-1.5"
+          className="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1A1300] text-xs font-bold transition-all shadow-md shadow-brand-500/25 flex items-center gap-1.5"
         >
           <Ticket className="w-3.5 h-3.5" /> Beli Tiket Acara
         </Link>
@@ -251,7 +254,7 @@ export default function PengunjungDashboard() {
               </p>
               <Link
                 href="/events"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition-all shadow-md shadow-brand-500/25"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1A1300] text-xs font-bold transition-all shadow-md shadow-brand-500/25"
               >
                 <span>Jelajahi Event</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -300,7 +303,7 @@ export default function PengunjungDashboard() {
                     </span>
                     <Link
                       href={`/tickets/${t.id}`}
-                      className="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition-all shadow-md shadow-brand-500/20 flex items-center gap-1.5"
+                      className="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1A1300] text-xs font-bold transition-all shadow-md shadow-brand-500/20 flex items-center gap-1.5"
                     >
                       <QrCode className="w-3.5 h-3.5" />
                       <span>Buka QR Gate</span>

@@ -117,7 +117,7 @@ export const INDONESIAN_EVENTS: IndonesianEvent[] = [
         tersedia: 1700,
         deskripsi: 'Tribun atas beratap dengan kursi santai dan pemandangan luas seluruh stadion',
         benefits: ['Tribun Beratap Teduh', 'Akses Toilet Khusus'],
-        warna: '#6366F1',
+        warna: '#FFC933',
       },
     ],
     _count: { tickets: 18780 },
@@ -164,7 +164,7 @@ export const INDONESIAN_EVENTS: IndonesianEvent[] = [
         tersedia: 1500,
         deskripsi: 'Area berdiri paling depan panggung utama di atas rumput berpenutup interlocking',
         benefits: ['Akses Ring 1 Terdepan', 'Official Concert Lanyard'],
-        warna: '#EC4899',
+        warna: '#FF8A3D',
       },
       {
         kategori: 'Festival Silver',
@@ -221,7 +221,7 @@ export const INDONESIAN_EVENTS: IndonesianEvent[] = [
         tersedia: 20,
         deskripsi: 'Kursi baris depan berundak langsung menghadap panggung teater intim',
         benefits: ['Front Row Seats (Row 1-8)', 'Exclusive Zine Semesta Jiwa', 'Sesi Q&A Intim Pasca Konser'],
-        warna: '#8B5CF6',
+        warna: '#FFB020',
       },
       {
         kategori: 'Festival A (Standing)',
@@ -290,7 +290,7 @@ export const INDONESIAN_EVENTS: IndonesianEvent[] = [
         tersedia: 5500,
         deskripsi: 'Tiket terusan 3 hari reguler untuk festival musik terbesar se-Indonesia',
         benefits: ['Akses 3 Hari Penuh', 'Akses Pasarmusik & Record Store Day'],
-        warna: '#6366F1',
+        warna: '#FFC933',
       },
       {
         kategori: 'Daily Pass (Hari Pilihan)',
@@ -337,7 +337,7 @@ export const INDONESIAN_EVENTS: IndonesianEvent[] = [
         tersedia: 50,
         deskripsi: 'Fasilitas VIB termewah dengan dek pandang panggung utama yang ditinggikan',
         benefits: ['Elevated Viewing Deck di Main Stage', 'Toilet Ber-AC Khusus VIB', 'Fast Track Antrean Pintu Masuk', 'Exclusive Bar Lounge Access'],
-        warna: '#EC4899',
+        warna: '#FF8A3D',
       },
       {
         kategori: 'General Admission 3-Day Pass',
@@ -347,7 +347,7 @@ export const INDONESIAN_EVENTS: IndonesianEvent[] = [
         tersedia: 2200,
         deskripsi: 'Akses bebas 3 hari penuh untuk seluruh panggung dan area aktivasi',
         benefits: ['Akses 3 Hari Penuh', 'Akses Semua Panggung Musik & Seni'],
-        warna: '#8B5CF6',
+        warna: '#FFB020',
       },
       {
         kategori: 'Daily Pass (Saturday Headliner)',
@@ -520,7 +520,7 @@ export const INDONESIAN_EVENTS: IndonesianEvent[] = [
         tersedia: 40,
         deskripsi: 'Tiket terusan seluruh 6 hari di kursi paling dekat dengan garis lapangan (court-side)',
         benefits: ['Akses 6 Hari Penuh (Selasa - Minggu)', 'Kursi Terdepan Court-Side', 'Akses VIP Hospitality Lounge', 'Official BWF Merchandise'],
-        warna: '#7C3AED',
+        warna: '#F2B21A',
       },
       {
         kategori: 'Kategori 1 (Semifinal & Final)',
@@ -636,7 +636,7 @@ export const INDONESIAN_EVENTS: IndonesianEvent[] = [
         tersedia: 40,
         deskripsi: 'Akses 2 hari ke seluruh sesi keynote, workshop teknis, dan jamuan eksklusif makan malam bersama pembicara',
         benefits: ['Akses 2 Hari Penuh', 'VIP Executive Dinner bersama Speakers', 'Buffet Lunch Hotel Bintang 5', 'Akses Investor Lounge'],
-        warna: '#4F46E5',
+        warna: '#F2B21A',
       },
       {
         kategori: 'General Delegate Pass',
@@ -703,7 +703,7 @@ export const INDONESIAN_EVENTS: IndonesianEvent[] = [
         tersedia: 80,
         deskripsi: 'Akses penuh ke seluruh 4 sesi paparan ide, networking lounge, dan area instalasi seni',
         benefits: ['Networking Buffet Lunch', 'Official Goodie Bag & Pin', 'Verified Digital Certificate'],
-        warna: '#4F46E5',
+        warna: '#F2B21A',
       },
       {
         kategori: 'Student Delegate',

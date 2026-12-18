@@ -48,7 +48,7 @@ export default function HowItWorks() {
           whileInView={{ scaleX: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 1.2, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-          style={{ background: 'linear-gradient(90deg, rgba(var(--brand-primary-rgb), 0.5), rgba(236,72,153,0.4), rgba(var(--brand-primary-rgb), 0.5))' }}
+          style={{ background: 'linear-gradient(90deg, rgba(var(--brand-primary-rgb), 0.5), rgba(255,138,61,0.4), rgba(var(--brand-primary-rgb), 0.5))' }}
         />
 
         {STEPS.map((item, i) => (

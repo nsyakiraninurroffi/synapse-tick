@@ -126,8 +126,13 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
   const closed = new Set(layout.closedSections);
 
   // ---------- renderer dan scene
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  // Resolusi adaptif: mulai dari kualitas tinggi, turun otomatis kalau perangkat tidak mencapai ~45 fps.
+  const coarse = window.matchMedia('(pointer: coarse)').matches;
+  const maxRatio = Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 1.75);
+  const minRatio = 0.75;
+  let ratio = maxRatio;
+  const renderer = new THREE.WebGLRenderer({ antialias: maxRatio < 2, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(ratio);
   renderer.setClearColor(NIGHT);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
@@ -734,6 +739,7 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
   let raf = 0;
   let running = true;
   let lastFrame = performance.now();
+  const perf = { sum: 0, n: 0, last: performance.now() };
   const frame = (now: number) => {
     if (!running) return;
     raf = requestAnimationFrame(frame);
@@ -772,6 +778,15 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
     camera.position.copy(live.pos);
     camera.lookAt(live.target);
     renderer.render(scene, camera);
+
+    // Ukur rata-rata waktu per frame tiap ~40 frame, lalu naik/turunkan resolusi.
+    perf.sum += now - perf.last; perf.n += 1; perf.last = now;
+    if (perf.n >= 40) {
+      const avg = perf.sum / perf.n;
+      perf.sum = 0; perf.n = 0;
+      if (avg > 24 && ratio > minRatio) { ratio = Math.max(minRatio, ratio - 0.25); renderer.setPixelRatio(ratio); resize(); }
+      else if (avg < 15 && ratio < maxRatio) { ratio = Math.min(maxRatio, ratio + 0.25); renderer.setPixelRatio(ratio); resize(); }
+    }
   };
   raf = requestAnimationFrame(frame);
 
@@ -786,7 +801,7 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
     setActive(active) {
       if (active === running) return;
       running = active;
-      if (active) { lastFrame = performance.now(); raf = requestAnimationFrame(frame); } else cancelAnimationFrame(raf);
+      if (active) { lastFrame = performance.now(); perf.last = lastFrame; perf.sum = 0; perf.n = 0; raf = requestAnimationFrame(frame); } else cancelAnimationFrame(raf);
     },
     dispose() {
       cancelAnimationFrame(raf);

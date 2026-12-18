@@ -16,9 +16,9 @@ export default function CTABanner() {
       >
         {/* Ambient glow decorations */}
         <div className="absolute -top-20 -left-20 w-72 h-72 rounded-full pointer-events-none"
-          style={{ background: 'radial-gradient(circle, rgba(var(--brand-primary-rgb), 0.12) 0%, transparent 70%)', filter: 'blur(60px)' }} />
+          style={{ background: 'radial-gradient(circle, rgba(var(--brand-primary-rgb), 0.12) 0%, transparent 70%)' }} />
         <div className="absolute -bottom-20 -right-20 w-72 h-72 rounded-full pointer-events-none"
-          style={{ background: 'radial-gradient(circle, rgba(236,72,153,0.1) 0%, transparent 70%)', filter: 'blur(60px)' }} />
+          style={{ background: 'radial-gradient(circle, rgba(255,138,61,0.1) 0%, transparent 70%)' }} />
 
         <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
           <div className="text-center md:text-left max-w-xl">

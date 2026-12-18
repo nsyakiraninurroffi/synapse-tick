@@ -3,11 +3,10 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
-import { useTheme } from 'next-themes';
 import { useAuthStore } from '@/store/authStore';
 import { getDashboardRoute, getRoleLabel } from '@/lib/utils/roles';
 import {
-  Ticket, Sun, Moon, Menu, X, LogOut, LayoutDashboard,
+  Ticket, Menu, X, LogOut, LayoutDashboard,
   CreditCard, Zap, ChevronDown, Bell, Home, CalendarDays,
   Store, ScanLine
 } from 'lucide-react';
@@ -53,7 +52,6 @@ function getRoleDashboardItems(role: string) {
 export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { theme, setTheme } = useTheme();
   const { isAuthenticated, user, logout, loadFromStorage } = useAuthStore();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -112,8 +110,8 @@ export default function Navbar() {
             )}
             style={scrolled ? {
               background: 'var(--navbar-bg)',
-              backdropFilter: 'blur(24px) saturate(190%)',
-              WebkitBackdropFilter: 'blur(24px) saturate(190%)',
+              backdropFilter: 'blur(12px)',
+              WebkitBackdropFilter: 'blur(12px)',
               border: '1px solid var(--navbar-border)',
               boxShadow: 'var(--shadow-md)',
             } : undefined}
@@ -164,28 +162,6 @@ export default function Navbar() {
 
             {/* ─── Right Side ─── */}
             <div className="hidden md:flex items-center gap-1.5">
-              {/* Theme Toggle */}
-              {mounted && (
-                <button
-                  id="theme-toggle"
-                  onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-                  className="w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200 text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-[var(--glass-bg)]"
-                  title={theme === 'dark' ? 'Mode Terang' : 'Mode Gelap'}
-                >
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.div
-                      key={theme}
-                      initial={{ scale: 0.6, rotate: -30, opacity: 0 }}
-                      animate={{ scale: 1, rotate: 0, opacity: 1 }}
-                      exit={{ scale: 0.6, rotate: 30, opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-                    </motion.div>
-                  </AnimatePresence>
-                </button>
-              )}
-
               {isAuth && <NotificationCenter />}
 
               {/* Auth: User Menu or Login/Register */}
@@ -423,15 +399,6 @@ export default function Navbar() {
 
               {/* Bottom Actions */}
               <div className="p-4 space-y-2 border-t" style={{ borderColor: 'var(--divider)' }}>
-                {mounted && (
-                  <button
-                    onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-                    className="flex items-center gap-3 w-full px-4 py-2.5 rounded-xl text-sm transition-all duration-150 text-[var(--text-2)] hover:bg-[var(--glass-bg)] hover:text-[var(--text-1)]"
-                  >
-                    {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-                    {theme === 'dark' ? 'Mode Terang' : 'Mode Gelap'}
-                  </button>
-                )}
                 {isAuth ? (
                   <button
                     onClick={() => { setMobileOpen(false); handleLogout(); }}

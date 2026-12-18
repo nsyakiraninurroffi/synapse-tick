@@ -7,7 +7,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     <NextThemesProvider
       attribute="class"
       defaultTheme="dark"
-      enableSystem={true}
+      forcedTheme="dark"
+      enableSystem={false}
       disableTransitionOnChange={false}
       themes={['light', 'dark', 'system']}
     >

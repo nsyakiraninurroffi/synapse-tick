@@ -86,7 +86,7 @@ export default function MyTicketsPage() {
         <Link
           href="/events"
           className="px-4 py-2 rounded-xl text-xs font-semibold text-white inline-flex items-center gap-1.5 transition-all active:scale-[0.98] self-start sm:self-auto shadow-[var(--shadow-accent)]"
-          style={{ background: '#6366F1' }}
+          style={{ background: '#FFC933' }}
         >
           + Cari Event Baru
         </Link>
@@ -113,7 +113,7 @@ export default function MyTicketsPage() {
             className={cn(
               'px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-200',
               activeTab === tab.id
-                ? 'bg-[#6366F1] text-white shadow-sm'
+                ? 'bg-[#FFC933] text-[#1A1300] shadow-sm'
                 : 'text-[var(--text-2)] hover:text-[var(--text-1)]'
             )}
           >
@@ -139,7 +139,7 @@ export default function MyTicketsPage() {
         >
           <div
             className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto"
-            style={{ background: 'var(--accent-soft)', color: '#6366F1' }}
+            style={{ background: 'var(--accent-soft)', color: '#FFC933' }}
           >
             <Ticket className="w-8 h-8" />
           </div>
@@ -154,7 +154,7 @@ export default function MyTicketsPage() {
           <Link
             href="/events"
             className="px-4 py-2 rounded-xl text-xs font-semibold text-white inline-flex transition-all"
-            style={{ background: '#6366F1' }}
+            style={{ background: '#FFC933' }}
           >
             Jelajahi Event Terdekat
           </Link>
@@ -193,14 +193,14 @@ export default function MyTicketsPage() {
                     {/* Event Logo Thumbnail */}
                     <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-black/5 overflow-hidden shrink-0 relative">
                       {t.event.logoUrl ? (
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={t.event.logoUrl}
                           alt={t.event.namaEvent}
                           className="w-full h-full object-cover"
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
-                          <Ticket className="w-8 h-8 text-[#6366F1]/30" />
+                          <Ticket className="w-8 h-8 text-[#FFC933]/30" />
                         </div>
                       )}
                     </div>
@@ -240,7 +240,7 @@ export default function MyTicketsPage() {
                       </div>
 
                       <h3
-                        className="text-base sm:text-lg font-bold truncate group-hover:text-[#6366F1] transition-colors"
+                        className="text-base sm:text-lg font-bold truncate group-hover:text-[#FFC933] transition-colors"
                         style={{ color: 'var(--text-1)' }}
                       >
                         {t.event.namaEvent}
@@ -248,7 +248,7 @@ export default function MyTicketsPage() {
 
                       <div className="flex flex-wrap items-center gap-3 text-xs" style={{ color: 'var(--text-2)' }}>
                         <span className="flex items-center gap-1">
-                          <Calendar className="w-3.5 h-3.5 text-[#6366F1]" />
+                          <Calendar className="w-3.5 h-3.5 text-[#FFC933]" />
                           {format(new Date(t.event.tanggal), 'd MMM yyyy, HH:mm', { locale: id })} WIB
                         </span>
                         <span className="flex items-center gap-1">
@@ -276,7 +276,7 @@ export default function MyTicketsPage() {
                     <Link
                       href={`/tickets/${t.id}`}
                       className="px-4 py-2 rounded-xl text-xs font-semibold text-white flex items-center gap-1.5 transition-all shadow-[var(--shadow-accent)]"
-                      style={{ background: '#6366F1' }}
+                      style={{ background: '#FFC933' }}
                     >
                       <QrCode className="w-3.5 h-3.5" />
                       <span>Lihat QR</span>

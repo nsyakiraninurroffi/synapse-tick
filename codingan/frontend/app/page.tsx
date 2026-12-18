@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { memo, useState, useEffect } from 'react';
 import { eventAPI } from '@/lib/api';
 import HeroSection from '@/components/home/HeroSection';
 import HeroStadiumSection, { type StadiumHeroEvent } from '@/components/home/HeroStadiumSection';
@@ -49,6 +49,20 @@ const buildSliderTickets = (events: any[]): SliderTicket[] =>
   });
 
 
+/* Bagian statis di bawah lipatan: dibungkus memo supaya mengetik di kolom cari tidak merender ulangnya,
+   dan content-visibility menunda layout/paint sampai mendekati layar. */
+const BelowTheFold = memo(function BelowTheFold() {
+  return (
+    <>
+      <div className="defer-paint"><BentoFeatures /></div>
+      <div className="defer-paint"><HowItWorks /></div>
+      <div className="defer-paint"><PlatformMetrics /></div>
+      <div className="defer-paint"><TestimonialSection /></div>
+      <div className="defer-paint"><CTABanner /></div>
+    </>
+  );
+});
+
 /* ══════════════════════════════════════════════════════════════════════════
    HOMEPAGE
    ══════════════════════════════════════════════════════════════════════════ */
@@ -60,19 +74,8 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState('');
-  const [activeSlide, setActiveSlide] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
   // Event berdenah kursi 3D (kalau ada) tampil sebagai hero stadion
   const [stadiumEvent, setStadiumEvent] = useState<StadiumHeroEvent | null>(null);
-
-  /* ── Auto-play slider (6s) ── */
-  useEffect(() => {
-    if (isPaused || sliderTickets.length === 0) return;
-    const timer = setInterval(() => {
-      setActiveSlide(s => (s + 1) % sliderTickets.length);
-    }, 6000);
-    return () => clearInterval(timer);
-  }, [isPaused, sliderTickets.length]);
 
   /* ── Fetch events ── */
   const fetchEvents = async (q = '', cat = '') => {
@@ -170,12 +173,7 @@ export default function HomePage() {
 
       {/* 2. Spotlight Slider — menampilkan event asli dari katalog */}
       {sliderTickets.length > 0 && (
-        <SpotlightSlider
-          tickets={sliderTickets}
-          activeSlide={activeSlide}
-          setActiveSlide={setActiveSlide}
-          setIsPaused={setIsPaused}
-        />
+        <SpotlightSlider tickets={sliderTickets} />
       )}
 
       {/* 3. Event Grid */}
@@ -185,20 +183,7 @@ export default function HomePage() {
         activeCategory={activeCategory}
       />
 
-      {/* 4. Bento Features */}
-      <BentoFeatures />
-
-      {/* 5. How It Works */}
-      <HowItWorks />
-
-      {/* 6. Platform Metrics */}
-      <PlatformMetrics />
-
-      {/* 7. Testimonials */}
-      <TestimonialSection />
-
-      {/* 8. CTA Banner */}
-      <CTABanner />
+      <BelowTheFold />
 
     </div>
   );

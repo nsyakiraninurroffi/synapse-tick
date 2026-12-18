@@ -405,7 +405,7 @@ export default function CameraQrScanner({
             <div className="absolute inset-0 bg-black/30" />
 
             {/* Target Reticle Box */}
-            <div className="relative w-64 h-64 sm:w-72 sm:h-72 rounded-2xl border-2 border-brand-400/60 shadow-[0_0_30px_rgba(99,102,241,0.3)] flex items-center justify-center">
+            <div className="relative w-64 h-64 sm:w-72 sm:h-72 rounded-2xl border-2 border-brand-400/60 shadow-[0_0_30px_rgba(255,201,51,0.3)] flex items-center justify-center">
               {/* Four Corner Accents */}
               <div className="absolute -top-1 -left-1 w-6 h-6 border-t-4 border-l-4 border-brand-400 rounded-tl-lg" />
               <div className="absolute -top-1 -right-1 w-6 h-6 border-t-4 border-r-4 border-brand-400 rounded-tr-lg" />
@@ -413,7 +413,7 @@ export default function CameraQrScanner({
               <div className="absolute -bottom-1 -right-1 w-6 h-6 border-b-4 border-r-4 border-brand-400 rounded-br-lg" />
 
               {/* Animated Laser Scanline */}
-              <div className="w-full h-0.5 bg-gradient-to-r from-transparent via-brand-400 to-transparent shadow-[0_0_12px_#818CF8] animate-bounce"
+              <div className="w-full h-0.5 bg-gradient-to-r from-transparent via-brand-400 to-transparent shadow-[0_0_12px_#FFD13F] animate-bounce"
                    style={{ animationDuration: '2s' }} />
 
               {/* Center Crosshair Hint */}
@@ -455,7 +455,7 @@ export default function CameraQrScanner({
               <button
                 type="button"
                 onClick={startCamera}
-                className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold transition-all shadow-lg flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-[#1A1300] text-xs font-bold transition-all shadow-lg flex items-center gap-1.5"
               >
                 <RefreshCw className="w-3.5 h-3.5" /> Coba Sambungkan Lagi
               </button>

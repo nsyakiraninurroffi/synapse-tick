@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { eventAPI, subscriptionAPI, authAPI } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
+import { useMounted } from '@/lib/hooks/useMounted';
 import {
   Calendar, MapPin, Users, Ticket, Plus, Trash2, ArrowLeft,
   Image as ImageIcon, AlignLeft, Sparkles, CheckCircle2, Loader2, DollarSign, Layers,
@@ -67,11 +68,13 @@ const prohibitedItemPresets = [
   'Hewan Peliharaan',
 ];
 
-const defaultWarna = ['#8B5CF6', '#3B82F6', '#10B981', '#F59E0B', '#EC4899', '#EF4444'];
+const defaultWarna = ['#FFB020', '#3B82F6', '#10B981', '#F59E0B', '#FF8A3D', '#EF4444'];
 
 export default function CreateEventPage() {
   const router = useRouter();
-  const { isAuthenticated, user } = useAuthStore();
+  const { isAuthenticated, user: storedUser } = useAuthStore();
+  const mounted = useMounted();
+  const user = mounted ? storedUser : null; // sama dengan HTML server di render pertama
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
 
@@ -98,7 +101,7 @@ export default function CreateEventPage() {
       kuota: '100',
       deskripsi: 'Akses baris depan + lounge eksklusif',
       benefits: ['Fast Track Entry (Gate VIP)', 'Free Official Merchandise', 'Free Drink Voucher'],
-      warna: '#8B5CF6',
+      warna: '#FFB020',
       isNumbered: false,
       gateAkses: 'Gate VIP (Fast Track Jalur Bebas Antre)',
       zoneType: 'vip_lounge',
@@ -156,7 +159,7 @@ export default function CreateEventPage() {
       router.push('/login');
       return;
     }
-    if (user?.role !== 'organizer') {
+    if (storedUser?.role !== 'organizer') {
       toast.error('Akses khusus Event Organizer.');
       router.push('/');
       return;
@@ -174,7 +177,7 @@ export default function CreateEventPage() {
         }
       })
       .catch(() => {});
-  }, [isAuthenticated, user, router]);
+  }, [isAuthenticated, storedUser, router]);
 
   // Hitung total kapasitas otomatis dari akumulasi kuota kategori
   const calculatedTotalCapacity = useMemo(() => {
@@ -381,7 +384,7 @@ export default function CreateEventPage() {
         
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white shadow-glow-sm">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-[#1A1300] shadow-glow-sm">
               <Sparkles className="w-6 h-6" />
             </div>
             <div>
@@ -487,7 +490,7 @@ export default function CreateEventPage() {
             className={clsx(
               'py-3 px-3 rounded-2xl text-xs font-bold transition-all text-left border flex flex-col gap-0.5',
               step === s.num
-                ? 'bg-brand-600 text-white border-brand-500 shadow-glow-sm'
+                ? 'bg-brand-600 text-[#1A1300] border-brand-500 shadow-glow-sm'
                 : step > s.num
                 ? 'bg-brand-500/10 text-brand-400 border-brand-500/30'
                 : 'bg-[hsl(var(--bg-card))] text-[hsl(var(--text-muted))] border-[hsl(var(--border-subtle))]'
@@ -747,12 +750,12 @@ export default function CreateEventPage() {
                       key={idx}
                       className="p-2.5 rounded-xl border text-left space-y-1 transition-all"
                       style={{
-                        borderColor: s.warna || '#6366F1',
-                        backgroundColor: `${s.warna || '#6366F1'}15`,
+                        borderColor: s.warna || '#FFC933',
+                        backgroundColor: `${s.warna || '#FFC933'}15`,
                       }}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-bold" style={{ color: s.warna || '#6366F1' }}>
+                        <span className="text-[11px] font-bold" style={{ color: s.warna || '#FFC933' }}>
                           {s.kategori || `Zona #${idx + 1}`}
                         </span>
                         <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-white/10 text-white">
@@ -801,7 +804,7 @@ export default function CreateEventPage() {
                     <div className="flex items-center gap-2">
                       <span
                         className="w-3 h-3 rounded-full"
-                        style={{ backgroundColor: seat.warna || '#6366F1' }}
+                        style={{ backgroundColor: seat.warna || '#FFC933' }}
                       />
                       <span className="badge-info text-xs font-bold">Zona #{index + 1}</span>
                       <span className="text-xs font-semibold text-[hsl(var(--text-primary))]">
@@ -887,12 +890,12 @@ export default function CreateEventPage() {
                       <div className="flex items-center gap-2">
                         <input
                           type="color"
-                          value={seat.warna || '#8B5CF6'}
+                          value={seat.warna || '#FFB020'}
                           onChange={(e) => updateSeat(index, 'warna', e.target.value)}
                           className="w-10 h-8 rounded-lg cursor-pointer bg-transparent border-0"
                         />
                         <span className="text-xs font-mono text-[hsl(var(--text-muted))]">
-                          {seat.warna || '#8B5CF6'}
+                          {seat.warna || '#FFB020'}
                         </span>
                       </div>
                     </div>

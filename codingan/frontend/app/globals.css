@@ -9,7 +9,6 @@
    Dark & Light Mode — Perfectly Harmonized
    ═══════════════════════════════════════════════════════════════════════════ */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300..900;1,14..32,300..900&family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,400..800&display=swap');
 
 /* ─────────────────────────────────────────────────────────────────────────
    1. CSS CUSTOM PROPERTIES — DARK & LIGHT TOKENS
@@ -22,11 +21,11 @@
     color-scheme: dark;
 
     /* Core Surfaces */
-    --sys-bg:                9 9 13;
-    --sys-bg-alt:            13 13 18;
-    --sys-surface:           17 17 23;
-    --sys-surface-elevated:  24 24 33;
-    --sys-surface-overlay:   30 30 40;
+    --sys-bg:                5 7 13;
+    --sys-bg-alt:            8 11 19;
+    --sys-surface:           12 16 26;
+    --sys-surface-elevated:  18 23 36;
+    --sys-surface-overlay:   25 31 48;
 
     /* Text Hierarchy */
     --sys-text:              255 255 255;
@@ -40,7 +39,7 @@
     --glass-bg-active:       rgba(255, 255, 255, 0.12);
     --glass-border:          rgba(255, 255, 255, 0.08);
     --glass-border-hover:    rgba(255, 255, 255, 0.16);
-    --glass-border-focus:    rgba(99, 102, 241, 0.5);
+    --glass-border-focus:    rgba(255, 201, 51, 0.55);
     --glass-specular:        rgba(255, 255, 255, 0.12);
     --glass-specular-strong: rgba(255, 255, 255, 0.2);
     --glass-blur:            28px;
@@ -48,21 +47,21 @@
 
     --clear-glass-bg:        rgba(255, 255, 255, 0.025);
     --clear-glass-border:    rgba(255, 255, 255, 0.1);
-    --blur-glass-bg:         rgba(15, 15, 22, 0.8);
+    --blur-glass-bg:         rgba(10, 14, 24, 0.9);
 
     /* Brand Accents */
-    --brand-primary:         #6366F1;
-    --brand-primary-rgb:     99, 102, 241;
-    --brand-secondary:       #8B5CF6;
-    --brand-tertiary:        #EC4899;
-    --brand-gradient:        linear-gradient(135deg, #6366F1 0%, #8B5CF6 50%, #EC4899 100%);
-    --brand-gradient-vivid:  linear-gradient(135deg, #818CF8 0%, #A78BFA 40%, #F472B6 80%, #FB923C 100%);
-    --brand-gradient-subtle: linear-gradient(135deg, rgba(99,102,241,0.15) 0%, rgba(236,72,153,0.15) 100%);
+    --brand-primary:         #FFC933;
+    --brand-primary-rgb:     255, 201, 51;
+    --brand-secondary:       #FFB020;
+    --brand-tertiary:        #FF8A3D;
+    --brand-gradient:        linear-gradient(135deg, #FFD75E 0%, #FFC933 55%, #FFB020 100%);
+    --brand-gradient-vivid:  linear-gradient(135deg, #FFE88A 0%, #FFC933 45%, #FF9F1C 100%);
+    --brand-gradient-subtle: linear-gradient(135deg, rgba(255,201,51,0.14) 0%, rgba(255,138,61,0.10) 100%);
 
     /* Ambient Orb Colors */
-    --orb-1: rgba(99, 102, 241, 0.15);
-    --orb-2: rgba(236, 72, 153, 0.12);
-    --orb-3: rgba(249, 115, 22, 0.10);
+    --orb-1: rgba(255, 201, 51, 0.07);
+    --orb-2: rgba(56, 120, 255, 0.08);
+    --orb-3: rgba(255, 138, 61, 0.05);
 
     /* Semantic States */
     --state-success:         #34D399;
@@ -74,20 +73,20 @@
     --state-danger:          #F87171;
     --state-danger-bg:       rgba(248, 113, 113, 0.1);
     --state-danger-border:   rgba(248, 113, 113, 0.25);
-    --state-info:            #818CF8;
-    --state-info-bg:         rgba(129, 140, 248, 0.1);
-    --state-info-border:     rgba(129, 140, 248, 0.25);
+    --state-info:            #7DB4FF;
+    --state-info-bg:         rgba(125, 180, 255, 0.1);
+    --state-info-border:     rgba(125, 180, 255, 0.25);
 
     /* Layout Tokens */
-    --navbar-bg:             rgba(9, 9, 13, 0.72);
+    --navbar-bg:             rgba(5, 7, 13, 0.88);
     --navbar-border:         rgba(255, 255, 255, 0.08);
-    --sheet-bg:              rgba(17, 17, 23, 0.95);
+    --sheet-bg:              rgba(12, 16, 26, 0.97);
     --divider:               rgba(255, 255, 255, 0.06);
 
     /* Unified Bridge */
-    --accent-soft:           rgba(99, 102, 241, 0.12);
-    --accent-border:         rgba(99, 102, 241, 0.3);
-    --accent-text:           #A5B4FC;
+    --accent-soft:           rgba(255, 201, 51, 0.12);
+    --accent-border:         rgba(255, 201, 51, 0.32);
+    --accent-text:           #FFE08A;
     --text-1:                #FFFFFF;
     --text-2:                #A1A1AA;
     --text-3:                #71717A;
@@ -99,8 +98,8 @@
     --shadow-lg:             0 20px 48px -8px rgba(0, 0, 0, 0.5);
     --shadow-xl:             0 32px 64px -12px rgba(0, 0, 0, 0.6);
     --shadow-sheet:          0 24px 64px rgba(0, 0, 0, 0.5);
-    --shadow-glow:           0 0 40px -8px rgba(99, 102, 241, 0.4);
-    --shadow-glow-lg:        0 0 80px -12px rgba(99, 102, 241, 0.3);
+    --shadow-glow:           0 0 40px -8px rgba(255, 201, 51, 0.4);
+    --shadow-glow-lg:        0 0 80px -12px rgba(255, 201, 51, 0.3);
 
     /* Legacy Compat */
     --bg-primary:            240 10% 4%;
@@ -113,7 +112,7 @@
     --border-subtle:         240 6% 16%;
     --glass-bg-hov:          rgba(255, 255, 255, 0.08);
     --glass-bord-h:          rgba(255, 255, 255, 0.22);
-    --shadow-accent:         0 4px 16px -2px rgba(99, 102, 241, 0.45);
+    --shadow-accent:         0 4px 16px -2px rgba(255, 201, 51, 0.45);
   }
 
   /* ── LIGHT THEME (Apple Pearl) ────────────────────────────────────── */
@@ -408,7 +407,7 @@
   .btn-primary {
     @apply btn-base;
     background: var(--brand-gradient);
-    color: #FFFFFF;
+    color: #1A1300;
     box-shadow: 0 4px 20px -4px rgba(var(--brand-primary-rgb), 0.5);
     font-weight: 700;
   }
@@ -535,7 +534,7 @@
 
   .gradient-text {
     @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, #C7D2FE 0%, #F0ABFC 50%, #FCA5A5 100%);
+    background-image: linear-gradient(135deg, #FFF1B8 0%, #FFC933 55%, #FF9F1C 100%);
   }
   .light .gradient-text {
     background-image: linear-gradient(135deg, #4F46E5 0%, #7C3AED 50%, #DB2777 100%);
@@ -606,50 +605,35 @@
     overflow: hidden;
   }
 
+  /* Statis: gradien radial murah, tanpa filter blur dan tanpa animasi (dulu blur 100px x3 + animasi tak berhenti). */
   .ambient-orb {
     position: absolute;
     border-radius: 50%;
-    filter: blur(100px);
-    will-change: transform;
-    animation: orbit 20s ease-in-out infinite;
   }
   .ambient-orb-1 {
     width: 600px;
     height: 600px;
-    background: var(--orb-1);
+    background: radial-gradient(closest-side, var(--orb-1), transparent);
     top: -10%;
     left: -5%;
-    animation-duration: 25s;
   }
   .ambient-orb-2 {
     width: 500px;
     height: 500px;
-    background: var(--orb-2);
+    background: radial-gradient(closest-side, var(--orb-2), transparent);
     top: 40%;
     right: -10%;
-    animation-duration: 30s;
-    animation-delay: -5s;
   }
   .ambient-orb-3 {
     width: 400px;
     height: 400px;
-    background: var(--orb-3);
+    background: radial-gradient(closest-side, var(--orb-3), transparent);
     bottom: -5%;
     left: 30%;
-    animation-duration: 22s;
-    animation-delay: -10s;
   }
 
   /* Noise texture overlay for depth */
-  .noise-overlay::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 1;
-    opacity: 0.025;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-  }
+  .noise-overlay::after { content: none; }
   .light .noise-overlay::after {
     opacity: 0.015;
   }
@@ -836,9 +820,7 @@
   position: absolute;
   inset: -20%;
   border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(var(--brand-primary-rgb), 0.15) 0%, rgba(236, 72, 153, 0.08) 40%, transparent 70%);
-  filter: blur(60px);
-  animation: pulse-glow 4s ease-in-out infinite;
+  background: radial-gradient(ellipse, rgba(var(--brand-primary-rgb), 0.15) 0%, rgba(255, 138, 61, 0.08) 40%, transparent 70%);
   pointer-events: none;
   z-index: 0;
 }
@@ -885,9 +867,9 @@
   background: linear-gradient(
     105deg,
     transparent 30%,
-    rgba(99, 102, 241, 0.04) 45%,
-    rgba(99, 102, 241, 0.08) 50%,
-    rgba(99, 102, 241, 0.04) 55%,
+    rgba(255, 201, 51, 0.04) 45%,
+    rgba(255, 201, 51, 0.08) 50%,
+    rgba(255, 201, 51, 0.04) 55%,
     transparent 70%
   );
   background-size: 250% 100%;
@@ -1072,7 +1054,7 @@
   inset: 0;
   border-radius: 24px;
   border: 1px solid transparent;
-  background: linear-gradient(135deg, rgba(var(--brand-primary-rgb), 0.15), rgba(236, 72, 153, 0.1), transparent) border-box;
+  background: linear-gradient(135deg, rgba(var(--brand-primary-rgb), 0.15), rgba(255, 138, 61, 0.1), transparent) border-box;
   -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
   mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
@@ -1171,8 +1153,8 @@
 .fp-md {
   width: 4px;
   height: 4px;
-  background: rgba(236, 72, 153, 0.25);
-  box-shadow: 0 0 8px rgba(236, 72, 153, 0.2);
+  background: rgba(255, 138, 61, 0.25);
+  box-shadow: 0 0 8px rgba(255, 138, 61, 0.2);
 }
 .fp-sm {
   width: 2px;
@@ -1289,4 +1271,62 @@
     animation: none !important;
     transform: none !important;
   }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PERFORMA & RESPONSIF — lapisan terakhir, menimpa gaya di atas
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Tidak pernah ada scroll horizontal; clip tidak merusak position: sticky. */
+html, body { overflow-x: clip; max-width: 100%; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+img, video, canvas, svg { max-width: 100%; }
+
+/* Blob dekoratif besar: gradien radial statis, bukan filter blur 100px+ yang membebani GPU. */
+[class*="blur-[1"], [class*="blur-[7"] { filter: none !important; }
+.blur-3xl { filter: blur(32px) !important; }
+.blur-2xl { filter: blur(24px) !important; }
+
+/* backdrop-filter mahal di GPU lemah dan layar sentuh: pakai latar hampir solid. */
+@media (max-width: 1023px), (prefers-reduced-motion: reduce), (hover: none) {
+  :root { --navbar-bg: rgba(5, 7, 13, 0.98); }
+  *, *::before, *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .frosted-glass, .clear-glass, .blur-glass, .deep-glass, .glass-card, .btn-glass, .ticket3d-card {
+    background-color: rgba(14, 19, 31, 0.94) !important;
+  }
+}
+
+/* Desktop: batasi radius blur supaya tetap ringan. */
+@media (min-width: 1024px) {
+  .frosted-glass, .clear-glass, .blur-glass, .deep-glass, .glass-card, .ticket3d-card, [class*="backdrop-blur"] {
+    -webkit-backdrop-filter: blur(12px) !important;
+    backdrop-filter: blur(12px) !important;
+  }
+}
+
+/* Animasi dekoratif berhenti untuk yang meminta gerak dikurangi. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Partikel mengambang: hanya di layar lebar. */
+@media (max-width: 1023px) {
+  .floating-particles-container { display: none !important; }
+}
+
+/* Konten di bawah lipatan tidak dihitung layout/paint sampai mendekati layar. */
+.defer-paint { content-visibility: auto; contain-intrinsic-size: 1px 720px; }
+
+/* Target sentuh minimal 44px untuk kontrol utama di HP. */
+@media (pointer: coarse) {
+  button, [role="button"], a.btn-base, select { min-height: 40px; }
 }

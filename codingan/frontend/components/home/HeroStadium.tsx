@@ -41,7 +41,7 @@ export default function HeroStadium({ eventId, title }: { eventId: string; title
     <div
       ref={host}
       aria-hidden
-      className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-1000 [&:has(canvas)]:opacity-100 lg:left-[28%]"
+      className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-1000 [&:has(canvas)]:opacity-100"
     />
   );
 }

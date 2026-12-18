@@ -31,8 +31,8 @@ const CATEGORY_ICONS: Record<string, any> = {
 
 // Category Badge Color Mapping
 const CATEGORY_STYLES: Record<string, { label: string; badge: string; border: string; glow: string }> = {
-  konser: { label: 'Konser Musik', badge: 'bg-violet-500/15 text-violet-300 border-violet-500/30', border: 'hover:border-violet-500/40', glow: 'rgba(139, 92, 246, 0.15)' },
-  festival: { label: 'Festival Musik & Seni', badge: 'bg-pink-500/15 text-pink-300 border-pink-500/30', border: 'hover:border-pink-500/40', glow: 'rgba(236, 72, 153, 0.15)' },
+  konser: { label: 'Konser Musik', badge: 'bg-violet-500/15 text-violet-300 border-violet-500/30', border: 'hover:border-violet-500/40', glow: 'rgba(255,176,32, 0.15)' },
+  festival: { label: 'Festival Musik & Seni', badge: 'bg-pink-500/15 text-pink-300 border-pink-500/30', border: 'hover:border-pink-500/40', glow: 'rgba(255,138,61, 0.15)' },
   olahraga: { label: 'Olahraga & Turnamen', badge: 'bg-blue-500/15 text-blue-300 border-blue-500/30', border: 'hover:border-blue-500/40', glow: 'rgba(59, 130, 246, 0.15)' },
   seminar: { label: 'Seminar & Tech', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', border: 'hover:border-emerald-500/40', glow: 'rgba(16, 185, 129, 0.15)' },
   exhibition: { label: 'Pameran & Expo', badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30', border: 'hover:border-amber-500/40', glow: 'rgba(245, 158, 11, 0.15)' },
@@ -191,7 +191,7 @@ export default function EventsPage() {
       {/* Background Ambient Aura */}
       <div
         className="absolute top-10 left-1/2 -translate-x-1/2 w-[700px] h-[350px] rounded-full pointer-events-none blur-[140px] -z-10"
-        style={{ background: 'radial-gradient(ellipse, rgba(99,102,241,0.14) 0%, rgba(236,72,153,0.05) 60%, transparent 80%)' }}
+        style={{ background: 'radial-gradient(ellipse, rgba(255,201,51,0.14) 0%, rgba(255,138,61,0.05) 60%, transparent 80%)' }}
       />
 
       {/* ── 1. Hero Header Section ── */}
@@ -239,7 +239,7 @@ export default function EventsPage() {
                 className={cn(
                   'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-semibold whitespace-nowrap transition-all duration-200 snap-start shrink-0 border',
                   isSelected
-                    ? 'bg-indigo-600 text-white border-indigo-500 shadow-lg shadow-indigo-600/30 scale-[1.02]'
+                    ? 'bg-indigo-600 text-[#1A1300] border-indigo-500 shadow-lg shadow-indigo-600/30 scale-[1.02]'
                     : 'clear-glass text-zinc-300 hover:text-white hover:border-white/20 hover:bg-white/5'
                 )}
               >
@@ -308,7 +308,7 @@ export default function EventsPage() {
                 onClick={() => setViewMode('grid')}
                 className={cn(
                   'p-2 rounded-xl transition-all',
-                  viewMode === 'grid' ? 'bg-indigo-600 text-white shadow-sm' : 'text-zinc-400 hover:text-white'
+                  viewMode === 'grid' ? 'bg-indigo-600 text-[#1A1300] shadow-sm' : 'text-zinc-400 hover:text-white'
                 )}
                 title="Tampilan Grid"
               >
@@ -319,7 +319,7 @@ export default function EventsPage() {
                 onClick={() => setViewMode('list')}
                 className={cn(
                   'p-2 rounded-xl transition-all',
-                  viewMode === 'list' ? 'bg-indigo-600 text-white shadow-sm' : 'text-zinc-400 hover:text-white'
+                  viewMode === 'list' ? 'bg-indigo-600 text-[#1A1300] shadow-sm' : 'text-zinc-400 hover:text-white'
                 )}
                 title="Tampilan List"
               >
@@ -427,7 +427,7 @@ export default function EventsPage() {
           <button
             type="button"
             onClick={handleResetFilters}
-            className="px-5 py-2.5 rounded-2xl bg-indigo-600 text-white font-semibold text-xs hover:bg-indigo-500 transition-all shadow-lg shadow-indigo-600/30"
+            className="px-5 py-2.5 rounded-2xl bg-indigo-600 text-[#1A1300] font-semibold text-xs hover:bg-indigo-500 transition-all shadow-lg shadow-indigo-600/30"
           >
             Tampilkan Semua Event
           </button>
@@ -569,7 +569,7 @@ export default function EventsPage() {
 
                   <Link
                     href={`/event/${ev.id}`}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 transition-all shadow-md shadow-indigo-600/20 group-hover:gap-2"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#1A1300] bg-indigo-600 hover:bg-indigo-500 transition-all shadow-md shadow-indigo-600/20 group-hover:gap-2"
                   >
                     <span>Pilih Tiket</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -652,7 +652,7 @@ export default function EventsPage() {
 
                   <Link
                     href={`/event/${ev.id}`}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 transition-all shadow-lg shadow-indigo-600/30"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-bold text-[#1A1300] bg-indigo-600 hover:bg-indigo-500 transition-all shadow-lg shadow-indigo-600/30"
                   >
                     <span>Pilih Kursi</span>
                     <ArrowRight className="w-3.5 h-3.5" />

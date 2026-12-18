@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { walletAPI, paymentAPI } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
+import { useMounted } from '@/lib/hooks/useMounted';
 import {
   Wallet,
   Plus,
@@ -45,7 +46,9 @@ interface Transaction {
 
 export default function WalletPage() {
   const router = useRouter();
-  const { isAuthenticated, user } = useAuthStore();
+  const { isAuthenticated, user: storedUser } = useAuthStore();
+  const mounted = useMounted();
+  const user = mounted ? storedUser : null; // sama dengan HTML server di render pertama
   const [balance, setBalance] = useState<number>(0);
   const [nfcUid, setNfcUid] = useState<string | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -145,7 +148,7 @@ export default function WalletPage() {
   const paymentMethodsList = [
     { id: 'gopay', name: 'GoPay', type: 'ewallet', color: '#00AED6', sub: 'Instan E-Wallet' },
     { id: 'dana', name: 'DANA', type: 'ewallet', color: '#118EEA', sub: 'Bebas Admin' },
-    { id: 'qris', name: 'QRIS Real-Time', type: 'qris', color: '#6366F1', sub: 'Semua Bank & E-Wallet' },
+    { id: 'qris', name: 'QRIS Real-Time', type: 'qris', color: '#FFC933', sub: 'Semua Bank & E-Wallet' },
     { id: 'bca', name: 'BCA Virtual Account', type: 'va', color: '#005EAA', sub: 'Otomatis 24 Jam' },
     { id: 'mandiri', name: 'Mandiri VA', type: 'va', color: '#003366', sub: 'Livin by Mandiri' },
     { id: 'bri', name: 'BRI Virtual Account', type: 'va', color: '#00529C', sub: 'BRIMO / ATM' },
@@ -188,10 +191,10 @@ export default function WalletPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           
           {/* Main Visual Card Mockup (Apple Card Style Glassmorphism) */}
-          <div className="lg:col-span-7 relative overflow-hidden rounded-3xl p-7 sm:p-9 bg-gradient-to-br from-brand-600 via-indigo-700 to-purple-800 text-white shadow-2xl border border-white/20 flex flex-col justify-between min-h-[260px] group">
+          <div className="lg:col-span-7 relative overflow-hidden rounded-3xl p-7 sm:p-9 bg-gradient-to-br from-[#1d2744] via-[#111a2e] to-[#0a0f1c] text-white shadow-2xl border border-[#ffc933]/30 flex flex-col justify-between min-h-[260px] group">
             {/* Ambient Lighting Circles */}
-            <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-brand-400/25 rounded-full blur-3xl pointer-events-none group-hover:scale-110 transition-transform duration-700" />
-            <div className="absolute bottom-0 left-0 -ml-16 -mb-16 w-64 h-64 bg-purple-500/20 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-brand-400/20 rounded-full blur-3xl pointer-events-none group-hover:scale-110 transition-transform duration-700" />
+            <div className="absolute bottom-0 left-0 -ml-16 -mb-16 w-64 h-64 bg-sky-500/15 rounded-full blur-3xl pointer-events-none" />
 
             {/* Glass Overlay Pattern */}
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.15),transparent_70%)] pointer-events-none" />
@@ -281,7 +284,7 @@ export default function WalletPage() {
                   setTopUpStep('input');
                   setTopUpOpen(true);
                 }}
-                className="p-3.5 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition-all shadow-md shadow-brand-500/20 flex items-center justify-center gap-2"
+                className="p-3.5 rounded-2xl bg-brand-500 hover:bg-brand-600 text-[#1A1300] text-xs font-bold transition-all shadow-md shadow-brand-500/20 flex items-center justify-center gap-2"
               >
                 <Plus className="w-4 h-4" /> Top Up Saldo
               </button>
@@ -332,7 +335,7 @@ export default function WalletPage() {
                   setTopUpStep('input');
                   setTopUpOpen(true);
                 }}
-                className="mt-3 px-4 py-2 rounded-xl bg-brand-500 text-white text-xs font-bold hover:bg-brand-600 transition-all inline-flex items-center gap-1.5"
+                className="mt-3 px-4 py-2 rounded-xl bg-brand-500 text-[#1A1300] text-xs font-bold hover:bg-brand-600 transition-all inline-flex items-center gap-1.5"
               >
                 <Plus className="w-3.5 h-3.5" /> Top-Up Sekarang
               </button>
@@ -428,7 +431,7 @@ export default function WalletPage() {
                         onClick={() => setAmount(amt.toString())}
                         className={`py-2.5 px-2 rounded-xl border text-xs font-bold transition-all text-center ${
                           isSelected
-                            ? 'border-brand-500 bg-brand-500 text-white shadow-md shadow-brand-500/30'
+                            ? 'border-brand-500 bg-brand-500 text-[#1A1300] shadow-md shadow-brand-500/30'
                             : 'border-[hsl(var(--border-color))] bg-[hsl(var(--bg-secondary))] hover:bg-[hsl(var(--bg-card))] text-[hsl(var(--text-primary))]'
                         }`}
                       >
@@ -494,7 +497,7 @@ export default function WalletPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full py-3.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-black text-xs shadow-lg shadow-brand-500/25 transition-all flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-50"
+                  className="w-full py-3.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1A1300] font-black text-xs shadow-lg shadow-brand-500/25 transition-all flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-50"
                 >
                   {submitting ? (
                     <>
@@ -547,7 +550,7 @@ export default function WalletPage() {
                       <button
                         type="button"
                         onClick={() => handleCopyVa(paymentData.vaNumber)}
-                        className="px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-500 text-white hover:bg-brand-600 transition-all flex items-center gap-1 shrink-0"
+                        className="px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-500 text-[#1A1300] hover:bg-brand-600 transition-all flex items-center gap-1 shrink-0"
                       >
                         {copiedVa ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                         <span>{copiedVa ? 'Disalin' : 'Salin'}</span>
@@ -640,7 +643,7 @@ export default function WalletPage() {
               <button
                 type="button"
                 onClick={resetTopUp}
-                className="w-full py-3 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs transition-all shadow-md shadow-brand-500/20"
+                className="w-full py-3 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1A1300] font-bold text-xs transition-all shadow-md shadow-brand-500/20"
               >
                 Kembali ke Dashboard Wallet
               </button>

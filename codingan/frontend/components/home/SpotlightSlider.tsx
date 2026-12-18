@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Calendar, MapPin, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
@@ -24,18 +25,25 @@ export interface SliderTicket {
 
 interface SpotlightSliderProps {
   tickets: SliderTicket[];
-  activeSlide: number;
-  setActiveSlide: (fn: (s: number) => number) => void;
-  setIsPaused: (val: boolean) => void;
 }
 
-export default function SpotlightSlider({
-  tickets,
-  activeSlide,
-  setActiveSlide,
-  setIsPaused,
-}: SpotlightSliderProps) {
-  const currentTicket = tickets[activeSlide];
+export default function SpotlightSlider({ tickets }: SpotlightSliderProps) {
+  // State slider hidup di sini (bukan di halaman) supaya pergantian slide tidak merender ulang seluruh landing.
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    if (isPaused || tickets.length < 2) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = setInterval(() => {
+      if (!document.hidden) setActiveSlide((s) => (s + 1) % tickets.length);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, [isPaused, tickets.length]);
+
+  useEffect(() => { if (activeSlide >= tickets.length) setActiveSlide(0); }, [tickets.length, activeSlide]);
+
+  const currentTicket = tickets[Math.min(activeSlide, tickets.length - 1)];
 
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mb-12">
@@ -126,7 +134,7 @@ export default function SpotlightSlider({
                     </div>
                     <div className="flex items-center gap-3 p-3.5 rounded-2xl clear-glass">
                       <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
-                        style={{ background: 'rgba(236,72,153,0.1)' }}>
+                        style={{ background: 'rgba(255,138,61,0.1)' }}>
                         <MapPin className="w-4 h-4 text-pink-500" />
                       </div>
                       <div className="min-w-0">
@@ -178,13 +186,13 @@ export default function SpotlightSlider({
                   ) : (
                     <div className="w-full aspect-[4/3] rounded-2xl mb-4 flex items-center justify-center"
                       style={{ background: 'var(--accent-soft)' }}>
-                      <Calendar className="w-10 h-10 text-[#6366F1]" />
+                      <Calendar className="w-10 h-10 text-[#FFC933]" />
                     </div>
                   )}
 
                   {currentTicket.waktu && (
                     <div className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-white">
-                      <Calendar className="w-4 h-4 text-[#6366F1]" />
+                      <Calendar className="w-4 h-4 text-[#FFC933]" />
                       <span>{currentTicket.waktu}</span>
                     </div>
                   )}
