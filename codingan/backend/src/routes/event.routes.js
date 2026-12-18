@@ -22,11 +22,12 @@ const router = express.Router();
 
 // Public routes
 router.get('/', getAllEvents);
+// '/my' harus didaftarkan SEBELUM '/:id', kalau tidak 'my' dianggap sebagai id event (404).
+router.get('/my', authenticate, requireRole('organizer'), getMyEvents);
 router.get('/:id/seat-map', getSeatMap);
 router.get('/:id', getEventById);
 
 // Organizer only routes
-router.get('/my', authenticate, requireRole('organizer'), getMyEvents);
 
 router.post(
   '/',
