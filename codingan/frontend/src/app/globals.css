@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Tema malam: gelap seperti pemilih kursi 3D. Nilai berupa kanal RGB agar bisa dipakai dengan opasitas. */
+  :root {
+    color-scheme: dark;
+    --night: 7 9 15; --surface: 14 18 28; --wash: 18 23 34; --line: 38 45 61;
+    --ink: 238 241 247; --muted: 152 162 184;
+    --cobalt: 122 162 255; --cobalt-dark: 91 134 255; --cobalt-soft: 22 33 61; --cobalt-deep: 47 79 214;
+    --marigold: 255 201 51; --marigold-soft: 42 34 16;
+    --leaf: 61 220 151; --leaf-soft: 16 40 31; --leaf-deep: 11 122 80;
+    --brick: 255 122 102; --brick-soft: 44 21 17; --brick-deep: 185 52 31;
+  }
+  body {
+    @apply bg-night text-ink font-sans antialiased;
+    background-image: radial-gradient(1100px 420px at 50% -8%, rgb(122 162 255 / 0.11), transparent 70%);
+    background-repeat: no-repeat;
+  }
+  h1, h2, h3 { @apply font-display tracking-tight text-balance; }
+  :focus-visible { @apply outline outline-2 outline-offset-2 outline-cobalt; }
+}
+
+@layer components {
+  .page { @apply mx-auto w-full max-w-6xl px-4 py-8 sm:px-6; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-45; }
+  .btn-primary { @apply btn bg-marigold text-black hover:brightness-110; }
+  .btn-secondary { @apply btn border border-line bg-surface text-ink hover:border-muted; }
+  .btn-danger { @apply btn border border-brick/40 bg-surface text-brick hover:bg-brick-soft; }
+  .input { @apply w-full rounded-lg border border-line bg-night px-3 py-2.5 text-ink text-sm placeholder:text-muted/70 focus:border-cobalt; }
+  .label { @apply mb-1.5 block text-sm font-semibold; }
+  .panel { @apply rounded-2xl border border-line bg-surface p-5; }
+  .tag { @apply inline-flex items-center rounded-md px-2 py-0.5 text-xs font-bold; }
+
+  /* Potongan tiket: dua takik setengah lingkaran dan garis sobek. */
+  .tear { @apply relative border-t-2 border-dashed border-line; }
+  .tear::before, .tear::after { content: ''; @apply absolute -top-3 h-6 w-6 rounded-full border border-line bg-wash; }
+  .tear::before { left: -13px; }
+  .tear::after { right: -13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

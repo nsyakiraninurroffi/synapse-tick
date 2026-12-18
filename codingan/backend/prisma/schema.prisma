@@ -1,226 +1,360 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client-js"
+  engineType = "client"
 }
 
 datasource db {
   provider = "mysql"
-  url      = env("DATABASE_URL")
 }
+
+/// Seluruh nominal disimpan sebagai rupiah utuh (Int).
 
 enum Role {
   pengunjung
   organizer
   staff
   vendor
+  admin
 }
 
-enum TicketStatus {
-  booking
-  lunas
-  check_in
-  expired
-  refunded
-}
-
-enum TransactionStatus {
-  pending
-  success
-  failed
-  refunded
-}
-
-enum TransactionType {
-  beli_tiket
-  topup_wallet
+enum EventStatus {
+  draft
+  published
+  cancelled
 }
 
 enum EventCategory {
   konser
-  seminar
-  workshop
   festival
-  theater
   olahraga
-  exhibition
+  teater
+  seminar
   lainnya
 }
 
-enum SeatingType {
-  zone
-  numbered
-  general
-  timed_entry
+enum OrderStatus {
+  pending
+  paid
+  expired
+  refunded
+}
+
+enum TicketStatus {
+  pending
+  active
+  used
+  void
+}
+
+enum PromoType {
+  percent
+  fixed
+}
+
+enum WalletEntryType {
+  topup
+  purchase
+  refund
+}
+
+enum PayoutStatus {
+  pending
+  approved
+  rejected
+}
+
+enum ScanResult {
+  granted
+  already_used
+  wrong_event
+  expired_code
+  not_active
+  invalid
 }
 
 model User {
-  id        String   @id @default(uuid())
-  nama      String   @db.VarChar(100)
-  email     String   @unique @db.VarChar(150)
-  password  String   @db.VarChar(255)
-  noHp      String?  @map("no_hp") @db.VarChar(20)
-  role      Role     @default(pengunjung)
-  avatarUrl String?  @map("avatar_url") @db.VarChar(500)
-  provider  String?  @db.VarChar(50) // google, facebook, tiktok
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  id           String   @id @default(uuid())
+  name         String   @db.VarChar(100)
+  email        String   @unique @db.VarChar(150)
+  passwordHash String   @db.VarChar(100)
+  phone        String?  @db.VarChar(20)
+  role         Role     @default(pengunjung)
+  createdAt    DateTime @default(now())
 
-  events       Event[]
-  tickets      Ticket[]
-  transactions Transaction[]
-  wallet       Wallet?
-  vendors      Vendor[]
-
-  @@map("users")
+  events     Event[]
+  orders     Order[]
+  tickets    Ticket[]
+  wallet     Wallet?
+  topUps     TopUp[]
+  booths     Booth[]
+  staffOf    EventStaff[]
+  payouts    Payout[]
+  queueSpots QueueEntry[]
 }
 
 model Event {
-  id              String        @id @default(uuid())
-  organizerId     String        @map("organizer_id")
-  namaEvent       String        @map("nama_event") @db.VarChar(200)
-  lokasi          String        @db.VarChar(255)
-  tanggal         DateTime
-  kapasitas       Int
-  logoUrl         String?       @map("logo_url") @db.VarChar(500)
-  bannerUrl       String?       @map("banner_url") @db.VarChar(500)
-  deskripsi       String?       @db.Text
-  isPublished     Boolean       @default(false) @map("is_published")
-  kategoriEvent   EventCategory @default(konser) @map("kategori_event")
-  seatingType     SeatingType   @default(zone) @map("seating_type")
-  jamBuka         String?       @map("jam_buka") @db.VarChar(10)
-  jamTutup        String?       @map("jam_tutup") @db.VarChar(10)
-  syaratKetentuan String?       @map("syarat_ketentuan") @db.Text
-  minAge          Int?          @map("min_age")
-  maxTicketPerUser Int          @default(4) @map("max_ticket_per_user")
-  createdAt       DateTime      @default(now()) @map("created_at")
-  updatedAt       DateTime      @updatedAt @map("updated_at")
+  id           String        @id @default(uuid())
+  organizerId  String
+  title        String        @db.VarChar(150)
+  tagline      String?       @db.VarChar(200)
+  description  String        @db.Text
+  category     EventCategory @default(konser)
+  lineup       Json
+  venue        String        @db.VarChar(150)
+  city         String        @db.VarChar(80)
+  address      String?       @db.VarChar(255)
+  startsAt     DateTime
+  doorsAt      DateTime?
+  salesStartAt DateTime
+  posterUrl    String?       @db.VarChar(500)
+  terms        String?       @db.Text
+  minAge       Int?
+  maxPerUser   Int           @default(4)
+  queueEnabled Boolean       @default(false)
+  /// Denah kursi bernomor. Kosong berarti tiket tanpa kursi.
+  layout       Json?
+  status       EventStatus   @default(draft)
+  createdAt    DateTime      @default(now())
 
-  organizer    User           @relation(fields: [organizerId], references: [id], onDelete: Cascade)
-  seats        Seat[]
-  tickets      Ticket[]
-  vendors      Vendor[]
-  transactions Transaction[]
-  promoCodes   PromoCode[]
+  organizer   User         @relation(fields: [organizerId], references: [id])
+  ticketTypes TicketType[]
+  orders      Order[]
+  tickets     Ticket[]
+  promos      Promo[]
+  staff       EventStaff[]
+  booths      Booth[]
+  scans       GateScan[]
+  queue       QueueEntry[]
+  seats       Seat[]
 
-  @@map("events")
+  @@index([status, startsAt])
 }
 
-model Seat {
-  id        String  @id @default(uuid())
-  eventId   String  @map("event_id")
-  kategori  String  @db.VarChar(50) // VVIP, VIP, Festival, Reguler, Tribune A, dll
-  harga     Decimal @db.Decimal(12, 2)
-  kuota     Int
-  deskripsi String? @db.VarChar(255) // "Dekat panggung, termasuk lanyard"
-  benefits  String? @db.Text          // JSON: ["Free merchandise", "Priority entrance"]
-  warna     String? @db.VarChar(20)   // "#8B5CF6" for zone color
-  sortOrder Int     @default(0) @map("sort_order")
+model TicketType {
+  id          String  @id @default(uuid())
+  eventId     String
+  name        String  @db.VarChar(60)
+  description String? @db.VarChar(255)
+  price       Int
+  quota       Int
+  /// Tiket yang sudah dipegang pesanan pending atau paid.
+  reserved    Int     @default(0)
+  benefits    Json
+  color       String  @default("#e4572e") @db.VarChar(20)
+  sortOrder   Int     @default(0)
 
   event   Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
   tickets Ticket[]
+  seats   Seat[]
+}
 
-  @@map("seats")
+model Order {
+  id            String      @id @default(uuid())
+  code          String      @unique @db.VarChar(20)
+  userId        String
+  eventId       String
+  status        OrderStatus @default(pending)
+  subtotal      Int
+  discount      Int         @default(0)
+  fee           Int         @default(0)
+  total         Int
+  promoId       String?
+  snapToken     String?     @db.VarChar(255)
+  paymentMethod String?     @db.VarChar(40)
+  expiresAt     DateTime
+  paidAt        DateTime?
+  createdAt     DateTime    @default(now())
+
+  user    User     @relation(fields: [userId], references: [id])
+  event   Event    @relation(fields: [eventId], references: [id])
+  promo   Promo?   @relation(fields: [promoId], references: [id])
+  tickets Ticket[]
+
+  @@index([status, expiresAt])
 }
 
 model Ticket {
-  id        String       @id @default(uuid())
-  eventId   String       @map("event_id")
-  userId    String       @map("user_id")
-  seatId    String       @map("seat_id")
-  qrToken   String       @map("qr_token") @db.Text
-  status    TicketStatus @default(booking)
-  checkInAt DateTime?    @map("check_in_at")
-  createdAt DateTime     @default(now()) @map("created_at")
-  updatedAt DateTime     @updatedAt @map("updated_at")
+  id         String       @id @default(uuid())
+  orderId    String
+  eventId    String
+  typeId     String
+  /// Pemegang tiket saat ini (berubah bila tiket ditransfer resmi).
+  userId     String
+  holderName String       @db.VarChar(100)
+  secret     String       @db.VarChar(64)
+  status     TicketStatus @default(pending)
+  usedAt     DateTime?
+  createdAt  DateTime     @default(now())
+
+  order Order      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  event Event      @relation(fields: [eventId], references: [id])
+  type  TicketType @relation(fields: [typeId], references: [id])
+  user  User       @relation(fields: [userId], references: [id])
+  scans GateScan[]
+  seat  Seat?
+
+  @@index([eventId, userId])
+}
+
+/// Satu kursi fisik. ticketId unik, jadi database sendiri yang mencegah kursi terjual dua kali.
+model Seat {
+  id       String  @id @default(uuid())
+  eventId  String
+  typeId   String
+  section  String  @db.VarChar(8)
+  row      Int
+  number   Int
+  ticketId String? @unique
+
+  event  Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  type   TicketType @relation(fields: [typeId], references: [id])
+  ticket Ticket?    @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+
+  @@unique([eventId, section, row, number])
+  @@index([eventId, typeId])
+}
+
+model Promo {
+  id      String    @id @default(uuid())
+  eventId String
+  code    String    @db.VarChar(30)
+  type    PromoType
+  value   Int
+  quota   Int
+  used    Int       @default(0)
+  endsAt  DateTime
+  active  Boolean   @default(true)
+
+  event  Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  orders Order[]
+
+  @@unique([eventId, code])
+}
+
+model QueueEntry {
+  id         Int       @id @default(autoincrement())
+  eventId    String
+  userId     String
+  joinedAt   DateTime  @default(now())
+  admittedAt DateTime?
 
   event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  seat  Seat  @relation(fields: [seatId], references: [id], onDelete: Cascade)
 
-  @@map("tickets")
+  @@unique([eventId, userId])
 }
 
-model Transaction {
-  id               String            @id @default(uuid())
-  userId           String            @map("user_id")
-  eventId          String?           @map("event_id")
-  jumlah           Decimal           @db.Decimal(12, 2)
-  diskon           Decimal           @default(0) @db.Decimal(12, 2)
-  totalBayar       Decimal           @default(0) @map("total_bayar") @db.Decimal(12, 2)
-  metodePembayaran String            @map("metode_pembayaran") @db.VarChar(50)
-  status           TransactionStatus @default(pending)
-  tipeTransaksi    TransactionType   @map("tipe_transaksi")
-  referenceId      String?           @unique @map("reference_id") @db.VarChar(100)
-  snapToken        String?           @map("snap_token") @db.VarChar(255)
-  snapUrl          String?           @map("snap_url") @db.VarChar(500)
-  promoCodeId      String?           @map("promo_code_id")
-  expiredAt        DateTime?         @map("expired_at")
-  createdAt        DateTime          @default(now()) @map("created_at")
-  updatedAt        DateTime          @updatedAt @map("updated_at")
+model EventStaff {
+  eventId String
+  userId  String
 
-  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  event     Event?     @relation(fields: [eventId], references: [id], onDelete: SetNull)
-  promoCode PromoCode? @relation(fields: [promoCodeId], references: [id])
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map("transactions")
+  @@id([eventId, userId])
 }
 
-model PromoCode {
-  id            String   @id @default(uuid())
-  eventId       String   @map("event_id")
-  kode          String   @unique @db.VarChar(50)
-  diskon        Decimal  @db.Decimal(12, 2)
-  isPercentage  Boolean  @default(false) @map("is_percentage")
-  kuota         Int
-  terpakai      Int      @default(0)
-  berlakuSampai DateTime @map("berlaku_sampai")
-  isActive      Boolean  @default(true) @map("is_active")
-  createdAt     DateTime @default(now()) @map("created_at")
+model GateScan {
+  id        String     @id @default(uuid())
+  eventId   String
+  ticketId  String?
+  staffId   String
+  result    ScanResult
+  offline   Boolean    @default(false)
+  scannedAt DateTime   @default(now())
 
-  event        Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  transactions Transaction[]
+  event  Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  ticket Ticket? @relation(fields: [ticketId], references: [id])
 
-  @@map("promo_codes")
+  @@index([eventId, scannedAt])
 }
 
 model Wallet {
-  id     String  @id @default(uuid())
-  userId String  @unique @map("user_id")
-  nfcUid String? @map("nfc_uid") @db.VarChar(100)
-  saldo  Decimal @default(0) @db.Decimal(12, 2)
+  id           String  @id @default(uuid())
+  userId       String  @unique
+  balance      Int     @default(0)
+  wristbandUid String? @unique @db.VarChar(100)
 
-  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  boothTransactions BoothTransaction[] @relation("WalletBoothTransactions")
-
-  @@map("wallets")
+  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entries WalletEntry[]
+  sales   BoothSale[]
 }
 
-model Vendor {
-  id        String @id @default(uuid())
-  eventId   String @map("event_id")
-  ownerId   String @map("owner_id")
-  namaBooth String @map("nama_booth") @db.VarChar(150)
+model WalletEntry {
+  id           String          @id @default(uuid())
+  walletId     String
+  type         WalletEntryType
+  /// Positif = uang masuk, negatif = uang keluar.
+  amount       Int
+  balanceAfter Int
+  note         String          @db.VarChar(200)
+  createdAt    DateTime        @default(now())
 
-  event             Event              @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  owner             User               @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  boothTransactions BoothTransaction[] @relation("VendorBoothTransactions")
+  wallet Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
 
-  @@map("vendors")
+  @@index([walletId, createdAt])
 }
 
-model BoothTransaction {
-  id         String   @id @default(uuid())
-  vendorId   String   @map("vendor_id")
-  walletId   String   @map("wallet_id")
-  nominal    Decimal  @db.Decimal(12, 2)
-  status     String   @db.VarChar(50) @default("success")
-  keterangan String?  @db.VarChar(255)
-  waktu      DateTime @default(now())
+model TopUp {
+  id        String    @id @default(uuid())
+  code      String    @unique @db.VarChar(20)
+  userId    String
+  amount    Int
+  snapToken String?   @db.VarChar(255)
+  paidAt    DateTime?
+  createdAt DateTime  @default(now())
 
-  vendor Vendor @relation("VendorBoothTransactions", fields: [vendorId], references: [id], onDelete: Cascade)
-  wallet Wallet @relation("WalletBoothTransactions", fields: [walletId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
 
-  @@map("booth_transactions")
+model Booth {
+  id      String @id @default(uuid())
+  eventId String
+  ownerId String
+  name    String @db.VarChar(100)
+
+  event Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  owner User        @relation(fields: [ownerId], references: [id])
+  items BoothItem[]
+  sales BoothSale[]
+}
+
+model BoothItem {
+  id        String  @id @default(uuid())
+  boothId   String
+  name      String  @db.VarChar(80)
+  price     Int
+  available Boolean @default(true)
+
+  booth Booth @relation(fields: [boothId], references: [id], onDelete: Cascade)
+}
+
+model BoothSale {
+  id        String   @id @default(uuid())
+  boothId   String
+  walletId  String
+  total     Int
+  items     Json
+  method    String   @db.VarChar(20)
+  /// Nonce kode bayar: satu kode hanya bisa dipakai sekali.
+  payNonce  String?  @unique @db.VarChar(40)
+  createdAt DateTime @default(now())
+
+  booth  Booth  @relation(fields: [boothId], references: [id], onDelete: Cascade)
+  wallet Wallet @relation(fields: [walletId], references: [id])
+}
+
+model Payout {
+  id            String       @id @default(uuid())
+  organizerId   String
+  amount        Int
+  bankName      String       @db.VarChar(60)
+  accountNumber String       @db.VarChar(40)
+  accountName   String       @db.VarChar(100)
+  status        PayoutStatus @default(pending)
+  note          String?      @db.VarChar(200)
+  createdAt     DateTime     @default(now())
+  processedAt   DateTime?
+
+  organizer User @relation(fields: [organizerId], references: [id])
 }

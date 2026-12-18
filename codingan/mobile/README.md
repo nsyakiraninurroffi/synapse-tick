@@ -1,16 +1,28 @@
-# ticketflow_mobile
+# SynapseTick Staf (Flutter)
 
-A new Flutter project.
+Aplikasi untuk petugas gerbang, organizer, dan kasir booth.
 
-## Getting Started
+```bash
+flutter pub get
+flutter run                                                  # emulator Android
+flutter run --dart-define=API_URL=http://192.168.1.10:3001/api   # HP asli, ganti dengan IP laptop
+flutter test
+```
 
-This project is a starting point for a Flutter application.
+Alamat server juga bisa diubah dari layar masuk.
 
-A few resources to get you started if this is your first Flutter project:
+## Gerbang
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+1. Masuk sebagai petugas, pilih event, lalu tekan **Unduh data offline** selagi ada internet.
+2. Saat sinyal hilang, pemindaian tetap jalan memakai data unduhan.
+3. Begitu online, tekan **Kirim pemindaian offline**. Server menolak tiket yang ternyata sudah masuk lewat gerbang lain.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Batasan: dua perangkat yang sama-sama offline bisa meloloskan tiket yang sama. Pakai satu perangkat per jalur untuk satu kategori tiket, atau jaga koneksi di gerbang.
+
+## Booth
+
+Pembayaran selalu butuh internet. Untuk gelang, ketik atau tempel nomor gelang (pembacaan chip NFC belum ada).
+
+## Produksi
+
+Pakai API `https`, lalu hapus `android:usesCleartextTraffic="true"` di `android/app/src/main/AndroidManifest.xml`.

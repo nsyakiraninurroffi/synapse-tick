@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05070d"/><stop offset="0.6" stop-color="#0d1630"/><stop offset="1" stop-color="#1a2a4f"/></linearGradient>
+<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffe9a8" stop-opacity="0.9"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+<linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8" stop-opacity="0.35"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="800" height="1000" fill="url(#sky)"/>
+<g fill="#fff" opacity="0.7"><circle cx="80" cy="90" r="1.6"/><circle cx="210" cy="140" r="1.2"/><circle cx="360" cy="60" r="1.6"/><circle cx="520" cy="120" r="1.2"/><circle cx="690" cy="80" r="1.6"/><circle cx="740" cy="210" r="1.2"/><circle cx="130" cy="260" r="1.2"/><circle cx="610" cy="300" r="1.2"/></g>
+<polygon points="150,330 90,760 330,760" fill="url(#beam)"/><polygon points="650,330 710,760 470,760" fill="url(#beam)"/>
+<circle cx="150" cy="330" r="70" fill="url(#glow)"/><circle cx="650" cy="330" r="70" fill="url(#glow)"/>
+<rect x="144" y="330" width="12" height="260" fill="#0a0f1d"/><rect x="644" y="330" width="12" height="260" fill="#0a0f1d"/>
+<ellipse cx="400" cy="700" rx="360" ry="130" fill="#0a0f1d"/>
+<ellipse cx="400" cy="690" rx="330" ry="108" fill="#16213f"/>
+<ellipse cx="400" cy="684" rx="270" ry="82" fill="#0e8a74"/>
+<ellipse cx="400" cy="684" rx="270" ry="82" fill="none" stroke="#2fd6b4" stroke-width="3" opacity="0.7"/>
+<ellipse cx="400" cy="684" rx="150" ry="44" fill="none" stroke="#fff" stroke-width="2" opacity="0.35"/>
+<rect x="355" y="660" width="90" height="34" rx="4" fill="#f5c542"/>
+<rect x="0" y="820" width="800" height="180" fill="#05070d"/>
+<text x="400" y="885" text-anchor="middle" font-family="Georgia, serif" font-size="64" font-weight="700" fill="#f4f6fb">Malam Cakrawala</text>
+<text x="400" y="935" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#9fb0d6">Konser stadion</text>
+</svg>

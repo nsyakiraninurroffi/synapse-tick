@@ -1,69 +1,98 @@
-# 🧠 SynapseTick — Full-Stack Event Ticketing & Cashless Platform
+# SynapseTick
 
-![Version](https://img.shields.io/badge/version-4.0.0-blue.svg)
-![Next.js](https://img.shields.io/badge/Next.js-14.2.5-black.svg)
-![Express](https://img.shields.io/badge/Express.js-4.x-green.svg)
-![Flutter](https://img.shields.io/badge/Flutter-3.x-cyan.svg)
-![License](https://img.shields.io/badge/license-MIT-purple.svg)
+Tiket konser dan festival: beli online, masuk dengan QR yang berganti tiap 30 detik, lalu jajan di venue tanpa uang tunai.
 
-Platform SaaS **E-Ticketing & Management Event** berbasis Multi-Tenant dengan enkripsi tiket **Dynamic QR AES-256**, sistem **Offline-First Gate Scanner**, serta **E-Wallet Cashless** untuk booth vendor.
+| Bagian | Teknologi |
+| --- | --- |
+| `codingan/backend/` | Node.js, Express, Prisma 7, MySQL atau MariaDB |
+| `codingan/frontend/` | Next.js 14, Tailwind, three.js |
+| `codingan/mobile/` | Flutter (petugas gerbang dan kasir booth) |
+| `DOCS/` dan `perancangan/` | Skenario demo, API, perancangan dan diagram |
 
----
+## Menjalankan
 
-## 📁 Struktur Folder Project
+Butuh Node.js 20.19 atau lebih baru (disarankan 22) dan MySQL/MariaDB (XAMPP bisa dipakai). Buat database kosong bernama `synapsetick`.
 
-```
-synapse-tick/
-├── DOCS/                               ← Dokumen Perancangan System Design (Tugas 1)
-│   └── PERANCANGAN_APLIKASI_TICKETING.md
-└── codingan/
-    ├── backend/                        ← Node.js + Express.js + Prisma ORM API
-    ├── frontend/                       ← Next.js 14 Web Application (All Roles)
-    └── mobile/                         ← Flutter Native App (Android/iOS Scanner & NFC)
-```
+**Terminal 1, API** (`http://localhost:3001`)
 
----
-
-## 👥 5 Peran Pengguna (Roles)
-
-1. **Super Admin**: Pemilik platform SaaS, pengawasan transaksi & pencairan dana (*Withdrawal*).
-2. **Pengunjung**: Beli tiket online, diskon voucher promo, E-Wallet cashless, & QR Tiket.
-3. **Organizer**: Buat event baru, atur zona & harga tiket, buat kode promo, & analytics detail.
-4. **Staff Gate**: Scan QR tiket di pintu masuk venue (Mendukung mode Online & Offline-First).
-5. **Vendor**: Terima pembayaran cashless dari penonton & kelola pendapatan booth.
-
----
-
-## 🚀 Cara Menjalankan Project
-
-### 1. Backend API (Terminal 1)
 ```bash
 cd codingan/backend
 npm install
-npx prisma db push
-node prisma/seed-demo.js    # Seed akun demo
-npm run dev                 # Berjalan di http://localhost:3001
+npm run setup        # membuat .env; sesuaikan DATABASE_URL bila perlu
+npm run db:deploy
+npm run db:seed
+npm run dev
 ```
 
-### 2. Frontend Web App (Terminal 2)
+**Terminal 2, web** (`http://localhost:3000`)
+
 ```bash
 cd codingan/frontend
 npm install
-# Jika terjadi error 500 /_next/static/chunks/fallback, bersihkan cache:
-# Windows: rmdir /s /q .next   (atau di PowerShell: Remove-Item -Recurse -Force .next)
-npm run dev                 # Berjalan di http://localhost:3000
+npm run dev
 ```
 
----
+Web langsung mengarah ke API di `localhost:3001`. Untuk alamat lain, salin `.env.example` menjadi `.env.local` lalu ubah.
 
-## 🔑 Akun Demo Instant (Password: `demo1234`)
+**Aplikasi staf** (opsional): lihat [`codingan/mobile/README.md`](codingan/mobile/README.md).
 
-- **Pengunjung**: `pengunjung@demo.com`
-- **Organizer**: `organizer@demo.com`
-- **Staff Gate**: `staff@demo.com`
-- **Vendor**: `vendor@demo.com`
+> Database dari versi lama tidak kompatibel. Kosongkan dulu sebelum `npm run db:deploy`.
 
----
+## Akun demo
 
-## 📄 Lisensi
-Hak Cipta © 2026 SynapseTick SaaS. Dikembangkan oleh **Nesya Kirani Nurroffi** (`https://github.com/nsyakiraninurroffi/synapse-tick`).
+Password semua akun: `demo1234`. Halaman masuk juga punya tombol satu klik selama mode simulasi.
+
+| Email | Peran |
+| --- | --- |
+| `pengunjung@demo.com` | Pembeli, sudah punya tiket hari ini dan saldo |
+| `organizer@demo.com` | Penyelenggara |
+| `staff@demo.com` | Petugas gerbang |
+| `vendor@demo.com` | Kasir booth |
+| `admin@demo.com` | Admin platform |
+| `teman@demo.com` | Penerima transfer tiket |
+
+Semua event, artis, dan tempat di data demo adalah fiktif.
+
+**Jalankan ulang data demo di hari presentasi** dengan `npm run db:reset` (menghapus seluruh isi database). Jadwal dihitung dari waktu seed, jadi event "hari ini" kedaluwarsa bila datanya dibuat kemarin.
+
+Urutan presentasi ada di [`DOCS/DEMO.md`](DOCS/DEMO.md).
+
+## Fitur
+
+- **Pemilih kursi 3D** (three.js): stadion malam tiga tingkat yang bisa diputar, klik blok untuk melihat baris dan kursi, klik kursi untuk melihat pemandangan dari kursi itu, lalu pilih dan pesan. Kursi tidak bisa terjual dua kali dan dilepas lagi bila pesanan tidak dibayar.
+- Katalog, pencarian, hitung mundur penjualan, ruang antrean, kode promo, tiket ditahan 10 menit.
+- QR tiket bertanda tangan HMAC yang berganti tiap 30 detik; transfer tiket mematikan QR lama.
+- Gerbang online dan offline, satu tiket hanya lolos sekali.
+- Saldo jajan: QR bayar sekali pakai atau nomor gelang (batas Rp200.000 per tap).
+- Organizer: buat dan tayangkan event, promo, petugas, booth, analitik, batal event dengan pengembalian dana, pencairan.
+- Admin: ringkasan platform dan persetujuan pencairan.
+
+## Tes
+
+Tes integrasi memakai database terpisah yang akan dikosongkan (`TEST_DATABASE_URL`). Siapkan sekali:
+
+```bash
+# PowerShell
+$env:DATABASE_URL="mysql://root:@localhost:3306/synapsetick_test"; npx prisma migrate deploy; Remove-Item Env:DATABASE_URL
+# macOS atau Linux
+DATABASE_URL="mysql://root:@localhost:3306/synapsetick_test" npx prisma migrate deploy
+```
+
+Lalu `npm test` di `codingan/backend/`. Logika gerbang di aplikasi staf diuji dengan `flutter test` di `codingan/mobile/`.
+
+## Sebelum dipakai sungguhan
+
+- [ ] `NODE_ENV=production`, `JWT_SECRET` baru, `WEB_ORIGIN` diisi domain web.
+- [ ] Database dengan password sendiri, bukan `root` kosong, dan ada cadangan rutin.
+- [ ] API dan web di belakang HTTPS. Kamera browser hanya jalan lewat HTTPS atau localhost.
+- [ ] `PAYMENT_MODE=midtrans` dengan kunci asli, dan URL notifikasi Midtrans diarahkan ke `/api/payments/midtrans/notification`. Uji dulu di sandbox.
+- [ ] Jangan jalankan data demo. Seed menolak jalan di produksi kecuali `SEED_DEMO=true`.
+- [ ] Jalankan satu instance API, atau ganti pembatas laju di memori dengan penyimpanan bersama.
+
+Denah kursi saat ini diisi lewat seed (konser "Malam Cakrawala"); formulir organizer belum bisa membuat denah sendiri, event buatan organizer memakai kategori tiket biasa.
+
+Yang belum ada: email bukti beli, lupa password, unggah gambar poster (pakai URL), pembacaan chip NFC, penarikan saldo oleh pembeli, dan penyelesaian dana ke vendor.
+
+## Pembuat
+
+Nesya Kirani Nurroffi, [github.com/nsyakiraninurroffi](https://github.com/nsyakiraninurroffi/synapse-tick)

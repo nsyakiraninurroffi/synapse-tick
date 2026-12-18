@@ -1,0 +1,396 @@
+'use client';
+
+import Link from 'next/link';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { toast } from 'sonner';
+import { ArrowLeft, ChevronLeft, ChevronRight, List, Maximize2, Minimize2, Minus, X } from 'lucide-react';
+import { api, ApiError } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
+import { useAction, useMeta } from '@/lib/hooks';
+import { clock, dateShort, rupiah } from '@/lib/format';
+import type { Price, PublicEvent } from '@/lib/types';
+import { createStadium, type Mode, type Stadium } from '@/lib/stadium3d';
+import type { SeatData } from '@/app/event/[id]/kursi/page';
+
+const parseKey = (key: string) => {
+  const [section, row, number] = key.split(':');
+  return { section, row: Number(row), number: Number(number) };
+};
+
+interface Tip { x: number; y: number; title: string; lines: string[] }
+
+export function SeatPicker({ event, data, reload }: { event: PublicEvent; data: SeatData; reload: () => void }) {
+  const host = useRef<HTMLDivElement>(null);
+  const shell = useRef<HTMLDivElement>(null);
+  const [stadium, setStadium] = useState<Stadium>();
+  const [mode, setMode] = useState<Mode>('overview');
+  const [sectionCode, setSectionCode] = useState<string>();
+  const [seatKey, setSeatKey] = useState<string>();
+  const [selected, setSelected] = useState<string[]>([]);
+  const [tip, setTip] = useState<Tip | null>(null);
+  const [listOpen, setListOpen] = useState(false);
+  const [checkout, setCheckout] = useState(false);
+  const [full, setFull] = useState(false);
+  const { user } = useAuth();
+  const router = useRouter();
+  const path = usePathname();
+
+  const taken = useMemo(() => new Set(data.taken), [data.taken]);
+  const typeOf = useMemo(() => new Map(event.ticketTypes.map((t) => [t.id, t])), [event.ticketTypes]);
+  const colors = useMemo(() => Object.fromEntries(event.ticketTypes.map((t) => [t.id, t.color])), [event.ticketTypes]);
+
+  // Callback 3D memakai nilai terbaru lewat ref supaya scene tidak dibuat ulang.
+  const live = useRef({ taken, selected, mode, typeOf });
+  live.current = { taken, selected, mode, typeOf };
+  const stadiumRef = useRef<Stadium>();
+  // Denah tidak berubah selama halaman terbuka; polling hanya memperbarui kursi terjual.
+  const layout = useRef(data.layout).current;
+
+  const goSection = useCallback((code: string) => {
+    setMode('section'); setSectionCode(code); setSeatKey(undefined); setTip(null); setListOpen(false);
+    stadiumRef.current?.showSection(code);
+  }, []);
+  const goSeat = useCallback((key: string) => {
+    setMode('seat'); setSectionCode(key.split(':')[0]); setSeatKey(key); setTip(null);
+    stadiumRef.current?.showSeat(key);
+  }, []);
+  const goOverview = useCallback(() => {
+    setMode('overview'); setSectionCode(undefined); setSeatKey(undefined); setTip(null);
+    stadiumRef.current?.showOverview();
+  }, []);
+
+  useEffect(() => {
+    if (!host.current) return;
+    const s = createStadium(host.current, {
+      layout,
+      colors,
+      stageTitle: event.title.split(':')[0],
+      callbacks: {
+        hoverSection(code, x, y) {
+          const section = code ? stadiumRef.current?.sections.get(code) : null;
+          if (!code || !section) return setTip((t) => (t?.title.startsWith('Blok') ? null : t));
+          if (section.closed) return setTip({ x, y, title: `Blok ${code}`, lines: ['Ditutup untuk konser ini'] });
+          const free = section.seats.filter((seat) => !live.current.taken.has(seat.key)).length;
+          const type = live.current.typeOf.get(section.tier.typeId);
+          setTip({ x, y, title: `Blok ${code} · ${section.tier.name}`, lines: [free ? `${free} kursi tersedia, ${rupiah(type?.price ?? 0)} per kursi` : 'Semua kursi terjual'] });
+        },
+        hoverSeat(key, x, y) {
+          if (!key) return setTip((t) => (t?.title.startsWith('Baris') ? null : t));
+          const seat = stadiumRef.current?.seats.get(key);
+          if (!seat) return;
+          const sold = live.current.taken.has(key);
+          const price = live.current.typeOf.get(seat.tier.typeId)?.price ?? 0;
+          setTip({ x, y, title: `Baris ${seat.row} · Kursi ${seat.number}`, lines: [sold ? 'Sudah terjual' : live.current.selected.includes(key) ? 'Ada di pilihanmu' : rupiah(price)] });
+        },
+        pickSection: (code) => goSection(code),
+        pickSeat(key) {
+          if (live.current.taken.has(key)) return toast.error('Kursi ini sudah terjual. Pilih kursi lain.');
+          goSeat(key);
+        },
+      },
+    });
+    stadiumRef.current = s;
+    setStadium(s);
+    return () => { s.dispose(); stadiumRef.current = undefined; };
+    // Scene hanya dibangun sekali per denah.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [layout]);
+
+  useEffect(() => stadium?.setTaken(taken), [stadium, taken]);
+  useEffect(() => stadium?.setSelected(new Set(selected)), [stadium, selected]);
+
+  // Pulihkan pilihan yang disimpan sebelum login, dan perbarui data tiap 15 detik.
+  const storeKey = `synapsetick.seats.${event.id}`;
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(storeKey) ?? '[]') as string[];
+      setSelected(saved.filter((k) => !data.taken.includes(k)).slice(0, event.maxPerUser));
+    } catch { /* abaikan */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => { try { sessionStorage.setItem(storeKey, JSON.stringify(selected)); } catch { /* abaikan */ } }, [selected, storeKey]);
+  useEffect(() => {
+    const timer = setInterval(reload, 15000);
+    return () => clearInterval(timer);
+  }, [reload]);
+  useEffect(() => {
+    const lost = selected.filter((k) => taken.has(k));
+    if (!lost.length) return;
+    setSelected((cur) => cur.filter((k) => !taken.has(k)));
+    toast.error(`Kursi ${lost.map((k) => { const p = parseKey(k); return `${p.section}/${p.row}/${p.number}`; }).join(', ')} baru saja dibeli orang lain.`);
+  }, [taken, selected]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || checkout || listOpen) return;
+      if (live.current.mode === 'seat' && sectionCode) goSection(sectionCode);
+      else if (live.current.mode === 'section') goOverview();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [sectionCode, checkout, listOpen, goSection, goOverview]);
+  useEffect(() => {
+    const onChange = () => setFull(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
+  }, []);
+
+  const section = sectionCode ? stadium?.sections.get(sectionCode) : undefined;
+  const seat = seatKey ? stadium?.seats.get(seatKey) : undefined;
+  const type = (seat ?? section)?.tier ? typeOf.get((seat ?? section)!.tier.typeId) : undefined;
+  const sectionFree = (code: string) => stadium?.sections.get(code)?.seats.filter((s) => !taken.has(s.key)).length ?? 0;
+  const isSelected = seatKey ? selected.includes(seatKey) : false;
+
+  const toggle = () => {
+    if (!seatKey) return;
+    if (isSelected) return setSelected((cur) => cur.filter((k) => k !== seatKey));
+    if (selected.length >= event.maxPerUser) return toast.error(`Maksimal ${event.maxPerUser} kursi per akun.`);
+    setSelected((cur) => [...cur, seatKey]);
+  };
+  const neighbour = (step: number) => {
+    if (!seat || !section) return;
+    const next = section.seats.find((s) => s.row === seat.row && s.number === seat.number + step);
+    if (next) goSeat(next.key);
+  };
+
+  const subtotal = selected.reduce((sum, k) => sum + (typeOf.get(stadium?.seats.get(k)?.tier.typeId ?? '')?.price ?? 0), 0);
+  const roleBlocked = user && user.role !== 'pengunjung';
+  const proceed = () => {
+    if (!user) {
+      toast('Masuk dulu untuk melanjutkan. Pilihan kursimu tetap tersimpan.');
+      return router.push(`/masuk?next=${encodeURIComponent(path)}`);
+    }
+    if (roleBlocked) return toast.error('Masuk dengan akun pengunjung untuk membeli tiket.');
+    setCheckout(true);
+  };
+
+  const toggleFull = () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else shell.current?.requestFullscreen?.().catch(() => {});
+  };
+
+  const when = `${dateShort(event.startsAt)}, ${clock(event.startsAt)}`;
+
+  return (
+    <div ref={shell} className="fixed inset-0 z-[70] overflow-hidden bg-[#05070d] text-white">
+      <div ref={host} className="absolute inset-0" />
+
+      {/* atas */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 bg-gradient-to-b from-black/70 to-transparent p-4 sm:p-6">
+        <div className="pointer-events-auto flex items-center gap-3">
+          <Link href={`/event/${event.id}`} aria-label="Kembali ke halaman event" className="grid h-10 w-10 place-items-center rounded-full bg-white/10 backdrop-blur hover:bg-white/20"><ArrowLeft className="h-5 w-5" /></Link>
+          <div>
+            <p className="font-display text-base font-extrabold leading-tight sm:text-xl">{event.venue}</p>
+            <p className="hidden text-xs text-white/65 sm:block">Pilih kursi · {event.city}</p>
+          </div>
+        </div>
+        <div className="pointer-events-auto flex items-center gap-2">
+          <div className="hidden text-right sm:block">
+            <p className="text-sm font-bold">{event.title.split(':')[0]}</p>
+            <p className="text-xs text-white/65">{when}</p>
+          </div>
+          <button type="button" onClick={() => setListOpen(true)} className="flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-white/10 px-4 text-sm font-semibold backdrop-blur hover:bg-white/20"><List className="h-4 w-4" />Daftar blok</button>
+          <button type="button" onClick={toggleFull} aria-label={full ? 'Keluar layar penuh' : 'Layar penuh'} className="hidden h-10 w-10 place-items-center rounded-full bg-white/10 backdrop-blur hover:bg-white/20 sm:grid">{full ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}</button>
+        </div>
+      </div>
+
+      {/* keranjang */}
+      {selected.length > 0 && !checkout && (
+        <div className="absolute left-1/2 top-[4.5rem] z-10 flex -translate-x-1/2 items-center gap-3 rounded-full border border-white/15 bg-black/70 py-1.5 pl-5 pr-1.5 backdrop-blur sm:top-5">
+          <span className="text-sm"><b className="tabular-nums">{selected.length}</b> kursi · <b>{rupiah(subtotal)}</b></span>
+          <button type="button" onClick={proceed} className="rounded-full bg-[#ffc933] px-4 py-2 text-sm font-extrabold text-black hover:bg-[#ffd75e]">Lanjut</button>
+        </div>
+      )}
+
+      {/* kiri bawah */}
+      <div className="pointer-events-none absolute bottom-0 left-0 bg-gradient-to-tr from-black/75 via-black/25 to-transparent p-4 pt-16 sm:p-6 sm:pr-24">
+        {mode === 'overview' && (
+          <div className="pointer-events-auto">
+            <h1 className="font-display text-3xl font-extrabold sm:text-5xl">{event.title.split(':')[0]}</h1>
+            <p className="mt-1 max-w-sm text-sm text-white/70">Pilih blok di denah untuk melihat kursinya. Seret untuk memutar stadion.</p>
+            <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              {event.ticketTypes.map((t) => (
+                <li key={t.id} className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm" style={{ background: t.color }} /><span className="font-semibold">{t.name}</span><span className="text-white/65">{rupiah(t.price)}</span></li>
+              ))}
+              <li className="flex items-center gap-2 text-white/65"><span className="h-3 w-3 rounded-sm bg-[#1a2130] ring-1 ring-white/20" />Terjual</li>
+            </ul>
+          </div>
+        )}
+        {mode === 'section' && section && (
+          <div className="pointer-events-auto">
+            <button type="button" onClick={goOverview} className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-white/80 hover:text-white"><ArrowLeft className="h-4 w-4" />Denah stadion</button>
+            <p className="font-display text-5xl font-extrabold leading-none sm:text-8xl">{section.code}</p>
+            <p className="mt-2 text-lg font-semibold">{section.tier.name}</p>
+            <p className="text-sm text-white/70">{sectionFree(section.code)} kursi tersedia · {type ? rupiah(type.price) : ''} per kursi</p>
+            <p className="mt-3 text-sm text-white/55">Pilih satu kursi untuk melihat pemandangan dari sana.</p>
+          </div>
+        )}
+        {mode === 'seat' && section && seat && (
+          <div className="pointer-events-auto">
+            <button type="button" onClick={() => goSection(section.code)} className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-white/80 hover:text-white"><ArrowLeft className="h-4 w-4" />Blok {section.code}</button>
+            <p className="font-display text-5xl font-extrabold leading-none sm:text-8xl">{section.code}</p>
+            <p className="mt-2 text-xl font-bold sm:text-2xl">Baris {seat.row} · Kursi {seat.number}</p>
+            <p className="text-sm text-white/70">{section.tier.name}</p>
+          </div>
+        )}
+      </div>
+
+      {/* kanan bawah */}
+      {mode === 'seat' && seat && (
+        <div className="absolute bottom-4 right-4 flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
+          <div className="flex items-center gap-2">
+            <button type="button" aria-label="Kursi sebelumnya" onClick={() => neighbour(-1)} disabled={seat.number <= 1} className="grid h-10 w-10 place-items-center rounded-full bg-white/10 backdrop-blur hover:bg-white/20 disabled:opacity-30"><ChevronLeft className="h-5 w-5" /></button>
+            <button type="button" aria-label="Kursi berikutnya" onClick={() => neighbour(1)} disabled={seat.number >= seat.tier.perRow} className="grid h-10 w-10 place-items-center rounded-full bg-white/10 backdrop-blur hover:bg-white/20 disabled:opacity-30"><ChevronRight className="h-5 w-5" /></button>
+          </div>
+          {taken.has(seat.key) ? (
+            <p className="rounded-xl bg-white/10 px-5 py-3 text-sm font-semibold backdrop-blur">Kursi ini sudah terjual</p>
+          ) : (
+            <button type="button" onClick={toggle} className={isSelected
+              ? 'flex items-center gap-2 rounded-xl border border-white/30 bg-black/60 px-6 py-4 text-base font-extrabold backdrop-blur hover:bg-black/80'
+              : 'rounded-xl bg-[#ffc933] px-4 py-3 text-left text-black sm:px-6 sm:py-4 shadow-[0_8px_30px_rgba(255,201,51,.35)] hover:bg-[#ffd75e]'}>
+              {isSelected ? <><Minus className="h-4 w-4" />Hapus dari pilihan</> : (
+                <span className="block"><span className="block text-xs font-bold uppercase tracking-wide opacity-70">Pilih kursi ini</span><span className="block font-display text-xl font-extrabold sm:text-2xl">{rupiah(type?.price ?? 0)}</span></span>
+              )}
+            </button>
+          )}
+          <p className="hidden text-xs text-white/50 sm:block">Seret untuk menoleh · Esc untuk kembali</p>
+        </div>
+      )}
+
+      {tip && mode !== 'seat' && (
+        <div className="pointer-events-none absolute z-20 max-w-[16rem] rounded-lg border border-white/15 bg-black/80 px-3 py-2 text-sm backdrop-blur" style={{ left: Math.min(tip.x + 16, (host.current?.clientWidth ?? 0) - 260), top: tip.y + 16 }}>
+          <p className="font-bold">{tip.title}</p>
+          {tip.lines.map((l) => <p key={l} className="text-white/70">{l}</p>)}
+        </div>
+      )}
+
+      {listOpen && stadium && (
+        <div className="absolute inset-0 z-30 flex justify-end bg-black/50" onClick={() => setListOpen(false)}>
+          <aside role="dialog" aria-label="Daftar blok" className="h-full w-full max-w-md overflow-y-auto bg-[#0b0e16] p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="font-display text-2xl font-extrabold">Daftar blok</h2>
+              <button type="button" aria-label="Tutup" onClick={() => setListOpen(false)} className="grid h-9 w-9 place-items-center rounded-full bg-white/10 hover:bg-white/20"><X className="h-4 w-4" /></button>
+            </div>
+            {data.layout.tiers.map((tier) => {
+              const t = typeOf.get(tier.typeId);
+              return (
+                <section key={tier.key} className="mb-6">
+                  <h3 className="flex items-center gap-2 font-bold"><span className="h-3 w-3 rounded-sm" style={{ background: t?.color }} />{tier.name}<span className="ml-auto text-sm font-normal text-white/65">{rupiah(t?.price ?? 0)}</span></h3>
+                  <ul className="mt-3 grid grid-cols-4 gap-2">
+                    {Array.from({ length: tier.sections }, (_, i) => `${tier.code}${String(i + 1).padStart(2, '0')}`).map((code) => {
+                      const info = stadium.sections.get(code);
+                      if (!info || info.closed) return null;
+                      const free = sectionFree(code);
+                      return (
+                        <li key={code}>
+                          <button type="button" disabled={!free} onClick={() => goSection(code)} className="w-full rounded-lg border border-white/10 bg-white/5 px-2 py-2 text-center hover:border-white/40 disabled:opacity-35">
+                            <span className="block font-bold tabular-nums">{code}</span>
+                            <span className="block text-[11px] text-white/60">{free ? `${free} kursi` : 'Penuh'}</span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              );
+            })}
+          </aside>
+        </div>
+      )}
+
+      {checkout && stadium && (
+        <Checkout
+          event={event}
+          keys={selected}
+          stadium={stadium}
+          typeOf={typeOf}
+          onClose={() => setCheckout(false)}
+          onRemove={(k) => setSelected((cur) => cur.filter((x) => x !== k))}
+          onConflict={() => { reload(); setCheckout(false); }}
+        />
+      )}
+    </div>
+  );
+}
+
+function Checkout({ event, keys, stadium, typeOf, onClose, onRemove, onConflict }: {
+  event: PublicEvent; keys: string[]; stadium: Stadium; typeOf: Map<string, PublicEvent['ticketTypes'][number]>;
+  onClose: () => void; onRemove: (key: string) => void; onConflict: () => void;
+}) {
+  const { user } = useAuth();
+  const router = useRouter();
+  const meta = useMeta();
+  const { busy, run } = useAction();
+  const [names, setNames] = useState<Record<string, string>>({});
+  const [promoInput, setPromoInput] = useState('');
+  const [promo, setPromo] = useState<{ code: string; price: Price }>();
+
+  useEffect(() => { if (!keys.length) onClose(); }, [keys.length, onClose]);
+  useEffect(() => setPromo(undefined), [keys.join(',')]);
+
+  const rows = keys.map((key, i) => {
+    const seat = stadium.seats.get(key)!;
+    return { key, seat, type: typeOf.get(seat.tier.typeId), name: names[key] ?? (i === 0 ? user?.name ?? '' : '') };
+  });
+  const subtotal = rows.reduce((sum, r) => sum + (r.type?.price ?? 0), 0);
+  const fee = (meta?.feePerTicket ?? 0) * rows.length;
+  const price = promo?.price ?? { subtotal, fee, discount: 0, total: subtotal + fee };
+  const seatsBody = rows.map((r) => ({ section: r.seat.section, row: r.seat.row, number: r.seat.number }));
+
+  const applyPromo = () => run(async () => {
+    setPromo({ code: promoInput, price: await api<Price>('/orders/quote', { body: { eventId: event.id, seats: seatsBody, promoCode: promoInput } }) });
+  }, 'Promo dipakai');
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    run(async () => {
+      try {
+        const order = await api<{ code: string }>('/orders', {
+          body: { eventId: event.id, seats: seatsBody, holderNames: rows.map((r) => r.name), promoCode: promo?.code },
+        });
+        try { sessionStorage.removeItem(`synapsetick.seats.${event.id}`); } catch { /* abaikan */ }
+        router.push(`/pesanan/${order.code}`);
+      } catch (error) {
+        if (error instanceof ApiError && error.details?.code) router.push(`/pesanan/${error.details.code}`);
+        else if (error instanceof ApiError && error.status === 409) onConflict();
+        throw error;
+      }
+    });
+  };
+
+  return (
+    <div className="absolute inset-0 z-40 grid place-items-end bg-black/60 sm:place-items-center" onClick={onClose}>
+      <form role="dialog" aria-label="Pesan kursi" onSubmit={submit} onClick={(e) => e.stopPropagation()} className="max-h-[92vh] w-full max-w-lg space-y-4 overflow-y-auto rounded-t-2xl border border-white/10 bg-[#0b0e16] p-5 shadow-2xl sm:rounded-2xl">
+        <div className="flex items-center justify-between">
+          <h2 className="font-display text-2xl font-extrabold">Pesan {rows.length} kursi</h2>
+          <button type="button" aria-label="Tutup" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full bg-white/10 hover:bg-white/20"><X className="h-4 w-4" /></button>
+        </div>
+        <ul className="space-y-3">
+          {rows.map((r) => (
+            <li key={r.key} className="rounded-xl border border-white/10 bg-white/5 p-3">
+              <div className="flex items-center justify-between gap-3">
+                <p className="font-bold"><span className="mr-2 inline-block h-3 w-3 rounded-sm align-middle" style={{ background: r.type?.color }} />Blok {r.seat.section} · Baris {r.seat.row} · Kursi {r.seat.number}</p>
+                <span className="text-sm font-semibold">{rupiah(r.type?.price ?? 0)}</span>
+                <button type="button" aria-label="Hapus kursi" onClick={() => onRemove(r.key)} className="text-white/55 hover:text-white"><X className="h-4 w-4" /></button>
+              </div>
+              <input className="input mt-2" required minLength={2} aria-label={`Nama pemegang ${r.key}`} placeholder="Nama pemegang tiket, sesuai identitas" value={r.name} onChange={(e) => setNames({ ...names, [r.key]: e.target.value })} />
+            </li>
+          ))}
+        </ul>
+        <div className="flex gap-2">
+          <input className="input uppercase" aria-label="Kode promo" placeholder="Kode promo" value={promoInput} onChange={(e) => setPromoInput(e.target.value)} />
+          <button type="button" className="btn-secondary" disabled={!promoInput || busy} onClick={applyPromo}>Pakai</button>
+        </div>
+        <dl className="space-y-1 text-sm">
+          <div className="flex justify-between"><dt className="text-white/65">Harga tiket</dt><dd>{rupiah(price.subtotal)}</dd></div>
+          {price.discount > 0 && <div className="flex justify-between text-emerald-300"><dt>Potongan promo</dt><dd>-{rupiah(price.discount)}</dd></div>}
+          <div className="flex justify-between"><dt className="text-white/65">Biaya layanan</dt><dd>{rupiah(price.fee)}</dd></div>
+          <div className="flex justify-between border-t border-white/10 pt-2 text-lg font-bold"><dt>Total</dt><dd>{rupiah(price.total)}</dd></div>
+        </dl>
+        <button className="w-full rounded-xl bg-[#ffc933] py-3.5 font-extrabold text-black hover:bg-[#ffd75e] disabled:opacity-50" disabled={busy}>Pesan sekarang</button>
+        <p className="text-center text-xs text-white/55">Kursi ditahan selama waktu bayar. Kalau tidak dibayar, kursi dilepas lagi.</p>
+      </form>
+    </div>
+  );
+}

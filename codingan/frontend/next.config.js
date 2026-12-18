@@ -1,13 +1,17 @@
 /** @type {import('next').NextConfig} */
-const nextConfig = {
-  transpilePackages: ['framer-motion', 'lucide-react', 'sonner'],
-  images: {
-    domains: ['picsum.photos', 'via.placeholder.com', 'localhost'],
+module.exports = {
+  poweredByHeader: false,
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(self), geolocation=()' },
+        ],
+      },
+    ];
   },
-  env: {
-    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api',
-  },
-  reactStrictMode: false,
 };
-
-module.exports = nextConfig;
