@@ -56,8 +56,9 @@ Script ini akan secara otomatis:
 ```bash
 cd codingan/backend
 npm install
-npx prisma db push
+npx prisma db push          # Menambah tabel kursi (seat_slots) dan kolom Event.layout; data lama aman
 node prisma/seed-demo.js    # Seed akun demo & event
+node prisma/seed-stadium.js # Seed konser stadion dengan 5.814 kursi bernomor (butuh seed-demo dulu)
 npm run dev                 # Berjalan di http://localhost:3001
 ```
 
@@ -73,6 +74,26 @@ npm run dev                 # Berjalan di http://localhost:3000
 cd codingan/mobile
 flutter run
 ```
+
+---
+
+## 🏟️ Pemilih Kursi 3D
+
+Event yang punya denah kursi (`Event.layout`) dibeli lewat stadion 3D, bukan lewat daftar kategori:
+
+1. Landing menampilkan stadion 3D hidup; tombol kuning membuka `/event/:id/kursi`.
+2. Putar stadion, klik blok untuk melihat barisnya, klik kursi untuk melihat pemandangan dari sana.
+3. Pilih sampai batas `maxTicketPerUser` kursi, pakai kode promo (contoh: `CAKRAWALA10`), lalu lanjut ke halaman checkout Midtrans seperti biasa.
+
+Cara kerjanya di backend:
+
+- Tiap tingkat tribun di denah menunjuk satu kategori tiket (`Seat`), jadi harga dan kuota tetap diatur dari kategori.
+- Setiap kursi fisik adalah satu baris `SeatSlot`. Kursi terjual ketika `ticketId` terisi. Pemesanan memakai `POST /api/tickets/book-seats`: seluruh pesanan satu transaksi database, dan kursi diambil dengan `UPDATE ... WHERE ticket_id IS NULL`, sehingga dua pembeli tidak bisa mendapat kursi yang sama (yang kalah menerima 409).
+- Pesanan yang tidak dibayar dalam 15 menit kedaluwarsa dan kursinya dilepas lagi.
+- `GET /api/events/:id/seat-map` (publik) mengembalikan denah, kategori, dan kursi yang sudah terjual. Event berdenah tidak bisa dibeli lewat `POST /api/tickets/book`.
+- Tiket yang sudah dibayar membawa blok, baris, dan kursinya; hasil scan gerbang (`/api/gate/verify`) ikut menampilkannya.
+
+Event baru dengan denah belum bisa dibuat dari form organizer; contoh lengkapnya ada di `codingan/backend/prisma/seed-stadium.js` (`stadiumLayout` di `src/lib/stadium.js`).
 
 ---
 

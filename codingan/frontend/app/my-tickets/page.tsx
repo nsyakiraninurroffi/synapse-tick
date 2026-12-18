@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils';
 interface TicketItem {
   id: string;
   status: string;
+  slot?: { section: string; row: number; number: number } | null;
   qrToken: string;
   createdAt: string;
   event: {
@@ -210,6 +211,11 @@ export default function MyTicketsPage() {
                         <Badge variant="accent" size="sm">
                           {t.seat.kategori}
                         </Badge>
+                        {t.slot && (
+                          <Badge variant="neutral" size="sm">
+                            Blok {t.slot.section} · Baris {t.slot.row} · Kursi {t.slot.number}
+                          </Badge>
+                        )}
                         {isCheckedIn ? (
                           <Badge variant="neutral" size="sm">
                             <CheckCircle2 className="w-3 h-3 text-[#34C759]" /> Checked In

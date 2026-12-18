@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { eventAPI } from '@/lib/api';
 import HeroSection from '@/components/home/HeroSection';
+import HeroStadiumSection, { type StadiumHeroEvent } from '@/components/home/HeroStadiumSection';
 import SpotlightSlider, { type SliderTicket } from '@/components/home/SpotlightSlider';
 import EventGrid from '@/components/home/EventGrid';
 import BentoFeatures from '@/components/home/BentoFeatures';
@@ -61,6 +62,8 @@ export default function HomePage() {
   const [activeCategory, setActiveCategory] = useState('');
   const [activeSlide, setActiveSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  // Event berdenah kursi 3D (kalau ada) tampil sebagai hero stadion
+  const [stadiumEvent, setStadiumEvent] = useState<StadiumHeroEvent | null>(null);
 
   /* ── Auto-play slider (6s) ── */
   useEffect(() => {
@@ -115,6 +118,17 @@ export default function HomePage() {
 
   useEffect(() => { fetchEvents(); }, []);
 
+  useEffect(() => {
+    eventAPI.getAll({ seated: 1, limit: 5 })
+      .then((res) => {
+        const e = (res.data?.data || []).find((x: any) => x.seated && new Date(x.tanggal) > new Date());
+        if (!e) return;
+        const prices = (e.seats || []).map((s: any) => Number(s.harga)).filter((n: number) => n > 0);
+        setStadiumEvent({ id: e.id, nama: e.namaEvent, lokasi: e.lokasi, tanggal: e.tanggal, hargaMulai: prices.length ? Math.min(...prices) : 0 });
+      })
+      .catch(() => { /* tanpa event berdenah: hero standar */ });
+  }, []);
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     fetchEvents(search, activeCategory);
@@ -133,14 +147,26 @@ export default function HomePage() {
     <div className="pt-24 pb-20 overflow-x-hidden">
 
       {/* 1. Hero */}
-      <HeroSection
-        search={search}
-        setSearch={setSearch}
-        handleSearch={handleSearch}
-        activeCategory={activeCategory}
-        handleCategory={handleCategory}
-        categories={categories}
-      />
+      {stadiumEvent ? (
+        <HeroStadiumSection
+          event={stadiumEvent}
+          search={search}
+          setSearch={setSearch}
+          handleSearch={handleSearch}
+          activeCategory={activeCategory}
+          handleCategory={handleCategory}
+          categories={categories}
+        />
+      ) : (
+        <HeroSection
+          search={search}
+          setSearch={setSearch}
+          handleSearch={handleSearch}
+          activeCategory={activeCategory}
+          handleCategory={handleCategory}
+          categories={categories}
+        />
+      )}
 
       {/* 2. Spotlight Slider — menampilkan event asli dari katalog */}
       {sliderTickets.length > 0 && (

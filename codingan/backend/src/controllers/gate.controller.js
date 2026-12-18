@@ -131,6 +131,7 @@ const verifyGate = async (req, res) => {
         user: { select: { id: true, nama: true, email: true, noHp: true } },
         event: { select: { namaEvent: true, lokasi: true } },
         seat: { select: { kategori: true } },
+        slot: { select: { section: true, row: true, number: true } },
       },
     });
 
@@ -159,6 +160,10 @@ const verifyGate = async (req, res) => {
         holder: updatedTicket.user.nama,
         event: updatedTicket.event.namaEvent,
         kategori: updatedTicket.seat.kategori,
+        // Tiket bernomor kursi: staf gerbang bisa mengarahkan tamu ke blok, baris, dan kursinya.
+        kursi: updatedTicket.slot
+          ? `Blok ${updatedTicket.slot.section} · Baris ${updatedTicket.slot.row} · Kursi ${updatedTicket.slot.number}`
+          : null,
         checkInAt: updatedTicket.checkInAt,
       },
     });

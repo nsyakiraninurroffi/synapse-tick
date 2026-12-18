@@ -48,6 +48,9 @@ const bookTicket = async (req, res) => {
 
     if (!seat) return res.status(404).json({ success: false, message: 'Kategori tiket tidak ditemukan.' });
     if (!seat.event.isPublished) return res.status(400).json({ success: false, message: 'Event belum tersedia.' });
+    if (seat.event.layout) {
+      return res.status(400).json({ success: false, message: 'Event ini memakai denah kursi. Pilih kursimu lewat peta kursi.' });
+    }
 
     // Dynamic max ticket from event config
     const maxTicket = seat.event.maxTicketPerUser || 4;
@@ -235,6 +238,7 @@ const getMyTickets = async (req, res) => {
           },
         },
         seat: { select: { kategori: true, harga: true, deskripsi: true, benefits: true, warna: true } },
+        slot: { select: { section: true, row: true, number: true } },
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -269,6 +273,7 @@ const getTicketById = async (req, res) => {
           },
         },
         seat: { select: { kategori: true, harga: true, deskripsi: true, benefits: true, warna: true } },
+        slot: { select: { section: true, row: true, number: true } },
         user: { select: { id: true, nama: true, email: true } },
       },
     });

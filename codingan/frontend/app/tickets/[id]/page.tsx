@@ -21,6 +21,7 @@ interface TicketDetail {
   id: string;
   qrToken: string;
   status: string;
+  slot?: { section: string; row: number; number: number } | null;
   createdAt: string;
   paymentReferenceId?: string | null;
   event: {
@@ -391,6 +392,16 @@ export default function TicketDetailPage() {
                   {ticket.seat.kategori}
                 </p>
               </div>
+              {ticket.slot && (
+                <div className="space-y-0.5">
+                  <p className="text-[10px] uppercase font-bold tracking-wider" style={{ color: 'var(--text-3)' }}>
+                    Kursi
+                  </p>
+                  <p className="font-bold text-base" style={{ color: 'var(--text-1)' }}>
+                    Blok {ticket.slot.section} · Baris {ticket.slot.row} · Kursi {ticket.slot.number}
+                  </p>
+                </div>
+              )}
               <div className="space-y-0.5">
                 <p className="text-[10px] uppercase font-bold tracking-wider" style={{ color: 'var(--text-3)' }}>
                   Harga Tiket

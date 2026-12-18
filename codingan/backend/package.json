@@ -9,7 +9,8 @@
     "prisma:migrate": "npx prisma migrate dev --name init",
     "prisma:generate": "npx prisma generate",
     "prisma:studio": "npx prisma studio",
-    "prisma:seed": "node prisma/seed.js"
+    "prisma:seed": "node prisma/seed.js",
+    "prisma:seed-stadium": "node prisma/seed-stadium.js"
   },
   "dependencies": {
     "@prisma/client": "^5.14.0",

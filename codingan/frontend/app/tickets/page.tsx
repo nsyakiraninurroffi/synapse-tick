@@ -18,6 +18,7 @@ import { toast } from 'sonner';
 interface TicketItem {
   id: string;
   status: string;
+  slot?: { section: string; row: number; number: number } | null;
   qrToken: string;
   createdAt: string;
   event: {
@@ -183,6 +184,7 @@ export default function TicketsPage() {
                     <div className="flex items-center justify-between">
                       <span className="badge badge-primary text-[11px] font-bold">
                         {t.seat.kategori}
+                        {t.slot && ` · ${t.slot.section}/${t.slot.row}/${t.slot.number}`}
                       </span>
                       {isCheckedIn ? (
                         <span className="badge badge-success text-[10px]">Sudah Check-In</span>

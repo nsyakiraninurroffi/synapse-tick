@@ -16,6 +16,8 @@ const getAllEvents = async (req, res) => {
         ],
       }),
       ...(kategori && { kategoriEvent: kategori }),
+      // ?seated=1 → hanya event dengan denah kursi 3D (Event.layout terisi)
+      ...(req.query.seated && { seatingType: 'numbered' }),
     };
 
     const [events, total] = await Promise.all([
@@ -38,7 +40,7 @@ const getAllEvents = async (req, res) => {
 
     return res.json({
       success: true,
-      data: events,
+      data: events.map((e) => ({ ...e, seated: Boolean(e.layout) })),
       pagination: {
         total,
         page: parseInt(page),
@@ -89,6 +91,7 @@ const getEventById = async (req, res) => {
       success: true,
       data: {
         ...event,
+        seated: Boolean(event.layout),
         seats: seatsWithAvailability,
         hasActivePromo: event._count.promoCodes > 0,
       },

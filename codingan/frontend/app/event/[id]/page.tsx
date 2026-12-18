@@ -54,6 +54,7 @@ interface Event {
   seats: Seat[];
   organizer: { nama: string; email: string };
   hasActivePromo?: boolean;
+  seated?: boolean; // true bila event punya denah kursi 3D (Event.layout)
 }
 
 const categoryBadgeMap: Record<string, { label: string; icon: any; color: string }> = {
@@ -201,6 +202,7 @@ export default function EventDetailPage() {
   const discountAmount = appliedPromo ? appliedPromo.discountAmount : 0;
   const finalPrice = Math.max(0, rawSubtotal - discountAmount);
   const maxAllowed = event.maxTicketPerUser || 4;
+  const seated = Boolean(event.seated);
 
   const categoryBadge = categoryBadgeMap[event.kategoriEvent || 'konser'] || categoryBadgeMap.konser;
 
@@ -258,6 +260,26 @@ export default function EventDetailPage() {
               )}
             </div>
           </div>
+
+          {/* Pemilih kursi 3D — hanya untuk event dengan denah kursi */}
+          {seated && (
+            <Link
+              href={`/event/${event.id}/kursi`}
+              className="group relative block overflow-hidden rounded-3xl p-6 sm:p-8"
+              style={{ background: 'linear-gradient(135deg, #0b0e16 0%, #141a2b 60%, #1b2340 100%)', border: '1px solid var(--glass-border)', boxShadow: 'var(--shadow-md)' }}
+            >
+              <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-amber-300">Kursi bernomor</p>
+                  <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Pilih kursimu, lihat panggung dari sana</h2>
+                  <p className="mt-1 max-w-xl text-sm text-white/65">Putar stadion 3D, buka blok yang kamu mau, lalu klik kursi untuk melihat pemandangannya sebelum membeli.</p>
+                </div>
+                <span className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#ffc933] px-6 py-3.5 text-sm font-extrabold text-black shadow-[0_8px_30px_rgba(255,201,51,.35)] transition-colors group-hover:bg-[#ffd75e]">
+                  Pilih kursi di stadion 3D
+                </span>
+              </div>
+            </Link>
+          )}
 
           {/* Event Header Info Card */}
           <div
@@ -390,7 +412,7 @@ export default function EventDetailPage() {
           </div>
 
           {/* Visual 2D Venue Seating Map */}
-          {event.seats && event.seats.length > 0 && (
+          {!seated && event.seats && event.seats.length > 0 && (
             <FloorPlan
               seats={event.seats}
               selectedSeatId={selectedSeat?.id}
@@ -402,6 +424,7 @@ export default function EventDetailPage() {
           )}
 
           {/* Seat Categories & Zone Selector */}
+          {!seated && (
           <div
             className="p-6 sm:p-8 rounded-3xl space-y-4 backdrop-blur-xl"
             style={{
@@ -509,6 +532,7 @@ export default function EventDetailPage() {
               })}
             </div>
           </div>
+          )}
 
           {/* Leaflet OpenStreetMap */}
           <div
@@ -526,6 +550,37 @@ export default function EventDetailPage() {
         {/* Right 1 Col: Order Summary & Checkout Action */}
         <div className="lg:col-span-1">
           <div className="sticky top-28 space-y-4">
+            {seated ? (
+              <div
+                className="p-6 rounded-3xl space-y-5 backdrop-blur-2xl"
+                style={{ background: 'var(--glass-bg)', border: '1px solid var(--glass-border)', boxShadow: 'var(--shadow-lg)' }}
+              >
+                <h2 className="text-lg font-bold tracking-tight" style={{ color: 'var(--text-1)' }}>
+                  Harga Kursi
+                </h2>
+                <ul className="space-y-3">
+                  {event.seats.map((seat) => (
+                    <li key={seat.id} className="flex items-center justify-between gap-3 text-sm">
+                      <span className="flex items-center gap-2 font-semibold" style={{ color: 'var(--text-1)' }}>
+                        <span className="h-3 w-3 rounded-sm" style={{ background: seat.warna || '#6366F1' }} />
+                        {seat.kategori}
+                      </span>
+                      <span style={{ color: 'var(--text-2)' }}>Rp {Number(seat.harga).toLocaleString('id-ID')}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  href={`/event/${event.id}/kursi`}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#ffc933] px-4 py-3.5 text-sm font-extrabold text-black shadow-[0_8px_30px_rgba(255,201,51,.3)] transition-colors hover:bg-[#ffd75e]"
+                >
+                  <Zap className="w-4 h-4" />
+                  Pilih kursi di stadion 3D
+                </Link>
+                <p className="text-center text-xs" style={{ color: 'var(--text-3)' }}>
+                  Maksimal {maxAllowed} kursi per akun. Pembayaran lewat Midtrans.
+                </p>
+              </div>
+            ) : (
             <div
               className="p-6 rounded-3xl space-y-6 backdrop-blur-2xl"
               style={{
@@ -721,6 +776,7 @@ export default function EventDetailPage() {
                 </p>
               )}
             </div>
+            )}
           </div>
         </div>
       </div>

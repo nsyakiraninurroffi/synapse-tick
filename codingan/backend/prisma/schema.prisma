@@ -247,11 +247,14 @@ model Event {
   feePayer         String        @default("organizer") @map("fee_payer") @db.VarChar(20) // "organizer" | "buyer"
   customDomain     String?       @map("custom_domain") @db.VarChar(255)
   hideWatermark    Boolean       @default(false) @map("hide_watermark")
+  // Denah stadion untuk pemilih kursi 3D. null = event tanpa denah kursi (memakai kategori tiket biasa).
+  layout           Json?
   createdAt        DateTime      @default(now()) @map("created_at")
   updatedAt        DateTime      @updatedAt @map("updated_at")
 
   organizer    User           @relation(fields: [organizerId], references: [id], onDelete: Cascade)
   seats        Seat[]
+  seatSlots    SeatSlot[]
   tickets      Ticket[]
   vendors      Vendor[]
   transactions Transaction[]
@@ -279,8 +282,30 @@ model Seat {
 
   event   Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
   tickets Ticket[]
+  slots   SeatSlot[]
 
   @@map("seats")
+}
+
+/// Satu kursi fisik di denah (blok, baris, nomor). Dimiliki satu kategori tiket (Seat) yang
+/// menentukan harganya. Kursi terjual ketika ticketId terisi; unique pada ticketId dan pada
+/// posisi kursi membuat dua pembeli tidak mungkin mendapat kursi yang sama.
+model SeatSlot {
+  id         String   @id @default(uuid())
+  eventId    String   @map("event_id")
+  categoryId String   @map("category_id")
+  section    String   @db.VarChar(8)
+  row        Int
+  number     Int
+  ticketId   String?  @unique @map("ticket_id")
+
+  event    Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  category Seat    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  ticket   Ticket? @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+
+  @@unique([eventId, section, row, number])
+  @@index([eventId, ticketId])
+  @@map("seat_slots")
 }
 
 model Ticket {
@@ -297,6 +322,7 @@ model Ticket {
   event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
   seat  Seat  @relation(fields: [seatId], references: [id], onDelete: Cascade)
+  slot  SeatSlot?
   refundRequest RefundRequest?
 
   @@index([status])

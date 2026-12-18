@@ -9,6 +9,7 @@ const {
   getMyEvents,
   togglePublish,
 } = require('../controllers/event.controller');
+const { getSeatMap } = require('../controllers/seatmap.controller');
 const { authenticate } = require('../middlewares/auth.middleware');
 const {
   requireRole,
@@ -21,6 +22,7 @@ const router = express.Router();
 
 // Public routes
 router.get('/', getAllEvents);
+router.get('/:id/seat-map', getSeatMap);
 router.get('/:id', getEventById);
 
 // Organizer only routes

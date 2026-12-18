@@ -53,11 +53,16 @@ export const eventAPI = {
   delete: (id: string) => api.delete(`/events/${id}`),
   getMyEvents: () => api.get('/events/my'),
   togglePublish: (id: string) => api.patch(`/events/${id}/publish`),
+  // Denah kursi 3D + kursi yang sudah terjual (hanya event dengan layout)
+  getSeatMap: (id: string) => api.get(`/events/${id}/seat-map`),
 };
 
 // Tickets
 export const ticketAPI = {
   book: (data: any) => api.post('/tickets/book', data),
+  // Pesan kursi tertentu dari denah 3D; lanjut bayar di /checkout/:referenceId seperti biasa
+  bookSeats: (data: { eventId: string; seats: { section: string; row: number; number: number }[]; promoCode?: string }) =>
+    api.post('/tickets/book-seats', data),
   getMyTickets: () => api.get('/tickets/my'),
   getById: (id: string) => api.get(`/tickets/${id}`),
   checkQueue: (eventId: string) => api.get(`/tickets/queue/${eventId}`),

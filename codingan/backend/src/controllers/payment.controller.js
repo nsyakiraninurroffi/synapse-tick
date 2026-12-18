@@ -128,12 +128,15 @@ const createSnap = async (req, res) => {
     // Get ticket details for item_details
     const tickets = await prisma.ticket.findMany({
       where: { userId: transaction.userId, eventId: transaction.eventId, status: 'booking' },
-      include: { seat: { select: { kategori: true, harga: true } } },
+      include: {
+        seat: { select: { kategori: true, harga: true } },
+        slot: { select: { section: true, row: true, number: true } },
+      },
     });
 
     const items = tickets.map((t, i) => ({
       id: `ticket-${i + 1}`,
-      name: `${transaction.event?.namaEvent || 'Event'} - ${t.seat.kategori}`,
+      name: `${transaction.event?.namaEvent || 'Event'} - ${t.seat.kategori}${t.slot ? ` ${t.slot.section}/${t.slot.row}/${t.slot.number}` : ''}`,
       price: parseFloat(t.seat.harga),
       quantity: 1,
     }));
