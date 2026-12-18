@@ -42,6 +42,8 @@ export interface Options {
   /** Warna tiap kategori tiket (typeId -> hex). */
   colors: Record<string, string>;
   stageTitle?: string;
+  /** Tanpa putaran otomatis (mis. untuk pengguna yang mematikan animasi). */
+  still?: boolean;
   callbacks: Callbacks;
 }
 
@@ -53,6 +55,8 @@ export interface Stadium {
   showSeat(key: string): void;
   setTaken(taken: Set<string>): void;
   setSelected(selected: Set<string>): void;
+  /** Jeda atau lanjutkan render, mis. saat scene keluar dari layar. */
+  setActive(active: boolean): void;
   dispose(): void;
 }
 
@@ -490,7 +494,7 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
 
   // ---------- kamera: tiga mode dengan perpindahan halus
   interface Pose { pos: THREE.Vector3; target: THREE.Vector3; fov: number }
-  const orbit = { az: 0.6, el: 0.62, radius: 200, fov: 45, auto: true, zoomed: false };
+  const orbit = { az: 0.6, el: 0.62, radius: 200, fov: 45, auto: !options.still, zoomed: false };
   const orbitTarget = new THREE.Vector3(0, 3, 0);
   const look = { yaw: 0, pitch: 0 };
   let mode: Mode = 'overview';
@@ -554,7 +558,7 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
     setHoverSeat(null);
     orbit.auto = false;
     const to = orbitPose();
-    fly(to, 1300, flightLift(live.pos, to.pos), () => { orbit.auto = true; });
+    fly(to, 1300, flightLift(live.pos, to.pos), () => { orbit.auto = !options.still; });
   }
   function showSection(code: string) {
     const section = sections.get(code);
@@ -728,8 +732,10 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
   }
 
   let raf = 0;
+  let running = true;
   let lastFrame = performance.now();
   const frame = (now: number) => {
+    if (!running) return;
     raf = requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - lastFrame) / 1000);
     lastFrame = now;
@@ -777,6 +783,11 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
     showSeat,
     setTaken(next) { taken = next; paintAll(); },
     setSelected(next) { selected = next; paintAll(); },
+    setActive(active) {
+      if (active === running) return;
+      running = active;
+      if (active) { lastFrame = performance.now(); raf = requestAnimationFrame(frame); } else cancelAnimationFrame(raf);
+    },
     dispose() {
       cancelAnimationFrame(raf);
       observer.disconnect();
