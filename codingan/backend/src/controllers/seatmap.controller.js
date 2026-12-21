@@ -1,3 +1,4 @@
+const { hasEnded } = require('../utils/eventTime');
 const { Prisma } = require('@prisma/client');
 const { v4: uuidv4 } = require('uuid');
 const prisma = require('../config/prisma');
@@ -87,6 +88,7 @@ const bookSeats = async (req, res) => {
     const event = await prisma.event.findUnique({ where: { id: eventId } });
     if (!event || !event.isPublished) return res.status(404).json({ success: false, message: 'Event belum tersedia.' });
     if (!event.layout) return res.status(400).json({ success: false, message: 'Event ini tidak memakai denah kursi.' });
+    if (hasEnded(event)) return res.status(400).json({ success: false, message: 'Event ini sudah berakhir, penjualan tiket ditutup.' });
 
     const maxTicket = event.maxTicketPerUser || 4;
     if (seats.length > maxTicket) {
@@ -148,7 +150,7 @@ const bookSeats = async (req, res) => {
     const expiredAt = new Date(Date.now() + HOLD_MINUTES * 60 * 1000);
 
     // Satu transaksi database: kalau satu kursi gagal diambil, seluruh pesanan dibatalkan.
-    const result = await prisma.$transaction(async (tx) => {
+    const runBooking = () => prisma.$transaction(async (tx) => {
       const transaction = await tx.transaction.create({
         data: {
           userId, eventId,
@@ -185,6 +187,20 @@ const bookSeats = async (req, res) => {
       return { transaction, tickets };
     }, { maxWait: 10000, timeout: 20000 });
 
+    // Dua pembeli yang berebut kursi yang sama bisa memicu deadlock/konflik tulis (P2034).
+    // Ulangi otomatis: pemenang sudah commit, jadi pembeli kedua mendapat 409 yang rapi.
+    let result;
+    for (let attempt = 1; ; attempt++) {
+      try {
+        result = await runBooking();
+        break;
+      } catch (err) {
+        const retryable = err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2034';
+        if (!retryable || attempt >= 4) throw err;
+        await new Promise((r) => setTimeout(r, 40 * attempt + Math.random() * 60));
+      }
+    }
+
     return res.status(201).json({
       success: true,
       message: 'Kursi berhasil dipesan! Selesaikan pembayaran dalam 15 menit.',
@@ -208,7 +224,7 @@ const bookSeats = async (req, res) => {
       },
     });
   } catch (error) {
-    if (error instanceof SeatTakenError || (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')) {
+    if (error instanceof SeatTakenError || (error instanceof Prisma.PrismaClientKnownRequestError && (error.code === 'P2002' || error.code === 'P2034'))) {
       return res.status(409).json({ success: false, message: 'Kursi yang kamu pilih baru saja dibeli orang lain. Pilih kursi lain.' });
     }
     console.error('BookSeats error:', error);

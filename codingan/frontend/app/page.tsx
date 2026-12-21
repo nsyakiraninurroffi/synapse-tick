@@ -11,7 +11,6 @@ import HowItWorks from '@/components/home/HowItWorks';
 import PlatformMetrics from '@/components/home/PlatformMetrics';
 import TestimonialSection from '@/components/home/TestimonialSection';
 import CTABanner from '@/components/home/CTABanner';
-import { INDONESIAN_EVENTS } from '@/lib/data/indonesianEvents';
 
 /* ── Map real events → spotlight slider tickets ── */
 const buildSliderTickets = (events: any[]): SliderTicket[] =>
@@ -72,6 +71,7 @@ export default function HomePage() {
   const [events, setEvents] = useState<any[]>([]);
   const [sliderTickets, setSliderTickets] = useState<SliderTicket[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState('');
   // Event berdenah kursi 3D (kalau ada) tampil sebagai hero stadion
@@ -81,42 +81,18 @@ export default function HomePage() {
   const fetchEvents = async (q = '', cat = '') => {
     setLoading(true);
     try {
-      const res = await eventAPI.getAll({ search: q, kategori: cat, limit: 6 });
-      if (res.data?.data && Array.isArray(res.data.data) && res.data.data.length > 0) {
-        setEvents(res.data.data);
-        setSliderTickets(buildSliderTickets(res.data.data));
-      } else {
-        applyFallback(q, cat);
-      }
+      const res = await eventAPI.getAll({ search: q, kategori: CATEGORY_VALUE[cat] || '', limit: 6 });
+      const list = Array.isArray(res.data?.data) ? res.data.data : [];
+      setEvents(list);
+      setSliderTickets(buildSliderTickets(list));
+      setLoadError(false);
     } catch {
-      applyFallback(q, cat);
+      setEvents([]);
+      setSliderTickets([]);
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
-  };
-
-  const applyFallback = (q: string, cat: string) => {
-    let filtered: any[] = INDONESIAN_EVENTS;
-    if (cat) {
-      const catLow = cat.toLowerCase();
-      filtered = filtered.filter(e => {
-        const evCat = (e.kategoriEvent || '').toLowerCase();
-        if (catLow === 'pameran') return evCat === 'exhibition' || evCat === 'pameran';
-        if (catLow === 'stand-up comedy') return evCat === 'lainnya';
-        if (catLow === 'teater') return evCat === 'theater' || evCat === 'teater';
-        return evCat === catLow;
-      });
-    }
-    if (q) {
-      const qLow = q.toLowerCase();
-      filtered = filtered.filter(e =>
-        (e.namaEvent || '').toLowerCase().includes(qLow) ||
-        (e.lokasi || '').toLowerCase().includes(qLow)
-      );
-    }
-    const result = filtered.slice(0, 6);
-    setEvents(result);
-    setSliderTickets(buildSliderTickets(result));
   };
 
   useEffect(() => { fetchEvents(); }, []);
@@ -141,6 +117,12 @@ export default function HomePage() {
     const next = activeCategory === val ? '' : val;
     setActiveCategory(next);
     fetchEvents(search, next);
+  };
+
+  // Label kategori di UI -> nilai EventCategory di database
+  const CATEGORY_VALUE: Record<string, string> = {
+    'Konser': 'konser', 'Festival': 'festival', 'Olahraga': 'olahraga', 'Seminar': 'seminar',
+    'Pameran': 'exhibition', 'Teater': 'theater', 'Stand-Up Comedy': 'lainnya', 'Workshop': 'workshop',
   };
 
   const categories = ['Konser', 'Festival', 'Olahraga', 'Seminar', 'Pameran', 'Teater', 'Stand-Up Comedy', 'Workshop'];
@@ -180,6 +162,8 @@ export default function HomePage() {
       <EventGrid
         events={events}
         loading={loading}
+        loadError={loadError}
+        onRetry={() => fetchEvents(search, activeCategory)}
         activeCategory={activeCategory}
       />
 

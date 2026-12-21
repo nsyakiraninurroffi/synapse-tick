@@ -291,7 +291,7 @@ export default function TicketDetailPage() {
             type="button"
             onClick={handleDownloadPdf}
             disabled={downloadingPdf}
-            className="px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-white transition-all shadow-sm active:scale-95 disabled:opacity-60"
+            className="px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-[#1A1300] transition-all shadow-sm active:scale-95 disabled:opacity-60"
             style={{ background: 'linear-gradient(135deg, #FFC933, #FFB020)' }}
           >
             {downloadingPdf ? (

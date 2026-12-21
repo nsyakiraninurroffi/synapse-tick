@@ -13,7 +13,6 @@ import {
   Info, Sparkles, Check, Music, Mic2, Star, Film, Trophy, Palette, AlertTriangle,
   Laugh, Utensils
 } from 'lucide-react';
-import { INDONESIAN_EVENTS } from '@/lib/data/indonesianEvents';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import Link from 'next/link';
@@ -73,23 +72,9 @@ export default function EventDetailPage() {
   const router = useRouter();
   const { isAuthenticated } = useAuthStore();
 
-  const fallbackInitial = INDONESIAN_EVENTS.find((e) => e.id === eventId);
-  const normalizedInitial: any = fallbackInitial ? {
-    ...fallbackInitial,
-    seats: fallbackInitial.seats.map((s: any, idx: number) => ({
-      ...s,
-      id: s.id || `seat-${fallbackInitial.id}-${idx}`,
-      terjual: s.terjual || 0,
-      tersedia: s.tersedia !== undefined ? s.tersedia : s.kuota,
-      benefits: s.benefits || [],
-    })),
-  } : null;
-
-  const [event, setEvent] = useState<Event | null>(normalizedInitial);
-  const [loading, setLoading] = useState(!normalizedInitial);
-  const [selectedSeat, setSelectedSeat] = useState<Seat | null>(
-    normalizedInitial?.seats?.[0] || null
-  );
+  const [event, setEvent] = useState<Event | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [selectedSeat, setSelectedSeat] = useState<Seat | null>(null);
   const [quantity, setQuantity] = useState(1);
 
   // Promo Code State
@@ -121,30 +106,15 @@ export default function EventDetailPage() {
           setLoading(false);
           return;
         }
-      } catch (err) {
-        console.warn('Backend event fetch failed, checking local Indonesian event dataset:', err);
-      }
-
-      // Check fallback from INDONESIAN_EVENTS
-      const fallback = INDONESIAN_EVENTS.find((e) => e.id === eventId);
-      if (fallback) {
-        const normalizedFallback: any = {
-          ...fallback,
-          seats: fallback.seats.map((s: any, idx: number) => ({
-            ...s,
-            id: s.id || `seat-${fallback.id}-${idx}`,
-            terjual: s.terjual || 0,
-            tersedia: s.tersedia !== undefined ? s.tersedia : s.kuota,
-          })),
-        };
-        setEvent(normalizedFallback);
-        if (normalizedFallback.seats?.length > 0) {
-          setSelectedSeat(normalizedFallback.seats[0]);
-        }
-      } else {
-        toast.error('Event tidak ditemukan.');
+      } catch (err: any) {
+        const status = err?.response?.status;
+        toast.error(!status || status >= 500 ? 'Gagal memuat event. Pastikan backend berjalan.' : 'Event tidak ditemukan.');
         router.push('/events');
+        setLoading(false);
+        return;
       }
+      toast.error('Event tidak ditemukan.');
+      router.push('/events');
       setLoading(false);
     };
     fetchEvent();
@@ -749,7 +719,7 @@ export default function EventDetailPage() {
                 type="button"
                 onClick={handleBook}
                 disabled={checkout.isProcessing || !selectedSeat}
-                className="w-full py-3.5 px-4 rounded-xl font-semibold text-sm text-white flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed shadow-[var(--shadow-accent)]"
+                className="w-full py-3.5 px-4 rounded-xl font-semibold text-sm text-[#1A1300] flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed shadow-[var(--shadow-accent)]"
                 style={{
                   background: '#FFC933',
                 }}

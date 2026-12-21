@@ -85,7 +85,7 @@ export default function MyTicketsPage() {
 
         <Link
           href="/events"
-          className="px-4 py-2 rounded-xl text-xs font-semibold text-white inline-flex items-center gap-1.5 transition-all active:scale-[0.98] self-start sm:self-auto shadow-[var(--shadow-accent)]"
+          className="px-4 py-2 rounded-xl text-xs font-semibold text-[#1A1300] inline-flex items-center gap-1.5 transition-all active:scale-[0.98] self-start sm:self-auto shadow-[var(--shadow-accent)]"
           style={{ background: '#FFC933' }}
         >
           + Cari Event Baru
@@ -153,7 +153,7 @@ export default function MyTicketsPage() {
           </div>
           <Link
             href="/events"
-            className="px-4 py-2 rounded-xl text-xs font-semibold text-white inline-flex transition-all"
+            className="px-4 py-2 rounded-xl text-xs font-semibold text-[#1A1300] inline-flex transition-all"
             style={{ background: '#FFC933' }}
           >
             Jelajahi Event Terdekat
@@ -174,7 +174,7 @@ export default function MyTicketsPage() {
                 transition={{ duration: 0.3, delay: idx * 0.04 }}
               >
                 <div
-                  className="p-5 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-all duration-300 hover:-translate-y-0.5 group"
+                  className="p-5 rounded-2xl flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 min-w-0 transition-all duration-300 hover:-translate-y-0.5 group"
                   style={{
                     background: 'var(--glass-bg)',
                     border: '1px solid var(--glass-border)',
@@ -189,7 +189,7 @@ export default function MyTicketsPage() {
                     e.currentTarget.style.background = 'var(--glass-bg)';
                   }}
                 >
-                  <div className="flex items-center gap-4 min-w-0">
+                  <div className="flex items-center gap-4 min-w-0 sm:flex-1">
                     {/* Event Logo Thumbnail */}
                     <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-black/5 overflow-hidden shrink-0 relative">
                       {t.event.logoUrl ? (
@@ -275,7 +275,7 @@ export default function MyTicketsPage() {
 
                     <Link
                       href={`/tickets/${t.id}`}
-                      className="px-4 py-2 rounded-xl text-xs font-semibold text-white flex items-center gap-1.5 transition-all shadow-[var(--shadow-accent)]"
+                      className="px-4 py-2 rounded-xl text-xs font-semibold text-[#1A1300] flex items-center gap-1.5 transition-all shadow-[var(--shadow-accent)]"
                       style={{ background: '#FFC933' }}
                     >
                       <QrCode className="w-3.5 h-3.5" />

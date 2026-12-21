@@ -9,10 +9,12 @@ import SectionHeader from '@/components/ui/SectionHeader';
 interface EventGridProps {
   events: any[];
   loading: boolean;
+  loadError?: boolean;
+  onRetry?: () => void;
   activeCategory: string;
 }
 
-export default function EventGrid({ events, loading, activeCategory }: EventGridProps) {
+export default function EventGrid({ events, loading, loadError, onRetry, activeCategory }: EventGridProps) {
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 cv-auto">
       {/* Header */}
@@ -31,7 +33,7 @@ export default function EventGrid({ events, loading, activeCategory }: EventGrid
           </p>
         </motion.div>
         <Link href="/events" className="text-xs font-bold text-brand-500 hover:text-brand-400 flex items-center gap-1 transition-colors group">
-          Lihat Semua Event ({events.length})
+          Lihat semua event
           <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
         </Link>
       </div>
@@ -48,6 +50,19 @@ export default function EventGrid({ events, loading, activeCategory }: EventGrid
           ))}
         </div>
 
+      /* Gagal memuat */
+      ) : loadError ? (
+        <div className="text-center py-16 frosted-glass p-8">
+          <AlertCircle className="w-12 h-12 mx-auto mb-4" style={{ color: 'var(--text-3)' }} />
+          <h3 className="text-heading-sm text-zinc-900 dark:text-white">Event belum bisa dimuat</h3>
+          <p className="text-body-sm text-zinc-500 mt-1.5">Server tidak terjangkau. Pastikan backend berjalan di port 3001.</p>
+          {onRetry && (
+            <button type="button" onClick={onRetry} className="mt-5 rounded-xl bg-[#FFC933] px-5 py-2.5 text-xs font-bold text-[#1A1300] hover:bg-[#FFD75E] transition-colors">
+              Coba lagi
+            </button>
+          )}
+        </div>
+
       /* Empty State */
       ) : events.length === 0 ? (
         <motion.div
@@ -57,7 +72,7 @@ export default function EventGrid({ events, loading, activeCategory }: EventGrid
         >
           <AlertCircle className="w-14 h-14 mx-auto mb-4" style={{ color: 'var(--text-3)' }} />
           <h3 className="text-heading-sm text-zinc-900 dark:text-white">Tidak ada event ditemukan</h3>
-          <p className="text-body-sm text-zinc-500 mt-1.5">Coba gunakan kata kunci atau kategori lain.</p>
+          <p className="text-body-sm text-zinc-500 mt-1.5">Coba gunakan kata kunci atau kategori lain. Yang tampil hanya event yang belum berakhir.</p>
         </motion.div>
 
       /* Event Grid */

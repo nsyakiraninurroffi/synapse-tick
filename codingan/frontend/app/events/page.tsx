@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { eventAPI } from '@/lib/api';
-import { INDONESIAN_EVENTS, EVENT_CATEGORIES, type IndonesianEvent } from '@/lib/data/indonesianEvents';
+import { EVENT_CATEGORIES, type IndonesianEvent } from '@/lib/data/indonesianEvents';
 import {
   Search, Calendar, MapPin, Users, Ticket, ArrowRight, Grid, List,
   DollarSign, Filter, X, ArrowUpDown, ShieldCheck, Check, Clock,
@@ -42,8 +42,10 @@ const CATEGORY_STYLES: Record<string, { label: string; badge: string; border: st
 };
 
 export default function EventsPage() {
-  const [events, setEvents] = useState<IndonesianEvent[]>(INDONESIAN_EVENTS);
-  const [loading, setLoading] = useState(false);
+  // Data hanya dari backend. Tidak ada data statis cadangan supaya tampilan selalu sama dengan database.
+  const [events, setEvents] = useState<IndonesianEvent[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   // Filters State
   const [search, setSearch] = useState('');
@@ -53,12 +55,13 @@ export default function EventsPage() {
   const [sortBy, setSortBy] = useState<'date_asc' | 'price_asc' | 'price_desc' | 'popular' | 'name_asc'>('date_asc');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
 
-  // Load events from Backend API and fallback gracefully to full Indonesian dataset
   const fetchEvents = async () => {
+    setLoading(true);
+    setLoadError(false);
     try {
       const res = await eventAPI.getAll({ limit: 50 });
       const apiEvents = res.data?.data;
-      if (Array.isArray(apiEvents) && apiEvents.length >= 8) {
+      if (Array.isArray(apiEvents)) {
         // Map backend events and normalize format
         const mapped: IndonesianEvent[] = apiEvents.map((e: any) => ({
           id: e.id,
@@ -89,7 +92,7 @@ export default function EventsPage() {
             harga: Number(s.harga),
             kuota: Number(s.kuota),
             deskripsi: s.deskripsi,
-            benefits: typeof s.benefits === 'string' ? JSON.parse(s.benefits || '[]') : s.benefits,
+            benefits: typeof s.benefits === 'string' ? JSON.parse(s.benefits || '[]') : (s.benefits || []),
             warna: s.warna,
           })) : [],
           _count: {
@@ -98,11 +101,11 @@ export default function EventsPage() {
         }));
         setEvents(mapped);
       } else {
-        // Fallback to rich curated Indonesian events dataset
-        setEvents(INDONESIAN_EVENTS);
+        throw new Error('Format respons event tidak dikenali');
       }
     } catch {
-      setEvents(INDONESIAN_EVENTS);
+      setEvents([]);
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -412,6 +415,21 @@ export default function EventsPage() {
           {[...Array(6)].map((_, i) => (
             <div key={i} className="h-96 rounded-3xl clear-glass animate-pulse border border-white/5" />
           ))}
+        </div>
+      ) : loadError ? (
+        <div className="p-10 text-center space-y-4 rounded-3xl clear-glass border border-white/10 max-w-md mx-auto">
+          <h3 className="text-lg font-bold text-white">Event belum bisa dimuat</h3>
+          <p className="text-xs text-zinc-400 leading-relaxed">
+            Server tidak terjangkau. Pastikan backend berjalan di port 3001, lalu coba lagi.
+          </p>
+          <button type="button" onClick={fetchEvents} className="px-5 py-2.5 rounded-2xl bg-[#FFC933] text-[#1A1300] font-bold text-xs hover:bg-[#FFD75E] transition-colors">
+            Coba lagi
+          </button>
+        </div>
+      ) : events.length === 0 ? (
+        <div className="p-10 text-center space-y-2 rounded-3xl clear-glass border border-white/10 max-w-md mx-auto">
+          <h3 className="text-lg font-bold text-white">Belum ada event yang akan datang</h3>
+          <p className="text-xs text-zinc-400 leading-relaxed">Event baru akan muncul di sini setelah organizer mempublikasikannya.</p>
         </div>
       ) : filteredEvents.length === 0 ? (
         <div className="p-12 text-center space-y-4 rounded-3xl clear-glass border border-white/10 max-w-md mx-auto">

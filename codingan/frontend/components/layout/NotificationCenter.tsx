@@ -93,7 +93,7 @@ export default function NotificationCenter() {
         <Bell className="w-4 h-4" />
         {unreadCount > 0 && (
           <span
-            className="absolute -top-1 -right-1 w-4.5 h-4.5 rounded-full text-white text-[9px] font-bold flex items-center justify-center pulse-soft"
+            className="absolute -top-1 -right-1 w-4.5 h-4.5 rounded-full text-[#1A1300] text-[9px] font-bold flex items-center justify-center pulse-soft"
             style={{ background: '#FFC933', width: '18px', height: '18px' }}
           >
             {unreadCount}

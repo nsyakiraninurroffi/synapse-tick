@@ -17,6 +17,15 @@ const getAllEvents = async (req, res) => {
         ],
       }),
       ...(kategori && { kategoriEvent: kategori }),
+      // Default: hanya event yang belum berakhir. ?past=1 menampilkan semuanya.
+      ...(!req.query.past && {
+        AND: [{
+          OR: [
+            { tanggalSelesai: { gte: new Date() } },
+            { tanggalSelesai: null, tanggal: { gte: new Date() } },
+          ],
+        }],
+      }),
       // ?seated=1 → hanya event dengan denah kursi 3D (Event.layout terisi).
       // Event 'numbered' lama (denah 2D) tidak ikut, supaya tidak menutupi event stadion.
       ...(req.query.seated && { layout: { not: Prisma.DbNull } }),

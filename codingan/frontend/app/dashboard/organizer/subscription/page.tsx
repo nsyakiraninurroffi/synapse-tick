@@ -321,7 +321,7 @@ export default function OrganizerSubscriptionPage() {
                             isPro
                               ? 'bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-[#1A1300] shadow-indigo-500/20'
                               : isEnterprise
-                              ? 'bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-950'
+                              ? 'bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-[#1A1300] dark:text-slate-950'
                               : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700'
                           }`}
                         >
@@ -347,7 +347,7 @@ export default function OrganizerSubscriptionPage() {
                           isPro
                             ? 'bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-[#1A1300] shadow-indigo-500/20'
                             : isEnterprise
-                            ? 'bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-950'
+                            ? 'bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-[#1A1300] dark:text-slate-950'
                             : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700'
                         }`}
                       >

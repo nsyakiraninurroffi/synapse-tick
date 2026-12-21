@@ -769,7 +769,7 @@ export default function RegisterPage() {
               type="submit"
               disabled={loading || !!socialLoading}
               id="register-submit"
-              className="w-full py-3 px-4 rounded-xl font-semibold text-sm text-white flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed mt-3"
+              className="w-full py-3 px-4 rounded-xl font-semibold text-sm text-[#1A1300] flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed mt-3"
               style={{
                 background: '#FFC933',
                 boxShadow: 'var(--shadow-accent)',

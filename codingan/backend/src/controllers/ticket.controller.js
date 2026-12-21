@@ -5,6 +5,8 @@ const { calculateSplitPayment, getOrganizerTierFee } = require('../services/bill
 const { v4: uuidv4 } = require('uuid');
 
 // POST /api/tickets/book — Book ticket with Redis Lock + Promo Code + Dynamic Max
+const { hasEnded } = require('../utils/eventTime');
+
 const bookTicket = async (req, res) => {
   const { seatId, quantity = 1, metodePembayaran = 'midtrans', promoCode } = req.body;
   const userId = req.user.id;
@@ -48,6 +50,7 @@ const bookTicket = async (req, res) => {
 
     if (!seat) return res.status(404).json({ success: false, message: 'Kategori tiket tidak ditemukan.' });
     if (!seat.event.isPublished) return res.status(400).json({ success: false, message: 'Event belum tersedia.' });
+    if (hasEnded(seat.event)) return res.status(400).json({ success: false, message: 'Event ini sudah berakhir, penjualan tiket ditutup.' });
     if (seat.event.layout) {
       return res.status(400).json({ success: false, message: 'Event ini memakai denah kursi. Pilih kursimu lewat peta kursi.' });
     }

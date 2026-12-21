@@ -127,6 +127,11 @@ const requireFeatureOrQuota = (featureKey) => {
           where: {
             organizerId: req.user.id,
             isPublished: true,
+            // Event yang sudah berakhir tidak lagi memakai kuota "event aktif"
+            OR: [
+              { tanggalSelesai: { gte: new Date() } },
+              { tanggalSelesai: null, tanggal: { gte: new Date() } },
+            ],
           },
         });
 

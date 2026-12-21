@@ -121,7 +121,7 @@ export default function CheckoutPage() {
           </p>
           <Link
             href="/events"
-            className="px-5 py-2.5 rounded-xl text-xs font-semibold text-white inline-flex transition-all"
+            className="px-5 py-2.5 rounded-xl text-xs font-semibold text-[#1A1300] inline-flex transition-all"
             style={{ background: '#FFC933' }}
           >
             Kembali ke Event
@@ -558,7 +558,7 @@ export default function CheckoutPage() {
               </p>
               <Link
                 href="/events"
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-white inline-flex mt-2"
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-[#1A1300] inline-flex mt-2"
                 style={{ background: '#FFC933' }}
               >
                 Pesan Ulang Tiket
