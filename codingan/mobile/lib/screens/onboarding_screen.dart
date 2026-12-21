@@ -108,7 +108,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFF05070D), Color(0xFF0A0F1C)],
+            colors: [Color(0xFF0c0c0e), Color(0xFF101013)],
           ),
         ),
         child: SafeArea(

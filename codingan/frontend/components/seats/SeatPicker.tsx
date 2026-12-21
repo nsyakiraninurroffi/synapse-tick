@@ -186,9 +186,9 @@ export function SeatPicker({ event, categories, data, reload }: {
       {/* atas */}
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 bg-gradient-to-b from-black/70 to-transparent p-4 sm:p-6">
         <div className="pointer-events-auto flex items-center gap-3">
-          <Link href={`/event/${event.id}`} aria-label="Kembali ke halaman event" className="grid h-10 w-10 place-items-center rounded-full bg-white/10 backdrop-blur hover:bg-white/20"><ArrowLeft className="h-5 w-5" /></Link>
+          <Link href={`/event/${event.id}`} aria-label="Kembali ke halaman event" className="grid h-10 w-10 place-items-center rounded-full bg-white/10 hover:bg-white/20"><ArrowLeft className="h-5 w-5" /></Link>
           <div>
-            <p className="font-display text-base font-extrabold leading-tight sm:text-xl">{event.venue}</p>
+            <p className="font-display text-base font-bold leading-tight sm:text-xl">{event.venue}</p>
             <p className="hidden text-xs text-white/65 sm:block">Pilih kursi</p>
           </div>
         </div>
@@ -197,16 +197,16 @@ export function SeatPicker({ event, categories, data, reload }: {
             <p className="text-sm font-bold">{title}</p>
             <p className="text-xs text-white/65">{when}</p>
           </div>
-          <button type="button" onClick={() => setListOpen(true)} className="flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-white/10 px-4 text-sm font-semibold backdrop-blur hover:bg-white/20"><List className="h-4 w-4" />Daftar blok</button>
-          <button type="button" onClick={toggleFull} aria-label={full ? 'Keluar layar penuh' : 'Layar penuh'} className="hidden h-10 w-10 place-items-center rounded-full bg-white/10 backdrop-blur hover:bg-white/20 sm:grid">{full ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}</button>
+          <button type="button" onClick={() => setListOpen(true)} className="flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-md bg-white/10 px-4 text-sm font-semibold hover:bg-white/20"><List className="h-4 w-4" />Daftar blok</button>
+          <button type="button" onClick={toggleFull} aria-label={full ? 'Keluar layar penuh' : 'Layar penuh'} className="hidden h-10 w-10 place-items-center rounded-full bg-white/10 hover:bg-white/20 sm:grid">{full ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}</button>
         </div>
       </div>
 
       {/* keranjang */}
       {selected.length > 0 && !checkout && (
-        <div className="absolute left-1/2 top-[4.5rem] z-10 flex -translate-x-1/2 items-center gap-3 rounded-full border border-white/15 bg-black/70 py-1.5 pl-5 pr-1.5 backdrop-blur sm:top-5">
+        <div className="absolute left-1/2 top-[4.5rem] z-10 flex -translate-x-1/2 items-center gap-3 rounded-full border border-white/15 bg-black/70 py-1.5 pl-5 pr-1.5 sm:top-5">
           <span className="text-sm"><b className="tabular-nums">{selected.length}</b> kursi · <b>{rupiah(subtotal)}</b></span>
-          <button type="button" onClick={proceed} className="rounded-full bg-[#3cd7f0] px-4 py-2 text-sm font-extrabold text-black hover:bg-[#6fe3f5]">Lanjut</button>
+          <button type="button" onClick={proceed} className="rounded-md bg-[#3cd7f0] px-4 py-2 text-sm font-bold text-black hover:bg-[#6fe3f5]">Lanjut</button>
         </div>
       )}
 
@@ -214,7 +214,7 @@ export function SeatPicker({ event, categories, data, reload }: {
       <div className="pointer-events-none absolute bottom-0 left-0 bg-gradient-to-tr from-black/75 via-black/25 to-transparent p-4 pt-16 sm:p-6 sm:pr-24">
         {mode === 'overview' && (
           <div className="pointer-events-auto">
-            <h1 className="font-display text-3xl font-extrabold sm:text-5xl">{title}</h1>
+            <h1 className="font-display text-3xl font-bold sm:text-5xl">{title}</h1>
             <p className="mt-1 max-w-sm text-sm text-white/70">Pilih blok di denah untuk melihat kursinya. Seret untuk memutar stadion.</p>
             <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
               {categories.map((t) => (
@@ -227,7 +227,7 @@ export function SeatPicker({ event, categories, data, reload }: {
         {mode === 'section' && section && (
           <div className="pointer-events-auto">
             <button type="button" onClick={goOverview} className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-white/80 hover:text-white"><ArrowLeft className="h-4 w-4" />Denah stadion</button>
-            <p className="font-display text-5xl font-extrabold leading-none sm:text-8xl">{section.code}</p>
+            <p className="font-display text-5xl font-bold leading-none sm:text-8xl">{section.code}</p>
             <p className="mt-2 text-lg font-semibold">{section.tier.name}</p>
             <p className="text-sm text-white/70">{sectionFree(section.code)} kursi tersedia · {type ? rupiah(type.price) : ''} per kursi</p>
             <p className="mt-3 text-sm text-white/55">Pilih satu kursi untuk melihat pemandangan dari sana.</p>
@@ -236,7 +236,7 @@ export function SeatPicker({ event, categories, data, reload }: {
         {mode === 'seat' && section && seat && (
           <div className="pointer-events-auto">
             <button type="button" onClick={() => goSection(section.code)} className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-white/80 hover:text-white"><ArrowLeft className="h-4 w-4" />Blok {section.code}</button>
-            <p className="font-display text-5xl font-extrabold leading-none sm:text-8xl">{section.code}</p>
+            <p className="font-display text-5xl font-bold leading-none sm:text-8xl">{section.code}</p>
             <p className="mt-2 text-xl font-bold sm:text-2xl">Baris {seat.row} · Kursi {seat.number}</p>
             <p className="text-sm text-white/70">{section.tier.name}</p>
           </div>
@@ -247,17 +247,17 @@ export function SeatPicker({ event, categories, data, reload }: {
       {mode === 'seat' && seat && (
         <div className="absolute bottom-4 right-4 flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
           <div className="flex items-center gap-2">
-            <button type="button" aria-label="Kursi sebelumnya" onClick={() => neighbour(-1)} disabled={seat.number <= 1} className="grid h-10 w-10 place-items-center rounded-full bg-white/10 backdrop-blur hover:bg-white/20 disabled:opacity-30"><ChevronLeft className="h-5 w-5" /></button>
-            <button type="button" aria-label="Kursi berikutnya" onClick={() => neighbour(1)} disabled={seat.number >= seat.tier.perRow} className="grid h-10 w-10 place-items-center rounded-full bg-white/10 backdrop-blur hover:bg-white/20 disabled:opacity-30"><ChevronRight className="h-5 w-5" /></button>
+            <button type="button" aria-label="Kursi sebelumnya" onClick={() => neighbour(-1)} disabled={seat.number <= 1} className="grid h-10 w-10 place-items-center rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-30"><ChevronLeft className="h-5 w-5" /></button>
+            <button type="button" aria-label="Kursi berikutnya" onClick={() => neighbour(1)} disabled={seat.number >= seat.tier.perRow} className="grid h-10 w-10 place-items-center rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-30"><ChevronRight className="h-5 w-5" /></button>
           </div>
           {taken.has(seat.key) ? (
-            <p className="rounded-xl bg-white/10 px-5 py-3 text-sm font-semibold backdrop-blur">Kursi ini sudah terjual</p>
+            <p className="rounded-xl bg-white/10 px-5 py-3 text-sm font-semibold ">Kursi ini sudah terjual</p>
           ) : (
             <button type="button" onClick={toggle} className={isSelected
-              ? 'flex items-center gap-2 rounded-xl border border-white/30 bg-black/60 px-6 py-4 text-base font-extrabold backdrop-blur hover:bg-black/80'
-              : 'rounded-xl bg-[#3cd7f0] px-4 py-3 text-left text-black shadow-[0_8px_30px_rgba(60,215,240,.35)] hover:bg-[#6fe3f5] sm:px-6 sm:py-4'}>
+              ? 'flex items-center gap-2 rounded-xl border border-white/30 bg-black/60 px-6 py-4 text-base font-bold hover:bg-black/80'
+              : 'rounded-xl bg-[#3cd7f0] px-4 py-3 text-left text-black hover:bg-[#6fe3f5] sm:px-6 sm:py-4'}>
               {isSelected ? <><Minus className="h-4 w-4" />Hapus dari pilihan</> : (
-                <span className="block"><span className="block text-xs font-bold uppercase tracking-wide opacity-70">Pilih kursi ini</span><span className="block font-display text-xl font-extrabold sm:text-2xl">{rupiah(type?.price ?? 0)}</span></span>
+                <span className="block"><span className="block text-xs font-bold opacity-70">Pilih kursi ini</span><span className="block font-display text-xl font-bold sm:text-2xl">{rupiah(type?.price ?? 0)}</span></span>
               )}
             </button>
           )}
@@ -266,7 +266,7 @@ export function SeatPicker({ event, categories, data, reload }: {
       )}
 
       {tip && mode !== 'seat' && (
-        <div className="pointer-events-none absolute z-20 max-w-[16rem] rounded-lg border border-white/15 bg-black/80 px-3 py-2 text-sm backdrop-blur" style={{ left: Math.min(tip.x + 16, (hostEl?.clientWidth ?? 0) - 260), top: tip.y + 16 }}>
+        <div className="pointer-events-none absolute z-20 max-w-[16rem] rounded-lg border border-white/15 bg-black/80 px-3 py-2 text-sm " style={{ left: Math.min(tip.x + 16, (hostEl?.clientWidth ?? 0) - 260), top: tip.y + 16 }}>
           <p className="font-bold">{tip.title}</p>
           {tip.lines.map((l) => <p key={l} className="text-white/70">{l}</p>)}
         </div>
@@ -276,7 +276,7 @@ export function SeatPicker({ event, categories, data, reload }: {
         <div className="absolute inset-0 z-30 flex justify-end bg-black/50" onClick={() => setListOpen(false)}>
           <aside role="dialog" aria-label="Daftar blok" className="h-full w-full max-w-md overflow-y-auto bg-[#0b0e16] p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="font-display text-2xl font-extrabold">Daftar blok</h2>
+              <h2 className="font-display text-2xl font-bold">Daftar blok</h2>
               <button type="button" aria-label="Tutup" onClick={() => setListOpen(false)} className="grid h-9 w-9 place-items-center rounded-full bg-white/10 hover:bg-white/20"><X className="h-4 w-4" /></button>
             </div>
             {data.layout.tiers.map((tier) => {
@@ -372,7 +372,7 @@ function Checkout({ event, keys, stadium, typeOf, onClose, onRemove, onConflict 
     <div className="absolute inset-0 z-40 grid place-items-end bg-black/60 sm:place-items-center" onClick={onClose}>
       <form role="dialog" aria-label="Pesan kursi" onSubmit={submit} onClick={(e) => e.stopPropagation()} className="max-h-[92vh] w-full max-w-lg space-y-4 overflow-y-auto rounded-t-2xl border border-white/10 bg-[#0b0e16] p-5 shadow-2xl sm:rounded-2xl">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-2xl font-extrabold">Pesan {rows.length} kursi</h2>
+          <h2 className="font-display text-2xl font-bold">Pesan {rows.length} kursi</h2>
           <button type="button" aria-label="Tutup" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full bg-white/10 hover:bg-white/20"><X className="h-4 w-4" /></button>
         </div>
         <ul className="space-y-2">
@@ -385,7 +385,7 @@ function Checkout({ event, keys, stadium, typeOf, onClose, onRemove, onConflict 
           ))}
         </ul>
         <div className="flex gap-2">
-          <input className="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-sm uppercase text-white outline-none placeholder:normal-case placeholder:text-white/40 focus:border-[#3cd7f0]" aria-label="Kode promo" placeholder="Kode promo" value={promoInput} onChange={(e) => setPromoInput(e.target.value)} />
+          <input className="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-sm text-white outline-none placeholder:normal-case placeholder:text-white/40 focus:border-[#3cd7f0]" aria-label="Kode promo" placeholder="Kode promo" value={promoInput} onChange={(e) => setPromoInput(e.target.value)} />
           <button type="button" className="shrink-0 rounded-xl border border-white/20 px-5 text-sm font-bold hover:bg-white/10 disabled:opacity-40" disabled={!promoInput || busy} onClick={applyPromo}>Pakai</button>
         </div>
         <dl className="space-y-1 text-sm">
@@ -393,7 +393,7 @@ function Checkout({ event, keys, stadium, typeOf, onClose, onRemove, onConflict 
           {promo && promo.discount > 0 && <div className="flex justify-between text-emerald-300"><dt>Potongan promo</dt><dd>-{rupiah(promo.discount)}</dd></div>}
           <div className="flex justify-between border-t border-white/10 pt-2 text-lg font-bold"><dt>Subtotal</dt><dd>{rupiah(total)}</dd></div>
         </dl>
-        <button className="w-full rounded-xl bg-[#3cd7f0] py-3.5 font-extrabold text-black hover:bg-[#6fe3f5] disabled:opacity-50" disabled={busy}>{busy ? 'Memproses...' : 'Lanjut ke pembayaran'}</button>
+        <button className="w-full rounded-xl bg-[#3cd7f0] py-3.5 font-bold text-black hover:bg-[#6fe3f5] disabled:opacity-50" disabled={busy}>{busy ? 'Memproses...' : 'Lanjut ke pembayaran'}</button>
         <p className="text-center text-xs text-white/55">Biaya layanan, jika ada, tampil di halaman pembayaran. Kursi ditahan 15 menit; kalau tidak dibayar, kursi dilepas lagi.</p>
       </form>
     </div>

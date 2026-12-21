@@ -67,7 +67,7 @@ export default function WhatsAppPreviewModal({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 ">
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -86,15 +86,15 @@ export default function WhatsAppPreviewModal({
             style={{ borderColor: 'var(--divider)' }}
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-500 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-white/[0.06] border border-white/10 text-emerald-500 flex items-center justify-center shrink-0">
                 <MessageSquare className="w-5 h-5" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-base font-bold tracking-tight">
+                  <h3 className="text-base font-bold ">
                     Layanan WhatsApp Gateway
                   </h3>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
                     Resmi ✓
                   </span>
                 </div>
@@ -124,7 +124,7 @@ export default function WhatsAppPreviewModal({
                 borderColor: 'rgba(16, 185, 129, 0.2)',
               }}
             >
-              <div className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-500 flex items-center justify-center shrink-0 mt-0.5">
+              <div className="w-8 h-8 rounded-xl bg-white/[0.06] text-emerald-500 flex items-center justify-center shrink-0 mt-0.5">
                 <CheckCircle2 className="w-4 h-4" />
               </div>
               <div className="space-y-1">
@@ -139,7 +139,7 @@ export default function WhatsAppPreviewModal({
 
             {/* Quick Actions Grid */}
             <div className="space-y-3">
-              <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-3)]">
+              <p className="text-xs font-bold text-[var(--text-3)]">
                 Pilih Layanan WhatsApp
               </p>
 
@@ -148,7 +148,7 @@ export default function WhatsAppPreviewModal({
                 href={chatOfficialUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full p-4 rounded-2xl border flex items-center justify-between transition-all hover:scale-[1.01] active:scale-[0.99] group shadow-sm"
+                className="w-full p-4 rounded-2xl border flex items-center justify-between transition-all active:scale-[0.99] group shadow-sm"
                 style={{
                   background: 'var(--glass-bg)',
                   borderColor: 'var(--glass-border)',
@@ -175,14 +175,14 @@ export default function WhatsAppPreviewModal({
                 href={shareTicketUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full p-4 rounded-2xl border flex items-center justify-between transition-all hover:scale-[1.01] active:scale-[0.99] group shadow-sm"
+                className="w-full p-4 rounded-2xl border flex items-center justify-between transition-all active:scale-[0.99] group shadow-sm"
                 style={{
                   background: 'var(--glass-bg)',
                   borderColor: 'var(--glass-border)',
                 }}
               >
                 <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-500 border border-indigo-500/20 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-white/[0.06] text-indigo-500 border border-white/10 flex items-center justify-center shrink-0">
                     <Share2 className="w-5 h-5" />
                   </div>
                   <div>
@@ -207,7 +207,7 @@ export default function WhatsAppPreviewModal({
               }}
             >
               <div className="space-y-0.5">
-                <span className="text-[10px] text-[var(--text-3)] uppercase font-semibold">ID Tiket Anda</span>
+                <span className="text-[10px] text-[var(--text-3)] font-semibold">ID Tiket Anda</span>
                 <p className="font-mono font-bold text-[var(--text-1)]">{ticketId.slice(0, 16)}...</p>
               </div>
               <button

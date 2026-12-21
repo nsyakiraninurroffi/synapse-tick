@@ -87,14 +87,14 @@ export default function PengunjungDashboard() {
 
   return (
     <DashboardShell
-      title={`Halo, ${user?.nama?.split(' ')[0] || 'Pengunjung'}!`}
-      subtitle="Selamat datang di Portal Pengunjung SynapseTick. Kelola e-tiket dan dompet cashless Anda dengan mudah."
+      title={`Halo, ${user?.nama?.split(' ')[0] || 'Pengunjung'}`}
+      subtitle="Tiket dan saldo e-wallet kamu ada di sini."
       roleBadge="PENGUNJUNG VERIFIKASI"
       navItems={pengunjungNavItems}
       actions={
         <Link
           href="/events"
-          className="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#03141A] text-xs font-bold transition-all shadow-md shadow-brand-500/25 flex items-center gap-1.5"
+          className="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1a0804] text-xs font-bold transition-all shadow-md flex items-center gap-1.5"
         >
           <Ticket className="w-3.5 h-3.5" /> Beli Tiket Acara
         </Link>
@@ -106,23 +106,23 @@ export default function PengunjungDashboard() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           
           {/* Cashless E-Wallet Card */}
-          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-xl p-6 shadow-sm flex flex-col justify-between gap-5 relative overflow-hidden group">
-            <div className="absolute top-0 right-0 -mr-8 -mt-8 w-28 h-28 bg-emerald-500/10 rounded-full blur-xl group-hover:scale-110 transition-transform" />
+          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-6 shadow-sm flex flex-col justify-between gap-5 relative overflow-hidden group">
+            <div className="absolute top-0 right-0 -mr-8 -mt-8 w-28 h-28 bg-emerald-500/10 rounded-full blur-xl transition-transform" />
             
             <div className="relative z-10 flex items-center justify-between">
-              <span className="text-xs font-bold text-[hsl(var(--text-secondary))] uppercase tracking-wider flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
+              <span className="text-xs font-bold text-[hsl(var(--text-secondary))] flex items-center gap-2">
+                <div className="w-7 h-7 rounded-lg bg-white/[0.06] text-emerald-500 flex items-center justify-center">
                   <Wallet className="w-4 h-4" />
                 </div>
                 <span>Saldo Cashless</span>
               </span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
                 Instant Pay
               </span>
             </div>
 
             <div className="relative z-10">
-              <h3 className="text-2xl sm:text-3xl font-black text-[hsl(var(--text-primary))] tracking-tight">
+              <h3 className="text-2xl sm:text-3xl font-bold text-[hsl(var(--text-primary))] ">
                 Rp {wallet?.saldo ? Number(wallet.saldo).toLocaleString('id-ID') : (wallet?.balance ? Number(wallet.balance).toLocaleString('id-ID') : '0')}
               </h3>
               <p className="text-xs text-[hsl(var(--text-muted))] mt-1">
@@ -142,23 +142,23 @@ export default function PengunjungDashboard() {
           </div>
 
           {/* Active Tickets Count Card */}
-          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-xl p-6 shadow-sm flex flex-col justify-between gap-5 relative overflow-hidden group">
-            <div className="absolute top-0 right-0 -mr-8 -mt-8 w-28 h-28 bg-brand-500/10 rounded-full blur-xl group-hover:scale-110 transition-transform" />
+          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-6 shadow-sm flex flex-col justify-between gap-5 relative overflow-hidden group">
+            <div className="absolute top-0 right-0 -mr-8 -mt-8 w-28 h-28 bg-brand-500/10 rounded-full blur-xl transition-transform" />
             
             <div className="relative z-10 flex items-center justify-between">
-              <span className="text-xs font-bold text-[hsl(var(--text-secondary))] uppercase tracking-wider flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-brand-500/10 text-brand-500 flex items-center justify-center">
+              <span className="text-xs font-bold text-[hsl(var(--text-secondary))] flex items-center gap-2">
+                <div className="w-7 h-7 rounded-lg bg-white/[0.06] text-brand-500 flex items-center justify-center">
                   <Ticket className="w-4 h-4" />
                 </div>
                 <span>Tiket Aktif</span>
               </span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-500/10 text-brand-500 border border-brand-500/20">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-brand-500/10 text-brand-500 border border-brand-500/20">
                 Gate Ready
               </span>
             </div>
 
             <div className="relative z-10">
-              <h3 className="text-2xl sm:text-3xl font-black text-[hsl(var(--text-primary))] tracking-tight">
+              <h3 className="text-2xl sm:text-3xl font-bold text-[hsl(var(--text-primary))] ">
                 {activeTickets.length} <span className="text-sm font-semibold text-[hsl(var(--text-muted))]">Tiket</span>
               </h3>
               <p className="text-xs text-[hsl(var(--text-muted))] mt-1">
@@ -178,23 +178,23 @@ export default function PengunjungDashboard() {
           </div>
 
           {/* Event History Summary Card */}
-          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-xl p-6 shadow-sm flex flex-col justify-between gap-5 relative overflow-hidden group sm:col-span-2 lg:col-span-1">
-            <div className="absolute top-0 right-0 -mr-8 -mt-8 w-28 h-28 bg-purple-500/10 rounded-full blur-xl group-hover:scale-110 transition-transform" />
+          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-6 shadow-sm flex flex-col justify-between gap-5 relative overflow-hidden group sm:col-span-2 lg:col-span-1">
+            <div className="absolute top-0 right-0 -mr-8 -mt-8 w-28 h-28 bg-purple-500/10 rounded-full blur-xl transition-transform" />
             
             <div className="relative z-10 flex items-center justify-between">
-              <span className="text-xs font-bold text-[hsl(var(--text-secondary))] uppercase tracking-wider flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-purple-500/10 text-purple-500 flex items-center justify-center">
+              <span className="text-xs font-bold text-[hsl(var(--text-secondary))] flex items-center gap-2">
+                <div className="w-7 h-7 rounded-lg bg-white/[0.06] text-purple-500 flex items-center justify-center">
                   <Sparkles className="w-4 h-4" />
                 </div>
                 <span>Total Acara</span>
               </span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-500 border border-purple-500/20">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-500/10 text-purple-500 border border-purple-500/20">
                 Lifetime
               </span>
             </div>
 
             <div className="relative z-10">
-              <h3 className="text-2xl sm:text-3xl font-black text-[hsl(var(--text-primary))] tracking-tight">
+              <h3 className="text-2xl sm:text-3xl font-bold text-[hsl(var(--text-primary))] ">
                 {tickets.length} <span className="text-sm font-semibold text-[hsl(var(--text-muted))]">Pesanan</span>
               </h3>
               <p className="text-xs text-[hsl(var(--text-muted))] mt-1">
@@ -219,7 +219,7 @@ export default function PengunjungDashboard() {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg sm:text-xl font-black text-[hsl(var(--text-primary))] tracking-tight">
+              <h2 className="text-lg sm:text-xl font-bold text-[hsl(var(--text-primary))] ">
                 Tiket Siap Digunakan
               </h2>
               <p className="text-xs text-[hsl(var(--text-secondary))]">
@@ -242,8 +242,8 @@ export default function PengunjungDashboard() {
               <div className="h-44 rounded-3xl bg-[hsl(var(--bg-secondary))] animate-pulse" />
             </div>
           ) : activeTickets.length === 0 ? (
-            <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-xl p-10 text-center space-y-4 shadow-sm">
-              <div className="w-14 h-14 rounded-2xl bg-brand-500/10 text-brand-500 flex items-center justify-center mx-auto">
+            <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-10 text-center space-y-4 shadow-sm">
+              <div className="w-14 h-14 rounded-2xl bg-white/[0.06] text-brand-500 flex items-center justify-center mx-auto">
                 <Ticket className="w-7 h-7" />
               </div>
               <h4 className="text-sm font-bold text-[hsl(var(--text-primary))]">
@@ -254,7 +254,7 @@ export default function PengunjungDashboard() {
               </p>
               <Link
                 href="/events"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#03141A] text-xs font-bold transition-all shadow-md shadow-brand-500/25"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1a0804] text-xs font-bold transition-all shadow-md "
               >
                 <span>Jelajahi Event</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -265,11 +265,11 @@ export default function PengunjungDashboard() {
               {activeTickets.slice(0, 4).map((t) => (
                 <div
                   key={t.id}
-                  className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-xl p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-sm hover:border-brand-500/40 transition-all group"
+                  className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-sm hover:border-brand-500/40 transition-all group"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="px-2.5 py-0.5 rounded-full bg-brand-500/10 text-brand-600 dark:text-brand-400 text-[10px] font-bold border border-brand-500/20">
+                      <span className="px-2.5 py-0.5 rounded-md bg-brand-500/10 text-brand-600 dark:text-brand-400 text-[10px] font-bold border border-brand-500/20">
                         {t.seat?.kategori || 'VIP PASS'}
                       </span>
                       <span className="text-[10px] font-mono text-[hsl(var(--text-muted))]">
@@ -277,7 +277,7 @@ export default function PengunjungDashboard() {
                       </span>
                     </div>
 
-                    <h3 className="text-base font-black text-[hsl(var(--text-primary))] group-hover:text-brand-500 transition-colors line-clamp-1">
+                    <h3 className="text-base font-bold text-[hsl(var(--text-primary))] group-hover:text-brand-500 transition-colors line-clamp-1">
                       {t.event?.namaEvent || 'Event SynapseTick'}
                     </h3>
 
@@ -303,7 +303,7 @@ export default function PengunjungDashboard() {
                     </span>
                     <Link
                       href={`/tickets/${t.id}`}
-                      className="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#03141A] text-xs font-bold transition-all shadow-md shadow-brand-500/20 flex items-center gap-1.5"
+                      className="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1a0804] text-xs font-bold transition-all shadow-md flex items-center gap-1.5"
                     >
                       <QrCode className="w-3.5 h-3.5" />
                       <span>Buka QR Gate</span>

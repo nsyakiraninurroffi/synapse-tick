@@ -54,17 +54,10 @@ export default function Navbar() {
   const router = useRouter();
   const { isAuthenticated, user, logout, loadFromStorage } = useAuthStore();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   useEffect(() => { setMounted(true); loadFromStorage(); }, [loadFromStorage]);
-
-  useEffect(() => {
-    const handler = () => setScrolled(window.scrollY > 16);
-    window.addEventListener('scroll', handler, { passive: true });
-    return () => window.removeEventListener('scroll', handler);
-  }, []);
 
   useEffect(() => { setMobileOpen(false); setUserMenuOpen(false); }, [pathname]);
 
@@ -94,53 +87,26 @@ export default function Navbar() {
 
   return (
     <>
-      {/* ── Floating Glass Navbar ── */}
-      <header className={clsx(
-        'fixed top-0 left-0 right-0 z-50 transition-all duration-350 ease-apple-spring',
-        scrolled ? 'py-2' : 'py-3',
-      )}>
-        <div className={clsx(
-          'max-w-6xl mx-auto px-4 sm:px-6 transition-all duration-350',
-          scrolled ? 'lg:px-4' : 'lg:px-6',
-        )}>
-          <nav
-            className={clsx(
-              'flex items-center justify-between h-14 px-5 rounded-2xl transition-all duration-350',
-              !scrolled && 'bg-transparent',
-            )}
-            style={scrolled ? {
-              background: 'var(--navbar-bg)',
-              backdropFilter: 'blur(12px)',
-              WebkitBackdropFilter: 'blur(12px)',
-              border: '1px solid var(--navbar-border)',
-              boxShadow: 'var(--shadow-md)',
-            } : undefined}
-          >
+      {/* ── Navbar: bilah solid penuh lebar ── */}
+      <header className="fixed top-0 left-0 right-0 z-50 border-b" style={{ background: 'var(--navbar-bg)', borderColor: 'var(--navbar-border)' }}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <nav className="flex items-center justify-between h-16">
             {/* ─── Logo ─── */}
             <Logo size="md" href="/" />
 
-            {/* ─── Desktop Nav Links ─── */}
-            <div className="hidden md:flex items-center gap-0.5">
+            {/* ─── Tautan desktop ─── */}
+            <div className="hidden md:flex items-center gap-7 h-full">
               {filteredLinks.map((link) => {
                 const isActive = pathname === link.href;
                 return (
                   <Link key={link.href} href={link.href}
                     className={clsx(
-                      'relative px-3.5 py-2 rounded-xl text-[13px] font-medium transition-all duration-200',
-                      isActive
-                        ? 'text-[var(--text-1)]'
-                        : 'text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-[var(--glass-bg)]',
+                      'relative flex h-full items-center text-sm font-medium transition-colors',
+                      isActive ? 'text-[var(--text-1)]' : 'text-[var(--text-2)] hover:text-[var(--text-1)]',
                     )}
                   >
-                    {isActive && (
-                      <motion.div
-                        layoutId="nav-active"
-                        className="absolute inset-0 rounded-xl"
-                        style={{ background: 'var(--accent-soft)', border: '1px solid var(--accent-border)' }}
-                        transition={{ type: 'spring', bounce: 0.2, duration: 0.4 }}
-                      />
-                    )}
-                    <span className="relative z-10">{link.label}</span>
+                    {link.label}
+                    {isActive && <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[var(--brand-primary)]" />}
                   </Link>
                 );
               })}
@@ -149,13 +115,12 @@ export default function Navbar() {
                 <Link
                   href={getDashboardRoute(currentUser.role)}
                   className={clsx(
-                    'relative px-3.5 py-2 rounded-xl text-[13px] font-medium transition-all duration-200',
-                    pathname.startsWith('/dashboard')
-                      ? 'text-[var(--text-1)] bg-[var(--accent-soft)] border border-[var(--accent-border)]'
-                      : 'text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-[var(--glass-bg)]',
+                    'relative flex h-full items-center text-sm font-medium transition-colors',
+                    pathname.startsWith('/dashboard') ? 'text-[var(--text-1)]' : 'text-[var(--text-2)] hover:text-[var(--text-1)]',
                   )}
                 >
                   Dashboard
+                  {pathname.startsWith('/dashboard') && <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[var(--brand-primary)]" />}
                 </Link>
               )}
             </div>
@@ -171,14 +136,14 @@ export default function Navbar() {
                     id="user-menu-btn"
                     onClick={() => setUserMenuOpen(!userMenuOpen)}
                     className={clsx(
-                      'flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-xl transition-all duration-200 border',
+                      'flex items-center gap-2.5 pl-1.5 pr-2.5 py-1.5 rounded-md transition-colors border',
                       userMenuOpen
                         ? 'bg-[var(--glass-bg)] border-[var(--glass-border)]'
                         : 'border-transparent hover:bg-[var(--glass-bg)] hover:border-[var(--glass-border)]',
                     )}
                   >
-                    <div className="w-7 h-7 rounded-lg flex items-center justify-center text-[#03141A] text-xs font-bold"
-                      style={{ background: 'var(--brand-gradient)' }}>
+                    <div className="w-7 h-7 rounded flex items-center justify-center text-[#1a0804] text-xs font-bold"
+                      style={{ background: 'var(--brand-primary)' }}>
                       {userInitial}
                     </div>
                     <div className="text-left leading-none">
@@ -194,14 +159,13 @@ export default function Navbar() {
                       <>
                         <div className="fixed inset-0 z-40" onClick={() => setUserMenuOpen(false)} />
                         <motion.div
-                          initial={{ opacity: 0, y: -6, scale: 0.96 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          exit={{ opacity: 0, y: -6, scale: 0.96 }}
-                          transition={{ duration: 0.15, ease: [0.25, 0.46, 0.45, 0.94] }}
+                          initial={{ opacity: 0, y: -4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -4 }}
+                          transition={{ duration: 0.12 }}
                           className="absolute right-0 top-full mt-2 w-56 z-50 rounded-2xl p-1.5"
                           style={{
                             background: 'var(--sheet-bg)',
-                            backdropFilter: 'blur(32px) saturate(200%)',
                             border: '1px solid var(--glass-border)',
                             boxShadow: 'var(--shadow-sheet)',
                           }}
@@ -255,7 +219,7 @@ export default function Navbar() {
                     Masuk
                   </Link>
                   <Link href="/register" className="btn-primary btn-sm">
-                    Daftar Gratis
+                    Daftar
                   </Link>
                 </div>
               )}
@@ -293,7 +257,7 @@ export default function Navbar() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               className="fixed inset-0 z-40 md:hidden"
-              style={{ background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)' }}
+              style={{ background: 'rgba(0,0,0,0.5)' }}
               onClick={() => setMobileOpen(false)}
             />
 
@@ -308,7 +272,6 @@ export default function Navbar() {
                 background: 'var(--sheet-bg)',
                 borderLeft: '1px solid var(--glass-border)',
                 boxShadow: 'var(--shadow-sheet)',
-                backdropFilter: 'blur(32px) saturate(200%)',
               }}
             >
               {/* Header */}
@@ -329,7 +292,7 @@ export default function Navbar() {
                 <div className="p-4 m-4 mb-0 rounded-2xl"
                   style={{ background: 'var(--glass-bg)', border: '1px solid var(--glass-border)' }}>
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl flex items-center justify-center text-[#03141A] font-bold"
+                    <div className="w-10 h-10 rounded-xl flex items-center justify-center text-[#1a0804] font-bold"
                       style={{ background: 'var(--brand-gradient)' }}>
                       {userInitial}
                     </div>
@@ -371,7 +334,7 @@ export default function Navbar() {
                 {isAuth && dashboardItems.length > 0 && (
                   <>
                     <div className="pt-3 pb-1 px-4">
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-3)]">Dashboard</p>
+                      <p className="text-[10px] font-semibold text-[var(--text-3)]">Dashboard</p>
                     </div>
                     {dashboardItems.map((item, i) => (
                       <motion.div
@@ -410,7 +373,7 @@ export default function Navbar() {
                   <div className="flex flex-col gap-2">
                     <Link href="/login" onClick={() => setMobileOpen(false)} className="btn-glass w-full justify-center">Masuk</Link>
                     <Link href="/register" onClick={() => setMobileOpen(false)} className="btn-primary w-full justify-center">
-                      <Zap className="w-4 h-4" /> Daftar Gratis
+                      <Zap className="w-4 h-4" /> Daftar
                     </Link>
                   </div>
                 )}

@@ -49,7 +49,7 @@ export default function SeatPage() {
       <Portal>
       <div className="fixed inset-0 z-[70] grid place-items-center bg-[#05070d] p-6 text-center text-white">
         <div>
-          <p className="font-display text-2xl font-extrabold">{error}</p>
+          <p className="font-display text-2xl font-bold">{error}</p>
           <div className="mt-5 flex justify-center gap-3">
             <button onClick={() => { setError(undefined); load(); }} className="rounded-xl bg-[#3cd7f0] px-5 py-3 font-bold text-black">Coba lagi</button>
             <Link href={`/event/${id}`} className="rounded-xl border border-white/20 px-5 py-3 font-bold">Kembali ke event</Link>

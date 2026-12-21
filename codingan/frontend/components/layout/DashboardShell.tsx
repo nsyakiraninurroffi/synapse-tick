@@ -3,10 +3,9 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LucideIcon, Menu, X, ChevronRight } from 'lucide-react';
+import { LucideIcon, Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import Badge from '@/components/ui/Badge';
 
 export interface DashboardNavItem {
   label: string;
@@ -18,6 +17,7 @@ export interface DashboardNavItem {
 export interface DashboardShellProps {
   title: string;
   subtitle?: string;
+  /** Tidak lagi ditampilkan; dipertahankan agar pemanggil lama tetap valid. */
   roleBadge?: string;
   navItems?: DashboardNavItem[];
   actions?: React.ReactNode;
@@ -27,7 +27,6 @@ export interface DashboardShellProps {
 export function DashboardShell({
   title,
   subtitle,
-  roleBadge,
   navItems,
   actions,
   children,
@@ -36,61 +35,38 @@ export function DashboardShell({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <div className="min-h-screen pt-24 sm:pt-28 pb-20 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
-        {/* ── Top Header Section ── */}
-        <div className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <div className="min-h-screen px-4 pb-20 pt-28 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl">
+        {/* Judul halaman: besar, rata kiri, tanpa lencana atau remah roti */}
+        <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <div className="flex items-center gap-2.5 mb-1.5 flex-wrap">
-              {roleBadge && (
-                <Badge variant="accent" size="sm" dot>
-                  {roleBadge}
-                </Badge>
-              )}
-              <span className="text-xs text-[var(--text-3)] flex items-center gap-1">
-                <span>Dashboard</span>
-                <ChevronRight className="w-3 h-3" />
-                <span className="text-[var(--text-2)] font-medium">{title}</span>
-              </span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-1)]">
-              {title}
-            </h1>
+            <h1 className="text-4xl sm:text-5xl">{title}</h1>
             {subtitle && (
-              <p className="text-sm text-[var(--text-2)] mt-1 max-w-2xl leading-relaxed">
-                {subtitle}
-              </p>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--text-2)]">{subtitle}</p>
             )}
           </div>
 
-          {/* Actions & Mobile Menu Toggle */}
-          <div className="flex items-center gap-3 shrink-0">
-            {actions && <div className="flex items-center gap-2.5 flex-wrap">{actions}</div>}
-
+          <div className="flex shrink-0 items-center gap-3">
+            {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
             {navItems && navItems.length > 0 && (
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="md:hidden w-10 h-10 rounded-xl flex items-center justify-center bg-[var(--glass-bg)] border border-[var(--glass-border)] text-[var(--text-1)]"
-                aria-label="Toggle Dashboard Menu"
+                className="btn-secondary flex h-10 w-10 items-center justify-center !p-0 lg:hidden"
+                aria-label="Buka menu dashboard"
               >
-                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
               </button>
             )}
           </div>
         </div>
 
-        {/* ── Content Layout ── */}
-        <div className={cn(navItems && navItems.length > 0 ? 'grid grid-cols-1 lg:grid-cols-12 gap-8' : '')}>
-          {/* Desktop & Mobile Sidebar Navigation */}
+        <div className={cn(navItems && navItems.length > 0 ? 'grid grid-cols-1 gap-10 lg:grid-cols-12' : '')}>
           {navItems && navItems.length > 0 && (
             <>
-              {/* Desktop Sidebar */}
-              <aside className="hidden lg:block lg:col-span-3">
-                <div className="sticky top-28 p-3 rounded-2xl bg-[var(--glass-bg)] border border-[var(--glass-border)] backdrop-blur-xl shadow-[var(--shadow-sm)] space-y-1">
-                  <div className="px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-[var(--text-3)]">
-                    Menu Navigasi
-                  </div>
+              {/* Menu samping: daftar biasa dengan garis penanda di kiri */}
+              <aside className="hidden lg:col-span-3 lg:block">
+                <nav className="sticky top-24 border-l" style={{ borderColor: 'var(--divider)' }}>
                   {navItems.map((item) => {
                     const Icon = item.icon;
                     const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
@@ -99,44 +75,34 @@ export function DashboardShell({
                         key={item.href}
                         href={item.href}
                         className={cn(
-                          'flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200',
+                          '-ml-px flex items-center justify-between gap-3 border-l-2 py-2.5 pl-4 pr-2 text-sm transition-colors',
                           isActive
-                            ? 'bg-[var(--accent-soft)] text-[#3CD7F0] font-semibold border border-[var(--accent-border)]'
-                            : 'text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-[var(--glass-bg-hov)]'
+                            ? 'border-[var(--brand-primary)] font-semibold text-[var(--text-1)]'
+                            : 'border-transparent text-[var(--text-2)] hover:text-[var(--text-1)]'
                         )}
                       >
-                        <div className="flex items-center gap-2.5">
-                          <Icon className={cn('w-4 h-4', isActive ? 'text-[#3CD7F0]' : 'text-[var(--text-3)]')} />
-                          <span>{item.label}</span>
-                        </div>
+                        <span className="flex items-center gap-2.5">
+                          <Icon className="h-4 w-4 text-[var(--text-3)]" />
+                          {item.label}
+                        </span>
                         {item.badge !== undefined && (
-                          <span
-                            className={cn(
-                              'text-xs px-2 py-0.5 rounded-full font-bold',
-                              isActive
-                                ? 'bg-[#3CD7F0] text-[#03141A]'
-                                : 'bg-[var(--glass-border)] text-[var(--text-2)]'
-                            )}
-                          >
-                            {item.badge}
-                          </span>
+                          <span className="text-xs text-[var(--text-3)]">{item.badge}</span>
                         )}
                       </Link>
                     );
                   })}
-                </div>
+                </nav>
               </aside>
 
-              {/* Mobile Drawer */}
               <AnimatePresence>
                 {mobileMenuOpen && (
                   <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
-                    className="lg:hidden mb-6 overflow-hidden"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="mb-6 overflow-hidden lg:hidden"
                   >
-                    <div className="p-3 rounded-2xl bg-[var(--glass-bg)] border border-[var(--glass-border)] backdrop-blur-xl space-y-1">
+                    <nav className="border-y" style={{ borderColor: 'var(--divider)' }}>
                       {navItems.map((item) => {
                         const Icon = item.icon;
                         const isActive = pathname === item.href;
@@ -146,32 +112,25 @@ export function DashboardShell({
                             href={item.href}
                             onClick={() => setMobileMenuOpen(false)}
                             className={cn(
-                              'flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all',
-                              isActive
-                                ? 'bg-[var(--accent-soft)] text-[#3CD7F0] font-semibold'
-                                : 'text-[var(--text-2)] hover:text-[var(--text-1)]'
+                              'flex items-center justify-between py-3 text-sm',
+                              isActive ? 'font-semibold text-[var(--brand-primary)]' : 'text-[var(--text-2)]'
                             )}
                           >
-                            <div className="flex items-center gap-2.5">
-                              <Icon className="w-4 h-4" />
-                              <span>{item.label}</span>
-                            </div>
-                            {item.badge !== undefined && (
-                              <span className="text-xs px-2 py-0.5 rounded-full bg-[var(--glass-border)] text-[var(--text-2)]">
-                                {item.badge}
-                              </span>
-                            )}
+                            <span className="flex items-center gap-2.5">
+                              <Icon className="h-4 w-4" />
+                              {item.label}
+                            </span>
+                            {item.badge !== undefined && <span className="text-xs text-[var(--text-3)]">{item.badge}</span>}
                           </Link>
                         );
                       })}
-                    </div>
+                    </nav>
                   </motion.div>
                 )}
               </AnimatePresence>
             </>
           )}
 
-          {/* Main Content Area */}
           <main className={cn(navItems && navItems.length > 0 ? 'lg:col-span-9' : 'w-full')}>
             {children}
           </main>

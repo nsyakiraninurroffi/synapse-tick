@@ -162,126 +162,15 @@ export default function RegisterPage() {
   const strengthColor = ['', 'bg-red-500', 'bg-amber-500', 'bg-emerald-500'][passwordStrength];
 
   return (
-    <div className="min-h-screen pt-24 pb-20 flex items-center justify-center px-4 relative">
-      {/* Background ambient accents */}
-      <div
-        className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] rounded-full pointer-events-none blur-[120px] -z-10"
-        style={{ background: 'var(--blob-1)' }}
-      />
+    <div className="min-h-screen px-4 pb-20 pt-28">
 
-      <motion.div
-        initial={{ opacity: 0, y: 20, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
-        className="w-full max-w-5xl grid grid-cols-1 md:grid-cols-12 rounded-3xl overflow-hidden"
-        style={{
-          background: 'var(--glass-bg)',
-          backdropFilter: 'blur(24px)',
-          border: '1px solid var(--glass-border)',
-          boxShadow: 'var(--shadow-lg)',
-        }}
-      >
-        {/* ── Left Visual Panel (5 cols on md) ── */}
-        <div
-          className="hidden md:flex md:col-span-5 flex-col justify-between p-8 relative overflow-hidden"
-          style={{
-            background: 'linear-gradient(135deg, rgba(60,215,240,0.12) 0%, rgba(60,215,240,0.04) 100%)',
-            borderRight: '1px solid var(--glass-border)',
-          }}
-        >
-          <div className="space-y-6 relative z-10">
-            <Logo size="md" />
-
-            <div className="space-y-2">
-              <span
-                className="text-[11px] font-semibold px-2.5 py-1 rounded-full inline-flex items-center gap-1.5"
-                style={{
-                  background: 'var(--accent-soft)',
-                  color: 'var(--accent-text)',
-                  border: '1px solid var(--accent-border)',
-                }}
-              >
-                <Sparkles className="w-3.5 h-3.5 text-[#3CD7F0]" /> Bergabung Gratis
-              </span>
-              <h2 className="text-xl font-bold tracking-tight" style={{ color: 'var(--text-1)' }}>
-                Mulai Pengalaman Ticketing Modern
-              </h2>
-              <p className="text-xs leading-relaxed" style={{ color: 'var(--text-2)' }}>
-                Daftar dalam hitungan detik. Nikmati ekosistem terpadu untuk pengunjung, event organizer, staff gate, dan vendor.
-              </p>
-            </div>
-
-            {/* Checklist */}
-            <div className="space-y-3 pt-2">
-              {[
-                'E-Wallet cashless & top-up instan',
-                'QR Tiket dinamis terenkripsi AES-256',
-                'Notifikasi event & promo real-time',
-                'Dashboard organizer & laporan analitik',
-              ].map((item, idx) => (
-                <div key={idx} className="flex items-center gap-2.5">
-                  <div
-                    className="w-5 h-5 rounded-full flex items-center justify-center shrink-0"
-                    style={{ background: 'rgba(52,199,89,0.15)', color: '#34C759' }}
-                  >
-                    <Check className="w-3 h-3" />
-                  </div>
-                  <span className="text-xs font-medium" style={{ color: 'var(--text-1)' }}>
-                    {item}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Social Proof Badge */}
-          <div
-            className="p-3.5 rounded-2xl relative z-10 mt-6"
-            style={{
-              background: 'var(--glass-bg)',
-              border: '1px solid var(--glass-border)',
-            }}
-          >
-            <div className="flex items-center gap-3">
-              <div className="flex -space-x-2">
-                {['#3CD7F0', '#34C759', '#FF6F59', '#A394FF'].map((col, i) => (
-                  <div
-                    key={i}
-                    className="w-6 h-6 rounded-full border-2 flex items-center justify-center text-[9px] font-bold text-[#03141A]"
-                    style={{
-                      backgroundColor: col,
-                      borderColor: 'var(--page-bg)',
-                      zIndex: 4 - i,
-                    }}
-                  >
-                    {String.fromCharCode(65 + i)}
-                  </div>
-                ))}
-              </div>
-              <div>
-                <p className="text-xs font-semibold" style={{ color: 'var(--text-1)' }}>
-                  Akun Resmi SynapseTick
-                </p>
-                <p className="text-[10px]" style={{ color: 'var(--text-3)' }}>
-                  Daftar untuk membeli tiket event
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* ── Right Form Panel (7 cols on md) ── */}
-        <div className="md:col-span-7 p-6 sm:p-10 flex flex-col justify-center space-y-5">
-          <div className="md:hidden flex items-center justify-between mb-1">
-            <Logo size="md" />
-          </div>
+      <div className="mx-auto w-full max-w-xl">
+        <div className="flex flex-col space-y-5">
 
           <div>
-            <h1 className="text-2xl font-bold tracking-tight" style={{ color: 'var(--text-1)' }}>
-              Buat Akun Baru
-            </h1>
-            <p className="text-sm mt-1" style={{ color: 'var(--text-2)' }}>
-              Pilih tipe akun dan lengkapi data dirimu
+            <h1 className="text-5xl sm:text-6xl">Buat akun</h1>
+            <p className="mt-2 text-sm" style={{ color: 'var(--text-2)' }}>
+              Pilih jenis akun, lalu lengkapi datamu.
             </p>
           </div>
 
@@ -326,10 +215,10 @@ export default function RegisterPage() {
           {/* Role Selector */}
           <div>
             <p
-              className="text-xs font-semibold uppercase tracking-wider mb-2"
+              className="text-xs font-semibold mb-2"
               style={{ color: 'var(--text-2)' }}
             >
-              Tipe Akun
+              Jenis akun
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {roles.map((r) => {
@@ -343,7 +232,7 @@ export default function RegisterPage() {
                     className={cn(
                       'flex flex-col items-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-semibold transition-all duration-200 text-center',
                       isSelected
-                        ? 'text-[#3CD7F0] font-bold'
+                        ? 'text-[#ff6f59] font-bold'
                         : 'text-[var(--text-2)] hover:text-[var(--text-1)]'
                     )}
                     style={{
@@ -351,7 +240,7 @@ export default function RegisterPage() {
                       border: isSelected ? '1px solid var(--accent-border)' : '1px solid var(--glass-border)',
                     }}
                   >
-                    <Icon className={cn('w-4 h-4', isSelected ? 'text-[#3CD7F0]' : 'text-[var(--text-3)]')} />
+                    <Icon className={cn('w-4 h-4', isSelected ? 'text-[#ff6f59]' : 'text-[var(--text-3)]')} />
                     <span>{r.label}</span>
                   </button>
                 );
@@ -364,7 +253,7 @@ export default function RegisterPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
                 <label
-                  className="block text-xs font-semibold tracking-wide"
+                  className="block text-xs font-semibold "
                   style={{ color: 'var(--text-2)' }}
                 >
                   Nama Lengkap
@@ -400,7 +289,7 @@ export default function RegisterPage() {
 
               <div className="space-y-1">
                 <label
-                  className="block text-xs font-semibold tracking-wide"
+                  className="block text-xs font-semibold "
                   style={{ color: 'var(--text-2)' }}
                 >
                   Nomor Handphone
@@ -436,7 +325,7 @@ export default function RegisterPage() {
 
             <div className="space-y-1">
               <label
-                className="block text-xs font-semibold tracking-wide"
+                className="block text-xs font-semibold "
                 style={{ color: 'var(--text-2)' }}
               >
                 Alamat Email
@@ -475,7 +364,7 @@ export default function RegisterPage() {
             <div className="space-y-1">
               <div className="flex items-center justify-between">
                 <label
-                  className="block text-xs font-semibold tracking-wide"
+                  className="block text-xs font-semibold "
                   style={{ color: 'var(--text-2)' }}
                 >
                   NIK KTP (16 Digit Resmi) <span className="text-rose-500">*</span>
@@ -502,7 +391,7 @@ export default function RegisterPage() {
                   value={nikKtp}
                   onChange={(e) => setNikKtp(e.target.value.replace(/\D/g, '').slice(0, 16))}
                   placeholder="3201234567890001 (16 digit angka)"
-                  className="w-full rounded-xl pl-10 pr-24 py-2 text-sm font-mono tracking-wider transition-all duration-200 outline-none"
+                  className="w-full rounded-xl pl-10 pr-24 py-2 text-sm font-mono transition-all duration-200 outline-none"
                   style={{
                     background: 'var(--glass-bg)',
                     border: isNikValid ? '1px solid #10B981' : '1px solid var(--glass-border)',
@@ -552,7 +441,7 @@ export default function RegisterPage() {
               >
                 <div className="flex items-center justify-between pb-2 border-b border-[var(--divider)]">
                   <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-lg bg-indigo-600/20 text-indigo-500 flex items-center justify-center">
+                    <div className="w-7 h-7 rounded-lg bg-white/[0.06] text-indigo-500 flex items-center justify-center">
                       <Building2 className="w-4 h-4" />
                     </div>
                     <div>
@@ -564,7 +453,7 @@ export default function RegisterPage() {
                       </p>
                     </div>
                   </div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-400">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-400">
                     KYC Wajib
                   </span>
                 </div>
@@ -692,7 +581,7 @@ export default function RegisterPage() {
 
             <div className="space-y-1">
               <label
-                className="block text-xs font-semibold tracking-wide"
+                className="block text-xs font-semibold "
                 style={{ color: 'var(--text-2)' }}
               >
                 Kata Sandi
@@ -769,9 +658,9 @@ export default function RegisterPage() {
               type="submit"
               disabled={loading || !!socialLoading}
               id="register-submit"
-              className="w-full py-3 px-4 rounded-xl font-semibold text-sm text-[#03141A] flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed mt-3"
+              className="w-full py-3 px-4 rounded-xl font-semibold text-sm text-[#1a0804] flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed mt-3"
               style={{
-                background: '#3CD7F0',
+                background: '#ff6f59',
                 boxShadow: 'var(--shadow-accent)',
               }}
             >
@@ -791,9 +680,9 @@ export default function RegisterPage() {
             <Link
               href="/login"
               className="font-semibold transition-colors hover:underline"
-              style={{ color: '#3CD7F0' }}
+              style={{ color: '#ff6f59' }}
             >
-              Masuk di sini
+              Masuk
             </Link>
           </p>
 
@@ -809,7 +698,7 @@ export default function RegisterPage() {
             .
           </p>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }

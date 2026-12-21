@@ -84,11 +84,11 @@ export default function LeafletMap({ lat, lng, label }: LeafletMapProps) {
       html: `
         <div style="
           width: 40px; height: 40px;
-          background: linear-gradient(135deg, #3CD7F0, #22BDDB);
+          background: linear-gradient(135deg, #ff6f59, #ee5440);
           border-radius: 50% 50% 50% 4px;
           transform: rotate(-45deg);
           border: 3px solid white;
-          box-shadow: 0 4px 16px rgba(60,215,240,0.4), 0 2px 4px rgba(0,0,0,0.3);
+          box-shadow: 0 4px 16px rgba(255, 111, 89,0.4), 0 2px 4px rgba(0,0,0,0.3);
           display: flex; align-items: center; justify-content: center;
         ">
           <svg style="transform: rotate(45deg); width: 18px; height: 18px; color: white;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -110,8 +110,8 @@ export default function LeafletMap({ lat, lng, label }: LeafletMapProps) {
           <strong style="font-size: 13px; color: #1e293b;">${label}</strong><br/>
           <a href="https://www.google.com/maps/search/?api=1&query=${lat},${lng}" 
              target="_blank" rel="noopener" 
-             style="color: #3CD7F0; font-size: 11px; text-decoration: none; font-weight: 600;">
-            📍 Buka di Google Maps →
+             style="color: #ff6f59; font-size: 11px; text-decoration: none; font-weight: 600;">
+            Buka di Google Maps
           </a>
         </div>`,
         { closeButton: false, className: 'venue-popup' }

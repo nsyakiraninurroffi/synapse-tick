@@ -165,7 +165,7 @@ class _LoginScreenState extends State<LoginScreen>
               _GoogleAccountTile(
                 name: 'Nurroffi Kirani',
                 email: 'syakiraninurroff@gmail.com',
-                avatarColor: const Color(0xFF3CD7F0),
+                avatarColor: const Color(0xFFff6f59),
                 onTap: () {
                   Navigator.pop(ctx);
                   _doSocialLogin('syakiraninurroff@gmail.com', 'Nurroffi Kirani');

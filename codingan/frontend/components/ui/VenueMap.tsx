@@ -99,7 +99,7 @@ export function VenueMap({ address, venueName }: VenueMapProps) {
         ) : (
           /* Fallback — geocode failed */
           <div className="h-full flex flex-col items-center justify-center text-center p-6 gap-4">
-            <div className="absolute inset-0 bg-gradient-to-br from-brand-900/20 via-surface-900/50 to-accent-900/10" />
+            <div className="absolute inset-0 bg-brand-900/20 " />
             <div className="relative z-10 space-y-4">
               <div className="w-16 h-16 rounded-full bg-accent-500/10 border border-accent-500/20 flex items-center justify-center mx-auto">
                 <MapPin className="w-8 h-8 text-accent-500" />

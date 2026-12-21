@@ -182,8 +182,8 @@ export default function OrganizerDashboard() {
   if (loading) {
     return (
       <DashboardShell
-        title="Dashboard Penyelenggara Event"
-        subtitle="Memuat metrik analitik dan data penjualan..."
+        title="Dashboard penyelenggara"
+        subtitle="Memuat data penjualan"
         roleBadge="ORGANIZER HUB"
         navItems={organizerNavItems}
       >
@@ -198,8 +198,8 @@ export default function OrganizerDashboard() {
 
   return (
     <DashboardShell
-      title={`Konsol Organizer: ${user?.nama || 'Penyelenggara'}`}
-      subtitle="Pantau volume penjualan tiket, gate check-in, dan arus kas pendapatan secara langsung."
+      title="Dashboard penyelenggara"
+      subtitle="Penjualan tiket, check-in di gerbang, dan pendapatan event kamu."
       roleBadge="ORGANIZER RESMI"
       navItems={organizerNavItems}
       actions={
@@ -245,7 +245,7 @@ export default function OrganizerDashboard() {
 
           <Link
             href="/events/create"
-            className="px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#03141A] text-xs font-bold transition-all shadow-md shadow-brand-500/25 flex items-center gap-1.5"
+            className="px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1a0804] text-xs font-bold transition-all shadow-md flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
             <span>Buat Event Baru</span>
@@ -292,15 +292,15 @@ export default function OrganizerDashboard() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           
           {/* Revenue Card */}
-          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-xl p-5 shadow-sm space-y-3 relative overflow-hidden group">
+          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-5 shadow-sm space-y-3 relative overflow-hidden group">
             <div className="flex items-center justify-between text-[hsl(var(--text-secondary))]">
-              <span className="text-[11px] font-bold uppercase tracking-wider">Total Pendapatan</span>
+              <span className="text-[11px] font-bold ">Total Pendapatan</span>
               <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
                 <DollarSign className="w-4 h-4" />
               </div>
             </div>
             <div>
-              <p className="text-2xl sm:text-3xl font-black text-[hsl(var(--text-primary))] tracking-tight tabular-nums">
+              <p className="text-2xl sm:text-3xl font-bold text-[hsl(var(--text-primary))] tabular-nums">
                 Rp {Number(stats?.totalRevenue || 0).toLocaleString('id-ID')}
               </p>
               <p className="text-[11px] text-[hsl(var(--text-muted))] mt-1 flex items-center gap-1">
@@ -311,15 +311,15 @@ export default function OrganizerDashboard() {
           </div>
 
           {/* Tickets Sold Card */}
-          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-xl p-5 shadow-sm space-y-3 relative overflow-hidden group">
+          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-5 shadow-sm space-y-3 relative overflow-hidden group">
             <div className="flex items-center justify-between text-[hsl(var(--text-secondary))]">
-              <span className="text-[11px] font-bold uppercase tracking-wider">Tiket Terjual</span>
+              <span className="text-[11px] font-bold ">Tiket Terjual</span>
               <div className="p-2.5 rounded-xl bg-brand-500/10 text-brand-500 border border-brand-500/20">
                 <Ticket className="w-4 h-4" />
               </div>
             </div>
             <div>
-              <p className="text-2xl sm:text-3xl font-black text-[hsl(var(--text-primary))] tracking-tight tabular-nums">
+              <p className="text-2xl sm:text-3xl font-bold text-[hsl(var(--text-primary))] tabular-nums">
                 {(stats?.totalTicketsSold || 0).toLocaleString('id-ID')}
               </p>
               <p className="text-[11px] text-[hsl(var(--text-muted))] mt-1">
@@ -329,15 +329,15 @@ export default function OrganizerDashboard() {
           </div>
 
           {/* Gate Check-Ins */}
-          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-xl p-5 shadow-sm space-y-3 relative overflow-hidden group">
+          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-5 shadow-sm space-y-3 relative overflow-hidden group">
             <div className="flex items-center justify-between text-[hsl(var(--text-secondary))]">
-              <span className="text-[11px] font-bold uppercase tracking-wider">Gate Check-Ins</span>
+              <span className="text-[11px] font-bold ">Gate Check-Ins</span>
               <div className="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-500 border border-indigo-500/20">
                 <CheckCircle2 className="w-4 h-4" />
               </div>
             </div>
             <div>
-              <p className="text-2xl sm:text-3xl font-black text-[hsl(var(--text-primary))] tracking-tight tabular-nums">
+              <p className="text-2xl sm:text-3xl font-bold text-[hsl(var(--text-primary))] tabular-nums">
                 {(stats?.totalCheckIns || 0).toLocaleString('id-ID')}
               </p>
               <p className="text-[11px] text-[hsl(var(--text-muted))] mt-1">
@@ -347,15 +347,15 @@ export default function OrganizerDashboard() {
           </div>
 
           {/* Active Events */}
-          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-xl p-5 shadow-sm space-y-3 relative overflow-hidden group">
+          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-5 shadow-sm space-y-3 relative overflow-hidden group">
             <div className="flex items-center justify-between text-[hsl(var(--text-secondary))]">
-              <span className="text-[11px] font-bold uppercase tracking-wider">Total Acara</span>
+              <span className="text-[11px] font-bold ">Total Acara</span>
               <div className="p-2.5 rounded-xl bg-purple-500/10 text-purple-500 border border-purple-500/20">
                 <Calendar className="w-4 h-4" />
               </div>
             </div>
             <div>
-              <p className="text-2xl sm:text-3xl font-black text-[hsl(var(--text-primary))] tracking-tight tabular-nums">
+              <p className="text-2xl sm:text-3xl font-bold text-[hsl(var(--text-primary))] tabular-nums">
                 {events.length}
               </p>
               <p className="text-[11px] text-[hsl(var(--text-muted))] mt-1">
@@ -370,9 +370,9 @@ export default function OrganizerDashboard() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Link
             href="/events/create"
-            className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-xl p-5 hover:border-brand-500/40 transition-all flex items-center gap-4 group shadow-sm"
+            className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-5 hover:border-brand-500/40 transition-all flex items-center gap-4 group shadow-sm"
           >
-            <div className="w-12 h-12 rounded-2xl bg-brand-500/10 border border-brand-500/20 text-brand-500 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+            <div className="w-12 h-12 rounded-2xl bg-white/[0.06] border border-white/10 text-brand-500 flex items-center justify-center flex-shrink-0 transition-transform">
               <Plus className="w-6 h-6" />
             </div>
             <div>
@@ -388,9 +388,9 @@ export default function OrganizerDashboard() {
 
           <Link
             href="/dashboard/organizer/withdrawal"
-            className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-xl p-5 hover:border-emerald-500/40 transition-all flex items-center gap-4 group shadow-sm"
+            className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-5 hover:border-emerald-500/40 transition-all flex items-center gap-4 group shadow-sm"
           >
-            <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+            <div className="w-12 h-12 rounded-2xl bg-white/[0.06] border border-white/10 text-emerald-500 flex items-center justify-center flex-shrink-0 transition-transform">
               <DollarSign className="w-6 h-6" />
             </div>
             <div>
@@ -406,9 +406,9 @@ export default function OrganizerDashboard() {
 
           <Link
             href="/dashboard/organizer/promo"
-            className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-xl p-5 hover:border-purple-500/40 transition-all flex items-center gap-4 group shadow-sm"
+            className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-5 hover:border-purple-500/40 transition-all flex items-center gap-4 group shadow-sm"
           >
-            <div className="w-12 h-12 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-purple-500 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+            <div className="w-12 h-12 rounded-2xl bg-white/[0.06] border border-white/10 text-purple-500 flex items-center justify-center flex-shrink-0 transition-transform">
               <Gift className="w-6 h-6" />
             </div>
             <div>
@@ -424,11 +424,11 @@ export default function OrganizerDashboard() {
         </div>
 
         {/* Events Table Container (Glassmorphism) */}
-        <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-2xl p-6 sm:p-8 shadow-sm space-y-5">
+        <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-6 sm:p-8 shadow-sm space-y-5">
           
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h3 className="text-lg font-black text-[hsl(var(--text-primary))] tracking-tight">
+              <h3 className="text-lg font-bold text-[hsl(var(--text-primary))] ">
                 Daftar Acara & Penjualan
               </h3>
               <p className="text-xs text-[hsl(var(--text-secondary))]">
@@ -455,7 +455,7 @@ export default function OrganizerDashboard() {
 
           {events.length === 0 ? (
             <div className="py-16 text-center space-y-4">
-              <div className="w-14 h-14 rounded-2xl bg-brand-500/10 text-brand-500 flex items-center justify-center mx-auto">
+              <div className="w-14 h-14 rounded-2xl bg-white/[0.06] text-brand-500 flex items-center justify-center mx-auto">
                 <Calendar className="w-7 h-7" />
               </div>
               <h4 className="text-sm font-bold text-[hsl(var(--text-primary))]">
@@ -466,7 +466,7 @@ export default function OrganizerDashboard() {
               </p>
               <Link
                 href="/events/create"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#03141A] text-xs font-bold transition-all shadow-md shadow-brand-500/25"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1a0804] text-xs font-bold transition-all shadow-md "
               >
                 <Plus className="w-4 h-4" />
                 <span>Buat Event Pertama</span>
@@ -476,7 +476,7 @@ export default function OrganizerDashboard() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-[hsl(var(--border-subtle))] text-[hsl(var(--text-muted))] font-bold uppercase tracking-wider">
+                  <tr className="border-b border-[hsl(var(--border-subtle))] text-[hsl(var(--text-muted))] font-bold ">
                     <th className="py-3 px-4">Nama Acara</th>
                     <th className="py-3 px-4">Kategori</th>
                     <th className="py-3 px-4">Jadwal Event</th>
@@ -501,7 +501,7 @@ export default function OrganizerDashboard() {
                       </td>
 
                       <td className="py-4 px-4">
-                        <span className="px-2.5 py-0.5 rounded-full bg-brand-500/10 text-brand-600 dark:text-brand-400 text-[10px] font-bold border border-brand-500/20 capitalize">
+                        <span className="px-2.5 py-0.5 rounded-md bg-brand-500/10 text-brand-600 dark:text-brand-400 text-[10px] font-bold border border-brand-500/20 capitalize">
                           {evt.kategoriEvent || 'Konser'}
                         </span>
                       </td>
@@ -518,12 +518,12 @@ export default function OrganizerDashboard() {
 
                       <td className="py-4 px-4">
                         {evt.isPublished ? (
-                          <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 text-[10px] font-bold border border-emerald-500/20 flex items-center gap-1 w-fit">
+                          <span className="px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-500 text-[10px] font-bold border border-emerald-500/20 flex items-center gap-1 w-fit">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                             Live
                           </span>
                         ) : (
-                          <span className="px-2.5 py-0.5 rounded-full bg-[hsl(var(--bg-secondary))] text-[hsl(var(--text-muted))] text-[10px] font-bold border border-[hsl(var(--border-color))] w-fit">
+                          <span className="px-2.5 py-0.5 rounded-md bg-[hsl(var(--bg-secondary))] text-[hsl(var(--text-muted))] text-[10px] font-bold border border-[hsl(var(--border-color))] w-fit">
                             Draft
                           </span>
                         )}
@@ -581,7 +581,7 @@ export default function OrganizerDashboard() {
         </div>
 
         {/* ── Section: Monitoring Refund Tiket Event ── */}
-        <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-2xl p-6 sm:p-8 shadow-sm space-y-6">
+        <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-6 sm:p-8 shadow-sm space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[hsl(var(--border-subtle))] pb-4">
             <div>
               <div className="flex items-center gap-2 text-rose-500 font-bold text-sm">
@@ -613,7 +613,7 @@ export default function OrganizerDashboard() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-[hsl(var(--border-subtle))] text-[hsl(var(--text-muted))] font-bold uppercase text-[10px]">
+                  <tr className="border-b border-[hsl(var(--border-subtle))] text-[hsl(var(--text-muted))] font-bold text-[10px]">
                     <th className="py-3 px-4">Event & Kategori</th>
                     <th className="py-3 px-4">Nama Pembeli</th>
                     <th className="py-3 px-4">Nominal</th>
@@ -643,7 +643,7 @@ export default function OrganizerDashboard() {
                         {r.processedAt ? format(new Date(r.processedAt), 'd MMM yyyy, HH:mm', { locale: localeId }) : '-'}
                       </td>
                       <td className="py-3.5 px-4">
-                        <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-500 text-[10px] font-bold border border-emerald-500/20">
+                        <span className="px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-500 text-[10px] font-bold border border-emerald-500/20">
                           Selesai (E-Wallet)
                         </span>
                       </td>

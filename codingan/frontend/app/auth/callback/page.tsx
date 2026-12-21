@@ -83,7 +83,7 @@ export default function AuthCallbackPage() {
         {error ? (
           <div className="space-y-3">
             <div className="w-16 h-16 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center mx-auto">
-              <span className="text-2xl">⚠️</span>
+              <span className="text-2xl font-bold text-[var(--state-danger)]">!</span>
             </div>
             <p className="text-sm text-red-400 font-medium">{error}</p>
             <p className="text-xs text-[hsl(var(--text-muted))]">Mengalihkan ke halaman login...</p>

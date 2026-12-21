@@ -31,7 +31,7 @@ Jalankan `npm run seed:all` lagi di folder backend kapan saja untuk menyegarkan 
 - Denah kursi 3D dibuat lewat seed (`seed-stadium.js`); form organizer belum membuat denah kursi.
 
 ## Tema warna
-Seluruh platform memakai satu palet: dasar tinta-navy #05070D, aksen utama cyan #3CD7F0, aksen koral #FF6F59, teks di atas cyan/koral memakai tinta gelap #03141A. Berlaku di web, adegan stadion 3D, email dan PDF tiket, landing.html, dan aplikasi Flutter (tema malam saja, tanpa mode terang).
+Satu aksen saja: koral #FF6F59 di atas grafit hangat #0C0C0E, teks putih kertas #EEEAE3, teks di atas koral memakai tinta gelap #1A0804. Permukaan solid dengan garis tipis, tanpa kaca buram, gradien, atau cahaya. Cyan #3CD7F0 hanya dipakai untuk kursi yang sedang dipilih di denah 3D. Huruf: Barlow Condensed untuk judul, Hanken Grotesk untuk teks (keduanya dipasang lewat npm, tidak memanggil Google Fonts). Berlaku di web, adegan stadion 3D, email dan PDF tiket, landing.html, dan aplikasi Flutter.
 
 ## Aplikasi mobile (Flutter)
 Folder `codingan/mobile`. Jalankan `flutter pub get`, `flutter analyze`, lalu `flutter run`. Beranda pengunjung dan dasbor organizer sudah mengambil data asli dari backend (tiket, saldo, katalog event, analitik). Alamat backend diatur di `lib/constants/api_constants.dart` (ADB reverse atau IP Wi-Fi laptop). Kursi stadion 3D dibeli lewat web.

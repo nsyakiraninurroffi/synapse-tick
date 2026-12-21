@@ -34,7 +34,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="block text-xs font-semibold tracking-wide text-[var(--text-1)]"
+            className="block text-xs font-semibold text-[var(--text-1)]"
           >
             {label}
           </label>
@@ -53,8 +53,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             type={type}
             disabled={disabled}
             className={cn(
-              'w-full rounded-xl bg-[var(--glass-bg)] border border-[var(--glass-border)] px-4 py-2.5 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] transition-all duration-200 outline-none backdrop-blur-md',
-              'focus:border-[var(--accent-border)] focus:bg-[var(--glass-bg-hov)] focus:ring-2 focus:ring-[#3CD7F0]/20',
+              'w-full rounded-xl bg-[var(--glass-bg)] border border-[var(--glass-border)] px-4 py-2.5 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] transition-all duration-200 outline-none ',
+              'focus:border-[var(--accent-border)] focus:bg-[var(--glass-bg-hov)] focus:ring-2 focus:ring-[#ff6f59]/20',
               'disabled:opacity-50 disabled:cursor-not-allowed',
               leftIcon ? 'pl-10' : '',
               rightIcon ? 'pr-10' : '',

@@ -23,15 +23,13 @@ const DEMO_ACCOUNTS = [
     email: 'admin@synapsetick.com',
     password: 'password123',
     desc: 'Kelola platform & persetujuan KYC',
-    icon: '👑',
   },
   {
     role: 'organizer',
-    label: 'Organizer (Verified)',
+    label: 'Organizer',
     email: 'organizer@synapsetick.com',
     password: 'password123',
     desc: 'Buat & publikasi event musik/seni',
-    icon: '🏢',
   },
   {
     role: 'pengunjung',
@@ -39,23 +37,20 @@ const DEMO_ACCOUNTS = [
     email: 'pengunjung@synapsetick.com',
     password: 'password123',
     desc: 'Beli tiket & e-wallet saldo 500K',
-    icon: '🎟️',
   },
   {
     role: 'staff',
-    label: 'Staff Gate',
+    label: 'Petugas gerbang',
     email: 'staff@synapsetick.com',
     password: 'password123',
     desc: 'Scanner QR 0.3s check-in gate',
-    icon: '🛡️',
   },
   {
     role: 'vendor',
-    label: 'Vendor F&B',
+    label: 'Vendor',
     email: 'vendor@synapsetick.com',
     password: 'password123',
     desc: 'Merchant booth & saldo 2.5 Juta',
-    icon: '☕',
   },
 ];
 
@@ -276,227 +271,119 @@ function LoginForm() {
 
 
   return (
-    <div className="min-h-screen pt-24 pb-20 flex items-center justify-center px-4 relative">
-      {/* Background ambient radial glow */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] rounded-full pointer-events-none -z-10"
-        style={{ background: 'radial-gradient(ellipse, rgba(var(--brand-primary-rgb), 0.12) 0%, transparent 70%)' }} />
-      <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] rounded-full pointer-events-none -z-10"
-        style={{ background: 'radial-gradient(circle, rgba(255,111,89,0.08) 0%, transparent 70%)' }} />
+    <div className="min-h-screen px-4 pb-20 pt-28">
+      <div className="mx-auto w-full max-w-md">
+        <h1 className="text-5xl sm:text-6xl">Masuk</h1>
+        <p className="mt-2 text-sm" style={{ color: 'var(--text-2)' }}>
+          Kelola tiket, event, dan e-wallet kamu.
+        </p>
 
-      <motion.div
-        initial={{ opacity: 0, y: 20, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-12 rounded-3xl frosted-glass overflow-hidden"
-      >
-        {/* ── Left Form Section (7 cols) ── */}
-        <div className="md:col-span-7 p-6 sm:p-10 flex flex-col justify-center space-y-6">
-          <div className="flex items-center justify-between">
-            <Logo size="md" />
-            <span className="badge-holo text-[11px] flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-indigo-500" />
-              Secure Auth
-            </span>
+        <form onSubmit={handleSubmit} className="mt-8 space-y-4">
+          <div>
+            <label htmlFor="email" className="mb-1.5 block text-sm font-medium">Email</label>
+            <input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="nama@email.com"
+              autoComplete="email"
+              className="input-field"
+              required
+            />
           </div>
 
           <div>
-            <h1 className="text-display-sm font-display text-zinc-900 dark:text-white">
-              Selamat Datang Kembali 👋
-            </h1>
-            <p className="text-body-sm mt-1.5 text-zinc-500 dark:text-zinc-400">
-              Masuk untuk mengelola tiket, event, dan e-wallet kamu
-            </p>
-          </div>
-
-          {/* ── Social Login Buttons ── */}
-          <div>
-            <div className="flex items-center justify-between mb-2.5">
-              <p className="text-caption text-zinc-400 uppercase">
-                Masuk dengan Akun Sosial
-              </p>
+            <label htmlFor="password" className="mb-1.5 block text-sm font-medium">Kata sandi</label>
+            <div className="relative">
+              <input
+                id="password"
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+                className="input-field pr-11"
+                required
+              />
               <button
                 type="button"
-                onClick={() => openSocialModal(SOCIAL_PROVIDERS[0])}
-                className="text-[11px] font-semibold text-indigo-500 dark:text-indigo-400 hover:underline flex items-center gap-1"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1"
+                style={{ color: 'var(--text-3)' }}
               >
-                ⚡ Bypass / Simulasi
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              {SOCIAL_PROVIDERS.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => handleSocialClick(p)}
-                  disabled={socialLoading}
-                  className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl text-xs font-semibold clear-glass text-zinc-800 dark:text-zinc-200 hover:border-[rgba(var(--brand-primary-rgb),0.4)] hover:shadow-[var(--shadow-glow)] transition-all duration-200 disabled:opacity-50"
-                >
-                  {socialLoading ? <Loader2 className="w-4 h-4 animate-spin text-zinc-400" /> : p.icon}
-                  <span>{p.name}</span>
-                </button>
-              ))}
             </div>
           </div>
 
-          {/* ── 1-Click Official Demo Accounts ── */}
-          <div className="p-3.5 rounded-2xl clear-glass space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-indigo-500 dark:text-indigo-400 uppercase tracking-wider flex items-center gap-1">
-                <Sparkles className="w-3 h-3" /> Akun Demo Resmi (1-Klik Masuk)
-              </span>
-              <span className="text-[10px] text-zinc-400 font-mono">pass: password123</span>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-              {DEMO_ACCOUNTS.map((acc) => (
+          <button type="submit" disabled={loading} className="btn-primary btn-lg w-full">
+            {loading ? (<><Loader2 className="h-4 w-4 animate-spin" /> Memproses</>) : 'Masuk'}
+          </button>
+        </form>
+
+        <p className="mt-4 text-sm" style={{ color: 'var(--text-2)' }}>
+          Belum punya akun?{' '}
+          <Link href="/register" className="font-semibold hover:underline" style={{ color: 'var(--accent-text)' }}>Daftar</Link>
+        </p>
+
+        <div className="my-8 flex items-center gap-4 text-xs" style={{ color: 'var(--text-3)' }}>
+          <span className="h-px flex-1" style={{ background: 'var(--divider)' }} />
+          atau lanjut dengan
+          <span className="h-px flex-1" style={{ background: 'var(--divider)' }} />
+        </div>
+
+        <div className="grid grid-cols-3 gap-2">
+          {SOCIAL_PROVIDERS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => handleSocialClick(p)}
+              disabled={socialLoading}
+              className="btn-secondary btn-sm"
+            >
+              {socialLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : p.icon}
+              <span>{p.name}</span>
+            </button>
+          ))}
+        </div>
+        <button type="button" onClick={() => openSocialModal(SOCIAL_PROVIDERS[0])} className="mt-2 text-xs hover:underline" style={{ color: 'var(--text-3)' }}>
+          Masuk dengan akun sosial simulasi
+        </button>
+
+        <section className="mt-10 rounded-lg border p-4" style={{ borderColor: 'var(--glass-border)' }}>
+          <h2 className="font-sans text-sm font-semibold" style={{ fontFamily: 'inherit' }}>Akun demo</h2>
+          <p className="mt-0.5 text-xs" style={{ color: 'var(--text-2)' }}>
+            Kata sandi semuanya <span className="font-mono">password123</span>. Pilih satu untuk masuk langsung.
+          </p>
+          <ul className="mt-3 divide-y" style={{ borderColor: 'var(--divider)' }}>
+            {DEMO_ACCOUNTS.map((acc) => (
+              <li key={acc.role} style={{ borderColor: 'var(--divider)' }}>
                 <button
-                  key={acc.role}
                   type="button"
                   onClick={() => handleQuickLogin(acc)}
                   disabled={loading}
-                  className="flex flex-col items-start text-left p-2.5 rounded-xl transition-all duration-200 text-xs border hover:scale-[1.02]"
-                  style={{ background: 'var(--glass-bg)', border: '1px solid var(--glass-border)' }}
-                  onMouseEnter={e => { e.currentTarget.style.background = 'var(--accent-soft)'; e.currentTarget.style.borderColor = 'var(--accent-border)'; }}
-                  onMouseLeave={e => { e.currentTarget.style.background = 'var(--glass-bg)'; e.currentTarget.style.borderColor = 'var(--glass-border)'; }}
+                  className="flex w-full items-baseline justify-between gap-3 py-2.5 text-left text-sm hover:text-[var(--brand-primary)] disabled:opacity-50"
                 >
-                  <span className="font-bold text-zinc-900 dark:text-white flex items-center gap-1">
-                    {acc.icon} {acc.label}
-                  </span>
-                  <span className="text-[10px] text-zinc-400 truncate w-full">{acc.email}</span>
+                  <span className="font-medium">{acc.label}</span>
+                  <span className="truncate text-xs" style={{ color: 'var(--text-3)' }}>{acc.email}</span>
                 </button>
-              ))}
-            </div>
-          </div>
-
-          {/* ── Divider ── */}
-          <div className="relative flex items-center justify-center">
-            <div className="w-full h-px" style={{ background: 'var(--divider)' }} />
-            <span className="px-4 text-caption text-zinc-400 uppercase whitespace-nowrap">
-              atau masuk manual
-            </span>
-            <div className="w-full h-px" style={{ background: 'var(--divider)' }} />
-          </div>
-
-          {/* ── Manual Login Form ── */}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold mb-1.5 text-zinc-700 dark:text-zinc-300">
-                Alamat Email
-              </label>
-              <div className="relative">
-                <Mail className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="nama@email.com"
-                  className="input-field pl-10"
-                  required
-                />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                  Kata Sandi
-                </label>
-              </div>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="input-field pl-10 pr-10"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="btn-primary w-full shadow-lg mt-2"
-            >
-              {loading ? (
-                <span className="flex items-center gap-2">
-                  <Loader2 className="w-4 h-4 animate-spin" /> Memproses...
-                </span>
-              ) : (
-                <span className="flex items-center gap-2">
-                  Masuk ke Akun <ArrowRight className="w-4 h-4" />
-                </span>
-              )}
-            </button>
-          </form>
-
-          <p className="text-center text-xs text-zinc-500">
-            Belum punya akun?{' '}
-            <Link href="/register" className="font-bold text-indigo-500 hover:underline">
-              Daftar sekarang
-            </Link>
-          </p>
-        </div>
-
-        {/* ── Right Promo Panel (5 cols) ── */}
-        <div className="hidden md:flex md:col-span-5 flex-col justify-between p-8 relative overflow-hidden clear-glass border-t md:border-t-0 md:border-l" style={{ borderColor: 'var(--divider)' }}>
-          <div className="space-y-6 relative z-10">
-            <span className="badge-holo text-xs">
-              SaaS Event Ecosystem
-            </span>
-
-            <h2 className="text-2xl font-black text-zinc-900 dark:text-white leading-tight">
-              Satu Platform untuk Seluruh Kebutuhan Event
-            </h2>
-
-            <div className="space-y-3.5 text-xs text-zinc-600 dark:text-zinc-300">
-              <div className="flex items-center gap-2.5 p-3 rounded-xl" style={{ background: 'var(--glass-bg)', border: '1px solid var(--glass-border)' }}>
-                <CheckCircle2 className="w-4 h-4 flex-shrink-0" style={{ color: 'var(--state-success)' }} />
-                <span>Validasi Gate Scanner offline 0.3s</span>
-              </div>
-              <div className="flex items-center gap-2.5 p-3 rounded-xl" style={{ background: 'var(--glass-bg)', border: '1px solid var(--glass-border)' }}>
-                <CheckCircle2 className="w-4 h-4 flex-shrink-0" style={{ color: 'var(--state-success)' }} />
-                <span>Dynamic QR HMAC-SHA256 anti-calo</span>
-              </div>
-              <div className="flex items-center gap-2.5 p-3 rounded-xl" style={{ background: 'var(--glass-bg)', border: '1px solid var(--glass-border)' }}>
-                <CheckCircle2 className="w-4 h-4 flex-shrink-0" style={{ color: 'var(--state-success)' }} />
-                <span>Transaksi venue 100% cashless E-Wallet NFC</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="p-4 rounded-2xl text-xs" style={{ background: 'var(--state-info-bg)', border: '1px solid var(--state-info-border)', color: 'var(--state-info)' }}>
-            <p className="font-bold">Butuh Bantuan Akses?</p>
-            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1">
-              Gunakan akun demo di sebelah kiri untuk langsung mencoba seluruh role tanpa registrasi.
-            </p>
-          </div>
-        </div>
-      </motion.div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
 
       {/* ── Social Login High-Fidelity Interactive Dialog ── */}
       <AnimatePresence>
         {selectedSocial && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 ">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
               className="w-full max-w-md frosted-glass p-6 sm:p-8 relative shadow-2xl border border-white/15 overflow-hidden"
             >
-              {/* Background ambient accent for TikTok */}
-              {selectedSocial.id === 'tiktok' && (
-                <div className="absolute top-0 right-0 w-48 h-48 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none -z-10" />
-              )}
-
               <button
                 onClick={() => setSelectedSocial(null)}
                 className="absolute top-4 right-4 text-zinc-400 hover:text-zinc-200 transition-colors"
@@ -512,7 +399,7 @@ function LoginForm() {
                   <h3 className="font-bold text-zinc-900 dark:text-white text-base flex items-center gap-1.5">
                     <span>Otorisasi Akun {selectedSocial.name}</span>
                     {selectedSocial.id === 'tiktok' && (
-                      <span className="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-400 text-[10px] font-bold border border-cyan-500/30">
+                      <span className="px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-400 text-[10px] font-bold border border-cyan-500/30">
                         OAuth 2.0
                       </span>
                     )}
@@ -527,8 +414,8 @@ function LoginForm() {
               {selectedSocial.id === 'tiktok' && (
                 <div className="p-3.5 mb-4 rounded-2xl bg-zinc-950/60 border border-white/10 flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-cyan-400 via-indigo-500 to-rose-500 p-0.5">
-                      <div className="w-full h-full rounded-full bg-black flex items-center justify-center font-black text-xs text-white">
+                    <div className="w-10 h-10 rounded-full bg-cyan-400 p-0.5">
+                      <div className="w-full h-full rounded-full bg-black flex items-center justify-center font-bold text-xs text-white">
                         NK
                       </div>
                     </div>

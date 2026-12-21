@@ -198,7 +198,7 @@ export default function VendorDashboard() {
 
   return (
     <DashboardShell
-      title="Konsol Kasir Cashless & Scanner QR Vendor"
+      title="Kasir vendor"
       subtitle={
         vendorInfo
           ? `Booth Aktif: ${vendorInfo.namaBooth} • Terminal POS & Scanner QR Kamera Siap Digunakan`
@@ -218,7 +218,7 @@ export default function VendorDashboard() {
           </button>
           <button
             onClick={() => setShowRegister(!showRegister)}
-            className="px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#03141A] text-xs font-bold transition-all shadow-md shadow-brand-500/25 flex items-center gap-1.5"
+            className="px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1a0804] text-xs font-bold transition-all shadow-md flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
             <span>{showRegister ? 'Tutup Pendaftaran' : 'Daftar Booth Baru'}</span>
@@ -229,15 +229,15 @@ export default function VendorDashboard() {
       <div className="space-y-8">
         {/* KPI Summary Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-xl p-6 shadow-sm space-y-3 relative overflow-hidden group">
+          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-6 shadow-sm space-y-3 relative overflow-hidden group">
             <div className="flex items-center justify-between text-[hsl(var(--text-secondary))]">
-              <span className="text-[11px] font-bold uppercase tracking-wider">Total Omzet Booth</span>
+              <span className="text-[11px] font-bold ">Total Omzet Booth</span>
               <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
                 <DollarSign className="w-4 h-4" />
               </div>
             </div>
             <div>
-              <p className="text-2xl sm:text-3xl font-black text-[hsl(var(--text-primary))] tracking-tight tabular-nums">
+              <p className="text-2xl sm:text-3xl font-bold text-[hsl(var(--text-primary))] tabular-nums">
                 Rp {totalRevenue.toLocaleString('id-ID')}
               </p>
               <p className="text-[11px] text-[hsl(var(--text-muted))] mt-1 flex items-center gap-1">
@@ -247,15 +247,15 @@ export default function VendorDashboard() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-xl p-6 shadow-sm space-y-3 relative overflow-hidden group">
+          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-6 shadow-sm space-y-3 relative overflow-hidden group">
             <div className="flex items-center justify-between text-[hsl(var(--text-secondary))]">
-              <span className="text-[11px] font-bold uppercase tracking-wider">Total Penjualan</span>
+              <span className="text-[11px] font-bold ">Total Penjualan</span>
               <div className="p-2.5 rounded-xl bg-brand-500/10 text-brand-500 border border-brand-500/20">
                 <Receipt className="w-4 h-4" />
               </div>
             </div>
             <div>
-              <p className="text-2xl sm:text-3xl font-black text-[hsl(var(--text-primary))] tracking-tight tabular-nums">
+              <p className="text-2xl sm:text-3xl font-bold text-[hsl(var(--text-primary))] tabular-nums">
                 {transactions.length}
               </p>
               <p className="text-[11px] text-[hsl(var(--text-muted))] mt-1">
@@ -264,15 +264,15 @@ export default function VendorDashboard() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-xl p-6 shadow-sm space-y-3 relative overflow-hidden group">
+          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-6 shadow-sm space-y-3 relative overflow-hidden group">
             <div className="flex items-center justify-between text-[hsl(var(--text-secondary))]">
-              <span className="text-[11px] font-bold uppercase tracking-wider">Identitas Booth</span>
+              <span className="text-[11px] font-bold ">Identitas Booth</span>
               <div className="p-2.5 rounded-xl bg-purple-500/10 text-purple-500 border border-purple-500/20">
                 <Store className="w-4 h-4" />
               </div>
             </div>
             <div>
-              <p className="text-xl sm:text-2xl font-black text-[hsl(var(--text-primary))] tracking-tight truncate">
+              <p className="text-xl sm:text-2xl font-bold text-[hsl(var(--text-primary))] truncate">
                 {vendorInfo?.namaBooth || 'Belum Terdaftar'}
               </p>
               <p className="text-[11px] text-[hsl(var(--text-muted))] mt-1">
@@ -291,7 +291,7 @@ export default function VendorDashboard() {
               exit={{ opacity: 0, height: 0 }}
               className="overflow-hidden"
             >
-              <div className="rounded-3xl border border-brand-500/30 bg-[hsl(var(--bg-card))]/90 backdrop-blur-2xl p-6 sm:p-8 shadow-md space-y-5">
+              <div className="rounded-3xl border border-brand-500/30 bg-[hsl(var(--bg-card))]/90 p-6 sm:p-8 shadow-md space-y-5">
                 <div className="flex items-center gap-2 text-brand-500 font-bold text-sm">
                   <Building2 className="w-4 h-4" />
                   <span>Daftarkan Booth ke Acara Event</span>
@@ -335,7 +335,7 @@ export default function VendorDashboard() {
                     <button
                       type="submit"
                       disabled={registering}
-                      className="px-6 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#03141A] text-xs font-bold transition-all shadow-md flex items-center gap-2 disabled:opacity-50"
+                      className="px-6 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1a0804] text-xs font-bold transition-all shadow-md flex items-center gap-2 disabled:opacity-50"
                     >
                       {registering ? (
                         <>
@@ -364,10 +364,10 @@ export default function VendorDashboard() {
         </AnimatePresence>
 
         {/* ── POS Cashless Terminal & Camera QR Scanner Section ── */}
-        <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-2xl p-6 sm:p-8 shadow-sm space-y-6">
+        <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-6 sm:p-8 shadow-sm space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[hsl(var(--border-subtle))]">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-brand-500/10 text-brand-500 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-white/[0.06] text-brand-500 flex items-center justify-center">
                 <CreditCard className="w-4 h-4" />
               </div>
               <div>
@@ -388,7 +388,7 @@ export default function VendorDashboard() {
                 className={clsx(
                   'py-1.5 px-3 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5',
                   scanMode === 'camera'
-                    ? 'bg-brand-600 text-[#03141A] shadow-sm'
+                    ? 'bg-brand-600 text-[#1a0804] shadow-sm'
                     : 'text-[hsl(var(--text-muted))] hover:text-white'
                 )}
               >
@@ -401,7 +401,7 @@ export default function VendorDashboard() {
                 className={clsx(
                   'py-1.5 px-3 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5',
                   scanMode === 'manual'
-                    ? 'bg-brand-600 text-[#03141A] shadow-sm'
+                    ? 'bg-brand-600 text-[#1a0804] shadow-sm'
                     : 'text-[hsl(var(--text-muted))] hover:text-white'
                 )}
               >
@@ -469,7 +469,7 @@ export default function VendorDashboard() {
                   Nominal Belanja (Rp) <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
-                  <span className="absolute left-4 top-3 text-xs font-black text-[hsl(var(--text-muted))]">
+                  <span className="absolute left-4 top-3 text-xs font-bold text-[hsl(var(--text-muted))]">
                     Rp
                   </span>
                   <input
@@ -537,7 +537,7 @@ export default function VendorDashboard() {
             <button
               type="submit"
               disabled={paying}
-              className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-brand-500 to-indigo-600 hover:from-brand-600 hover:to-indigo-700 text-[#03141A] font-extrabold text-xs shadow-xl shadow-brand-500/25 transition-all flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-50"
+              className="w-full py-3.5 rounded-2xl bg-brand-500 text-[#1a0804] font-bold text-xs shadow-xl transition-all flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-50"
             >
               {paying ? (
                 <>
@@ -573,7 +573,7 @@ export default function VendorDashboard() {
         </div>
 
         {/* Real-time Order & Sales History Table */}
-        <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-xl p-6 sm:p-8 shadow-sm space-y-4">
+        <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-6 sm:p-8 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-base font-bold text-[hsl(var(--text-primary))] flex items-center gap-2">
               <Clock className="w-4 h-4 text-[hsl(var(--text-muted))]" />
@@ -614,7 +614,7 @@ export default function VendorDashboard() {
                           {t.wallet?.nfcUid ? 'Kartu NFC' : 'QR E-Wallet'}
                         </span>
                       </td>
-                      <td className="py-3 font-black text-right text-emerald-400">
+                      <td className="py-3 font-bold text-right text-emerald-400">
                         +Rp {t.nominal?.toLocaleString('id-ID')}
                       </td>
                     </tr>

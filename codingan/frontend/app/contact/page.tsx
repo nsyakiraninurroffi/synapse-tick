@@ -50,11 +50,11 @@ export default function ContactPage() {
           >
             <ArrowLeft className="w-4 h-4" /> Kembali ke Beranda
           </Link>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20 text-brand-600 dark:text-brand-400 text-xs font-bold">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-brand-500/10 border border-brand-500/20 text-brand-600 dark:text-brand-400 text-xs font-bold">
             <MessageSquare className="w-3.5 h-3.5" />
             <span>Kontak & Dukungan Teknis</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-black text-[hsl(var(--text-primary))] tracking-tight mt-2">
+          <h1 className="text-3xl sm:text-4xl font-bold text-[hsl(var(--text-primary))] mt-2">
             Hubungi Tim SynapseTick
           </h1>
           <p className="text-sm text-[hsl(var(--text-secondary))] mt-1 max-w-xl">
@@ -66,15 +66,14 @@ export default function ContactPage() {
           
           {/* Left Column: Author & Developer Profile (Glass Card) */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="relative overflow-hidden rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-2xl p-7 sm:p-8 shadow-sm">
-              <div className="absolute top-0 right-0 -mr-12 -mt-12 w-44 h-44 bg-brand-500/15 rounded-full blur-2xl pointer-events-none" />
+            <div className="relative overflow-hidden rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-7 sm:p-8 shadow-sm">
 
               <div className="relative z-10">
-                <div className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-brand-600 dark:text-brand-400 bg-brand-500/10 px-3 py-1 rounded-full border border-brand-500/20">
+                <div className="inline-flex items-center gap-1.5 text-[10px] font-bold text-brand-600 dark:text-brand-400 bg-brand-500/10 px-3 py-1 rounded-md border border-brand-500/20">
                   <Sparkles className="w-3 h-3" /> LEAD DEVELOPER & CREATOR
                 </div>
                 
-                <h2 className="text-2xl font-black text-[hsl(var(--text-primary))] mt-4">
+                <h2 className="text-2xl font-bold text-[hsl(var(--text-primary))] mt-4">
                   Nesya Kirani Nurroffi
                 </h2>
                 
@@ -86,7 +85,7 @@ export default function ContactPage() {
                 {/* Direct Contact Info */}
                 <div className="space-y-3 mt-6 pt-6 border-t border-[hsl(var(--border-subtle))]">
                   <div className="flex items-center gap-3 text-xs text-[hsl(var(--text-secondary))]">
-                    <div className="w-9 h-9 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-500 flex-shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-white/[0.06] border border-white/10 flex items-center justify-center text-brand-500 flex-shrink-0">
                       <Mail className="w-4 h-4" />
                     </div>
                     <span className="font-medium truncate text-[hsl(var(--text-primary))]">
@@ -95,7 +94,7 @@ export default function ContactPage() {
                   </div>
                   
                   <div className="flex items-center gap-3 text-xs text-[hsl(var(--text-secondary))]">
-                    <div className="w-9 h-9 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-500 flex-shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-white/[0.06] border border-white/10 flex items-center justify-center text-brand-500 flex-shrink-0">
                       <MapPin className="w-4 h-4" />
                     </div>
                     <span className="font-medium text-[hsl(var(--text-primary))]">
@@ -104,7 +103,7 @@ export default function ContactPage() {
                   </div>
 
                   <div className="flex items-center gap-3 text-xs text-[hsl(var(--text-secondary))]">
-                    <div className="w-9 h-9 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-500 flex-shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-white/[0.06] border border-white/10 flex items-center justify-center text-brand-500 flex-shrink-0">
                       <Clock className="w-4 h-4" />
                     </div>
                     <span className="font-medium text-[hsl(var(--text-primary))]">
@@ -167,8 +166,8 @@ export default function ContactPage() {
 
           {/* Right Column: Interactive Glass Contact Form */}
           <div className="lg:col-span-7">
-            <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-2xl p-7 sm:p-10 shadow-sm">
-              <h2 className="text-2xl font-black text-[hsl(var(--text-primary))] tracking-tight">
+            <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-7 sm:p-10 shadow-sm">
+              <h2 className="text-2xl font-bold text-[hsl(var(--text-primary))] ">
                 Kirim Pesan Langsung
               </h2>
               <p className="text-xs text-[hsl(var(--text-secondary))] mt-1 mb-8">
@@ -177,7 +176,7 @@ export default function ContactPage() {
 
               {submitted ? (
                 <div className="p-8 rounded-3xl bg-emerald-500/10 border border-emerald-500/20 text-center space-y-4">
-                  <div className="w-14 h-14 rounded-2xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
+                  <div className="w-14 h-14 rounded-2xl bg-white/[0.06] text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
                     <CheckCircle2 className="w-8 h-8" />
                   </div>
                   <h3 className="text-base font-bold text-emerald-600 dark:text-emerald-400">Pesan Anda Berhasil Terkirim!</h3>
@@ -256,7 +255,7 @@ export default function ContactPage() {
                   <button
                     type="submit"
                     disabled={isSending}
-                    className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-brand-500 to-indigo-600 hover:from-brand-600 hover:to-indigo-700 text-[#03141A] font-extrabold text-xs shadow-xl shadow-brand-500/20 transition-all flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-50"
+                    className="w-full py-3.5 rounded-2xl bg-brand-500 text-[#1a0804] font-bold text-xs shadow-xl transition-all flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-50"
                   >
                     {isSending ? (
                       <>

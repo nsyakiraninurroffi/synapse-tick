@@ -139,8 +139,8 @@ export default function PromoManagerPage() {
 
   return (
     <DashboardShell
-      title="Manajemen Diskon & Kode Promo"
-      subtitle="Tingkatkan konversi penjualan tiket dengan kupon diskon eksklusif dan batas kuota."
+      title="Kode promo"
+      subtitle="Buat kode diskon dengan batas kuota dan masa berlaku."
       roleBadge="ORGANIZER HUB"
       navItems={organizerNavItems}
       actions={
@@ -155,7 +155,7 @@ export default function PromoManagerPage() {
           </button>
           <button
             onClick={() => setShowForm(!showForm)}
-            className="px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#03141A] text-xs font-bold transition-all shadow-md shadow-brand-500/25 flex items-center gap-1.5"
+            className="px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1a0804] text-xs font-bold transition-all shadow-md flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
             <span>{showForm ? 'Tutup Formulir' : 'Buat Kupon Promo Baru'}</span>
@@ -166,13 +166,13 @@ export default function PromoManagerPage() {
       <div className="space-y-8">
         
         {/* Event Selection Bar (Glassmorphic) */}
-        <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="p-3 rounded-2xl bg-brand-500/10 text-brand-500">
               <Tag className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-[11px] font-bold text-[hsl(var(--text-secondary))] uppercase tracking-wider">
+              <p className="text-[11px] font-bold text-[hsl(var(--text-secondary))] ">
                 Event yang Dikelola
               </p>
               <h4 className="text-sm font-bold text-[hsl(var(--text-primary))]">
@@ -204,7 +204,7 @@ export default function PromoManagerPage() {
               onSubmit={handleCreatePromo}
               className="overflow-hidden"
             >
-              <div className="rounded-3xl border border-brand-500/30 bg-[hsl(var(--bg-card))]/90 backdrop-blur-2xl p-6 sm:p-8 shadow-md space-y-5">
+              <div className="rounded-3xl border border-brand-500/30 bg-[hsl(var(--bg-card))]/90 p-6 sm:p-8 shadow-md space-y-5">
                 <div className="flex items-center gap-2 text-brand-500 font-bold text-sm">
                   <Sparkles className="w-4 h-4" />
                   <span>Buat Voucher / Kode Diskon Baru</span>
@@ -212,7 +212,7 @@ export default function PromoManagerPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-[hsl(var(--text-secondary))] uppercase">
+                    <label className="text-xs font-bold text-[hsl(var(--text-secondary))] ">
                       Kode Promo
                     </label>
                     <input
@@ -220,13 +220,13 @@ export default function PromoManagerPage() {
                       value={kode}
                       onChange={(e) => setKode(e.target.value.toUpperCase())}
                       placeholder="CONTOH: EARLYBIRD"
-                      className="w-full px-4 py-3 rounded-2xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-secondary))] text-[hsl(var(--text-primary))] font-mono font-bold text-xs uppercase focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+                      className="w-full px-4 py-3 rounded-2xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-secondary))] text-[hsl(var(--text-primary))] font-mono font-bold text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/40"
                       required
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-[hsl(var(--text-secondary))] uppercase">
+                    <label className="text-xs font-bold text-[hsl(var(--text-secondary))] ">
                       Tipe & Besar Diskon
                     </label>
                     <div className="flex gap-2">
@@ -250,7 +250,7 @@ export default function PromoManagerPage() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-[hsl(var(--text-secondary))] uppercase">
+                    <label className="text-xs font-bold text-[hsl(var(--text-secondary))] ">
                       Batas Kuota Pemakaian
                     </label>
                     <input
@@ -264,7 +264,7 @@ export default function PromoManagerPage() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-[hsl(var(--text-secondary))] uppercase">
+                    <label className="text-xs font-bold text-[hsl(var(--text-secondary))] ">
                       Berlaku Sampai
                     </label>
                     <input
@@ -288,7 +288,7 @@ export default function PromoManagerPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="px-6 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#03141A] text-xs font-bold transition-all shadow-md shadow-brand-500/25 flex items-center gap-2 disabled:opacity-50"
+                    className="px-6 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1a0804] text-xs font-bold transition-all shadow-md flex items-center gap-2 disabled:opacity-50"
                   >
                     {submitting ? (
                       <>
@@ -306,7 +306,7 @@ export default function PromoManagerPage() {
         </AnimatePresence>
 
         {/* Promo List Table Container */}
-        <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-2xl p-6 sm:p-8 shadow-sm space-y-4">
+        <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-6 sm:p-8 shadow-sm space-y-4">
           <div className="flex items-center justify-between pb-4 border-b border-[hsl(var(--border-subtle))]">
             <h3 className="text-base font-bold text-[hsl(var(--text-primary))]">
               Daftar Kode Promo Aktif
@@ -322,7 +322,7 @@ export default function PromoManagerPage() {
               <p className="font-bold text-xs">Belum Ada Kode Promo Untuk Event Ini</p>
               <button
                 onClick={() => setShowForm(true)}
-                className="px-4 py-2 rounded-xl bg-brand-500 text-[#03141A] text-xs font-bold hover:bg-brand-600 transition-all inline-flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-brand-500 text-[#1a0804] text-xs font-bold hover:bg-brand-600 transition-all inline-flex items-center gap-1.5"
               >
                 <Plus className="w-3.5 h-3.5" /> Buat Promo Pertama
               </button>
@@ -331,7 +331,7 @@ export default function PromoManagerPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-[hsl(var(--border-subtle))] text-[hsl(var(--text-muted))] font-bold uppercase tracking-wider">
+                  <tr className="border-b border-[hsl(var(--border-subtle))] text-[hsl(var(--text-muted))] font-bold ">
                     <th className="py-3 px-3">Kode Promo</th>
                     <th className="py-3 px-3">Nilai Diskon</th>
                     <th className="py-3 px-3">Kuota Penggunaan</th>
@@ -372,15 +372,15 @@ export default function PromoManagerPage() {
 
                         <td className="py-3.5 px-3">
                           {isExpired ? (
-                            <span className="px-2.5 py-0.5 rounded-full bg-red-500/10 text-red-500 text-[10px] font-bold border border-red-500/20">
+                            <span className="px-2.5 py-0.5 rounded-md bg-red-500/10 text-red-500 text-[10px] font-bold border border-red-500/20">
                               Kadaluarsa
                             </span>
                           ) : isExhausted ? (
-                            <span className="px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-500 text-[10px] font-bold border border-amber-500/20">
+                            <span className="px-2.5 py-0.5 rounded-md bg-amber-500/10 text-amber-500 text-[10px] font-bold border border-amber-500/20">
                               Kuota Habis
                             </span>
                           ) : (
-                            <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 text-[10px] font-bold border border-emerald-500/20">
+                            <span className="px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-500 text-[10px] font-bold border border-emerald-500/20">
                               Aktif
                             </span>
                           )}

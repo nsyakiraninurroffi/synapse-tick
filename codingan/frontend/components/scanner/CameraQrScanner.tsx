@@ -317,7 +317,7 @@ export default function CameraQrScanner({
   };
 
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-[hsl(var(--border-subtle))] bg-black/40 backdrop-blur-xl shadow-2xl p-4 sm:p-6 space-y-4">
+    <div className="relative overflow-hidden rounded-3xl border border-[hsl(var(--border-subtle))] bg-black/40 shadow-2xl p-4 sm:p-6 space-y-4">
       {/* Header bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -405,7 +405,7 @@ export default function CameraQrScanner({
             <div className="absolute inset-0 bg-black/30" />
 
             {/* Target Reticle Box */}
-            <div className="relative w-64 h-64 sm:w-72 sm:h-72 rounded-2xl border-2 border-brand-400/60 shadow-[0_0_30px_rgba(60,215,240,0.3)] flex items-center justify-center">
+            <div className="relative w-64 h-64 sm:w-72 sm:h-72 rounded-2xl border-2 border-brand-400/60 shadow-[0_0_30px_rgba(255, 111, 89,0.3)] flex items-center justify-center">
               {/* Four Corner Accents */}
               <div className="absolute -top-1 -left-1 w-6 h-6 border-t-4 border-l-4 border-brand-400 rounded-tl-lg" />
               <div className="absolute -top-1 -right-1 w-6 h-6 border-t-4 border-r-4 border-brand-400 rounded-tr-lg" />
@@ -413,7 +413,7 @@ export default function CameraQrScanner({
               <div className="absolute -bottom-1 -right-1 w-6 h-6 border-b-4 border-r-4 border-brand-400 rounded-br-lg" />
 
               {/* Animated Laser Scanline */}
-              <div className="w-full h-0.5 bg-gradient-to-r from-transparent via-brand-400 to-transparent shadow-[0_0_12px_#52DCF3] animate-bounce"
+              <div className="w-full h-0.5 bg-gradient-to-r from-transparent via-brand-400 to-transparent animate-bounce"
                    style={{ animationDuration: '2s' }} />
 
               {/* Center Crosshair Hint */}
@@ -423,14 +423,14 @@ export default function CameraQrScanner({
             </div>
 
             {/* Live Indicator Pill */}
-            <div className="absolute top-4 left-4 flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-emerald-400">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+            <div className="absolute top-4 left-4 flex items-center gap-1.5 px-3 py-1 rounded-md bg-black/60 border border-white/15 text-[11px] font-semibold text-emerald-400">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 " />
               <span>Kamera Real-time Aktif</span>
             </div>
 
             {/* Last Scanned Code Indicator */}
             {lastDecodedText && (
-              <div className="absolute bottom-4 inset-x-4 max-w-sm mx-auto px-3 py-1.5 rounded-xl bg-emerald-500/20 backdrop-blur-md border border-emerald-500/40 text-center text-xs font-mono text-emerald-300 truncate">
+              <div className="absolute bottom-4 inset-x-4 max-w-sm mx-auto px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-center text-xs font-mono text-emerald-300 truncate">
                 ✓ Terbaca: {lastDecodedText}
               </div>
             )}
@@ -440,7 +440,7 @@ export default function CameraQrScanner({
         {/* Error / Permission Guidance Overlay */}
         {cameraError && (
           <div className="absolute inset-0 z-10 p-6 flex flex-col items-center justify-center text-center bg-zinc-900/95 space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center">
+            <div className="w-12 h-12 rounded-2xl bg-white/[0.06] text-rose-400 flex items-center justify-center">
               <CameraOff className="w-6 h-6" />
             </div>
             <div>
@@ -455,7 +455,7 @@ export default function CameraQrScanner({
               <button
                 type="button"
                 onClick={startCamera}
-                className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-[#03141A] text-xs font-bold transition-all shadow-lg flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-[#1a0804] text-xs font-bold transition-all shadow-lg flex items-center gap-1.5"
               >
                 <RefreshCw className="w-3.5 h-3.5" /> Coba Sambungkan Lagi
               </button>

@@ -148,7 +148,7 @@ export default function WalletPage() {
   const paymentMethodsList = [
     { id: 'gopay', name: 'GoPay', type: 'ewallet', color: '#00AED6', sub: 'Instan E-Wallet' },
     { id: 'dana', name: 'DANA', type: 'ewallet', color: '#118EEA', sub: 'Bebas Admin' },
-    { id: 'qris', name: 'QRIS Real-Time', type: 'qris', color: '#3CD7F0', sub: 'Semua Bank & E-Wallet' },
+    { id: 'qris', name: 'QRIS Real-Time', type: 'qris', color: '#ff6f59', sub: 'Semua Bank & E-Wallet' },
     { id: 'bca', name: 'BCA Virtual Account', type: 'va', color: '#005EAA', sub: 'Otomatis 24 Jam' },
     { id: 'mandiri', name: 'Mandiri VA', type: 'va', color: '#003366', sub: 'Livin by Mandiri' },
     { id: 'bri', name: 'BRI Virtual Account', type: 'va', color: '#00529C', sub: 'BRIMO / ATM' },
@@ -162,11 +162,11 @@ export default function WalletPage() {
         {/* Header Title Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20 text-brand-500 dark:text-brand-400 text-xs font-bold mb-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-brand-500/10 border border-brand-500/20 text-brand-500 dark:text-brand-400 text-xs font-bold mb-2">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Cashless Event Ecosystem</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl font-black text-[hsl(var(--text-primary))] tracking-tight">
+            <h1 className="text-3xl sm:text-4xl font-bold text-[hsl(var(--text-primary))] ">
               E-Wallet Saya
             </h1>
             <p className="text-sm text-[hsl(var(--text-secondary))] mt-1">
@@ -178,7 +178,7 @@ export default function WalletPage() {
             <button
               onClick={fetchWallet}
               disabled={isRefreshing}
-              className="px-4 py-2.5 rounded-xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-md hover:bg-[hsl(var(--bg-secondary))] text-xs font-bold text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--text-primary))] transition-all flex items-center gap-2 shadow-sm"
+              className="px-4 py-2.5 rounded-xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 hover:bg-[hsl(var(--bg-secondary))] text-xs font-bold text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--text-primary))] transition-all flex items-center gap-2 shadow-sm"
               title="Perbarui Data"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-brand-500' : ''}`} />
@@ -191,10 +191,8 @@ export default function WalletPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           
           {/* Main Visual Card Mockup (Apple Card Style Glassmorphism) */}
-          <div className="lg:col-span-7 relative overflow-hidden rounded-3xl p-7 sm:p-9 bg-gradient-to-br from-[#1d2744] via-[#111a2e] to-[#0a0f1c] text-white shadow-2xl border border-[#3cd7f0]/30 flex flex-col justify-between min-h-[260px] group">
+          <div className="lg:col-span-7 relative overflow-hidden rounded-3xl p-7 sm:p-9 bg-[#1d2744] text-white shadow-2xl border border-[#ff6f59]/30 flex flex-col justify-between min-h-[260px] group">
             {/* Ambient Lighting Circles */}
-            <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-brand-400/20 rounded-full blur-3xl pointer-events-none group-hover:scale-110 transition-transform duration-700" />
-            <div className="absolute bottom-0 left-0 -ml-16 -mb-16 w-64 h-64 bg-sky-500/15 rounded-full blur-3xl pointer-events-none" />
 
             {/* Glass Overlay Pattern */}
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.15),transparent_70%)] pointer-events-none" />
@@ -202,20 +200,20 @@ export default function WalletPage() {
             {/* Top Bar */}
             <div className="relative z-10 flex items-start justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center shadow-inner">
+                <div className="w-10 h-10 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center shadow-inner">
                   <Wallet className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-black uppercase tracking-widest text-white/70 block">
+                  <span className="text-[10px] font-bold text-white/70 block">
                     SYNAPSETICK PASS
                   </span>
-                  <span className="text-xs font-bold text-white tracking-wide">
+                  <span className="text-xs font-bold text-white ">
                     {user?.nama || 'Pengunjung VIP'}
                   </span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[11px] font-medium text-white/90">
+              <div className="flex items-center gap-2 px-3 py-1 rounded-md bg-white/10 border border-white/20 text-[11px] font-medium text-white/90">
                 <Nfc className="w-3.5 h-3.5 text-emerald-300" />
                 <span className="font-mono">{nfcUid ? `UID: ${nfcUid.slice(0, 10)}...` : 'NFC Aktif'}</span>
               </div>
@@ -223,8 +221,8 @@ export default function WalletPage() {
 
             {/* Balance Center */}
             <div className="relative z-10 my-6">
-              <p className="text-xs font-semibold text-white/75 tracking-wider uppercase">Total Saldo Aktif</p>
-              <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight mt-1">
+              <p className="text-xs font-semibold text-white/75 ">Total Saldo Aktif</p>
+              <h2 className="text-3xl sm:text-5xl font-bold text-white mt-1">
                 Rp {balance.toLocaleString('id-ID')}
               </h2>
             </div>
@@ -243,7 +241,7 @@ export default function WalletPage() {
                 }}
                 className="px-5 py-2.5 rounded-xl bg-white text-brand-900 hover:bg-white/95 font-bold text-xs shadow-lg hover:shadow-xl transition-all flex items-center gap-2 transform active:scale-95"
               >
-                <Plus className="w-4 h-4 text-brand-600 font-black" />
+                <Plus className="w-4 h-4 text-brand-600 font-bold" />
                 <span>Top-Up Saldo</span>
               </button>
             </div>
@@ -252,8 +250,8 @@ export default function WalletPage() {
           {/* Side Info & Quick Action Cards */}
           <div className="lg:col-span-5 flex flex-col justify-between gap-4">
             {/* Quick Feature 1: NFC Tap & Go */}
-            <div className="p-5 rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-xl shadow-sm flex items-start gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 flex items-center justify-center flex-shrink-0">
+            <div className="p-5 rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 shadow-sm flex items-start gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-white/[0.06] border border-white/10 text-emerald-500 flex items-center justify-center flex-shrink-0">
                 <QrCode className="w-6 h-6" />
               </div>
               <div>
@@ -265,8 +263,8 @@ export default function WalletPage() {
             </div>
 
             {/* Quick Feature 2: Auto Instant Refund */}
-            <div className="p-5 rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-xl shadow-sm flex items-start gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-brand-500/10 border border-brand-500/20 text-brand-500 flex items-center justify-center flex-shrink-0">
+            <div className="p-5 rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 shadow-sm flex items-start gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-white/[0.06] border border-white/10 text-brand-500 flex items-center justify-center flex-shrink-0">
                 <Receipt className="w-6 h-6" />
               </div>
               <div>
@@ -284,7 +282,7 @@ export default function WalletPage() {
                   setTopUpStep('input');
                   setTopUpOpen(true);
                 }}
-                className="p-3.5 rounded-2xl bg-brand-500 hover:bg-brand-600 text-[#03141A] text-xs font-bold transition-all shadow-md shadow-brand-500/20 flex items-center justify-center gap-2"
+                className="p-3.5 rounded-2xl bg-brand-500 hover:bg-brand-600 text-[#1a0804] text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2"
               >
                 <Plus className="w-4 h-4" /> Top Up Saldo
               </button>
@@ -300,10 +298,10 @@ export default function WalletPage() {
         </div>
 
         {/* Transactions History Section */}
-        <div className="p-6 sm:p-8 rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-xl shadow-sm space-y-6">
+        <div className="p-6 sm:p-8 rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 shadow-sm space-y-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-brand-500/10 text-brand-500 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-white/[0.06] text-brand-500 flex items-center justify-center">
                 <History className="w-5 h-5" />
               </div>
               <div>
@@ -335,7 +333,7 @@ export default function WalletPage() {
                   setTopUpStep('input');
                   setTopUpOpen(true);
                 }}
-                className="mt-3 px-4 py-2 rounded-xl bg-brand-500 text-[#03141A] text-xs font-bold hover:bg-brand-600 transition-all inline-flex items-center gap-1.5"
+                className="mt-3 px-4 py-2 rounded-xl bg-brand-500 text-[#1a0804] text-xs font-bold hover:bg-brand-600 transition-all inline-flex items-center gap-1.5"
               >
                 <Plus className="w-3.5 h-3.5" /> Top-Up Sekarang
               </button>
@@ -352,11 +350,11 @@ export default function WalletPage() {
                     className="p-4 rounded-2xl border border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-secondary))]/50 hover:bg-[hsl(var(--bg-secondary))] transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
                   >
                     <div className="flex items-center gap-3.5">
-                      <div className={`w-11 h-11 rounded-2xl flex items-center justify-center font-bold flex-shrink-0 transition-transform group-hover:scale-105 ${
-                        isTopUp
-                          ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-500'
-                          : 'bg-purple-500/10 border border-purple-500/20 text-purple-500'
-                      }`}>
+                      <div className={`w-11 h-11 rounded-2xl flex items-center justify-center font-bold flex-shrink-0 transition-transform ${
+ isTopUp
+ ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-500'
+ : 'bg-purple-500/10 border border-purple-500/20 text-purple-500'
+ }`}>
                         {isTopUp ? <ArrowDownLeft className="w-5 h-5" /> : <ArrowUpRight className="w-5 h-5" />}
                       </div>
 
@@ -376,14 +374,14 @@ export default function WalletPage() {
                     </div>
 
                     <div className="text-right sm:self-center flex sm:flex-col items-center sm:items-end justify-between border-t sm:border-t-0 pt-2 sm:pt-0 border-[hsl(var(--border-subtle))]">
-                      <p className={`text-base font-black ${isTopUp ? 'text-emerald-500' : 'text-[hsl(var(--text-primary))]'}`}>
+                      <p className={`text-base font-bold ${isTopUp ? 'text-emerald-500' : 'text-[hsl(var(--text-primary))]'}`}>
                         {isTopUp ? '+' : '-'} Rp {Number(trx.jumlah).toLocaleString('id-ID')}
                       </p>
-                      <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold mt-1 uppercase ${
-                        isSuccess
-                          ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'
-                          : 'bg-amber-500/10 text-amber-500 border border-amber-500/20'
-                      }`}>
+                      <span className={`inline-block px-2.5 py-0.5 rounded-md text-[10px] font-bold mt-1 ${
+ isSuccess
+ ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'
+ : 'bg-amber-500/10 text-amber-500 border border-amber-500/20'
+ }`}>
                         {trx.status}
                       </span>
                     </div>
@@ -418,7 +416,7 @@ export default function WalletPage() {
 
               {/* Preset Amounts */}
               <div className="space-y-2">
-                <label className="text-xs font-bold uppercase tracking-wider text-[hsl(var(--text-secondary))]">
+                <label className="text-xs font-bold text-[hsl(var(--text-secondary))]">
                   Pilih Nominal Cepat
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -430,10 +428,10 @@ export default function WalletPage() {
                         key={amt}
                         onClick={() => setAmount(amt.toString())}
                         className={`py-2.5 px-2 rounded-xl border text-xs font-bold transition-all text-center ${
-                          isSelected
-                            ? 'border-brand-500 bg-brand-500 text-[#03141A] shadow-md shadow-brand-500/30'
-                            : 'border-[hsl(var(--border-color))] bg-[hsl(var(--bg-secondary))] hover:bg-[hsl(var(--bg-card))] text-[hsl(var(--text-primary))]'
-                        }`}
+ isSelected
+ ? 'border-brand-500 bg-brand-500 text-[#1a0804] shadow-md '
+ : 'border-[hsl(var(--border-color))] bg-[hsl(var(--bg-secondary))] hover:bg-[hsl(var(--bg-card))] text-[hsl(var(--text-primary))]'
+ }`}
                       >
                         Rp {amt.toLocaleString('id-ID')}
                       </button>
@@ -444,11 +442,11 @@ export default function WalletPage() {
 
               {/* Custom Input */}
               <div className="space-y-1.5">
-                <label className="text-xs font-bold uppercase tracking-wider text-[hsl(var(--text-secondary))]">
+                <label className="text-xs font-bold text-[hsl(var(--text-secondary))]">
                   Nominal Lainnya
                 </label>
                 <div className="relative">
-                  <span className="absolute left-4 top-3 text-sm font-black text-[hsl(var(--text-muted))]">
+                  <span className="absolute left-4 top-3 text-sm font-bold text-[hsl(var(--text-muted))]">
                     Rp
                   </span>
                   <input
@@ -465,7 +463,7 @@ export default function WalletPage() {
 
               {/* Payment Methods */}
               <div className="space-y-2">
-                <label className="text-xs font-bold uppercase tracking-wider text-[hsl(var(--text-secondary))]">
+                <label className="text-xs font-bold text-[hsl(var(--text-secondary))]">
                   Metode Pembayaran
                 </label>
                 <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1">
@@ -483,7 +481,7 @@ export default function WalletPage() {
                         }`}
                       >
                         <div>
-                          <p className="text-xs font-black text-[hsl(var(--text-primary))]">{m.name}</p>
+                          <p className="text-xs font-bold text-[hsl(var(--text-primary))]">{m.name}</p>
                           <p className="text-[10px] text-[hsl(var(--text-muted))]">{m.sub}</p>
                         </div>
                         {isSel && <Check className="w-3.5 h-3.5 text-brand-500" />}
@@ -497,7 +495,7 @@ export default function WalletPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full py-3.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#03141A] font-black text-xs shadow-lg shadow-brand-500/25 transition-all flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-50"
+                  className="w-full py-3.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1a0804] font-bold text-xs shadow-lg transition-all flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-50"
                 >
                   {submitting ? (
                     <>
@@ -540,17 +538,17 @@ export default function WalletPage() {
               {paymentData.vaNumber ? (
                 <div className="space-y-3">
                   <div className="p-4 rounded-2xl bg-[hsl(var(--bg-secondary))] border border-[hsl(var(--border-color))] space-y-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[hsl(var(--text-muted))]">
+                    <span className="text-[10px] font-bold text-[hsl(var(--text-muted))]">
                       Nomor Virtual Account {selectedMethod.toUpperCase()}
                     </span>
                     <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-[hsl(var(--bg-card))] border border-[hsl(var(--border-subtle))]">
-                      <span className="text-lg font-mono font-black text-[hsl(var(--text-primary))] tracking-wider">
+                      <span className="text-lg font-mono font-bold text-[hsl(var(--text-primary))] ">
                         {paymentData.vaNumber}
                       </span>
                       <button
                         type="button"
                         onClick={() => handleCopyVa(paymentData.vaNumber)}
-                        className="px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-500 text-[#03141A] hover:bg-brand-600 transition-all flex items-center gap-1 shrink-0"
+                        className="px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-500 text-[#1a0804] hover:bg-brand-600 transition-all flex items-center gap-1 shrink-0"
                       >
                         {copiedVa ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                         <span>{copiedVa ? 'Disalin' : 'Salin'}</span>
@@ -570,7 +568,7 @@ export default function WalletPage() {
                 <div className="space-y-3 text-center">
                   <div className="p-4 rounded-2xl bg-white text-gray-900 mx-auto max-w-[200px] shadow-md border">
                     <div className="flex items-center justify-between border-b pb-1 mb-2">
-                      <span className="font-black text-xs text-red-600">QRIS</span>
+                      <span className="font-bold text-xs text-red-600">QRIS</span>
                       <span className="text-[9px] font-bold text-gray-500">ID Universal</span>
                     </div>
                     <div className="p-2 bg-gray-50 rounded-lg aspect-square flex items-center justify-center relative">
@@ -588,7 +586,7 @@ export default function WalletPage() {
               {/* Total summary */}
               <div className="flex items-center justify-between p-3 rounded-xl bg-brand-500/10 border border-brand-500/20 text-xs">
                 <span className="font-semibold text-[hsl(var(--text-secondary))]">Total Tagihan</span>
-                <span className="text-base font-black text-brand-500">
+                <span className="text-base font-bold text-brand-500">
                   Rp {Number(paymentData.jumlah).toLocaleString('id-ID')}
                 </span>
               </div>
@@ -598,7 +596,7 @@ export default function WalletPage() {
                 type="button"
                 onClick={handleConfirmTopUp}
                 disabled={submitting}
-                className="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-50"
+                className="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shadow-lg transition-all flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-50"
               >
                 {submitting ? (
                   <>
@@ -623,12 +621,12 @@ export default function WalletPage() {
               animate={{ opacity: 1, scale: 1 }}
               className="py-4 text-center space-y-4"
             >
-              <div className="w-16 h-16 rounded-3xl bg-emerald-500 text-white flex items-center justify-center mx-auto shadow-xl shadow-emerald-500/30">
+              <div className="w-16 h-16 rounded-3xl bg-emerald-500 text-white flex items-center justify-center mx-auto shadow-xl ">
                 <CheckCircle2 className="w-9 h-9 stroke-[2.5]" />
               </div>
 
               <div className="space-y-1">
-                <h3 className="text-lg font-black text-[hsl(var(--text-primary))]">
+                <h3 className="text-lg font-bold text-[hsl(var(--text-primary))]">
                   Top-Up Berhasil Dikonfirmasi!
                 </h3>
                 <p className="text-xs text-[hsl(var(--text-secondary))] max-w-xs mx-auto">
@@ -643,7 +641,7 @@ export default function WalletPage() {
               <button
                 type="button"
                 onClick={resetTopUp}
-                className="w-full py-3 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#03141A] font-bold text-xs transition-all shadow-md shadow-brand-500/20"
+                className="w-full py-3 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1a0804] font-bold text-xs transition-all shadow-md "
               >
                 Kembali ke Dashboard Wallet
               </button>

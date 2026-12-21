@@ -19,7 +19,7 @@ export default function NotFound() {
 
         <div className="space-y-2">
           <span className="badge-warning text-xs">Error 404</span>
-          <h1 className="text-3xl font-black text-[hsl(var(--text-primary))]">Halaman Tidak Ditemukan</h1>
+          <h1 className="text-3xl font-bold text-[hsl(var(--text-primary))]">Halaman Tidak Ditemukan</h1>
           <p className="text-xs text-[hsl(var(--text-secondary))] leading-relaxed">
             Halaman atau event yang Anda cari mungkin telah dipindahkan, dihapus, atau tidak pernah ada.
           </p>

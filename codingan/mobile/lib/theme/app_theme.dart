@@ -4,15 +4,15 @@ import 'package:flutter/material.dart';
 /// Nama token `light*` dipertahankan agar semua layar tetap kompatibel; nilainya kini versi gelap.
 class AppTheme {
   // ── Core Brand Colors ──
-  static const Color primary = Color(0xFF3CD7F0);       // Cyan malam
-  static const Color primaryLight = Color(0xFF6FE3F5);   // Cyan terang
-  static const Color primaryDark = Color(0xFF1EA6C4);    // Cyan dalam
+  static const Color primary = Color(0xFFff6f59);       // Koral
+  static const Color primaryLight = Color(0xFFff9a87);   // Koral terang
+  static const Color primaryDark = Color(0xFFee5440);    // Koral dalam
   static const Color accent = Color(0xFFFF6F59);         // Koral
   static const Color accentLight = Color(0xFFFF8F7B);    // Koral terang
 
   // Teks di atas permukaan cyan/koral (tinta gelap, kontras tinggi)
-  static const Color onPrimary = Color(0xFF03141A);
-  static const Color onPrimaryMuted = Color(0xB303141A);
+  static const Color onPrimary = Color(0xFF1a0804);
+  static const Color onPrimaryMuted = Color(0xB31a0804);
 
   // ── Semantic Colors ──
   static const Color success = Color(0xFF10B981);        // Emerald 500
@@ -21,20 +21,20 @@ class AppTheme {
   static const Color info = Color(0xFF3B82F6);           // Blue 500
 
   // ── Dark Backgrounds (Deep Navy) — for Scanner/Venue screens ──
-  static const Color bgPrimary = Color(0xFF05070D);
-  static const Color bgSecondary = Color(0xFF0A0F1C);
-  static const Color surface = Color(0xFF0E1422);
+  static const Color bgPrimary = Color(0xFF0c0c0e);
+  static const Color bgSecondary = Color(0xFF101013);
+  static const Color surface = Color(0xFF151519);
   static const Color cardBg = surface;
-  static const Color surfaceElevated = Color(0xFF141C2E);
+  static const Color surfaceElevated = Color(0xFF1c1c21);
   static const Color surfaceVariant = surfaceElevated;
-  static const Color borderColor = Color(0xFF222C44);
+  static const Color borderColor = Color(0xFF2a2a31);
   static const Color border = borderColor;
-  static const Color borderSubtle = Color(0xFF182036);
+  static const Color borderSubtle = Color(0xFF1f1f25);
 
   // ── Dark Text Colors ──
-  static const Color textPrimary = Color(0xFFF5F8FC);
-  static const Color textSecondary = Color(0xFFA3B1C6);
-  static const Color textMuted = Color(0xFF8393AB);
+  static const Color textPrimary = Color(0xFFeeeae3);
+  static const Color textSecondary = Color(0xFFa4a19c);
+  static const Color textMuted = Color(0xFF73716d);
 
   // ── Alias "light*" (dipertahankan untuk kompatibilitas; nilainya gelap) ──
   static const Color lightBg = bgPrimary;
@@ -51,37 +51,37 @@ class AppTheme {
   static const LinearGradient primaryGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF3CD7F0), Color(0xFF1EA6C4)],
+    colors: [Color(0xFFff6f59), Color(0xFFee5440)],
   );
 
   static const LinearGradient heroBgGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF05070D), Color(0xFF0A0F1C), Color(0xFF05070D)],
+    colors: [Color(0xFF0c0c0e), Color(0xFF101013), Color(0xFF0c0c0e)],
   );
 
   static const LinearGradient cardGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF0E1422), Color(0xFF141C2E)],
+    colors: [Color(0xFF151519), Color(0xFF1c1c21)],
   );
 
   static const LinearGradient brandTextGradient = LinearGradient(
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
-    colors: [Color(0xFF6FE3F5), Color(0xFF3CD7F0), Color(0xFFFF6F59)],
+    colors: [Color(0xFFff9a87), Color(0xFFff6f59), Color(0xFFFF6F59)],
   );
 
   static const LinearGradient lightAuthGradient = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [Color(0xFF05070D), Color(0xFF0A1426), Color(0xFF05070D)],
+    colors: [Color(0xFF0c0c0e), Color(0xFF101013), Color(0xFF0c0c0e)],
   );
 
   static const LinearGradient onboardingGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF0A1426), Color(0xFF0D1B2E), Color(0xFF05070D)],
+    colors: [Color(0xFF101013), Color(0xFF151519), Color(0xFF0c0c0e)],
   );
 
   // ── Shadow / Glow ──

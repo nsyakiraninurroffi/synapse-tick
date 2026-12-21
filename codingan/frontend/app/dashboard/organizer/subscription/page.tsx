@@ -112,13 +112,13 @@ export default function OrganizerSubscriptionPage() {
   return (
     <DashboardShell
       navItems={organizerNavItems}
-      title="Paket Langganan & Biaya Layanan"
+      title="Paket langganan"
       subtitle="Pilih paket langganan yang pas untuk skala event Anda. Dapatkan potongan biaya tiket lebih rendah dan fitur operasional lebih lengkap."
     >
       {/* Action Bar */}
       <div className="flex justify-between items-center mb-6">
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
             <CheckCircle2 className="w-3.5 h-3.5" />
             Layanan Aktif
           </span>
@@ -140,15 +140,15 @@ export default function OrganizerSubscriptionPage() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
             <div className="space-y-2">
               <div className="flex items-center gap-2.5">
-                <span className="text-xs uppercase font-bold tracking-wider text-primary-600 dark:text-primary-400">
+                <span className="text-xs font-bold text-primary-600 dark:text-primary-400">
                   Paket Anda Saat Ini
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                   Aktif
                 </span>
               </div>
 
-              <h2 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white flex items-center gap-3">
+              <h2 className="text-2xl md:text-3xl font-bold text-slate-900 dark:text-white flex items-center gap-3">
                 {myTier.planName || myTier.tier.toUpperCase()}
                 {myTier.tier === 'enterprise' ? (
                   <Crown className="w-6 h-6 text-amber-500" />
@@ -171,7 +171,7 @@ export default function OrganizerSubscriptionPage() {
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 border-t md:border-t-0 md:border-l border-slate-200 dark:border-white/10 pt-4 md:pt-0 md:pl-8">
               <div>
                 <span className="text-xs text-slate-500 dark:text-slate-400 block mb-1">Biaya Transaksi</span>
-                <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
+                <span className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
                   {myTier.serviceFeePercent}%
                 </span>
                 <span className="text-[10px] text-slate-500 dark:text-slate-400 block">per tiket terjual</span>
@@ -179,7 +179,7 @@ export default function OrganizerSubscriptionPage() {
 
               <div>
                 <span className="text-xs text-slate-500 dark:text-slate-400 block mb-1">Batas Event Aktif</span>
-                <span className="text-2xl font-black text-slate-900 dark:text-white">
+                <span className="text-2xl font-bold text-slate-900 dark:text-white">
                   {myTier.activePublishedCount} /{' '}
                   {myTier.activeEventLimit >= 9999 ? '∞' : myTier.activeEventLimit}
                 </span>
@@ -209,7 +209,7 @@ export default function OrganizerSubscriptionPage() {
       {/* ── Tier Comparison Cards ── */}
       <div className="mb-14">
         <div className="text-center max-w-2xl mx-auto mb-10">
-          <h3 className="text-2xl font-black text-slate-900 dark:text-white mb-2">
+          <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
             Pilihan Paket Sesuai Kebutuhan Anda
           </h3>
           <p className="text-sm text-slate-600 dark:text-slate-400">
@@ -229,22 +229,22 @@ export default function OrganizerSubscriptionPage() {
                 <div
                   key={plan.id || plan.tier}
                   className={`relative rounded-2xl p-6 flex flex-col justify-between transition-all duration-200 ${
-                    isPro
-                      ? 'bg-white dark:bg-slate-900/95 border-2 border-indigo-600 dark:border-indigo-500 shadow-xl shadow-indigo-500/10'
-                      : isEnterprise
-                      ? 'bg-white dark:bg-slate-900/95 border border-slate-300 dark:border-white/20 shadow-md'
-                      : 'bg-white dark:bg-slate-900/95 border border-slate-200 dark:border-white/10 shadow-sm'
-                  }`}
+ isPro
+ ? 'bg-white dark:bg-slate-900/95 border-2 border-indigo-600 dark:border-indigo-500 shadow-xl '
+ : isEnterprise
+ ? 'bg-white dark:bg-slate-900/95 border border-slate-300 dark:border-white/20 shadow-md'
+ : 'bg-white dark:bg-slate-900/95 border border-slate-200 dark:border-white/10 shadow-sm'
+ }`}
                 >
                   {/* Badge Rekomendasi */}
                   {isPro && (
-                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-indigo-600 text-[11px] font-bold text-[#03141A] uppercase tracking-wider shadow-md flex items-center gap-1.5 z-20 whitespace-nowrap">
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-md bg-indigo-600 text-[11px] font-bold text-[#1a0804] shadow-md flex items-center gap-1.5 z-20 whitespace-nowrap">
                       <Sparkles className="w-3.5 h-3.5 text-amber-300" />
                       <span>Paling Banyak Dipilih</span>
                     </div>
                   )}
                   {isEnterprise && (
-                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-slate-900 dark:bg-slate-800 text-[11px] font-bold text-slate-100 uppercase tracking-wider shadow-md border border-slate-700 flex items-center gap-1.5 z-20 whitespace-nowrap">
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-md bg-slate-900 dark:bg-slate-800 text-[11px] font-bold text-slate-100 shadow-md border border-slate-700 flex items-center gap-1.5 z-20 whitespace-nowrap">
                       <Crown className="w-3.5 h-3.5 text-amber-400" />
                       <span>Kebutuhan Enterprise</span>
                     </div>
@@ -254,7 +254,7 @@ export default function OrganizerSubscriptionPage() {
                     {/* Header Card */}
                     <div className="flex justify-between items-start mb-4">
                       <div>
-                        <h4 className="text-xl font-black text-slate-900 dark:text-white">{plan.name}</h4>
+                        <h4 className="text-xl font-bold text-slate-900 dark:text-white">{plan.name}</h4>
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 leading-relaxed">{plan.deskripsi}</p>
                       </div>
                       {isEnterprise ? (
@@ -269,7 +269,7 @@ export default function OrganizerSubscriptionPage() {
                     {/* Pricing */}
                     <div className="mb-5 pb-5 border-b border-slate-200 dark:border-white/10">
                       <div className="flex items-baseline gap-1.5">
-                        <span className="text-3xl font-black text-slate-900 dark:text-white">
+                        <span className="text-3xl font-bold text-slate-900 dark:text-white">
                           Rp {plan.price.toLocaleString('id-ID')}
                         </span>
                         <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">/ bulan</span>
@@ -292,7 +292,7 @@ export default function OrganizerSubscriptionPage() {
 
                     {/* Feature Checklist */}
                     <div className="space-y-3 mb-6">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-2">
+                      <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-2">
                         Fitur yang didapatkan:
                       </span>
                       {plan.features?.map((feature: string, fIdx: number) => (
@@ -318,12 +318,12 @@ export default function OrganizerSubscriptionPage() {
                           onClick={() => handleRenew(plan.tier)}
                           disabled={upgradingTier === plan.tier}
                           className={`w-full py-3 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all duration-150 active:scale-[0.98] cursor-pointer shadow-md ${
-                            isPro
-                              ? 'bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-[#03141A] shadow-indigo-500/20'
-                              : isEnterprise
-                              ? 'bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-[#03141A] dark:text-slate-950'
-                              : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700'
-                          }`}
+ isPro
+ ? 'bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-[#1a0804] '
+ : isEnterprise
+ ? 'bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-[#1a0804] dark:text-slate-950'
+ : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700'
+ }`}
                         >
                           {upgradingTier === plan.tier ? (
                             <>
@@ -344,12 +344,12 @@ export default function OrganizerSubscriptionPage() {
                         onClick={() => handleUpgrade(plan.tier)}
                         disabled={upgradingTier === plan.tier}
                         className={`w-full py-3 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all duration-150 active:scale-[0.98] cursor-pointer shadow-md ${
-                          isPro
-                            ? 'bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-[#03141A] shadow-indigo-500/20'
-                            : isEnterprise
-                            ? 'bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-[#03141A] dark:text-slate-950'
-                            : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700'
-                        }`}
+ isPro
+ ? 'bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-[#1a0804] '
+ : isEnterprise
+ ? 'bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-[#1a0804] dark:text-slate-950'
+ : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700'
+ }`}
                       >
                         {upgradingTier === plan.tier ? (
                           <>
@@ -475,7 +475,7 @@ export default function OrganizerSubscriptionPage() {
                     <td className="py-3.5 font-mono text-primary-600 dark:text-primary-400 font-bold">
                       {invoice.referenceId}
                     </td>
-                    <td className="py-3.5 font-semibold text-slate-900 dark:text-white uppercase">
+                    <td className="py-3.5 font-semibold text-slate-900 dark:text-white ">
                       {invoice.tier}
                     </td>
                     <td className="py-3.5 text-slate-900 dark:text-white font-bold">
@@ -485,17 +485,17 @@ export default function OrganizerSubscriptionPage() {
                       {new Date(invoice.periodStart).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })} -{' '}
                       {new Date(invoice.periodEnd).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </td>
-                    <td className="py-3.5 text-slate-600 dark:text-slate-300 uppercase">
+                    <td className="py-3.5 text-slate-600 dark:text-slate-300 ">
                       {invoice.paymentMethod || 'Midtrans'}
                     </td>
                     <td className="py-3.5 text-right">
-                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                        invoice.status === 'success'
-                          ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
-                          : invoice.status === 'pending'
-                          ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'
-                          : 'bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20'
-                      }`}>
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-[10px] font-bold ${
+ invoice.status === 'success'
+ ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+ : invoice.status === 'pending'
+ ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'
+ : 'bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20'
+ }`}>
                         {invoice.status === 'success' ? 'LUNAS' : invoice.status.toUpperCase()}
                       </span>
                     </td>

@@ -39,9 +39,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
     const variantStyles = {
       primary:
-        'font-bold text-[#03141A] bg-[#3CD7F0] hover:bg-[#6FE3F5] shadow-[var(--shadow-accent)] border border-[#A4F0FA]/30 active:bg-[#22BDDB]',
+        'font-bold text-[#1a0804] bg-[#ff6f59] hover:bg-[#ff9a87] border border-[#ffb4a4]/30 active:bg-[#ee5440]',
       glass:
-        'text-[var(--text-1)] bg-[var(--glass-bg)] hover:bg-[var(--glass-bg-hov)] border border-[var(--glass-border)] hover:border-[var(--glass-bord-h)] backdrop-blur-xl shadow-[var(--shadow-sm)]',
+        'text-[var(--text-1)] bg-[var(--glass-bg)] hover:bg-[var(--glass-bg-hov)] border border-[var(--glass-border)] hover:border-[var(--glass-bord-h)] ',
       ghost:
         'text-[var(--text-2)] hover:text-[var(--text-1)] bg-transparent hover:bg-[var(--glass-bg)] border border-transparent',
       danger:

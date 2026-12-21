@@ -247,8 +247,8 @@ export default function SuperAdminDashboard() {
 
   return (
     <DashboardShell
-      title="Pusat Tata Kelola SaaS (Super Admin)"
-      subtitle="Pengawasan transaksi platform, persetujuan legalitas promotor, dan otorisasi tenant."
+      title="Admin platform"
+      subtitle="Pantau transaksi dan setujui dokumen legalitas penyelenggara."
       roleBadge="PLATFORM SUPER ADMIN"
       navItems={adminNavItems}
       actions={
@@ -268,13 +268,13 @@ export default function SuperAdminDashboard() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           <div className="frosted-glass p-5 space-y-3">
             <div className="flex items-center justify-between text-zinc-400">
-              <span className="text-[11px] font-bold uppercase tracking-wider">Total GMV Penjualan</span>
+              <span className="text-[11px] font-bold ">Total GMV Penjualan</span>
               <div className="p-2.5 rounded-2xl clear-glass text-indigo-500">
                 <TrendingUp className="w-4 h-4" />
               </div>
             </div>
             <div>
-              <p className="text-2xl sm:text-3xl font-black text-zinc-900 dark:text-white tracking-tight tabular-nums">
+              <p className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tabular-nums">
                 Rp {totalGmv.toLocaleString('id-ID')}
               </p>
               <p className="text-[11px] text-zinc-500 mt-1">Volume perputaran tiket nasional</p>
@@ -283,13 +283,13 @@ export default function SuperAdminDashboard() {
 
           <div className="frosted-glass p-5 space-y-3">
             <div className="flex items-center justify-between text-emerald-500">
-              <span className="text-[11px] font-bold uppercase tracking-wider">Komisi SaaS (5%)</span>
+              <span className="text-[11px] font-bold ">Komisi SaaS (5%)</span>
               <div className="p-2.5 rounded-2xl clear-glass text-emerald-500">
                 <DollarSign className="w-4 h-4" />
               </div>
             </div>
             <div>
-              <p className="text-2xl sm:text-3xl font-black text-emerald-500 tracking-tight tabular-nums">
+              <p className="text-2xl sm:text-3xl font-bold text-emerald-500 tabular-nums">
                 Rp {saasFeeRevenue.toLocaleString('id-ID')}
               </p>
               <p className="text-[11px] text-zinc-500 mt-1">Net profit platform SynapseTick</p>
@@ -298,13 +298,13 @@ export default function SuperAdminDashboard() {
 
           <div className="frosted-glass p-5 space-y-3">
             <div className="flex items-center justify-between text-amber-500">
-              <span className="text-[11px] font-bold uppercase tracking-wider">Verifikasi Legalitas</span>
+              <span className="text-[11px] font-bold ">Verifikasi Legalitas</span>
               <div className="p-2.5 rounded-2xl clear-glass text-amber-500">
                 <ShieldCheck className="w-4 h-4" />
               </div>
             </div>
             <div>
-              <p className="text-2xl sm:text-3xl font-black text-amber-500 tracking-tight tabular-nums">
+              <p className="text-2xl sm:text-3xl font-bold text-amber-500 tabular-nums">
                 {organizerKycs.filter((k) => k.kycStatus === 'pending').length}{' '}
                 <span className="text-sm font-semibold">Pending</span>
               </p>
@@ -314,13 +314,13 @@ export default function SuperAdminDashboard() {
 
           <div className="frosted-glass p-5 space-y-3">
             <div className="flex items-center justify-between text-purple-500">
-              <span className="text-[11px] font-bold uppercase tracking-wider">Total User & Tenant</span>
+              <span className="text-[11px] font-bold ">Total User & Tenant</span>
               <div className="p-2.5 rounded-2xl clear-glass text-purple-500">
                 <Users className="w-4 h-4" />
               </div>
             </div>
             <div>
-              <p className="text-2xl sm:text-3xl font-black text-zinc-900 dark:text-white tracking-tight tabular-nums">
+              <p className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tabular-nums">
                 {users.length} <span className="text-sm font-semibold">Akun</span>
               </p>
               <p className="text-[11px] text-zinc-500 mt-1">Multi-tenant 5 roles aktif</p>
@@ -332,7 +332,7 @@ export default function SuperAdminDashboard() {
         <div className="frosted-glass p-6 sm:p-8 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-black/[0.06] dark:border-white/[0.08]">
             <div>
-              <h3 className="text-base sm:text-lg font-black text-zinc-900 dark:text-white tracking-tight flex items-center gap-2">
+              <h3 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-white flex items-center gap-2">
                 <ShieldCheck className="w-5 h-5 text-indigo-500" />
                 <span>Persetujuan Legalitas Penyelenggara (KYC Organizer)</span>
               </h3>
@@ -345,7 +345,7 @@ export default function SuperAdminDashboard() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-black/[0.06] dark:border-white/[0.08] text-zinc-400 font-bold uppercase tracking-wider">
+                <tr className="border-b border-black/[0.06] dark:border-white/[0.08] text-zinc-400 font-bold ">
                   <th className="py-3 px-3">Nama Perusahaan</th>
                   <th className="py-3 px-3">Email Akun</th>
                   <th className="py-3 px-3">Legalitas (NIB & NPWP)</th>
@@ -373,17 +373,17 @@ export default function SuperAdminDashboard() {
                     </td>
                     <td className="py-3.5 px-3">
                       {kyc.kycStatus === 'verified' && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 text-[10px] font-bold border border-emerald-500/20">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-500 text-[10px] font-bold border border-emerald-500/20">
                           <CheckCircle2 className="w-3 h-3" /> TERVERIFIKASI
                         </span>
                       )}
                       {kyc.kycStatus === 'pending' && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-500 text-[10px] font-bold border border-amber-500/20">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-amber-500/10 text-amber-500 text-[10px] font-bold border border-amber-500/20">
                           <Clock className="w-3 h-3" /> MENUNGGU APPROVAL
                         </span>
                       )}
                       {kyc.kycStatus === 'rejected' && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-500/10 text-rose-500 text-[10px] font-bold border border-rose-500/20">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-rose-500/10 text-rose-500 text-[10px] font-bold border border-rose-500/20">
                           <XCircle className="w-3 h-3" /> DITOLAK
                         </span>
                       )}
@@ -421,7 +421,7 @@ export default function SuperAdminDashboard() {
         <div className="frosted-glass p-6 sm:p-8 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-black/[0.06] dark:border-white/[0.08]">
             <div>
-              <h3 className="text-base sm:text-lg font-black text-zinc-900 dark:text-white tracking-tight flex items-center gap-2">
+              <h3 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-white flex items-center gap-2">
                 <DollarSign className="w-5 h-5 text-emerald-500" />
                 <span>Pencairan Dana Penjualan Tiket (Withdrawals)</span>
               </h3>
@@ -437,7 +437,7 @@ export default function SuperAdminDashboard() {
                   onClick={() => setFilterStatus(st)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all capitalize ${
                     filterStatus === st
-                      ? 'bg-indigo-500 text-[#03141A] shadow-sm'
+                      ? 'bg-indigo-500 text-[#1a0804] shadow-sm'
                       : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-white'
                   }`}
                 >
@@ -450,7 +450,7 @@ export default function SuperAdminDashboard() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-black/[0.06] dark:border-white/[0.08] text-zinc-400 font-bold uppercase tracking-wider">
+                <tr className="border-b border-black/[0.06] dark:border-white/[0.08] text-zinc-400 font-bold ">
                   <th className="py-3 px-3">Ref ID</th>
                   <th className="py-3 px-3">Nama Organizer</th>
                   <th className="py-3 px-3">Bank & No Rekening</th>
@@ -476,17 +476,17 @@ export default function SuperAdminDashboard() {
                     </td>
                     <td className="py-3.5 px-3">
                       {item.status === 'approved' && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 text-[10px] font-bold border border-emerald-500/20">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-500 text-[10px] font-bold border border-emerald-500/20">
                           <CheckCircle2 className="w-3 h-3" /> DISETUJUI
                         </span>
                       )}
                       {item.status === 'pending' && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-500 text-[10px] font-bold border border-amber-500/20">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-amber-500/10 text-amber-500 text-[10px] font-bold border border-amber-500/20">
                           <Clock className="w-3 h-3" /> MENUNGGU
                         </span>
                       )}
                       {item.status === 'rejected' && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-red-500/10 text-red-500 text-[10px] font-bold border border-red-500/20">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-red-500/10 text-red-500 text-[10px] font-bold border border-red-500/20">
                           <XCircle className="w-3 h-3" /> DITOLAK
                         </span>
                       )}
@@ -524,7 +524,7 @@ export default function SuperAdminDashboard() {
         <div className="frosted-glass p-6 sm:p-8 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-black/[0.06] dark:border-white/[0.08]">
             <div>
-              <h3 className="text-base sm:text-lg font-black text-zinc-900 dark:text-white tracking-tight flex items-center gap-2">
+              <h3 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-white flex items-center gap-2">
                 <Building2 className="w-5 h-5 text-indigo-500" />
                 <span>Otorisasi & Manajemen Akun Tenant</span>
               </h3>
@@ -548,7 +548,7 @@ export default function SuperAdminDashboard() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-black/[0.06] dark:border-white/[0.08] text-zinc-400 font-bold uppercase tracking-wider">
+                <tr className="border-b border-black/[0.06] dark:border-white/[0.08] text-zinc-400 font-bold ">
                   <th className="py-3 px-3">Nama Pengguna</th>
                   <th className="py-3 px-3">Email</th>
                   <th className="py-3 px-3">Role</th>
@@ -561,7 +561,7 @@ export default function SuperAdminDashboard() {
                   <tr key={u.id} className="hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-colors">
                     <td className="py-3.5 px-3 font-bold text-zinc-900 dark:text-white">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-7 h-7 rounded-xl clear-glass text-indigo-500 font-black text-xs flex items-center justify-center">
+                        <div className="w-7 h-7 rounded-xl clear-glass text-indigo-500 font-bold text-xs flex items-center justify-center">
                           {u.nama.charAt(0)}
                         </div>
                         <span>{u.nama}</span>
@@ -569,7 +569,7 @@ export default function SuperAdminDashboard() {
                     </td>
                     <td className="py-3.5 px-3 text-zinc-500 dark:text-zinc-400">{u.email}</td>
                     <td className="py-3.5 px-3">
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border bg-indigo-500/10 text-indigo-500 border-indigo-500/20">
+                      <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold border bg-indigo-500/10 text-indigo-500 border-indigo-500/20">
                         {u.role}
                       </span>
                     </td>

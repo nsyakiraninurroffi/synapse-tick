@@ -14,9 +14,9 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
 
     const variantStyles = {
       glass:
-        'bg-[var(--glass-bg)] border border-[var(--glass-border)] backdrop-blur-xl shadow-[var(--shadow-sm)]',
+        'bg-[var(--glass-bg)] border border-[var(--glass-border)] ',
       elevated:
-        'bg-[var(--glass-bg)] border border-[var(--glass-border)] backdrop-blur-2xl shadow-[var(--shadow-md)]',
+        'bg-[var(--glass-bg)] border border-[var(--glass-border)] ',
       outline:
         'bg-transparent border border-[var(--glass-border)]',
       flat:
@@ -24,7 +24,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
     };
 
     const interactiveStyles = interactive
-      ? 'hover:bg-[var(--glass-bg-hov)] hover:border-[var(--glass-bord-h)] hover:-translate-y-1 hover:shadow-[var(--shadow-md)] cursor-pointer'
+      ? 'hover:bg-[var(--glass-bg-hov)] hover:border-[var(--glass-bord-h)] hover: cursor-pointer'
       : '';
 
     return (
@@ -52,7 +52,7 @@ export const CardTitle = forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTM
   ({ className, ...props }, ref) => (
     <h3
       ref={ref}
-      className={cn('text-lg font-semibold tracking-tight leading-tight text-[var(--text-1)]', className)}
+      className={cn('text-lg font-semibold leading-tight text-[var(--text-1)]', className)}
       {...props}
     />
   )

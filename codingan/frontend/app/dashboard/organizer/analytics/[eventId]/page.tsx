@@ -72,7 +72,7 @@ export default function DetailedAnalyticsPage() {
           <Link href="/dashboard/organizer" className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 dark:text-brand-400 mb-2 hover:underline">
             <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Dashboard
           </Link>
-          <h1 className="text-3xl font-black text-[hsl(var(--text-primary))] flex items-center gap-2.5">
+          <h1 className="text-3xl font-bold text-[hsl(var(--text-primary))] flex items-center gap-2.5">
             <BarChart3 className="w-8 h-8 text-brand-500" /> Analytics Detail: {event.namaEvent}
           </h1>
           <p className="text-sm text-[hsl(var(--text-secondary))] mt-1 flex items-center gap-2">
@@ -90,10 +90,10 @@ export default function DetailedAnalyticsPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <div className="card p-5 space-y-2 border-emerald-500/20 bg-emerald-500/5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[hsl(var(--text-muted))] uppercase">Pendapatan Tiket</span>
+            <span className="text-xs font-bold text-[hsl(var(--text-muted))] ">Pendapatan Tiket</span>
             <DollarSign className="w-5 h-5 text-emerald-500" />
           </div>
-          <p className="text-2xl font-black text-[hsl(var(--text-primary))]">
+          <p className="text-2xl font-bold text-[hsl(var(--text-primary))]">
             Rp {Number(totalRevenue || 0).toLocaleString('id-ID')}
           </p>
           <p className="text-xs text-[hsl(var(--text-muted))]">Dari {totalSoldTickets} tiket terjual</p>
@@ -101,10 +101,10 @@ export default function DetailedAnalyticsPage() {
 
         <div className="card p-5 space-y-2 border-brand-500/20 bg-brand-500/5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[hsl(var(--text-muted))] uppercase">Pendapatan Vendor</span>
+            <span className="text-xs font-bold text-[hsl(var(--text-muted))] ">Pendapatan Vendor</span>
             <Store className="w-5 h-5 text-brand-500" />
           </div>
-          <p className="text-2xl font-black text-[hsl(var(--text-primary))]">
+          <p className="text-2xl font-bold text-[hsl(var(--text-primary))]">
             Rp {Number(vendorRevenue || 0).toLocaleString('id-ID')}
           </p>
           <p className="text-xs text-[hsl(var(--text-muted))]">Total transaksi booth makanan/merch</p>
@@ -112,10 +112,10 @@ export default function DetailedAnalyticsPage() {
 
         <div className="card p-5 space-y-2 border-accent-500/20 bg-accent-500/5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[hsl(var(--text-muted))] uppercase">Tiket Terjual</span>
+            <span className="text-xs font-bold text-[hsl(var(--text-muted))] ">Tiket Terjual</span>
             <Ticket className="w-5 h-5 text-accent-500" />
           </div>
-          <p className="text-2xl font-black text-[hsl(var(--text-primary))]">
+          <p className="text-2xl font-bold text-[hsl(var(--text-primary))]">
             {totalSoldTickets} <span className="text-sm font-normal text-[hsl(var(--text-muted))]">/ {totalCapacity}</span>
           </p>
           <p className="text-xs text-[hsl(var(--text-muted))]">
@@ -125,10 +125,10 @@ export default function DetailedAnalyticsPage() {
 
         <div className="card p-5 space-y-2 border-amber-500/20 bg-amber-500/5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[hsl(var(--text-muted))] uppercase">Gate Check-Ins</span>
+            <span className="text-xs font-bold text-[hsl(var(--text-muted))] ">Gate Check-Ins</span>
             <CheckCircle2 className="w-5 h-5 text-amber-500" />
           </div>
-          <p className="text-2xl font-black text-[hsl(var(--text-primary))]">
+          <p className="text-2xl font-bold text-[hsl(var(--text-primary))]">
             {checkInCount} <span className="text-sm font-normal text-[hsl(var(--text-muted))]">penonton</span>
           </p>
           <p className="text-xs text-[hsl(var(--text-muted))]">
@@ -146,7 +146,7 @@ export default function DetailedAnalyticsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm">
             <thead>
-              <tr className="border-b border-[hsl(var(--border-subtle))] text-[hsl(var(--text-muted))] text-xs font-bold uppercase">
+              <tr className="border-b border-[hsl(var(--border-subtle))] text-[hsl(var(--text-muted))] text-xs font-bold ">
                 <th className="py-3 px-4">Kategori Zona</th>
                 <th className="py-3 px-4">Harga Satuan</th>
                 <th className="py-3 px-4">Kuota Total</th>

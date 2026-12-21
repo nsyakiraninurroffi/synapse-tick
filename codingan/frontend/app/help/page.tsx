@@ -105,13 +105,13 @@ export default function HelpPage() {
             <ArrowLeft className="w-4 h-4" /> Kembali ke Beranda
           </Link>
           
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20 text-brand-600 dark:text-brand-400 text-xs font-bold mb-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-brand-500/10 border border-brand-500/20 text-brand-600 dark:text-brand-400 text-xs font-bold mb-3">
             <HelpCircle className="w-3.5 h-3.5" />
             <span>Pusat Bantuan & FAQ</span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl font-black text-[hsl(var(--text-primary))] tracking-tight">
-            Ada Yang Bisa Kami Bantu? 💬
+          <h1 className="text-3xl sm:text-4xl font-bold text-[hsl(var(--text-primary))] ">
+            Ada yang bisa kami bantu?
           </h1>
           <p className="text-sm text-[hsl(var(--text-secondary))] mt-1 max-w-xl">
             Temukan jawaban cepat seputar pemesanan tiket, pemindaian gate masuk, dompet digital cashless, dan fitur lainnya.
@@ -120,7 +120,7 @@ export default function HelpPage() {
 
         {/* Dynamic Search Box (Glassmorphic) */}
         <div className="relative">
-          <div className="flex items-center gap-3 p-3.5 sm:p-4 rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-2xl shadow-sm focus-within:ring-2 focus-within:ring-brand-500/40 focus-within:border-brand-500 transition-all">
+          <div className="flex items-center gap-3 p-3.5 sm:p-4 rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 shadow-sm focus-within:ring-2 focus-within:ring-brand-500/40 focus-within:border-brand-500 transition-all">
             <Search className="w-5 h-5 text-[hsl(var(--text-muted))] ml-2 flex-shrink-0" />
             <input
               type="text"
@@ -153,10 +153,10 @@ export default function HelpPage() {
                   setOpenItem(`${cat.id}-0`);
                 }}
                 className={`flex items-center gap-2.5 px-5 py-3 rounded-2xl text-xs font-bold whitespace-nowrap transition-all border ${
-                  isActive
-                    ? 'bg-brand-500 text-[#03141A] border-brand-500 shadow-md shadow-brand-500/20'
-                    : 'border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-md text-[hsl(var(--text-secondary))] hover:bg-[hsl(var(--bg-secondary))] hover:text-[hsl(var(--text-primary))]'
-                }`}
+ isActive
+ ? 'bg-brand-500 text-[#1a0804] border-brand-500 shadow-md '
+ : 'border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 text-[hsl(var(--text-secondary))] hover:bg-[hsl(var(--bg-secondary))] hover:text-[hsl(var(--text-primary))]'
+ }`}
               >
                 <Icon className="w-4 h-4" />
                 <span>{cat.title}</span>
@@ -223,9 +223,9 @@ export default function HelpPage() {
         </div>
 
         {/* Contact Support Banner Card */}
-        <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-gradient-to-br from-[hsl(var(--bg-card))] via-brand-500/5 to-[hsl(var(--bg-secondary))] p-8 sm:p-10 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-6 shadow-sm">
+        <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))] p-8 sm:p-10 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-6 shadow-sm">
           <div className="space-y-1">
-            <h3 className="text-xl font-black text-[hsl(var(--text-primary))]">
+            <h3 className="text-xl font-bold text-[hsl(var(--text-primary))]">
               Masih Memerlukan Bantuan Lanjutan?
             </h3>
             <p className="text-xs sm:text-sm text-[hsl(var(--text-secondary))] max-w-md">
@@ -235,7 +235,7 @@ export default function HelpPage() {
           
           <Link
             href="/contact"
-            className="px-6 py-3.5 rounded-2xl bg-brand-500 hover:bg-brand-600 text-[#03141A] font-extrabold text-xs shadow-lg shadow-brand-500/25 transition-all whitespace-nowrap active:scale-95"
+            className="px-6 py-3.5 rounded-2xl bg-brand-500 hover:bg-brand-600 text-[#1a0804] font-bold text-xs shadow-lg transition-all whitespace-nowrap active:scale-95"
           >
             Hubungi Customer Care
           </Link>

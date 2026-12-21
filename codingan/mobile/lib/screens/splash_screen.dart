@@ -118,10 +118,10 @@ class _SplashScreenState extends State<SplashScreen>
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color(0xFF05070D),
+              Color(0xFF0c0c0e),
               Color(0xFF0A1426),
               Color(0xFF0D1B2E),
-              Color(0xFF05070D),
+              Color(0xFF0c0c0e),
             ],
           ),
         ),

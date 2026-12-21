@@ -678,7 +678,7 @@ class _QuickTopUpBtn extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white.withOpacity(0.2),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Color(0x4D03141A)),
+          border: Border.all(color: Color(0x4D1a0804)),
         ),
         child: Text(
           label,

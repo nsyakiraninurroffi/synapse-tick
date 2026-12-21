@@ -60,7 +60,7 @@ export default function NotificationCenter() {
 
   const typeIcon = (type: NotificationItem['type']) => {
     switch (type) {
-      case 'ticket': return <Ticket className="w-3.5 h-3.5" style={{ color: '#3CD7F0' }} />;
+      case 'ticket': return <Ticket className="w-3.5 h-3.5" style={{ color: '#ff6f59' }} />;
       case 'wallet': return <Wallet className="w-3.5 h-3.5 text-emerald-500" />;
       case 'promo':  return <Tag className="w-3.5 h-3.5 text-amber-500" />;
       default:       return <Info className="w-3.5 h-3.5" style={{ color: 'var(--accent-text)' }} />;
@@ -79,7 +79,7 @@ export default function NotificationCenter() {
           border: '1px solid var(--glass-border)',
         }}
         onMouseEnter={e => {
-          e.currentTarget.style.color = '#3CD7F0';
+          e.currentTarget.style.color = '#ff6f59';
           e.currentTarget.style.borderColor = 'var(--accent-border)';
           e.currentTarget.style.background = 'var(--accent-soft)';
         }}
@@ -93,8 +93,8 @@ export default function NotificationCenter() {
         <Bell className="w-4 h-4" />
         {unreadCount > 0 && (
           <span
-            className="absolute -top-1 -right-1 w-4.5 h-4.5 rounded-full text-[#03141A] text-[9px] font-bold flex items-center justify-center pulse-soft"
-            style={{ background: '#3CD7F0', width: '18px', height: '18px' }}
+            className="absolute -top-1 -right-1 w-4.5 h-4.5 rounded-full text-[#1a0804] text-[9px] font-bold flex items-center justify-center pulse-soft"
+            style={{ background: '#ff6f59', width: '18px', height: '18px' }}
           >
             {unreadCount}
           </span>
@@ -123,7 +123,7 @@ export default function NotificationCenter() {
               style={{ borderBottom: '1px solid var(--divider)' }}
             >
               <div className="flex items-center gap-2">
-                <Bell className="w-4 h-4" style={{ color: '#3CD7F0' }} />
+                <Bell className="w-4 h-4" style={{ color: '#ff6f59' }} />
                 <h4 className="text-sm font-semibold" style={{ color: 'var(--text-1)' }}>Notifikasi</h4>
                 {unreadCount > 0 && (
                   <span className="badge badge-accent text-[10px] py-0.5">{unreadCount} baru</span>
@@ -137,7 +137,7 @@ export default function NotificationCenter() {
                       title="Tandai semua dibaca"
                       className="p-1.5 rounded-lg transition-colors"
                       style={{ color: 'var(--text-3)' }}
-                      onMouseEnter={e => { e.currentTarget.style.color = '#3CD7F0'; e.currentTarget.style.background = 'var(--accent-soft)'; }}
+                      onMouseEnter={e => { e.currentTarget.style.color = '#ff6f59'; e.currentTarget.style.background = 'var(--accent-soft)'; }}
                       onMouseLeave={e => { e.currentTarget.style.color = 'var(--text-3)'; e.currentTarget.style.background = 'transparent'; }}
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />

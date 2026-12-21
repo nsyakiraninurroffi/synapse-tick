@@ -75,7 +75,7 @@ export default function MyTicketsPage() {
           <Badge variant="accent" size="sm" dot>
             Dompet Tiket
           </Badge>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight mt-1.5" style={{ color: 'var(--text-1)' }}>
+          <h1 className="text-2xl sm:text-3xl font-bold mt-1.5" style={{ color: 'var(--text-1)' }}>
             Tiket Saya
           </h1>
           <p className="text-xs sm:text-sm mt-0.5" style={{ color: 'var(--text-2)' }}>
@@ -85,8 +85,8 @@ export default function MyTicketsPage() {
 
         <Link
           href="/events"
-          className="px-4 py-2 rounded-xl text-xs font-semibold text-[#03141A] inline-flex items-center gap-1.5 transition-all active:scale-[0.98] self-start sm:self-auto shadow-[var(--shadow-accent)]"
-          style={{ background: '#3CD7F0' }}
+          className="px-4 py-2 rounded-xl text-xs font-semibold text-[#1a0804] inline-flex items-center gap-1.5 transition-all active:scale-[0.98] self-start sm:self-auto "
+          style={{ background: '#ff6f59' }}
         >
           + Cari Event Baru
         </Link>
@@ -113,7 +113,7 @@ export default function MyTicketsPage() {
             className={cn(
               'px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-200',
               activeTab === tab.id
-                ? 'bg-[#3CD7F0] text-[#03141A] shadow-sm'
+                ? 'bg-[#ff6f59] text-[#1a0804] shadow-sm'
                 : 'text-[var(--text-2)] hover:text-[var(--text-1)]'
             )}
           >
@@ -131,7 +131,7 @@ export default function MyTicketsPage() {
         </div>
       ) : filteredTickets.length === 0 ? (
         <div
-          className="p-12 text-center space-y-4 rounded-3xl backdrop-blur-xl"
+          className="p-12 text-center space-y-4 rounded-3xl "
           style={{
             background: 'var(--glass-bg)',
             border: '1px solid var(--glass-border)',
@@ -139,7 +139,7 @@ export default function MyTicketsPage() {
         >
           <div
             className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto"
-            style={{ background: 'var(--accent-soft)', color: '#3CD7F0' }}
+            style={{ background: 'var(--accent-soft)', color: '#ff6f59' }}
           >
             <Ticket className="w-8 h-8" />
           </div>
@@ -153,8 +153,8 @@ export default function MyTicketsPage() {
           </div>
           <Link
             href="/events"
-            className="px-4 py-2 rounded-xl text-xs font-semibold text-[#03141A] inline-flex transition-all"
-            style={{ background: '#3CD7F0' }}
+            className="px-4 py-2 rounded-xl text-xs font-semibold text-[#1a0804] inline-flex transition-all"
+            style={{ background: '#ff6f59' }}
           >
             Jelajahi Event Terdekat
           </Link>
@@ -174,7 +174,7 @@ export default function MyTicketsPage() {
                 transition={{ duration: 0.3, delay: idx * 0.04 }}
               >
                 <div
-                  className="p-5 rounded-2xl flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 min-w-0 transition-all duration-300 hover:-translate-y-0.5 group"
+                  className="p-5 rounded-2xl flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 min-w-0 transition-all duration-300 group"
                   style={{
                     background: 'var(--glass-bg)',
                     border: '1px solid var(--glass-border)',
@@ -200,7 +200,7 @@ export default function MyTicketsPage() {
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
-                          <Ticket className="w-8 h-8 text-[#3CD7F0]/30" />
+                          <Ticket className="w-8 h-8 text-[#ff6f59]/30" />
                         </div>
                       )}
                     </div>
@@ -240,7 +240,7 @@ export default function MyTicketsPage() {
                       </div>
 
                       <h3
-                        className="text-base sm:text-lg font-bold truncate group-hover:text-[#3CD7F0] transition-colors"
+                        className="text-base sm:text-lg font-bold truncate group-hover:text-[#ff6f59] transition-colors"
                         style={{ color: 'var(--text-1)' }}
                       >
                         {t.event.namaEvent}
@@ -248,7 +248,7 @@ export default function MyTicketsPage() {
 
                       <div className="flex flex-wrap items-center gap-3 text-xs" style={{ color: 'var(--text-2)' }}>
                         <span className="flex items-center gap-1">
-                          <Calendar className="w-3.5 h-3.5 text-[#3CD7F0]" />
+                          <Calendar className="w-3.5 h-3.5 text-[#ff6f59]" />
                           {format(new Date(t.event.tanggal), 'd MMM yyyy, HH:mm', { locale: id })} WIB
                         </span>
                         <span className="flex items-center gap-1">
@@ -275,8 +275,8 @@ export default function MyTicketsPage() {
 
                     <Link
                       href={`/tickets/${t.id}`}
-                      className="px-4 py-2 rounded-xl text-xs font-semibold text-[#03141A] flex items-center gap-1.5 transition-all shadow-[var(--shadow-accent)]"
-                      style={{ background: '#3CD7F0' }}
+                      className="px-4 py-2 rounded-xl text-xs font-semibold text-[#1a0804] flex items-center gap-1.5 transition-all "
+                      style={{ background: '#ff6f59' }}
                     >
                       <QrCode className="w-3.5 h-3.5" />
                       <span>Lihat QR</span>

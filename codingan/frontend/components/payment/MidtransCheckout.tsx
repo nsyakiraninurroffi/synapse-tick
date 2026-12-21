@@ -233,12 +233,12 @@ export default function MidtransCheckout({
         >
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-bold uppercase tracking-widest text-[#3CD7F0]">
+              <span className="text-xs font-bold text-[#ff6f59]">
                 Metode Pembayaran
               </span>
               {isDemoMode && (
                 <span
-                  className="text-[10px] font-bold px-2 py-0.5 rounded-full"
+                  className="text-[10px] font-bold px-2 py-0.5 rounded-md"
                   style={{
                     background: 'rgba(255,159,10,0.14)',
                     color: '#b45309',
@@ -250,7 +250,7 @@ export default function MidtransCheckout({
               )}
               {!isDemoMode && (
                 <span
-                  className="text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1"
+                  className="text-[10px] font-bold px-2 py-0.5 rounded-md flex items-center gap-1"
                   style={{
                     background: 'rgba(52,199,89,0.12)',
                     color: '#059669',
@@ -266,10 +266,10 @@ export default function MidtransCheckout({
             </h3>
           </div>
           <div className="text-right">
-            <p className="text-[10px] font-semibold uppercase" style={{ color: 'var(--text-3)' }}>
+            <p className="text-[10px] font-semibold " style={{ color: 'var(--text-3)' }}>
               Total Bayar
             </p>
-            <p className="text-base font-black text-[#3CD7F0]">
+            <p className="text-base font-bold text-[#ff6f59]">
               Rp {totalBayar.toLocaleString('id-ID')}
             </p>
           </div>
@@ -305,7 +305,7 @@ export default function MidtransCheckout({
               }}
               className={`py-2 px-1 rounded-xl text-center flex flex-col items-center justify-center gap-1 transition-all ${
                 category === id
-                  ? 'bg-[#3CD7F0] text-[#03141A] shadow-md font-bold'
+                  ? 'bg-[#ff6f59] text-[#1a0804] shadow-md font-bold'
                   : 'hover:bg-[var(--glass-border)] text-[var(--text-2)]'
               }`}
             >
@@ -360,7 +360,7 @@ export default function MidtransCheckout({
                         >
                           <div className="flex items-center gap-2.5">
                             <div
-                              className="w-8 h-8 rounded-xl flex items-center justify-center text-white font-black text-xs shadow-sm"
+                              className="w-8 h-8 rounded-xl flex items-center justify-center text-white font-bold text-xs shadow-sm"
                               style={{ background: w.color }}
                             >
                               {w.letter}
@@ -384,7 +384,7 @@ export default function MidtransCheckout({
                       }}
                     >
                       <p className="font-semibold flex items-center gap-1.5" style={{ color: 'var(--text-1)' }}>
-                        <Info className="w-3.5 h-3.5 text-[#3CD7F0]" />
+                        <Info className="w-3.5 h-3.5 text-[#ff6f59]" />
                         Cara kerja
                       </p>
                       <p className="text-[11px]" style={{ color: 'var(--text-3)' }}>
@@ -435,14 +435,14 @@ export default function MidtransCheckout({
                       onClick={() => setSelectedSubMethod(bank.id)}
                       className={`py-2.5 px-2 rounded-2xl border text-center transition-all ${
                         selectedSubMethod === bank.id
-                          ? 'border-[#3CD7F0] bg-[#3CD7F0]/10 shadow-sm font-bold'
+                          ? 'border-[#ff6f59] bg-[#ff6f59]/10 shadow-sm font-bold'
                           : 'border-[var(--glass-border)] bg-[var(--glass-bg)] hover:border-[var(--text-3)]'
                       }`}
                     >
-                      <p className="text-xs font-black" style={{ color: bank.color }}>
+                      <p className="text-xs font-bold" style={{ color: bank.color }}>
                         {bank.name}
                       </p>
-                      <p className="text-[9px] uppercase mt-0.5" style={{ color: 'var(--text-3)' }}>
+                      <p className="text-[9px] mt-0.5" style={{ color: 'var(--text-3)' }}>
                         VA 24 Jam
                       </p>
                     </button>
@@ -461,19 +461,19 @@ export default function MidtransCheckout({
                       <span className="text-[11px] font-semibold" style={{ color: 'var(--text-3)' }}>
                         Nomor Virtual Account {selectedSubMethod.toUpperCase()}
                       </span>
-                      <span className="text-[10px] font-bold text-amber-600 bg-amber-500/10 px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] font-bold text-amber-600 bg-amber-500/10 px-2 py-0.5 rounded-md">
                         Contoh (Simulasi)
                       </span>
                     </div>
 
                     <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-[var(--glass-bg)] border border-[var(--glass-border)]">
-                      <span className="text-base font-mono font-bold tracking-wider" style={{ color: 'var(--text-1)' }}>
+                      <span className="text-base font-mono font-bold " style={{ color: 'var(--text-1)' }}>
                         {getDemoVaNumber(referenceId, selectedSubMethod)}
                       </span>
                       <button
                         type="button"
                         onClick={() => handleCopy(getDemoVaNumber(referenceId, selectedSubMethod))}
-                        className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#3CD7F0] text-[#03141A] hover:bg-[#22BDDB] transition-all flex items-center gap-1.5 shrink-0"
+                        className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#ff6f59] text-[#1a0804] hover:bg-[#ee5440] transition-all flex items-center gap-1.5 shrink-0"
                       >
                         {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                         <span>{copied ? 'Disalin' : 'Salin'}</span>
@@ -495,7 +495,7 @@ export default function MidtransCheckout({
                     }}
                   >
                     <p className="font-semibold flex items-center gap-1.5" style={{ color: 'var(--text-1)' }}>
-                      <Info className="w-3.5 h-3.5 text-[#3CD7F0]" />
+                      <Info className="w-3.5 h-3.5 text-[#ff6f59]" />
                       Instruksi
                     </p>
                     <p className="text-[11px]" style={{ color: 'var(--text-3)' }}>
@@ -509,7 +509,7 @@ export default function MidtransCheckout({
                   type="button"
                   onClick={() => handlePay(`${selectedSubMethod}_va`)}
                   disabled={loading}
-                  className="w-full py-3.5 px-4 rounded-xl font-bold text-sm text-[#03141A] flex items-center justify-center gap-2 bg-[#3CD7F0] hover:bg-[#22BDDB] transition-all active:scale-[0.98] disabled:opacity-50 shadow-lg shadow-[#3CD7F0]/20"
+                  className="w-full py-3.5 px-4 rounded-xl font-bold text-sm text-[#1a0804] flex items-center justify-center gap-2 bg-[#ff6f59] hover:bg-[#ee5440] transition-all active:scale-[0.98] disabled:opacity-50 shadow-lg /20"
                 >
                   {loading ? (
                     <>
@@ -541,7 +541,7 @@ export default function MidtransCheckout({
               >
                 {simStep === 'processing' ? (
                   <div className="py-8 text-center space-y-3">
-                    <Loader2 className="w-10 h-10 text-[#3CD7F0] animate-spin mx-auto" />
+                    <Loader2 className="w-10 h-10 text-[#ff6f59] animate-spin mx-auto" />
                     <p className="text-sm font-bold" style={{ color: 'var(--text-1)' }}>
                       Memverifikasi pembayaran QRIS...
                     </p>
@@ -553,7 +553,7 @@ export default function MidtransCheckout({
                   <>
                     <div className="p-4 rounded-2xl bg-white text-gray-900 mx-auto max-w-[220px] shadow-md border border-gray-200">
                       <div className="flex items-center justify-between border-b border-gray-100 pb-2 mb-2">
-                        <span className="font-black text-xs tracking-wider text-red-600">QRIS</span>
+                        <span className="font-bold text-xs text-red-600">QRIS</span>
                         <span className="text-[10px] font-semibold text-gray-500">GPN Universal</span>
                       </div>
 
@@ -581,7 +581,7 @@ export default function MidtransCheckout({
                       type="button"
                       onClick={() => handlePay('qris')}
                       disabled={loading}
-                      className="w-full py-3.5 px-4 rounded-xl font-bold text-sm text-[#03141A] flex items-center justify-center gap-2 bg-[#3CD7F0] hover:bg-[#22BDDB] transition-all active:scale-[0.98] disabled:opacity-50 shadow-lg shadow-[#3CD7F0]/20"
+                      className="w-full py-3.5 px-4 rounded-xl font-bold text-sm text-[#1a0804] flex items-center justify-center gap-2 bg-[#ff6f59] hover:bg-[#ee5440] transition-all active:scale-[0.98] disabled:opacity-50 shadow-lg /20"
                     >
                       {loading ? (
                         <>
@@ -609,19 +609,19 @@ export default function MidtransCheckout({
                 <div
                   className="p-4 rounded-2xl space-y-3"
                   style={{
-                    background: 'linear-gradient(135deg, rgba(60,215,240,0.12), rgba(168,85,247,0.12))',
-                    border: '1px solid rgba(60,215,240,0.25)',
+                    background: 'linear-gradient(135deg, rgba(255, 111, 89,0.12), rgba(168,85,247,0.12))',
+                    border: '1px solid rgba(255, 111, 89,0.25)',
                   }}
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Wallet className="w-4 h-4 text-[#3CD7F0]" />
+                      <Wallet className="w-4 h-4 text-[#ff6f59]" />
                       <span className="text-xs font-bold" style={{ color: 'var(--text-1)' }}>
                         Saldo E-Wallet Anda
                       </span>
                     </div>
                     {walletLoading ? (
-                      <Loader2 className="w-4 h-4 animate-spin text-[#3CD7F0]" />
+                      <Loader2 className="w-4 h-4 animate-spin text-[#ff6f59]" />
                     ) : (
                       <span className="text-xs font-bold text-emerald-600">
                         {walletEnough ? 'Saldo Mencukupi' : 'Saldo Tidak Cukup'}
@@ -634,7 +634,7 @@ export default function MidtransCheckout({
                       <p className="text-xs" style={{ color: 'var(--text-3)' }}>
                         Saldo Aktif
                       </p>
-                      <p className="text-2xl font-black text-[#3CD7F0]">
+                      <p className="text-2xl font-bold text-[#ff6f59]">
                         Rp {(walletBalance || 0).toLocaleString('id-ID')}
                       </p>
                     </div>
@@ -662,7 +662,7 @@ export default function MidtransCheckout({
                     </div>
                     <a
                       href="/wallet"
-                      className="w-full py-3 px-4 rounded-xl font-bold text-xs border border-[var(--glass-border)] bg-[var(--glass-bg)] hover:bg-[var(--glass-border)] transition-all flex items-center justify-center gap-2 text-[#3CD7F0]"
+                      className="w-full py-3 px-4 rounded-xl font-bold text-xs border border-[var(--glass-border)] bg-[var(--glass-bg)] hover:bg-[var(--glass-border)] transition-all flex items-center justify-center gap-2 text-[#ff6f59]"
                     >
                       <span>Buka Halaman Top-Up Saldo</span>
                       <ExternalLink className="w-3.5 h-3.5" />
@@ -673,7 +673,7 @@ export default function MidtransCheckout({
                     type="button"
                     onClick={() => handlePay('wallet')}
                     disabled={loading || walletLoading || (walletBalance !== null && !walletEnough)}
-                    className="w-full py-3.5 px-4 rounded-xl font-bold text-sm text-[#03141A] flex items-center justify-center gap-2 bg-[#3CD7F0] hover:bg-[#22BDDB] transition-all active:scale-[0.98] disabled:opacity-50 shadow-lg shadow-[#3CD7F0]/20"
+                    className="w-full py-3.5 px-4 rounded-xl font-bold text-sm text-[#1a0804] flex items-center justify-center gap-2 bg-[#ff6f59] hover:bg-[#ee5440] transition-all active:scale-[0.98] disabled:opacity-50 shadow-lg /20"
                   >
                     {loading ? (
                       <>
@@ -714,7 +714,7 @@ export default function MidtransCheckout({
                       }}
                     >
                       <p className="font-semibold flex items-center gap-1.5" style={{ color: 'var(--text-1)' }}>
-                        <Lock className="w-3.5 h-3.5 text-[#3CD7F0]" />
+                        <Lock className="w-3.5 h-3.5 text-[#ff6f59]" />
                         Pembayaran Kartu yang Aman
                       </p>
                       <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-3)' }}>
@@ -728,7 +728,7 @@ export default function MidtransCheckout({
                       type="button"
                       onClick={() => handlePay('credit_card')}
                       disabled={loading}
-                      className="w-full py-3.5 px-4 rounded-xl font-bold text-sm text-[#03141A] flex items-center justify-center gap-2 bg-[#3CD7F0] hover:bg-[#22BDDB] transition-all active:scale-[0.98] disabled:opacity-50 shadow-lg shadow-[#3CD7F0]/20"
+                      className="w-full py-3.5 px-4 rounded-xl font-bold text-sm text-[#1a0804] flex items-center justify-center gap-2 bg-[#ff6f59] hover:bg-[#ee5440] transition-all active:scale-[0.98] disabled:opacity-50 shadow-lg /20"
                     >
                       {loading ? (
                         <>
@@ -748,7 +748,7 @@ export default function MidtransCheckout({
                         type="button"
                         onClick={handleMidtransSnap}
                         disabled={loading}
-                        className="w-full py-2.5 text-[11px] font-semibold text-[#3CD7F0] hover:underline flex items-center justify-center gap-1"
+                        className="w-full py-2.5 text-[11px] font-semibold text-[#ff6f59] hover:underline flex items-center justify-center gap-1"
                       >
                         <span>Buka Midtrans Snap Popup</span>
                         <ChevronRight className="w-3 h-3" />
@@ -835,7 +835,7 @@ function EwalletAuthorize({
         </button>
         <div className="flex items-center gap-2">
           <div
-            className="w-7 h-7 rounded-lg flex items-center justify-center text-white font-black text-[10px]"
+            className="w-7 h-7 rounded-lg flex items-center justify-center text-white font-bold text-[10px]"
             style={{ background: wallet.color }}
           >
             {wallet.name.charAt(0)}
@@ -847,10 +847,10 @@ function EwalletAuthorize({
       </div>
 
       <div className="text-center space-y-1">
-        <p className="text-[11px] uppercase tracking-wide" style={{ color: 'var(--text-3)' }}>
+        <p className="text-[11px] " style={{ color: 'var(--text-3)' }}>
           Konfirmasi Pembayaran
         </p>
-        <p className="text-2xl font-black" style={{ color: 'var(--text-1)' }}>
+        <p className="text-2xl font-bold" style={{ color: 'var(--text-1)' }}>
           Rp {totalBayar.toLocaleString('id-ID')}
         </p>
         <p className="text-[11px]" style={{ color: 'var(--text-2)' }}>
@@ -960,16 +960,16 @@ function CardAuthorize({
       </div>
 
       <div className="text-center space-y-1">
-        <p className="text-[11px] uppercase tracking-wide" style={{ color: 'var(--text-3)' }}>
+        <p className="text-[11px] " style={{ color: 'var(--text-3)' }}>
           Otorisasi Bank
         </p>
-        <p className="text-2xl font-black" style={{ color: 'var(--text-1)' }}>
+        <p className="text-2xl font-bold" style={{ color: 'var(--text-1)' }}>
           Rp {totalBayar.toLocaleString('id-ID')}
         </p>
       </div>
 
       <div className="space-y-2">
-        <label className="text-[10px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-3)' }}>
+        <label className="text-[10px] font-bold " style={{ color: 'var(--text-3)' }}>
           4 Digit Terakhir Kartu
         </label>
         <input
@@ -979,7 +979,7 @@ function CardAuthorize({
           placeholder="4444"
           value={cardLast4}
           onChange={(e) => setCardLast4(e.target.value.replace(/\D/g, '').slice(0, 4))}
-          className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] text-xs font-mono font-bold focus:outline-none focus:ring-2 focus:ring-[#3CD7F0]/50"
+          className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] text-xs font-mono font-bold focus:outline-none focus:ring-2 focus:ring-[#ff6f59]/50"
           style={{ color: 'var(--text-1)' }}
         />
         <p className="text-[10px]" style={{ color: 'var(--text-3)' }}>
@@ -991,7 +991,7 @@ function CardAuthorize({
         type="button"
         onClick={onConfirm}
         disabled={loading || cardLast4.length !== 4}
-        className="w-full py-3 rounded-xl font-bold text-sm text-[#03141A] flex items-center justify-center gap-2 bg-[#3CD7F0] hover:bg-[#22BDDB] transition-all active:scale-[0.98] disabled:opacity-50 shadow-lg shadow-[#3CD7F0]/20"
+        className="w-full py-3 rounded-xl font-bold text-sm text-[#1a0804] flex items-center justify-center gap-2 bg-[#ff6f59] hover:bg-[#ee5440] transition-all active:scale-[0.98] disabled:opacity-50 shadow-lg /20"
       >
         {loading ? (
           <>

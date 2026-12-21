@@ -67,9 +67,9 @@ class _InitialLoadingScreen extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color(0xFF05070D),
+              Color(0xFF0c0c0e),
               Color(0xFF0A1426),
-              Color(0xFF05070D),
+              Color(0xFF0c0c0e),
             ],
           ),
         ),

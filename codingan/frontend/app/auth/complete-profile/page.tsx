@@ -22,7 +22,7 @@ function validateNIK(nik: string): { valid: boolean; message: string } {
   const bln = parseInt(c.substring(8, 10), 10);
   if ((tgl > 40 ? tgl - 40 : tgl) < 1) return { valid: false, message: 'Tanggal lahir tidak valid.' };
   if (bln < 1 || bln > 12) return { valid: false, message: 'Bulan lahir tidak valid.' };
-  return { valid: true, message: '✓ NIK valid & terverifikasi' };
+  return { valid: true, message: 'NIK valid' };
 }
 
 export default function CompleteProfilePage() {
@@ -64,8 +64,6 @@ export default function CompleteProfilePage() {
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-20" style={{ background: '#0A0A0A' }}>
       {/* Glow */}
-      <div className="fixed top-20 left-1/2 -translate-x-1/2 w-96 h-64 rounded-full opacity-10 blur-3xl pointer-events-none"
-        style={{ background: 'radial-gradient(circle, #F59E0B, transparent)' }} />
 
       <motion.div
         initial={{ opacity: 0, y: 24, scale: 0.97 }}
@@ -77,8 +75,8 @@ export default function CompleteProfilePage() {
         <div className="p-8 rounded-3xl border border-white/8" style={{ background: '#111111' }}>
           {/* Header */}
           <div className="text-center mb-8">
-            <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mx-auto mb-4">
-              <Fingerprint className="w-7 h-7 text-amber-500" />
+            <div className="w-14 h-14 rounded-2xl bg-white/[0.06] border border-white/10 flex items-center justify-center mx-auto mb-4">
+              <Fingerprint className="w-7 h-7 text-zinc-300" />
             </div>
             <h1 className="heading-display text-xl text-white">Verifikasi Identitas</h1>
             <p className="text-sm text-white/40 mt-2 leading-relaxed">
@@ -98,7 +96,7 @@ export default function CompleteProfilePage() {
             {/* NIK Input */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="text-[10px] font-bold text-white/30 uppercase tracking-widest">NIK KTP (16 Digit)</label>
+                <label className="text-[10px] font-bold text-white/30 ">NIK KTP (16 Digit)</label>
                 <button
                   type="button"
                   onClick={() => { setNik('3201150501990001'); setTouched(true); }}
@@ -118,7 +116,7 @@ export default function CompleteProfilePage() {
                   placeholder="3201150501990001"
                   maxLength={16}
                   className={clsx(
-                    'input-field pl-10 pr-10 font-mono tracking-widest text-base text-center',
+                    'input-field pl-10 pr-10 font-mono text-base text-center',
                     touched && nik && (valid ? 'border-emerald-500/50' : 'border-red-500/40')
                   )}
                 />

@@ -17,12 +17,12 @@ export default function PrivacyPage() {
             <ArrowLeft className="w-4 h-4" /> Kembali ke Beranda
           </Link>
           
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20 text-brand-600 dark:text-brand-400 text-xs font-bold mb-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-brand-500/10 border border-brand-500/20 text-brand-600 dark:text-brand-400 text-xs font-bold mb-3">
             <Lock className="w-3.5 h-3.5" />
             <span>Privasi & Perlindungan Data</span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl font-black text-[hsl(var(--text-primary))] tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-bold text-[hsl(var(--text-primary))] ">
             Kebijakan Privasi
           </h1>
           <p className="text-xs text-[hsl(var(--text-muted))] mt-2">
@@ -31,7 +31,7 @@ export default function PrivacyPage() {
         </div>
 
         {/* Content Container (Apple HIG Glassmorphism) */}
-        <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 backdrop-blur-2xl p-7 sm:p-12 shadow-sm space-y-8">
+        <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-7 sm:p-12 shadow-sm space-y-8">
           
           <div className="p-4 rounded-2xl bg-brand-500/10 border border-brand-500/20 flex items-start gap-3">
             <KeyRound className="w-5 h-5 text-brand-500 flex-shrink-0 mt-0.5" />
@@ -44,7 +44,7 @@ export default function PrivacyPage() {
             
             <section className="space-y-2.5">
               <h2 className="text-base font-bold text-[hsl(var(--text-primary))] flex items-center gap-2.5">
-                <div className="w-6 h-6 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center text-xs font-black">
+                <div className="w-6 h-6 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center text-xs font-bold">
                   1
                 </div>
                 <span>Informasi Yang Kami Kumpulkan</span>
@@ -56,7 +56,7 @@ export default function PrivacyPage() {
 
             <section className="space-y-2.5">
               <h2 className="text-base font-bold text-[hsl(var(--text-primary))] flex items-center gap-2.5">
-                <div className="w-6 h-6 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center text-xs font-black">
+                <div className="w-6 h-6 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center text-xs font-bold">
                   2
                 </div>
                 <span>Enkripsi & Keamanan Tingkat Tinggi</span>
@@ -68,7 +68,7 @@ export default function PrivacyPage() {
 
             <section className="space-y-2.5">
               <h2 className="text-base font-bold text-[hsl(var(--text-primary))] flex items-center gap-2.5">
-                <div className="w-6 h-6 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center text-xs font-black">
+                <div className="w-6 h-6 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center text-xs font-bold">
                   3
                 </div>
                 <span>Kerahasiaan & Pembagian Data</span>
@@ -80,7 +80,7 @@ export default function PrivacyPage() {
 
             <section className="space-y-2.5">
               <h2 className="text-base font-bold text-[hsl(var(--text-primary))] flex items-center gap-2.5">
-                <div className="w-6 h-6 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center text-xs font-black">
+                <div className="w-6 h-6 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center text-xs font-bold">
                   4
                 </div>
                 <span>Hak Pengguna Atas Data Pribadi</span>

@@ -55,7 +55,7 @@ function buildCalendarLink(event: TicketDetail['event'], seatKategori: string): 
     action: 'TEMPLATE',
     text: event.namaEvent,
     dates: `${fmt(startDate)}/${fmt(endDate)}`,
-    details: `🎫 Tiket ${seatKategori} — Dibeli via SynapseTick\nOrganizer: ${event.organizer.nama}`,
+    details: `Tiket ${seatKategori}, dibeli lewat SynapseTick\nOrganizer: ${event.organizer.nama}`,
     location: event.lokasi,
     sf: 'true',
     output: 'xml',
@@ -229,7 +229,7 @@ export default function TicketDetailPage() {
     return (
       <div className="min-h-[80vh] flex items-center justify-center pt-24">
         <div className="text-center space-y-3">
-          <RefreshCw className="w-10 h-10 text-[#3CD7F0] animate-spin mx-auto" />
+          <RefreshCw className="w-10 h-10 text-[#ff6f59] animate-spin mx-auto" />
           <p className="text-sm font-medium" style={{ color: 'var(--text-2)' }}>
             Memuat E-Ticket...
           </p>
@@ -291,8 +291,8 @@ export default function TicketDetailPage() {
             type="button"
             onClick={handleDownloadPdf}
             disabled={downloadingPdf}
-            className="px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-[#03141A] transition-all shadow-sm active:scale-95 disabled:opacity-60"
-            style={{ background: 'linear-gradient(135deg, #3CD7F0, #1EA6C4)' }}
+            className="px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-[#1a0804] transition-all shadow-sm active:scale-95 disabled:opacity-60"
+            style={{ background: 'linear-gradient(135deg, #ff6f59, #ee5440)' }}
           >
             {downloadingPdf ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -318,7 +318,7 @@ export default function TicketDetailPage() {
         initial={{ opacity: 0, scale: 0.97, y: 16 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
-        className="overflow-hidden rounded-3xl backdrop-blur-2xl"
+        className="overflow-hidden rounded-3xl "
         style={{
           background: 'var(--glass-bg)',
           border: '1px solid var(--glass-border)',
@@ -349,7 +349,7 @@ export default function TicketDetailPage() {
               <Badge variant="accent" size="sm" dot>
                 Official E-Ticket
               </Badge>
-              <h1 className="text-xl sm:text-3xl font-bold tracking-tight mt-2 leading-tight" style={{ color: 'var(--text-1)' }}>
+              <h1 className="text-xl sm:text-3xl font-bold mt-2 leading-tight" style={{ color: 'var(--text-1)' }}>
                 {ticket.event.namaEvent}
               </h1>
               <p className="text-xs mt-1" style={{ color: 'var(--text-3)' }}>
@@ -385,16 +385,16 @@ export default function TicketDetailPage() {
           <div className="md:col-span-2 space-y-5">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-0.5">
-                <p className="text-[10px] uppercase font-bold tracking-wider" style={{ color: 'var(--text-3)' }}>
+                <p className="text-[10px] font-bold " style={{ color: 'var(--text-3)' }}>
                   Kategori Tiket
                 </p>
-                <p className="font-bold text-base" style={{ color: '#3CD7F0' }}>
+                <p className="font-bold text-base" style={{ color: '#ff6f59' }}>
                   {ticket.seat.kategori}
                 </p>
               </div>
               {ticket.slot && (
                 <div className="space-y-0.5">
-                  <p className="text-[10px] uppercase font-bold tracking-wider" style={{ color: 'var(--text-3)' }}>
+                  <p className="text-[10px] font-bold " style={{ color: 'var(--text-3)' }}>
                     Kursi
                   </p>
                   <p className="font-bold text-base" style={{ color: 'var(--text-1)' }}>
@@ -403,7 +403,7 @@ export default function TicketDetailPage() {
                 </div>
               )}
               <div className="space-y-0.5">
-                <p className="text-[10px] uppercase font-bold tracking-wider" style={{ color: 'var(--text-3)' }}>
+                <p className="text-[10px] font-bold " style={{ color: 'var(--text-3)' }}>
                   Harga Tiket
                 </p>
                 <p className="font-bold text-base" style={{ color: 'var(--text-1)' }}>
@@ -411,7 +411,7 @@ export default function TicketDetailPage() {
                 </p>
               </div>
               <div className="space-y-0.5">
-                <p className="text-[10px] uppercase font-bold tracking-wider" style={{ color: 'var(--text-3)' }}>
+                <p className="text-[10px] font-bold " style={{ color: 'var(--text-3)' }}>
                   Pemegang Tiket
                 </p>
                 <p className="font-semibold text-sm" style={{ color: 'var(--text-1)' }}>
@@ -419,7 +419,7 @@ export default function TicketDetailPage() {
                 </p>
               </div>
               <div className="space-y-0.5">
-                <p className="text-[10px] uppercase font-bold tracking-wider" style={{ color: 'var(--text-3)' }}>
+                <p className="text-[10px] font-bold " style={{ color: 'var(--text-3)' }}>
                   ID Tiket
                 </p>
                 <p className="font-mono text-xs" style={{ color: 'var(--text-2)' }}>
@@ -430,7 +430,7 @@ export default function TicketDetailPage() {
 
             <div className="space-y-2.5 pt-3" style={{ borderTop: '1px solid var(--divider)' }}>
               <div className="flex items-center gap-2.5 text-sm" style={{ color: 'var(--text-2)' }}>
-                <div className="p-1.5 rounded-lg shrink-0" style={{ background: 'var(--accent-soft)', color: '#3CD7F0' }}>
+                <div className="p-1.5 rounded-lg shrink-0" style={{ background: 'var(--accent-soft)', color: '#ff6f59' }}>
                   <Calendar className="w-3.5 h-3.5" />
                 </div>
                 <span className="font-medium">
@@ -438,7 +438,7 @@ export default function TicketDetailPage() {
                 </span>
               </div>
               <div className="flex items-center gap-2.5 text-sm" style={{ color: 'var(--text-2)' }}>
-                <div className="p-1.5 rounded-lg shrink-0" style={{ background: 'var(--accent-soft)', color: '#3CD7F0' }}>
+                <div className="p-1.5 rounded-lg shrink-0" style={{ background: 'var(--accent-soft)', color: '#ff6f59' }}>
                   <Clock className="w-3.5 h-3.5" />
                 </div>
                 <span className="font-medium">{format(eventDate, 'HH:mm')} WIB</span>
@@ -471,7 +471,7 @@ export default function TicketDetailPage() {
                   </div>
                   <Link
                     href="/wallet"
-                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 text-[#03141A] text-xs font-bold shadow-sm hover:bg-indigo-700 transition-all w-full"
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 text-[#1a0804] text-xs font-bold shadow-sm hover:bg-indigo-700 transition-all w-full"
                   >
                     <Wallet className="w-3.5 h-3.5" /> Cek Saldo E-Wallet
                   </Link>
@@ -487,7 +487,7 @@ export default function TicketDetailPage() {
                     />
                   </div>
                   <div className="flex items-center justify-center gap-1 text-[10px] text-gray-500 font-mono">
-                    <RefreshCw className="w-3 h-3 text-[#3CD7F0] animate-spin" />
+                    <RefreshCw className="w-3 h-3 text-[#ff6f59] animate-spin" />
                     <span>QR diperbarui otomatis tiap 30 detik</span>
                   </div>
                   <p className="text-[10px] text-gray-700 font-bold mt-1">Gate Access Pass</p>
@@ -528,7 +528,7 @@ export default function TicketDetailPage() {
                   {ticket.paymentReferenceId ? (
                     <Link
                       href={`/checkout/${ticket.paymentReferenceId}`}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#3CD7F0] text-[#03141A] text-xs font-bold shadow-sm hover:bg-[#22BDDB] transition-all"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#ff6f59] text-[#1a0804] text-xs font-bold shadow-sm hover:bg-[#ee5440] transition-all"
                     >
                       <Clock className="w-3.5 h-3.5" /> Selesaikan Pembayaran
                     </Link>
@@ -558,7 +558,7 @@ export default function TicketDetailPage() {
               }}
             >
               <div className="flex items-center gap-2">
-                <CalendarPlus className="w-4 h-4 text-[#3CD7F0]" />
+                <CalendarPlus className="w-4 h-4 text-[#ff6f59]" />
                 <p className="text-sm font-semibold" style={{ color: 'var(--text-1)' }}>
                   Simpan Jadwal ke Kalender
                 </p>
@@ -623,9 +623,9 @@ export default function TicketDetailPage() {
 
       {/* ── Modal Pengajuan Refund Tiket ── */}
       {isRefundModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 animate-fade-in">
           <div
-            className="w-full max-w-lg p-6 sm:p-8 rounded-3xl backdrop-blur-2xl space-y-6 shadow-2xl border"
+            className="w-full max-w-lg p-6 sm:p-8 rounded-3xl space-y-6 shadow-2xl border"
             style={{
               background: 'var(--glass-bg)',
               borderColor: 'var(--glass-border)',
@@ -703,7 +703,7 @@ export default function TicketDetailPage() {
                   }}
                 >
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-xl bg-white/[0.06] text-indigo-500 flex items-center justify-center">
                       <Wallet className="w-4 h-4" />
                     </div>
                     <div>
@@ -711,7 +711,7 @@ export default function TicketDetailPage() {
                       <p className="text-[10px] text-gray-500">Dikreditkan setelah pengajuan disetujui</p>
                     </div>
                   </div>
-                  <span className="text-[11px] font-bold text-emerald-600 px-2 py-0.5 rounded-full bg-emerald-500/10">
+                  <span className="text-[11px] font-bold text-emerald-600 px-2 py-0.5 rounded-md bg-emerald-500/10">
                     Ke E-Wallet
                   </span>
                 </div>
@@ -730,7 +730,7 @@ export default function TicketDetailPage() {
                 <button
                   type="submit"
                   disabled={refundSubmitting}
-                  className="px-6 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white text-xs font-bold transition-all shadow-md shadow-red-500/25 flex items-center gap-2 disabled:opacity-50"
+                  className="px-6 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white text-xs font-bold transition-all shadow-md flex items-center gap-2 disabled:opacity-50"
                 >
                   {refundSubmitting ? (
                     <>

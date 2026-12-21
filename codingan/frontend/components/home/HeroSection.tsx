@@ -1,10 +1,7 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import { Search } from 'lucide-react';
 import clsx from 'clsx';
-import Ticket3DScene from './Ticket3DScene';
-import FloatingParticles from './FloatingParticles';
 
 interface HeroSectionProps {
   search: string;
@@ -15,150 +12,34 @@ interface HeroSectionProps {
   categories: string[];
 }
 
-const HERO_ANIM = {
-  container: {
-    hidden: { opacity: 0 },
-    show: { opacity: 1, transition: { staggerChildren: 0.12 } },
-  },
-  item: {
-    hidden: { opacity: 0, y: 24 },
-    show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] } },
-  },
-};
-
-export default function HeroSection({
-  search,
-  setSearch,
-  handleSearch,
-  activeCategory,
-  handleCategory,
-  categories,
-}: HeroSectionProps) {
+/** Hero standar (dipakai bila belum ada event berdenah kursi 3D): judul, pencarian, kategori. */
+export default function HeroSection({ search, setSearch, handleSearch, activeCategory, handleCategory, categories }: HeroSectionProps) {
   return (
-    <section className="relative pt-8 pb-16 md:pt-16 md:pb-24 px-4 overflow-hidden">
-
-      {/* Floating particles */}
-      <FloatingParticles />
-
-      {/* Dramatic ambient glow behind hero */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] rounded-full pointer-events-none -z-10"
-        style={{ background: 'radial-gradient(ellipse, rgba(var(--brand-primary-rgb), 0.12) 0%, transparent 70%)' }}
-      />
-      <div className="absolute top-1/2 right-0 w-[500px] h-[500px] rounded-full pointer-events-none -z-10"
-        style={{ background: 'radial-gradient(circle, rgba(255,111,89, 0.08) 0%, transparent 70%)' }}
-      />
-
-      {/* Main layout: text left, 3D ticket right on desktop */}
-      <div className="max-w-7xl mx-auto relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-4 items-center">
-
-          {/* LEFT: Text Content */}
-          <motion.div
-            variants={HERO_ANIM.container}
-            initial="hidden"
-            animate="show"
-            className="text-center lg:text-left"
-          >
-            {/* Status Capsule */}
-            <motion.div variants={HERO_ANIM.item} className="mb-6">
-              <span className="inline-flex items-center gap-2.5 px-5 py-2 rounded-full frosted-glass text-xs font-semibold tracking-wide">
-                <span className="flex h-2 w-2 relative">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                </span>
-                <span className="text-zinc-600 dark:text-zinc-300 font-medium">
-                  Platform Tiket Event Resmi Indonesia
-                </span>
-              </span>
-            </motion.div>
-
-            {/* Large Title */}
-            <motion.h1
-              variants={HERO_ANIM.item}
-              className="text-4xl sm:text-5xl md:text-6xl lg:text-[4.2rem] font-display font-black tracking-tight leading-[1.04] mb-5"
-            >
-              <span className="text-zinc-900 dark:text-white">Beli & Kelola Tiket</span>
-              <br />
-              <span className="holo-text">Lebih Mudah & Aman.</span>
-            </motion.h1>
-
-            {/* Subtitle */}
-            <motion.p
-              variants={HERO_ANIM.item}
-              className="text-body-md sm:text-body-lg text-zinc-500 dark:text-zinc-400 max-w-xl mx-auto lg:mx-0 mb-8 leading-relaxed text-balance"
-            >
-              Pesan tiket event resmi tanpa antre, validasi gerbang masuk dengan QR dinamis, 
-              serta kemudahan transaksi di venue dalam satu sistem yang cepat dan terpercaya.
-            </motion.p>
-
-            {/* Search Form */}
-            <motion.form
-              variants={HERO_ANIM.item}
-              onSubmit={handleSearch}
-              className="max-w-xl mx-auto lg:mx-0 mb-6"
-            >
-              <div className="flex items-center gap-2 p-1.5 rounded-full frosted-glass hover:shadow-lg transition-shadow duration-300 focus-within:border-[rgba(var(--brand-primary-rgb),0.4)] focus-within:shadow-[0_0_0_4px_rgba(var(--brand-primary-rgb),0.1)]">
-                <div className="flex items-center gap-3 px-4 flex-1">
-                  <Search className="w-4 h-4 text-zinc-400 flex-shrink-0" />
-                  <input
-                    type="text"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Cari konser, artis, festival, atau kota..."
-                    className="w-full bg-transparent text-sm text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none"
-                  />
-                </div>
-                <button type="submit" className="btn-primary btn-sm rounded-full px-6 shadow-none flex-shrink-0">
-                  <Search className="w-3.5 h-3.5" />
-                  Cari
-                </button>
-              </div>
-            </motion.form>
-
-            {/* Category Chips */}
-            <motion.div
-              variants={HERO_ANIM.item}
-              className="flex items-center justify-center lg:justify-start gap-2 flex-wrap"
-            >
-              <button
-                onClick={() => handleCategory('')}
-                className={clsx('chip text-xs', activeCategory === '' && 'chip-selected')}
-              >
-                Semua
-              </button>
-              {categories.map((cat) => (
-                <button
-                  key={cat}
-                  onClick={() => handleCategory(cat)}
-                  className={clsx('chip text-xs', activeCategory === cat && 'chip-selected')}
-                >
-                  {cat}
-                </button>
-              ))}
-            </motion.div>
-          </motion.div>
-
-          {/* RIGHT: 3D Ticket Scene */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="hidden lg:flex items-center justify-center"
-          >
-            <Ticket3DScene />
-          </motion.div>
-
+    <section className="mx-auto max-w-7xl px-4 pb-6 pt-12 sm:px-6 sm:pt-20 lg:px-8">
+      <h1 className="max-w-3xl text-6xl sm:text-8xl">Tiket event, tanpa antre.</h1>
+      <p className="mt-5 max-w-xl text-base leading-relaxed" style={{ color: 'var(--text-2)' }}>
+        Beli tiket konser, festival, dan pertandingan. Tiketmu berupa kode QR yang dipindai di gerbang.
+      </p>
+      <form onSubmit={handleSearch} className="mt-8 flex max-w-xl gap-2">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: 'var(--text-3)' }} />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Cari event atau kota"
+            aria-label="Cari event"
+            className="input-field pl-10"
+          />
         </div>
-
-        {/* Mobile-only: smaller 3D ticket below search */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="lg:hidden mt-10 flex justify-center"
-        >
-          <Ticket3DScene />
-        </motion.div>
+        <button type="submit" className="btn-primary">Cari</button>
+      </form>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {['', ...categories].map((cat) => (
+          <button key={cat || 'semua'} onClick={() => handleCategory(cat)} className={clsx('chip', activeCategory === cat && 'chip-selected')}>
+            {cat || 'Semua'}
+          </button>
+        ))}
       </div>
     </section>
   );

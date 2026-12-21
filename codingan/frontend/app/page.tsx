@@ -1,64 +1,41 @@
 'use client';
 
 import { memo, useState, useEffect } from 'react';
+import Link from 'next/link';
 import { eventAPI } from '@/lib/api';
 import HeroSection from '@/components/home/HeroSection';
 import HeroStadiumSection, { type StadiumHeroEvent } from '@/components/home/HeroStadiumSection';
-import SpotlightSlider, { type SliderTicket } from '@/components/home/SpotlightSlider';
 import EventGrid from '@/components/home/EventGrid';
-import BentoFeatures from '@/components/home/BentoFeatures';
-import HowItWorks from '@/components/home/HowItWorks';
-import PlatformMetrics from '@/components/home/PlatformMetrics';
-import TestimonialSection from '@/components/home/TestimonialSection';
-import CTABanner from '@/components/home/CTABanner';
 
-/* ── Map real events → spotlight slider tickets ── */
-const buildSliderTickets = (events: any[]): SliderTicket[] =>
-  events.slice(0, 4).map((e) => {
-    const seats = Array.isArray(e.seats) ? e.seats : [];
-    const cheapest = seats.length
-      ? Math.min(...seats.map((s: any) => Number(s.harga)))
-      : 0;
-    const firstSeat = seats[0] || {};
-    const kuota = Number(firstSeat.kuota || 0);
-    const terisi = Number(firstSeat.terisi || 0);
-    const sisa = Math.max(0, kuota - terisi);
-    return {
-      id: e.id,
-      eventId: e.id,
-      nama: e.namaEvent || 'Event',
-      tier: firstSeat.kategori || 'Reguler',
-      kategori: e.kategoriEvent || 'Event',
-      tanggal: e.tanggal
-        ? new Date(e.tanggal).toLocaleDateString('id-ID', {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-          })
-        : '',
-      waktu: e.jamBuka ? `${e.jamBuka} WIB` : '',
-      lokasi: e.lokasi || '',
-      gate: 'Gate Utama',
-      harga: cheapest > 0 ? `Rp ${cheapest.toLocaleString('id-ID')}` : 'Gratis',
-      sisa,
-      image: e.bannerUrl || e.logoUrl || '',
-      organizer: e.organizer?.nama || '',
-      badge: e.kategoriEvent || 'Spotlight',
-    };
-  });
-
-
-/* Bagian statis di bawah lipatan: dibungkus memo supaya mengetik di kolom cari tidak merender ulangnya,
-   dan content-visibility menunda layout/paint sampai mendekati layar. */
-const BelowTheFold = memo(function BelowTheFold() {
+/* Bagian statis di bawah daftar event: dibungkus memo supaya mengetik di kolom cari tidak merendernya ulang. */
+const OrganizerBand = memo(function OrganizerBand() {
   return (
-    <>
-      <div className="defer-paint"><BentoFeatures /></div>
-      <div className="defer-paint"><HowItWorks /></div>
-      <div className="defer-paint"><PlatformMetrics /></div>
-      <div className="defer-paint"><TestimonialSection /></div>
-      <div className="defer-paint"><CTABanner /></div>
-    </>
+    <section className="border-t" style={{ borderColor: 'var(--divider)' }}>
+      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 md:grid-cols-[1.2fr_1fr] lg:px-8">
+        <div>
+          <h2 className="text-4xl sm:text-5xl">Punya event sendiri?</h2>
+          <p className="mt-3 max-w-xl text-[15px] leading-relaxed" style={{ color: 'var(--text-2)' }}>
+            Buka penjualan tiket, atur denah kursi, dan pantau penjualan dari satu dashboard. Petugas gerbang memindai QR langsung dari ponsel, dan dana penjualan bisa ditarik ke rekening setelah event berjalan.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link href="/register" className="btn-primary">Daftar sebagai penyelenggara</Link>
+            <Link href="/contact" className="btn-secondary">Hubungi kami</Link>
+          </div>
+        </div>
+        <dl className="grid content-start gap-5 text-sm md:pl-8">
+          {[
+            ['Penonton', 'Pilih kursi, bayar, tiket QR langsung aktif di akun.'],
+            ['Petugas gerbang', 'Pindai QR atau masukkan kode manual, hasilnya langsung terlihat.'],
+            ['Vendor', 'Terima pembayaran dari saldo e-wallet pengunjung di booth.'],
+          ].map(([k, v]) => (
+            <div key={k} className="grid grid-cols-[7.5rem_1fr] gap-3 border-t pt-4" style={{ borderColor: 'var(--divider)' }}>
+              <dt className="font-semibold">{k}</dt>
+              <dd style={{ color: 'var(--text-2)' }}>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
   );
 });
 
@@ -69,7 +46,6 @@ const BelowTheFold = memo(function BelowTheFold() {
 export default function HomePage() {
   /* ── State ── */
   const [events, setEvents] = useState<any[]>([]);
-  const [sliderTickets, setSliderTickets] = useState<SliderTicket[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [search, setSearch] = useState('');
@@ -84,11 +60,9 @@ export default function HomePage() {
       const res = await eventAPI.getAll({ search: q, kategori: CATEGORY_VALUE[cat] || '', limit: 6 });
       const list = Array.isArray(res.data?.data) ? res.data.data : [];
       setEvents(list);
-      setSliderTickets(buildSliderTickets(list));
       setLoadError(false);
     } catch {
       setEvents([]);
-      setSliderTickets([]);
       setLoadError(true);
     } finally {
       setLoading(false);
@@ -129,7 +103,7 @@ export default function HomePage() {
 
   /* ── Render ── */
   return (
-    <div className="pt-24 pb-20 overflow-x-hidden">
+    <div className="pt-20 overflow-x-hidden">
 
       {/* 1. Hero */}
       {stadiumEvent ? (
@@ -153,11 +127,6 @@ export default function HomePage() {
         />
       )}
 
-      {/* 2. Spotlight Slider — menampilkan event asli dari katalog */}
-      {sliderTickets.length > 0 && (
-        <SpotlightSlider tickets={sliderTickets} />
-      )}
-
       {/* 3. Event Grid */}
       <EventGrid
         events={events}
@@ -167,7 +136,7 @@ export default function HomePage() {
         activeCategory={activeCategory}
       />
 
-      <BelowTheFold />
+      <OrganizerBand />
 
     </div>
   );
