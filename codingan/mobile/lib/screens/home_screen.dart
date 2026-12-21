@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/connectivity_provider.dart';
-import '../providers/theme_provider.dart';
 import '../theme/app_theme.dart';
 import 'visitor_home_screen.dart';
 import 'gate_scanner_screen.dart';
@@ -80,7 +79,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 gradient: AppTheme.primaryGradient,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(Icons.confirmation_number_rounded, color: Colors.white, size: 16),
+              child: const Icon(Icons.confirmation_number_rounded, color: AppTheme.onPrimary, size: 16),
             ),
             const SizedBox(width: 8),
             Text(
@@ -179,7 +178,6 @@ class _ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
-    final themeProvider = context.watch<ThemeProvider>();
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
@@ -217,7 +215,7 @@ class _ProfileScreen extends StatelessWidget {
                         child: Text(
                           (auth.nama ?? 'U').substring(0, 1).toUpperCase(),
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: AppTheme.onPrimary,
                             fontSize: 30,
                             fontWeight: FontWeight.w900,
                           ),
@@ -287,31 +285,17 @@ class _ProfileScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    SwitchListTile(
+                    ListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: Text(
-                        'Mode Gelap (Dark Theme)',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: isDark ? AppTheme.textPrimary : AppTheme.lightTextPrimary,
-                        ),
+                      title: const Text(
+                        'Tema malam',
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
                       ),
-                      subtitle: Text(
-                        isDark ? 'Tema gelap aktif' : 'Tema terang aktif (Default)',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: isDark ? AppTheme.textMuted : AppTheme.lightTextMuted,
-                        ),
+                      subtitle: const Text(
+                        'Tampilan sama dengan versi web SynapseTick',
+                        style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
                       ),
-                      secondary: Icon(
-                        isDark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
-                        color: AppTheme.primary,
-                      ),
-                      value: themeProvider.isDarkMode,
-                      onChanged: (val) {
-                        themeProvider.toggleTheme(val);
-                      },
+                      leading: const Icon(Icons.dark_mode_rounded, color: AppTheme.primary),
                     ),
                   ],
                 ),
@@ -456,7 +440,7 @@ class _FlowGuideItem extends StatelessWidget {
           child: Center(
             child: Text(
               step,
-              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+              style: const TextStyle(color: AppTheme.onPrimary, fontSize: 11, fontWeight: FontWeight.bold),
             ),
           ),
         ),

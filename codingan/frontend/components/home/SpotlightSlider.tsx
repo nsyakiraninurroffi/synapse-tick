@@ -134,7 +134,7 @@ export default function SpotlightSlider({ tickets }: SpotlightSliderProps) {
                     </div>
                     <div className="flex items-center gap-3 p-3.5 rounded-2xl clear-glass">
                       <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
-                        style={{ background: 'rgba(255,138,61,0.1)' }}>
+                        style={{ background: 'rgba(255,111,89,0.1)' }}>
                         <MapPin className="w-4 h-4 text-pink-500" />
                       </div>
                       <div className="min-w-0">
@@ -186,13 +186,13 @@ export default function SpotlightSlider({ tickets }: SpotlightSliderProps) {
                   ) : (
                     <div className="w-full aspect-[4/3] rounded-2xl mb-4 flex items-center justify-center"
                       style={{ background: 'var(--accent-soft)' }}>
-                      <Calendar className="w-10 h-10 text-[#FFC933]" />
+                      <Calendar className="w-10 h-10 text-[#3CD7F0]" />
                     </div>
                   )}
 
                   {currentTicket.waktu && (
                     <div className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-white">
-                      <Calendar className="w-4 h-4 text-[#FFC933]" />
+                      <Calendar className="w-4 h-4 text-[#3CD7F0]" />
                       <span>{currentTicket.waktu}</span>
                     </div>
                   )}

@@ -118,10 +118,10 @@ class _SplashScreenState extends State<SplashScreen>
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color(0xFFF8FAFC),
-              Color(0xFFEEF2FF),
-              Color(0xFFFDF2F8),
-              Color(0xFFF8FAFC),
+              Color(0xFF05070D),
+              Color(0xFF0A1426),
+              Color(0xFF0D1B2E),
+              Color(0xFF05070D),
             ],
           ),
         ),
@@ -153,7 +153,7 @@ class _SplashScreenState extends State<SplashScreen>
                         ),
                         child: const Icon(
                           Icons.confirmation_number_rounded,
-                          color: Colors.white,
+                          color: AppTheme.onPrimary,
                           size: 48,
                         ),
                       ),

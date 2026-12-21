@@ -45,7 +45,7 @@ export default function HeroSection({
         style={{ background: 'radial-gradient(ellipse, rgba(var(--brand-primary-rgb), 0.12) 0%, transparent 70%)' }}
       />
       <div className="absolute top-1/2 right-0 w-[500px] h-[500px] rounded-full pointer-events-none -z-10"
-        style={{ background: 'radial-gradient(circle, rgba(255,138,61, 0.08) 0%, transparent 70%)' }}
+        style={{ background: 'radial-gradient(circle, rgba(255,111,89, 0.08) 0%, transparent 70%)' }}
       />
 
       {/* Main layout: text left, 3D ticket right on desktop */}

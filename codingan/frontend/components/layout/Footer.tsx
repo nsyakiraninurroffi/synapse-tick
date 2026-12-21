@@ -37,7 +37,7 @@ export default function Footer() {
 
       {/* Top accent gradient line */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] max-w-full h-px"
-        style={{ background: 'linear-gradient(90deg, transparent, rgba(var(--brand-primary-rgb), 0.4), rgba(255,138,61,0.3), transparent)' }} />
+        style={{ background: 'linear-gradient(90deg, transparent, rgba(var(--brand-primary-rgb), 0.4), rgba(255,111,89,0.3), transparent)' }} />
 
       {/* Ambient corner glow */}
       <div className="absolute top-0 left-0 w-80 h-80 pointer-events-none"

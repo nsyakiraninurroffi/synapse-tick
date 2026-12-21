@@ -437,7 +437,7 @@ export default function SuperAdminDashboard() {
                   onClick={() => setFilterStatus(st)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all capitalize ${
                     filterStatus === st
-                      ? 'bg-indigo-500 text-[#1A1300] shadow-sm'
+                      ? 'bg-indigo-500 text-[#03141A] shadow-sm'
                       : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-white'
                   }`}
                 >

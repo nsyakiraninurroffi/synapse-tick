@@ -238,7 +238,7 @@ export default function OrganizerSubscriptionPage() {
                 >
                   {/* Badge Rekomendasi */}
                   {isPro && (
-                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-indigo-600 text-[11px] font-bold text-[#1A1300] uppercase tracking-wider shadow-md flex items-center gap-1.5 z-20 whitespace-nowrap">
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-indigo-600 text-[11px] font-bold text-[#03141A] uppercase tracking-wider shadow-md flex items-center gap-1.5 z-20 whitespace-nowrap">
                       <Sparkles className="w-3.5 h-3.5 text-amber-300" />
                       <span>Paling Banyak Dipilih</span>
                     </div>
@@ -319,9 +319,9 @@ export default function OrganizerSubscriptionPage() {
                           disabled={upgradingTier === plan.tier}
                           className={`w-full py-3 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all duration-150 active:scale-[0.98] cursor-pointer shadow-md ${
                             isPro
-                              ? 'bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-[#1A1300] shadow-indigo-500/20'
+                              ? 'bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-[#03141A] shadow-indigo-500/20'
                               : isEnterprise
-                              ? 'bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-[#1A1300] dark:text-slate-950'
+                              ? 'bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-[#03141A] dark:text-slate-950'
                               : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700'
                           }`}
                         >
@@ -345,9 +345,9 @@ export default function OrganizerSubscriptionPage() {
                         disabled={upgradingTier === plan.tier}
                         className={`w-full py-3 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all duration-150 active:scale-[0.98] cursor-pointer shadow-md ${
                           isPro
-                            ? 'bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-[#1A1300] shadow-indigo-500/20'
+                            ? 'bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-[#03141A] shadow-indigo-500/20'
                             : isEnterprise
-                            ? 'bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-[#1A1300] dark:text-slate-950'
+                            ? 'bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-[#03141A] dark:text-slate-950'
                             : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700'
                         }`}
                       >

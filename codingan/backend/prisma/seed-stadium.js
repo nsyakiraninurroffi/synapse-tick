@@ -18,9 +18,9 @@ const EVENT_NAME = 'Malam Cakrawala: Satu Stadion Bernyanyi';
 const PROMO_CODE = 'CAKRAWALA10';
 
 const TIERS = [
-  { key: 'lower', kategori: 'Tribun Bawah', harga: 750000, warna: '#ff5d73', sold: 0.5, deskripsi: 'Paling dekat panggung. Pandangan lurus ke lapangan.', benefits: ['Akses jalur masuk cepat', 'Pandangan terdekat ke panggung'] },
-  { key: 'club', kategori: 'Tribun Club', harga: 1350000, warna: '#ffc933', sold: 0.4, deskripsi: 'Tribun tengah dengan sudut pandang terbaik.', benefits: ['Lounge Club', 'Welcome drink', 'Akses jalur masuk cepat'] },
-  { key: 'upper', kategori: 'Tribun Atas', harga: 450000, warna: '#38bdf8', sold: 0.2, deskripsi: 'Tribun atas, tampak seluruh stadion dan layar LED.', benefits: ['Pandangan penuh ke seluruh stadion'] },
+  { key: 'lower', kategori: 'Tribun Bawah', harga: 750000, warna: '#ff6f59', sold: 0.5, deskripsi: 'Paling dekat panggung. Pandangan lurus ke lapangan.', benefits: ['Akses jalur masuk cepat', 'Pandangan terdekat ke panggung'] },
+  { key: 'club', kategori: 'Tribun Club', harga: 1350000, warna: '#a394ff', sold: 0.4, deskripsi: 'Tribun tengah dengan sudut pandang terbaik.', benefits: ['Lounge Club', 'Welcome drink', 'Akses jalur masuk cepat'] },
+  { key: 'upper', kategori: 'Tribun Atas', harga: 450000, warna: '#f2c879', sold: 0.2, deskripsi: 'Tribun atas, tampak seluruh stadion dan layar LED.', benefits: ['Pandangan penuh ke seluruh stadion'] },
 ];
 
 const FIRST = ['Adi', 'Bagas', 'Citra', 'Dewi', 'Eka', 'Fajar', 'Gita', 'Hendra', 'Indah', 'Joko', 'Kirana', 'Lestari', 'Mawar', 'Nanda', 'Okta', 'Putri', 'Rizky', 'Sari', 'Tegar', 'Umi', 'Vina', 'Wahyu', 'Yoga', 'Zahra'];

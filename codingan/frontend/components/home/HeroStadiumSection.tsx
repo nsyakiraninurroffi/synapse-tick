@@ -50,7 +50,7 @@ export default function HeroStadiumSection({ event, search, setSearch, handleSea
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <Link
                 href={`/event/${event.id}/kursi`}
-                className="rounded-xl bg-[#ffc933] px-6 py-3.5 text-center text-sm font-extrabold text-black shadow-[0_10px_34px_rgba(255,201,51,.35)] transition-colors hover:bg-[#ffd75e]"
+                className="rounded-xl bg-[#3cd7f0] px-6 py-3.5 text-center text-sm font-extrabold text-black shadow-[0_10px_34px_rgba(60,215,240,.35)] transition-colors hover:bg-[#6fe3f5]"
               >
                 Pilih kursi di stadion 3D
               </Link>

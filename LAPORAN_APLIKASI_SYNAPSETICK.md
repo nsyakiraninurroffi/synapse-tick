@@ -45,7 +45,7 @@ Solusi yang dihadirkan oleh aplikasi SynapseTick untuk menjawab persoalan di ata
 | **3** | **Database** | **MySQL 8 (`ticketing_saas_db`)** sebagai Relational Primary Store (terdiri dari 12 relasi tabel komprehensif), **Prisma Client ORM**, serta **Redis 7** untuk Distributed Locking (5 menit lock per checkout) dan In-Memory Virtual Queue. |
 | **4** | **Authentication** | **JSON Web Token (JWT)** dengan masa berlaku 7 hari, Role-Based Access Control (RBAC 5 peran), validasi NIK KTP 16 digit, verifikasi NIB & NPWP perusahaan (Organizer KYC), dan **OAuth 2.0 PKCE** (Google & TikTok). |
 | **5** | **Payment** | **Midtrans Snap API** (QRIS GoPay/ShopeePay/BCA, Virtual Account Mandiri/BCA/BNI/BRI, Kartu Kredit) serta **SynapseTick Internal Cashless E-Wallet** dengan mutasi saldo atomik DB transaction. |
-| **6** | **Design System** | **Futuristic Dark-Mode SaaS**, Glassmorphism dengan filter blur, palet warna HSL khusus (Indigo-Cyan brand accents), tipografi modern Inter & Outfit, kartu interaktif bersudut melengkung (*rounded-3xl*), serta tata letak responsif penuh. |
+| **6** | **Design System** | **Night Stadium Dark-Mode**, Glassmorphism dengan filter blur, palet khusus tinta-navy (#05070D) dengan aksen utama cyan (#3CD7F0) dan aksen panas koral (#FF6F59), teks gelap pada tombol cyan demi kontras, tipografi modern Inter & Outfit, kartu interaktif bersudut melengkung (*rounded-3xl*), serta tata letak responsif penuh. |
 | **7** | **Teknologi lainnya..** | **Flutter SDK 3.19+ (Dart)** cross-platform untuk Mobile Gate Scanner, SQLite (`sqflite`) untuk Offline Storage Sync di perangkat lapangan, dan `nfc_manager` untuk tap gelang RFID/NFC penonton venue. |
 
 ---
@@ -59,7 +59,7 @@ Halaman beranda utama menyajikan pengalaman visual bernuansa modern dan futurist
 - Ringkasan fitur unggulan: Dynamic QR AES-256, Offline Gate Scanner 0.3s, dan Dompet Digital Cashless Venue.
 - Bilah navigasi melayang (*Floating Glass Navbar*) dengan drawer menu responsif untuk perangkat mobile.
 
-![Screenshot Tampilan Landing Page](./screenshots/landing_page.png)
+![Screenshot Tampilan Landing Page](./screenshots/tema-baru/landing_page.png)
 *Gambar 1: Tampilan Landing Page SynapseTick dengan Hero Section Tiket 3D Interaktif dan Katalog Event*
 
 ---
@@ -71,10 +71,10 @@ Sistem autentikasi dirancang fleksibel, aman, dan mematuhi regulasi anti-calo:
 - **Social Login Terintegrasi**: Mendukung autentikasi resmi satu-klik via Google Auth dan TikTok OAuth 2.0.
 - **Validasi Ketat KYC**: Formulir registrasi pengunjung mewajibkan NIK KTP 16 digit resmi untuk mencegah multi-akun calo, sedangkan registrasi organizer mewajibkan nama legalitas perusahaan, nomor NIB, dan NPWP berbadan hukum.
 
-![Screenshot Tampilan Login](./screenshots/login_page.png)
+![Screenshot Tampilan Login](./screenshots/tema-baru/login_page.png)
 *Gambar 2: Tampilan Halaman Login dengan Tombol Akun Demo Resmi 1-Klik dan Otorisasi Sosial (Google & TikTok)*
 
-![Screenshot Tampilan Registrasi](./screenshots/register_page.png)
+![Screenshot Tampilan Registrasi](./screenshots/tema-baru/register_page.png)
 *Gambar 3: Tampilan Halaman Registrasi dengan Validasi NIK KTP dan Pilihan Tipe Akun Multi-Peran*
 
 ---
@@ -92,19 +92,19 @@ SynapseTick menerapkan sistem hak akses berbasis peran (*Role-Based Access Contr
 
 #### Screenshot Tampilan Dashboard Setiap Role:
 
-![Dashboard Super Admin](./screenshots/role_admin.png)
+![Dashboard Super Admin](./screenshots/tema-baru/role_admin.png)
 *Gambar 4: Tampilan Dashboard Super Admin untuk Pengawasan Platform & Verifikasi KYC Organizer*
 
-![Dashboard Organizer](./screenshots/role_organizer.png)
+![Dashboard Organizer](./screenshots/tema-baru/role_organizer.png)
 *Gambar 5: Tampilan Dashboard Organizer dengan Analitik Penjualan, Manajemen Event, dan Kontrol Finansial*
 
-![Dashboard Pengunjung](./screenshots/role_pengunjung.png)
+![Dashboard Pengunjung](./screenshots/tema-baru/role_pengunjung.png)
 *Gambar 6: Tampilan Dashboard Pengunjung dengan Saldo E-Wallet Cashless, Koleksi Tiket, dan Histori Transaksi*
 
-![Dashboard Staff Gate](./screenshots/role_staff.png)
+![Dashboard Staff Gate](./screenshots/tema-baru/role_staff.png)
 *Gambar 7: Tampilan Dashboard Staff Gate dengan Live Scanner, Log Verifikasi, dan Indikator Gate Pass*
 
-![Dashboard Vendor Booth](./screenshots/role_vendor.png)
+![Dashboard Vendor Booth](./screenshots/tema-baru/role_vendor.png)
 *Gambar 8: Tampilan Dashboard Vendor Tenant F&B dengan Terminal Kasir POS dan Laporan Omzet*
 
 ---
@@ -115,7 +115,7 @@ Pada halaman detail acara (`/event/[id]`), calon penonton dapat mempelajari info
 - Integrasi peta digital interaktif (Leaflet / OpenStreetMap) yang menunjukkan titik presisi lokasi acara dan rute navigasi.
 - Rangkuman kebijakan acara: batas usia penonton, barang bawaan terlarang, serta syarat dan ketentuan pengembalian dana (*refund policy*).
 
-![Screenshot Tampilan Pilih Event](./screenshots/pilih_event.png)
+![Screenshot Tampilan Pilih Event](./screenshots/tema-baru/pilih_event.png)
 *Gambar 9: Tampilan Halaman Detail Event dengan Informasi Lengkap, Syarat Ketentuan, dan Pilihan Kategori Tiket*
 
 ---
@@ -126,7 +126,7 @@ SynapseTick menyediakan antarmuka interaktif pemilihan zona dan tempat duduk yan
 - **Indikator Ketersediaan Real-Time**: Setiap zona dilengkapi badge status sisa kuota kursi, rincian fasilitas (misal: *Free Merchandise, Early Access, Snack Box*), serta harga transparan.
 - **Batas Maksimal Pembelian**: Sistem membatasi pembelian maksimal 4 tiket per akun/NIK untuk mencegah aksi borong oleh sindikat calo.
 
-![Screenshot Tampilan Pilih Kursi](./screenshots/pilih_kursi.png)
+![Screenshot Tampilan Pilih Kursi](./screenshots/tema-baru/pilih_kursi.png)
 *Gambar 10: Tampilan Pemilihan Zona dan Kursi Interaktif dengan Indikator Kuota Real-Time*
 
 ---
@@ -137,7 +137,7 @@ Halaman checkout (`/checkout/[referenceId]`) mengunci tiket yang dipilih pembeli
 - **Penerapan Kode Voucher Promo**: Kotak input kupon diskon dengan kalkulasi pemotongan harga instan (persentase atau nominal rupiah) yang langsung memperbarui total tagihan.
 - **Rincian Biaya Transparan**: Menampilkan rincian harga tiket, potongan diskon voucher, serta biaya administrasi layanan platform (*Platform Service Fee*).
 
-![Screenshot Tampilan Checkout](./screenshots/checkout.png)
+![Screenshot Tampilan Checkout](./screenshots/tema-baru/checkout.png)
 *Gambar 11: Tampilan Halaman Checkout dengan Validasi NIK KTP, Input Kode Promo, dan Kunci Tiket 5 Menit*
 
 ---
@@ -148,7 +148,7 @@ Pembayaran dapat diselesaikan secara fleksibel melalui dua kanal utama:
 - **SynapseTick Internal E-Wallet**: Pengunjung yang memiliki saldo di dompet digital SynapseTick dapat membayar dalam 1 klik (*Instant One-Click Settlement*) dengan mutasi transaksi database yang bersifat atomik.
 - Setelah pembayaran terkonfirmasi oleh sistem, webhook otomatis memperbarui status pesanan menjadi `lunas` dan menerbitkan token QR digital terenkripsi.
 
-![Screenshot Tampilan Pembayaran](./screenshots/pembayaran.png)
+![Screenshot Tampilan Pembayaran](./screenshots/tema-baru/pembayaran.png)
 *Gambar 12: Tampilan Konfirmasi Transaksi Pembayaran dan Integrasi Payment Gateway Midtrans Snap*
 
 ---
@@ -160,7 +160,7 @@ Tiket digital pengunjung yang dapat diakses di menu `/tickets/[id]` memiliki fit
 - **Simulasi Pesan WhatsApp**: Tombol interaktif untuk menampilkan pesan konfirmasi tiket resmi berformat WhatsApp Business centang hijau.
 - **Pengajuan Refund Mandiri**: Fasilitas pengembalian dana mandiri dengan pengembalian saldo instan 100% ke dompet digital pengunjung.
 
-![Screenshot Tampilan E-Ticket](./screenshots/eticket.png)
+![Screenshot Tampilan E-Ticket](./screenshots/tema-baru/eticket.png)
 *Gambar 13: Tampilan E-Ticket Digital dengan Dynamic QR Code AES-256 (Refresh 30 Detik) dan Indikator Keaslian*
 
 ---
@@ -175,7 +175,7 @@ Antarmuka scanner pintu masuk (`/dashboard/staff`) dirancang untuk kecepatan dan
 - **One-Click Demo Simulation**: Tombol simulasi cepat untuk mendemonstrasikan proses pemindaian tanpa perlu mencetak fisik atau mengarahkan kamera.
 - **Dukungan Mode Offline (SQLite)**: Data tiket dapat diunduh sebelum pintu gerbang dibuka, sehingga proses verifikasi tetap bekerja sempurna meski jaringan internet venue terputus total.
 
-![Screenshot Tampilan Gate Scanner](./screenshots/gate_scanner.png)
+![Screenshot Tampilan Gate Scanner](./screenshots/tema-baru/gate_scanner.png)
 *Gambar 14: Tampilan Gate Scanner Berkecepatan Tinggi Menggunakan Kamera Laptop dengan Indikator Status Verifikasi*
 
 ---
@@ -185,13 +185,13 @@ Antarmuka scanner pintu masuk (`/dashboard/staff`) dirancang untuk kecepatan dan
 #### A. Kasir POS Vendor F&B & Gelang Cashless NFC
 Vendor makanan, minuman, dan cenderamata di area festival dibekali mesin kasir digital (*POS*) di menu `/dashboard/vendor`. Kasir cukup memasukkan nominal belanja dan memindai QR dompet digital pengunjung atau menempelkan (*tap*) gelang RFID/NFC penonton untuk menyelesaikan pembayaran secara instan tanpa uang tunai.
 
-![Screenshot Fitur POS Vendor Cashless](./screenshots/fitur_vendor_pos.png)
+![Screenshot Fitur POS Vendor Cashless](./screenshots/tema-baru/fitur_vendor_pos.png)
 *Gambar 15: Tampilan Kasir POS Tenant F&B untuk Pembayaran Instan via Dompet Digital dan Tap Gelang NFC Venue*
 
 #### B. Paket Berlangganan SaaS Organizer (Subscription Tiers)
 Penyelenggara acara dapat memilih tingkatan paket langganan di menu `/dashboard/organizer/subscription` (Free, Starter, Pro, Enterprise) yang memberikan fleksibilitas jumlah kuota event, potongan persentase komisi layanan (1.5% s.d. 5.0%), hingga fitur tata letak kursi kustom.
 
-![Screenshot Fitur Paket Berlangganan SaaS](./screenshots/fitur_subscription.png)
+![Screenshot Fitur Paket Berlangganan SaaS](./screenshots/tema-baru/fitur_subscription.png)
 *Gambar 16: Tampilan Paket Langganan Multi-Tier SaaS (Free, Starter, Pro, Enterprise) untuk Promotor Event*
 
 #### C. Simulasi Pesan Resmi Notifikasi WhatsApp Tiket

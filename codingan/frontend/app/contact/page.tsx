@@ -256,7 +256,7 @@ export default function ContactPage() {
                   <button
                     type="submit"
                     disabled={isSending}
-                    className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-brand-500 to-indigo-600 hover:from-brand-600 hover:to-indigo-700 text-[#1A1300] font-extrabold text-xs shadow-xl shadow-brand-500/20 transition-all flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-50"
+                    className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-brand-500 to-indigo-600 hover:from-brand-600 hover:to-indigo-700 text-[#03141A] font-extrabold text-xs shadow-xl shadow-brand-500/20 transition-all flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-50"
                   >
                     {isSending ? (
                       <>

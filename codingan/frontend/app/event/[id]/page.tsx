@@ -157,7 +157,7 @@ export default function EventDetailPage() {
     return (
       <div className="min-h-[80vh] flex items-center justify-center pt-24">
         <div className="text-center space-y-3">
-          <Loader2 className="w-10 h-10 text-[#FFC933] animate-spin mx-auto" />
+          <Loader2 className="w-10 h-10 text-[#3CD7F0] animate-spin mx-auto" />
           <p className="text-sm font-medium" style={{ color: 'var(--text-2)' }}>
             Memuat detail event...
           </p>
@@ -244,7 +244,7 @@ export default function EventDetailPage() {
                   <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Pilih kursimu, lihat panggung dari sana</h2>
                   <p className="mt-1 max-w-xl text-sm text-white/65">Putar stadion 3D, buka blok yang kamu mau, lalu klik kursi untuk melihat pemandangannya sebelum membeli.</p>
                 </div>
-                <span className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#ffc933] px-6 py-3.5 text-sm font-extrabold text-black shadow-[0_8px_30px_rgba(255,201,51,.35)] transition-colors group-hover:bg-[#ffd75e]">
+                <span className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#3cd7f0] px-6 py-3.5 text-sm font-extrabold text-black shadow-[0_8px_30px_rgba(60,215,240,.35)] transition-colors group-hover:bg-[#6fe3f5]">
                   Pilih kursi di stadion 3D
                 </span>
               </div>
@@ -279,7 +279,7 @@ export default function EventDetailPage() {
               <div className="flex items-start gap-3">
                 <div
                   className="p-2.5 rounded-xl shrink-0"
-                  style={{ background: 'var(--accent-soft)', color: '#FFC933' }}
+                  style={{ background: 'var(--accent-soft)', color: '#3CD7F0' }}
                 >
                   <Calendar className="w-5 h-5" />
                 </div>
@@ -464,7 +464,7 @@ export default function EventDetailPage() {
                       </div>
 
                       <div className="text-left sm:text-right">
-                        <p className="text-xl font-bold" style={{ color: '#FFC933' }}>
+                        <p className="text-xl font-bold" style={{ color: '#3CD7F0' }}>
                           Rp {Number(seat.harga).toLocaleString('id-ID')}
                         </p>
                       </div>
@@ -532,7 +532,7 @@ export default function EventDetailPage() {
                   {event.seats.map((seat) => (
                     <li key={seat.id} className="flex items-center justify-between gap-3 text-sm">
                       <span className="flex items-center gap-2 font-semibold" style={{ color: 'var(--text-1)' }}>
-                        <span className="h-3 w-3 rounded-sm" style={{ background: seat.warna || '#FFC933' }} />
+                        <span className="h-3 w-3 rounded-sm" style={{ background: seat.warna || '#3CD7F0' }} />
                         {seat.kategori}
                       </span>
                       <span style={{ color: 'var(--text-2)' }}>Rp {Number(seat.harga).toLocaleString('id-ID')}</span>
@@ -541,7 +541,7 @@ export default function EventDetailPage() {
                 </ul>
                 <Link
                   href={`/event/${event.id}/kursi`}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#ffc933] px-4 py-3.5 text-sm font-extrabold text-black shadow-[0_8px_30px_rgba(255,201,51,.3)] transition-colors hover:bg-[#ffd75e]"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#3cd7f0] px-4 py-3.5 text-sm font-extrabold text-black shadow-[0_8px_30px_rgba(60,215,240,.3)] transition-colors hover:bg-[#6fe3f5]"
                 >
                   <Zap className="w-4 h-4" />
                   Pilih kursi di stadion 3D
@@ -578,7 +578,7 @@ export default function EventDetailPage() {
                   <p className="font-bold text-base" style={{ color: 'var(--text-1)' }}>
                     {selectedSeat.kategori}
                   </p>
-                  <p className="text-sm font-semibold" style={{ color: '#FFC933' }}>
+                  <p className="text-sm font-semibold" style={{ color: '#3CD7F0' }}>
                     Rp {Number(selectedSeat.harga).toLocaleString('id-ID')} / tiket
                   </p>
                 </div>
@@ -636,7 +636,7 @@ export default function EventDetailPage() {
               {/* Promo Code Input Box */}
               <div className="space-y-2 pt-2" style={{ borderTop: '1px solid var(--divider)' }}>
                 <label className="text-xs font-semibold flex items-center gap-1" style={{ color: 'var(--text-2)' }}>
-                  <Tag className="w-3.5 h-3.5 text-[#FFC933]" /> Kode Promo
+                  <Tag className="w-3.5 h-3.5 text-[#3CD7F0]" /> Kode Promo
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -708,7 +708,7 @@ export default function EventDetailPage() {
                   style={{ borderTop: '1px solid var(--divider)' }}
                 >
                   <span style={{ color: 'var(--text-1)' }}>Total Bayar</span>
-                  <span className="text-2xl font-bold" style={{ color: '#FFC933' }}>
+                  <span className="text-2xl font-bold" style={{ color: '#3CD7F0' }}>
                     Rp {finalPrice.toLocaleString('id-ID')}
                   </span>
                 </div>
@@ -719,9 +719,9 @@ export default function EventDetailPage() {
                 type="button"
                 onClick={handleBook}
                 disabled={checkout.isProcessing || !selectedSeat}
-                className="w-full py-3.5 px-4 rounded-xl font-semibold text-sm text-[#1A1300] flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed shadow-[var(--shadow-accent)]"
+                className="w-full py-3.5 px-4 rounded-xl font-semibold text-sm text-[#03141A] flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed shadow-[var(--shadow-accent)]"
                 style={{
-                  background: '#FFC933',
+                  background: '#3CD7F0',
                 }}
               >
                 {checkout.isProcessing ? (
@@ -739,7 +739,7 @@ export default function EventDetailPage() {
 
               {!isAuthenticated && (
                 <p className="text-center text-xs" style={{ color: 'var(--text-3)' }}>
-                  <Link href="/login" className="font-semibold hover:underline" style={{ color: '#FFC933' }}>
+                  <Link href="/login" className="font-semibold hover:underline" style={{ color: '#3CD7F0' }}>
                     Masuk
                   </Link>{' '}
                   untuk pesan tiket

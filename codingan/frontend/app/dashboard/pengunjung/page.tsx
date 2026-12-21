@@ -94,7 +94,7 @@ export default function PengunjungDashboard() {
       actions={
         <Link
           href="/events"
-          className="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1A1300] text-xs font-bold transition-all shadow-md shadow-brand-500/25 flex items-center gap-1.5"
+          className="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#03141A] text-xs font-bold transition-all shadow-md shadow-brand-500/25 flex items-center gap-1.5"
         >
           <Ticket className="w-3.5 h-3.5" /> Beli Tiket Acara
         </Link>
@@ -254,7 +254,7 @@ export default function PengunjungDashboard() {
               </p>
               <Link
                 href="/events"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1A1300] text-xs font-bold transition-all shadow-md shadow-brand-500/25"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#03141A] text-xs font-bold transition-all shadow-md shadow-brand-500/25"
               >
                 <span>Jelajahi Event</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -303,7 +303,7 @@ export default function PengunjungDashboard() {
                     </span>
                     <Link
                       href={`/tickets/${t.id}`}
-                      className="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1A1300] text-xs font-bold transition-all shadow-md shadow-brand-500/20 flex items-center gap-1.5"
+                      className="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#03141A] text-xs font-bold transition-all shadow-md shadow-brand-500/20 flex items-center gap-1.5"
                     >
                       <QrCode className="w-3.5 h-3.5" />
                       <span>Buka QR Gate</span>

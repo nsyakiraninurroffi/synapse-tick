@@ -118,8 +118,8 @@ class _LoginScreenState extends State<LoginScreen>
       isScrollControlled: true,
       builder: (ctx) {
         return Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
+          decoration: BoxDecoration(
+            color: AppTheme.surface,
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
           padding: const EdgeInsets.all(24),
@@ -165,7 +165,7 @@ class _LoginScreenState extends State<LoginScreen>
               _GoogleAccountTile(
                 name: 'Nurroffi Kirani',
                 email: 'syakiraninurroff@gmail.com',
-                avatarColor: const Color(0xFF6366F1),
+                avatarColor: const Color(0xFF3CD7F0),
                 onTap: () {
                   Navigator.pop(ctx);
                   _doSocialLogin('syakiraninurroff@gmail.com', 'Nurroffi Kirani');
@@ -318,7 +318,7 @@ class _LoginScreenState extends State<LoginScreen>
                                     ),
                                     child: const Icon(
                                       Icons.confirmation_number_rounded,
-                                      color: Colors.white,
+                                      color: AppTheme.onPrimary,
                                       size: 36,
                                     ),
                                   );
@@ -356,7 +356,7 @@ class _LoginScreenState extends State<LoginScreen>
                         Container(
                           padding: const EdgeInsets.all(24),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: AppTheme.surface,
                             borderRadius: BorderRadius.circular(AppTheme.radiusXl),
                             boxShadow: AppTheme.lightCardShadowList,
                             border: Border.all(
@@ -570,7 +570,7 @@ class _LoginScreenState extends State<LoginScreen>
                                     onPressed: _loading ? null : _login,
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: AppTheme.primary,
-                                      foregroundColor: Colors.white,
+                                      foregroundColor: AppTheme.onPrimary,
                                       elevation: 0,
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(14),
@@ -583,7 +583,7 @@ class _LoginScreenState extends State<LoginScreen>
                                             width: 20,
                                             height: 20,
                                             child: CircularProgressIndicator(
-                                              color: Colors.white,
+                                              color: AppTheme.onPrimary,
                                               strokeWidth: 2,
                                             ),
                                           )
@@ -759,8 +759,8 @@ class _GoogleSocialButton extends StatelessWidget {
               Container(
                 width: 28,
                 height: 28,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
+                decoration: BoxDecoration(
+                  color: AppTheme.surfaceElevated,
                   shape: BoxShape.circle,
                 ),
                 child: const Center(
@@ -816,7 +816,7 @@ class _GoogleAccountTile extends StatelessWidget {
         child: Center(
           child: Text(
             name.substring(0, 1).toUpperCase(),
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+            style: const TextStyle(color: AppTheme.onPrimary, fontWeight: FontWeight.bold, fontSize: 16),
           ),
         ),
       ),

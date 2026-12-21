@@ -210,7 +210,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                             Container(
                               padding: const EdgeInsets.all(24),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: AppTheme.surface,
                                 borderRadius: BorderRadius.circular(AppTheme.radiusXl),
                                 boxShadow: AppTheme.lightCardShadowList,
                                 border: Border.all(
@@ -419,7 +419,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                                         onPressed: _loading ? null : _register,
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor: AppTheme.primary,
-                                          foregroundColor: Colors.white,
+                                          foregroundColor: AppTheme.onPrimary,
                                           elevation: 0,
                                           shape: RoundedRectangleBorder(
                                             borderRadius: BorderRadius.circular(14),
@@ -432,7 +432,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                                                 width: 20,
                                                 height: 20,
                                                 child: CircularProgressIndicator(
-                                                  color: Colors.white,
+                                                  color: AppTheme.onPrimary,
                                                   strokeWidth: 2,
                                                 ),
                                               )

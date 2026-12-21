@@ -155,7 +155,7 @@ export default function PromoManagerPage() {
           </button>
           <button
             onClick={() => setShowForm(!showForm)}
-            className="px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1A1300] text-xs font-bold transition-all shadow-md shadow-brand-500/25 flex items-center gap-1.5"
+            className="px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#03141A] text-xs font-bold transition-all shadow-md shadow-brand-500/25 flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
             <span>{showForm ? 'Tutup Formulir' : 'Buat Kupon Promo Baru'}</span>
@@ -288,7 +288,7 @@ export default function PromoManagerPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="px-6 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1A1300] text-xs font-bold transition-all shadow-md shadow-brand-500/25 flex items-center gap-2 disabled:opacity-50"
+                    className="px-6 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#03141A] text-xs font-bold transition-all shadow-md shadow-brand-500/25 flex items-center gap-2 disabled:opacity-50"
                   >
                     {submitting ? (
                       <>
@@ -322,7 +322,7 @@ export default function PromoManagerPage() {
               <p className="font-bold text-xs">Belum Ada Kode Promo Untuk Event Ini</p>
               <button
                 onClick={() => setShowForm(true)}
-                className="px-4 py-2 rounded-xl bg-brand-500 text-[#1A1300] text-xs font-bold hover:bg-brand-600 transition-all inline-flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-brand-500 text-[#03141A] text-xs font-bold hover:bg-brand-600 transition-all inline-flex items-center gap-1.5"
               >
                 <Plus className="w-3.5 h-3.5" /> Buat Promo Pertama
               </button>

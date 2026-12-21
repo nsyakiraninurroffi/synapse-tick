@@ -47,7 +47,7 @@ export function AITicketCard({ data, title }: { data: any[]; title?: string }) {
   return (
     <div className="space-y-2.5 my-3 w-full">
       {title && (
-        <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#FFC933]">
+        <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#3CD7F0]">
           <Sparkles className="w-3.5 h-3.5" />
           <span>{title}</span>
         </div>
@@ -72,13 +72,13 @@ export function AITicketCard({ data, title }: { data: any[]; title?: string }) {
                   className="w-16 h-16 rounded-xl object-cover shrink-0"
                 />
               ) : (
-                <div className="w-16 h-16 rounded-xl bg-[#FFC933]/10 text-[#FFC933] flex items-center justify-center shrink-0">
+                <div className="w-16 h-16 rounded-xl bg-[#3CD7F0]/10 text-[#3CD7F0] flex items-center justify-center shrink-0">
                   <Ticket className="w-7 h-7" />
                 </div>
               )}
 
               <div className="space-y-1 min-w-0 flex-1">
-                <span className="text-[10px] font-black uppercase text-[#FFC933] tracking-wider block truncate">
+                <span className="text-[10px] font-black uppercase text-[#3CD7F0] tracking-wider block truncate">
                   {ev.kategoriEvent || 'Konser & Festival'}
                 </span>
                 <h4 className="text-xs font-black truncate" style={{ color: 'var(--text-1)' }}>
@@ -86,7 +86,7 @@ export function AITicketCard({ data, title }: { data: any[]; title?: string }) {
                 </h4>
                 <div className="text-[11px] space-y-0.5" style={{ color: 'var(--text-2)' }}>
                   <div className="flex items-center gap-1 truncate">
-                    <Calendar className="w-3 h-3 text-[#FFC933] shrink-0" />
+                    <Calendar className="w-3 h-3 text-[#3CD7F0] shrink-0" />
                     <span>{format(new Date(ev.tanggal), 'd MMM yyyy', { locale: id })}</span>
                   </div>
                   <div className="flex items-center gap-1 truncate">
@@ -102,7 +102,7 @@ export function AITicketCard({ data, title }: { data: any[]; title?: string }) {
                 <span className="text-[9px] uppercase font-semibold text-[var(--text-3)] block">
                   Mulai Dari
                 </span>
-                <span className="text-xs font-black text-[#FFC933]">
+                <span className="text-xs font-black text-[#3CD7F0]">
                   Rp {ev.minPrice ? Number(ev.minPrice).toLocaleString('id-ID') : '150.000'}
                 </span>
               </div>
@@ -110,7 +110,7 @@ export function AITicketCard({ data, title }: { data: any[]; title?: string }) {
               <button
                 type="button"
                 onClick={() => router.push(`/event/${ev.id}`)}
-                className="py-1.5 px-3 rounded-xl bg-[#FFC933] hover:bg-[#F2B21A] text-[#1A1300] text-[11px] font-bold transition-all flex items-center gap-1 shadow-sm active:scale-95"
+                className="py-1.5 px-3 rounded-xl bg-[#3CD7F0] hover:bg-[#22BDDB] text-[#03141A] text-[11px] font-bold transition-all flex items-center gap-1 shadow-sm active:scale-95"
               >
                 <span>Beli Tiket</span>
                 <ChevronRight className="w-3 h-3" />
@@ -149,7 +149,7 @@ export function AISeatPicker({ data, title }: { data: any; title?: string }) {
     >
       <div className="flex items-center justify-between pb-2 border-b border-[var(--divider)]">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-wider text-[#FFC933] flex items-center gap-1">
+          <span className="text-[10px] font-black uppercase tracking-wider text-[#3CD7F0] flex items-center gap-1">
             <Ticket className="w-3.5 h-3.5" />
             <span>Interactive Seat Picker</span>
           </span>
@@ -177,14 +177,14 @@ export function AISeatPicker({ data, title }: { data: any; title?: string }) {
                 onClick={() => setSelectedTier(t.kategori)}
                 className={`p-2.5 rounded-xl border text-left transition-all ${
                   isSel
-                    ? 'border-[#FFC933] bg-[#FFC933]/10 shadow-sm'
-                    : 'border-[var(--glass-border)] bg-[var(--glass-bg)] hover:border-[#FFC933]/40'
+                    ? 'border-[#3CD7F0] bg-[#3CD7F0]/10 shadow-sm'
+                    : 'border-[var(--glass-border)] bg-[var(--glass-bg)] hover:border-[#3CD7F0]/40'
                 }`}
               >
                 <p className="text-xs font-black truncate" style={{ color: 'var(--text-1)' }}>
                   {t.kategori}
                 </p>
-                <p className="text-xs font-black text-[#FFC933] mt-0.5">
+                <p className="text-xs font-black text-[#3CD7F0] mt-0.5">
                   Rp {Number(t.harga).toLocaleString('id-ID')}
                 </p>
                 <span className="text-[9px] text-[var(--text-3)] block mt-0.5">
@@ -206,7 +206,7 @@ export function AISeatPicker({ data, title }: { data: any; title?: string }) {
             {currentTier.benefits.map((b: string, i: number) => (
               <span
                 key={i}
-                className="px-2 py-0.5 rounded-md bg-[#FFC933]/10 text-[#FFC933] text-[10px] font-medium"
+                className="px-2 py-0.5 rounded-md bg-[#3CD7F0]/10 text-[#3CD7F0] text-[10px] font-medium"
               >
                 ✓ {b}
               </span>
@@ -245,7 +245,7 @@ export function AISeatPicker({ data, title }: { data: any; title?: string }) {
         <button
           type="button"
           onClick={() => router.push(`/event/${data.eventId}`)}
-          className="py-2 px-4 rounded-xl bg-[#FFC933] hover:bg-[#F2B21A] text-[#1A1300] text-xs font-black shadow-md shadow-[#FFC933]/20 transition-all flex items-center gap-1.5 active:scale-95"
+          className="py-2 px-4 rounded-xl bg-[#3CD7F0] hover:bg-[#22BDDB] text-[#03141A] text-xs font-black shadow-md shadow-[#3CD7F0]/20 transition-all flex items-center gap-1.5 active:scale-95"
         >
           <span>Pesan (Rp {totalPrice.toLocaleString('id-ID')})</span>
           <ArrowRight className="w-3.5 h-3.5" />
@@ -278,7 +278,7 @@ export function AISalesChart({ data, title }: { data: any; title?: string }) {
     >
       <div className="flex items-center justify-between pb-2 border-b border-[var(--divider)]">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-wider text-[#FFC933] flex items-center gap-1">
+          <span className="text-[10px] font-black uppercase tracking-wider text-[#3CD7F0] flex items-center gap-1">
             <TrendingUp className="w-3.5 h-3.5" />
             <span>AI Organizer Intelligence</span>
           </span>
@@ -289,7 +289,7 @@ export function AISalesChart({ data, title }: { data: any; title?: string }) {
         <button
           type="button"
           onClick={() => router.push('/dashboard/organizer')}
-          className="text-[10px] font-bold text-[#FFC933] hover:underline flex items-center gap-1"
+          className="text-[10px] font-bold text-[#3CD7F0] hover:underline flex items-center gap-1"
         >
           <span>Buka Dashboard</span>
           <ExternalLink className="w-3 h-3" />
@@ -298,11 +298,11 @@ export function AISalesChart({ data, title }: { data: any; title?: string }) {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 gap-2.5">
-        <div className="p-3 rounded-xl bg-[#FFC933]/10 border border-[#FFC933]/20">
-          <span className="text-[10px] uppercase font-bold text-[#FFC933] block">
+        <div className="p-3 rounded-xl bg-[#3CD7F0]/10 border border-[#3CD7F0]/20">
+          <span className="text-[10px] uppercase font-bold text-[#3CD7F0] block">
             Total Omzet Kotor
           </span>
-          <p className="text-base sm:text-lg font-black text-[#FFC933]">
+          <p className="text-base sm:text-lg font-black text-[#3CD7F0]">
             Rp {totalRev.toLocaleString('id-ID')}
           </p>
           <span className="text-[9px] text-emerald-500 font-semibold flex items-center gap-0.5 mt-0.5">
@@ -329,8 +329,8 @@ export function AISalesChart({ data, title }: { data: any; title?: string }) {
           <AreaChart data={chartData} margin={{ top: 5, right: 5, left: -25, bottom: 0 }}>
             <defs>
               <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#FFC933" stopOpacity={0.4} />
-                <stop offset="95%" stopColor="#FFC933" stopOpacity={0} />
+                <stop offset="5%" stopColor="#3CD7F0" stopOpacity={0.4} />
+                <stop offset="95%" stopColor="#3CD7F0" stopOpacity={0} />
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.08)" />
@@ -349,7 +349,7 @@ export function AISalesChart({ data, title }: { data: any; title?: string }) {
             <Area
               type="monotone"
               dataKey="sales"
-              stroke="#FFC933"
+              stroke="#3CD7F0"
               strokeWidth={2.5}
               fillOpacity={1}
               fill="url(#colorSales)"
@@ -401,7 +401,7 @@ export function AIAttendeeStats({ data, title }: { data: any; title?: string }) 
           <span className="text-[9px] uppercase font-bold text-[var(--text-3)] block">
             Sudah Di-Scan
           </span>
-          <p className="text-xl font-black text-[#FFC933] mt-1">
+          <p className="text-xl font-black text-[#3CD7F0] mt-1">
             {data.totalScanned || 0}
           </p>
           <span className="text-[9px] text-[var(--text-3)]">Wristbands Issued</span>
@@ -431,12 +431,12 @@ export function AIPolicyCard({ data, title }: { data: any; title?: string }) {
     <div
       className="rounded-2xl p-4 my-3 border space-y-2.5 backdrop-blur-xl"
       style={{
-        background: 'linear-gradient(135deg, rgba(255,201,51,0.08), rgba(168,85,247,0.06))',
-        borderColor: 'rgba(255,201,51,0.25)',
+        background: 'linear-gradient(135deg, rgba(60,215,240,0.08), rgba(168,85,247,0.06))',
+        borderColor: 'rgba(60,215,240,0.25)',
       }}
     >
       <div className="flex items-center justify-between">
-        <span className="text-[10px] font-black uppercase text-[#FFC933] tracking-wider flex items-center gap-1.5">
+        <span className="text-[10px] font-black uppercase text-[#3CD7F0] tracking-wider flex items-center gap-1.5">
           <FileText className="w-3.5 h-3.5" />
           <span>{data.category || 'Dokumen Kebijakan Resmi'}</span>
         </span>
@@ -466,7 +466,7 @@ export function AIPolicyCard({ data, title }: { data: any; title?: string }) {
       <button
         type="button"
         onClick={() => setExpanded(!expanded)}
-        className="text-[11px] font-bold text-[#FFC933] hover:underline flex items-center gap-1"
+        className="text-[11px] font-bold text-[#3CD7F0] hover:underline flex items-center gap-1"
       >
         <span>{expanded ? 'Sembunyikan Ketentuan' : 'Baca Seluruh SOP Resmi'}</span>
         <ChevronRight className={`w-3.5 h-3.5 transform transition-transform ${expanded ? 'rotate-90' : ''}`} />
@@ -494,7 +494,7 @@ export function AIEventSetupForm({ data, title }: { data: any; title?: string })
     >
       <div className="flex items-center justify-between pb-2 border-b border-[var(--divider)]">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-wider text-[#FFC933] flex items-center gap-1">
+          <span className="text-[10px] font-black uppercase tracking-wider text-[#3CD7F0] flex items-center gap-1">
             <Plus className="w-3.5 h-3.5" />
             <span>AI Event Setup Wizard</span>
           </span>
@@ -507,7 +507,7 @@ export function AIEventSetupForm({ data, title }: { data: any; title?: string })
       <div className="space-y-2 text-xs">
         <div className="flex justify-between py-1 border-b border-[var(--divider)]">
           <span className="text-[var(--text-3)]">Kategori Acara</span>
-          <span className="font-bold text-[#FFC933]">{data.defaultCategory}</span>
+          <span className="font-bold text-[#3CD7F0]">{data.defaultCategory}</span>
         </div>
         <div className="flex justify-between py-1 border-b border-[var(--divider)]">
           <span className="text-[var(--text-3)]">Target Kapasitas</span>
@@ -531,7 +531,7 @@ export function AIEventSetupForm({ data, title }: { data: any; title?: string })
                 <p className="text-[10px] font-black truncate" style={{ color: 'var(--text-1)' }}>
                   {tier.name}
                 </p>
-                <p className="text-[10px] font-bold text-[#FFC933]">
+                <p className="text-[10px] font-bold text-[#3CD7F0]">
                   Rp {Number(tier.price).toLocaleString('id-ID')}
                 </p>
                 <span className="text-[9px] text-[var(--text-3)]">{tier.quota} slot</span>
@@ -544,7 +544,7 @@ export function AIEventSetupForm({ data, title }: { data: any; title?: string })
       <button
         type="button"
         onClick={() => router.push('/events/create')}
-        className="w-full py-2.5 px-4 rounded-xl bg-[#FFC933] hover:bg-[#F2B21A] text-[#1A1300] text-xs font-black shadow-md shadow-[#FFC933]/20 transition-all flex items-center justify-center gap-1.5 active:scale-95"
+        className="w-full py-2.5 px-4 rounded-xl bg-[#3CD7F0] hover:bg-[#22BDDB] text-[#03141A] text-xs font-black shadow-md shadow-[#3CD7F0]/20 transition-all flex items-center justify-center gap-1.5 active:scale-95"
       >
         <span>Lanjutkan Draf di Event Creator</span>
         <ArrowRight className="w-3.5 h-3.5" />

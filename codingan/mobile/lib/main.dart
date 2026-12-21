@@ -13,8 +13,8 @@ void main() async {
 
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.dark,
-    statusBarBrightness: Brightness.light,
+    statusBarIconBrightness: Brightness.light,
+    statusBarBrightness: Brightness.dark,
   ));
 
   runApp(
@@ -34,14 +34,12 @@ class TicketFlowApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final themeProvider = context.watch<ThemeProvider>();
-
     return MaterialApp(
       title: 'SynapseTick',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
+      theme: AppTheme.darkTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: themeProvider.themeMode, // Light theme by default, toggleable in Profile!
+      themeMode: ThemeMode.dark, // Mode malam saja, sama dengan web
       home: Consumer<AuthProvider>(
         builder: (context, auth, _) {
           if (auth.isLoading) {
@@ -69,9 +67,9 @@ class _InitialLoadingScreen extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color(0xFFF8FAFC),
-              Color(0xFFEEF2FF),
-              Color(0xFFF8FAFC),
+              Color(0xFF05070D),
+              Color(0xFF0A1426),
+              Color(0xFF05070D),
             ],
           ),
         ),
@@ -95,7 +93,7 @@ class _InitialLoadingScreen extends StatelessWidget {
                 ),
                 child: const Icon(
                   Icons.confirmation_number_rounded,
-                  color: Colors.white,
+                  color: AppTheme.onPrimary,
                   size: 36,
                 ),
               ),

@@ -245,7 +245,7 @@ export default function OrganizerDashboard() {
 
           <Link
             href="/events/create"
-            className="px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1A1300] text-xs font-bold transition-all shadow-md shadow-brand-500/25 flex items-center gap-1.5"
+            className="px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#03141A] text-xs font-bold transition-all shadow-md shadow-brand-500/25 flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
             <span>Buat Event Baru</span>
@@ -466,7 +466,7 @@ export default function OrganizerDashboard() {
               </p>
               <Link
                 href="/events/create"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1A1300] text-xs font-bold transition-all shadow-md shadow-brand-500/25"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#03141A] text-xs font-bold transition-all shadow-md shadow-brand-500/25"
               >
                 <Plus className="w-4 h-4" />
                 <span>Buat Event Pertama</span>

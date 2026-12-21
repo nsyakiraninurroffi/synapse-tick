@@ -57,7 +57,7 @@ export default function EventGrid({ events, loading, loadError, onRetry, activeC
           <h3 className="text-heading-sm text-zinc-900 dark:text-white">Event belum bisa dimuat</h3>
           <p className="text-body-sm text-zinc-500 mt-1.5">Server tidak terjangkau. Pastikan backend berjalan di port 3001.</p>
           {onRetry && (
-            <button type="button" onClick={onRetry} className="mt-5 rounded-xl bg-[#FFC933] px-5 py-2.5 text-xs font-bold text-[#1A1300] hover:bg-[#FFD75E] transition-colors">
+            <button type="button" onClick={onRetry} className="mt-5 rounded-xl bg-[#3CD7F0] px-5 py-2.5 text-xs font-bold text-[#03141A] hover:bg-[#6FE3F5] transition-colors">
               Coba lagi
             </button>
           )}

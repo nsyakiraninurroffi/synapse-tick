@@ -184,7 +184,7 @@ async function main() {
         organizerId: organizer.id,
         namaEvent: 'SynapseFest 2026 — Grand Music Showcase',
         lokasi: 'Gelora Bung Karno, Jakarta Pusat',
-        tanggal: new Date('2026-12-31T19:00:00'),
+        tanggal: new Date(Date.now() + 21 * 24 * 3600 * 1000), // 3 minggu dari hari ini, selalu mendatang
         kapasitas: 10000,
         deskripsi:
           'Rayakan pergantian tahun bersama 20+ artis top Indonesia dalam satu malam spektakuler. Lengkap dengan food court premium, merchandise eksklusif, dan pesta kembang api midnight. Konser terbesar SynapseTick!',
@@ -271,7 +271,7 @@ async function main() {
           diskon: 10,
           isPercentage: true,
           kuota: 100,
-          berlakuSampai: new Date('2026-12-30T23:59:59'),
+          berlakuSampai: new Date(Date.now() + 20 * 24 * 3600 * 1000),
           isActive: true,
         },
       });

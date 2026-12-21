@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 
-/// SynapseTick — Dual Theme System
-/// Dark theme for scanner/venue screens, Light theme for auth/onboarding
+/// SynapseTick — Tema malam tunggal (sama dengan web): navy-tinta, cyan, dan koral.
+/// Nama token `light*` dipertahankan agar semua layar tetap kompatibel; nilainya kini versi gelap.
 class AppTheme {
   // ── Core Brand Colors ──
-  static const Color primary = Color(0xFF6366F1);       // Indigo 500
-  static const Color primaryLight = Color(0xFF818CF8);   // Indigo 400
-  static const Color primaryDark = Color(0xFF4F46E5);    // Indigo 600
-  static const Color accent = Color(0xFFF43F5E);         // Rose 500
-  static const Color accentLight = Color(0xFFFB7185);    // Rose 400
+  static const Color primary = Color(0xFF3CD7F0);       // Cyan malam
+  static const Color primaryLight = Color(0xFF6FE3F5);   // Cyan terang
+  static const Color primaryDark = Color(0xFF1EA6C4);    // Cyan dalam
+  static const Color accent = Color(0xFFFF6F59);         // Koral
+  static const Color accentLight = Color(0xFFFF8F7B);    // Koral terang
+
+  // Teks di atas permukaan cyan/koral (tinta gelap, kontras tinggi)
+  static const Color onPrimary = Color(0xFF03141A);
+  static const Color onPrimaryMuted = Color(0xB303141A);
 
   // ── Semantic Colors ──
   static const Color success = Color(0xFF10B981);        // Emerald 500
@@ -17,67 +21,67 @@ class AppTheme {
   static const Color info = Color(0xFF3B82F6);           // Blue 500
 
   // ── Dark Backgrounds (Deep Navy) — for Scanner/Venue screens ──
-  static const Color bgPrimary = Color(0xFF04060F);
-  static const Color bgSecondary = Color(0xFF080C1A);
-  static const Color surface = Color(0xFF0D1224);
+  static const Color bgPrimary = Color(0xFF05070D);
+  static const Color bgSecondary = Color(0xFF0A0F1C);
+  static const Color surface = Color(0xFF0E1422);
   static const Color cardBg = surface;
-  static const Color surfaceElevated = Color(0xFF111827);
+  static const Color surfaceElevated = Color(0xFF141C2E);
   static const Color surfaceVariant = surfaceElevated;
-  static const Color borderColor = Color(0xFF1F2A47);
+  static const Color borderColor = Color(0xFF222C44);
   static const Color border = borderColor;
-  static const Color borderSubtle = Color(0xFF151E35);
+  static const Color borderSubtle = Color(0xFF182036);
 
   // ── Dark Text Colors ──
-  static const Color textPrimary = Color(0xFFF1F5F9);
-  static const Color textSecondary = Color(0xFF94A3B8);
-  static const Color textMuted = Color(0xFF475569);
+  static const Color textPrimary = Color(0xFFF5F8FC);
+  static const Color textSecondary = Color(0xFFA3B1C6);
+  static const Color textMuted = Color(0xFF8393AB);
 
-  // ── Light Theme Colors — for Auth/Onboarding ──
-  static const Color lightBg = Color(0xFFF8FAFC);
-  static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightSurfaceAlt = Color(0xFFF1F5F9);
-  static const Color lightBorder = Color(0xFFE2E8F0);
-  static const Color lightBorderSubtle = Color(0xFFF1F5F9);
-  static const Color lightTextPrimary = Color(0xFF0F172A);
-  static const Color lightTextSecondary = Color(0xFF475569);
-  static const Color lightTextMuted = Color(0xFF94A3B8);
-  static const Color lightCardShadow = Color(0x0A000000);
+  // ── Alias "light*" (dipertahankan untuk kompatibilitas; nilainya gelap) ──
+  static const Color lightBg = bgPrimary;
+  static const Color lightSurface = surface;
+  static const Color lightSurfaceAlt = surfaceElevated;
+  static const Color lightBorder = borderColor;
+  static const Color lightBorderSubtle = borderSubtle;
+  static const Color lightTextPrimary = textPrimary;
+  static const Color lightTextSecondary = textSecondary;
+  static const Color lightTextMuted = textMuted;
+  static const Color lightCardShadow = Color(0x33000000);
 
   // ── Gradient Definitions ──
   static const LinearGradient primaryGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF6366F1), Color(0xFF4F46E5)],
+    colors: [Color(0xFF3CD7F0), Color(0xFF1EA6C4)],
   );
 
   static const LinearGradient heroBgGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF04060F), Color(0xFF080C1A), Color(0xFF04060F)],
+    colors: [Color(0xFF05070D), Color(0xFF0A0F1C), Color(0xFF05070D)],
   );
 
   static const LinearGradient cardGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF0D1224), Color(0xFF111827)],
+    colors: [Color(0xFF0E1422), Color(0xFF141C2E)],
   );
 
   static const LinearGradient brandTextGradient = LinearGradient(
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
-    colors: [Color(0xFF818CF8), Color(0xFF6366F1), Color(0xFFF43F5E)],
+    colors: [Color(0xFF6FE3F5), Color(0xFF3CD7F0), Color(0xFFFF6F59)],
   );
 
   static const LinearGradient lightAuthGradient = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [Color(0xFFF8FAFC), Color(0xFFEEF2FF), Color(0xFFF8FAFC)],
+    colors: [Color(0xFF05070D), Color(0xFF0A1426), Color(0xFF05070D)],
   );
 
   static const LinearGradient onboardingGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFFEEF2FF), Color(0xFFFDF2F8), Color(0xFFEFF6FF)],
+    colors: [Color(0xFF0A1426), Color(0xFF0D1B2E), Color(0xFF05070D)],
   );
 
   // ── Shadow / Glow ──
@@ -128,8 +132,8 @@ class AppTheme {
         secondary: accent,
         surface: surface,
         error: error,
-        onPrimary: Colors.white,
-        onSecondary: Colors.white,
+        onPrimary: onPrimary,
+        onSecondary: onPrimary,
         onSurface: textPrimary,
         onError: Colors.white,
       ),
@@ -197,7 +201,7 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: primary,
-          foregroundColor: Colors.white,
+          foregroundColor: onPrimary,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 15),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radiusMd)),
           elevation: 0,
@@ -256,53 +260,8 @@ class AppTheme {
     );
   }
 
-  // ── Light ThemeData (for Auth/Onboarding) ──
-  static ThemeData get lightTheme {
-    return ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.light,
-      scaffoldBackgroundColor: lightBg,
-      colorScheme: const ColorScheme.light(
-        primary: primary,
-        secondary: accent,
-        surface: lightSurface,
-        error: error,
-        onPrimary: Colors.white,
-        onSecondary: Colors.white,
-        onSurface: lightTextPrimary,
-        onError: Colors.white,
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: lightSurfaceAlt,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(radiusMd),
-          borderSide: const BorderSide(color: lightBorder, width: 1),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(radiusMd),
-          borderSide: const BorderSide(color: lightBorder, width: 1),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(radiusMd),
-          borderSide: const BorderSide(color: primary, width: 2),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(radiusMd),
-          borderSide: const BorderSide(color: error, width: 1.5),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(radiusMd),
-          borderSide: const BorderSide(color: error, width: 2),
-        ),
-        labelStyle: const TextStyle(color: lightTextSecondary, fontWeight: FontWeight.w500),
-        hintStyle: const TextStyle(color: lightTextMuted),
-        prefixIconColor: lightTextMuted,
-        suffixIconColor: lightTextMuted,
-      ),
-    );
-  }
+  // Tema terang dihapus agar sama dengan web (mode malam saja).
+  static ThemeData get lightTheme => darkTheme;
 }
 
 // ── Reusable Widget Helpers ──
@@ -440,17 +399,17 @@ class GradientButton extends StatelessWidget {
               const SizedBox(
                 width: 18,
                 height: 18,
-                child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                child: CircularProgressIndicator(color: AppTheme.onPrimary, strokeWidth: 2),
               )
             else ...[
               if (icon != null) ...[
-                Icon(icon, color: Colors.white, size: 18),
+                Icon(icon, color: AppTheme.onPrimary, size: 18),
                 const SizedBox(width: 8),
               ],
               Text(
                 label,
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: AppTheme.onPrimary,
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.2,

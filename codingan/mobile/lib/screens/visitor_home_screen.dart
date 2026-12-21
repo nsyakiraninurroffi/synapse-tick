@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:intl/intl.dart';
 import '../providers/auth_provider.dart';
+import '../services/api_client.dart';
 import '../theme/app_theme.dart';
 
 class VisitorHomeScreen extends StatefulWidget {
@@ -17,46 +18,124 @@ class _VisitorHomeScreenState extends State<VisitorHomeScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
-  // List of active tickets owned by the visitor
-  List<Map<String, dynamic>> _myTickets = [
-    {
-      'id': '379680ec-2ce0-40fa-aee1-47750d115513',
-      'eventName': 'Jakarta Coffee Week (Jacoweek) 2026',
-      'date': 'Sabtu, 15 Agu 2026 • 10:00 WIB',
-      'venue': 'Indonesia Convention Exhibition (ICE BSD)',
-      'category': 'REGULAR PASS',
-      'seat': 'Zone Coffee Experience',
-      'status': 'ACTIVE',
-    },
-    {
-      'id': '077e18a0-54ef-4a41-abdf-bf002ee5f7d4',
-      'eventName': 'Java Jazz Festival 2026',
-      'date': 'Jumat, 28 Mei 2026 • 16:00 WIB',
-      'venue': 'JIExpo Kemayoran, Jakarta',
-      'category': 'VIP LOUNGE',
-      'seat': 'Hall D2 - Row 4',
-      'status': 'ACTIVE',
-    },
-  ];
+  // Data asli dari backend (sama dengan versi web)
+  List<Map<String, dynamic>> _myTickets = [];
+  List<Map<String, dynamic>> _events = [];
+  int _walletBalance = 0;
+  bool _loading = true;
+  String? _error;
 
-  int _walletBalance = 250000;
+  ApiClient get _api => ApiClient(context.read<AuthProvider>().token);
 
-  void _addNewTicket(Map<String, dynamic> ticket) {
-    setState(() {
-      _myTickets.insert(0, ticket);
-    });
-    // Switch to My Tickets tab
-    _tabController.animateTo(0);
+  void _toast(String msg, {bool ok = true}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(msg),
+        backgroundColor: ok ? AppTheme.success : AppTheme.error,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
-  void _topUpWallet(int amount) {
-    setState(() => _walletBalance += amount);
+  Future<void> _refresh() async {
+    if (!mounted) return;
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final results = await Future.wait([
+        _api.get('/tickets/my'),
+        _api.get('/wallet/balance'),
+        _api.get('/events?limit=30'),
+      ]);
+
+      final tickets = <Map<String, dynamic>>[];
+      for (final raw in (results[0]['data'] as List? ?? const [])) {
+        final t = raw as Map<String, dynamic>;
+        final status = '${t['status']}';
+        if (status != 'lunas' && status != 'check_in') continue;
+        final ev = (t['event'] as Map?) ?? const {};
+        final seat = (t['seat'] as Map?) ?? const {};
+        final slot = t['slot'] as Map?;
+        tickets.add({
+          'id': '${t['id']}',
+          'eventName': '${ev['namaEvent'] ?? 'Event'}',
+          'date': formatTanggalWib(ev['tanggal']),
+          'venue': '${ev['lokasi'] ?? '-'}',
+          'category': '${seat['kategori'] ?? 'Tiket'}',
+          'seat': slot != null
+              ? 'Blok ${slot['section']} • Baris ${slot['row']} • No ${slot['number']}'
+              : '${seat['kategori'] ?? 'Tanpa nomor kursi'}',
+          'status': status == 'check_in' ? 'USED' : 'ACTIVE',
+        });
+      }
+
+      final wallet = (results[1]['data'] as Map?) ?? const {};
+      final events = <Map<String, dynamic>>[];
+      for (final raw in (results[2]['data'] as List? ?? const [])) {
+        events.add(raw as Map<String, dynamic>);
+      }
+
+      if (!mounted) return;
+      setState(() {
+        _myTickets = tickets;
+        _walletBalance = toInt(wallet['saldo']);
+        _events = events;
+        _loading = false;
+      });
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.message;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'Gagal memuat data. Tarik layar ke bawah untuk mencoba lagi.';
+        _loading = false;
+      });
+    }
+  }
+
+  /// Top-up saldo lewat backend (mode simulasi, sama dengan halaman Wallet di web).
+  Future<void> _topUpWallet(int amount) async {
+    try {
+      final created = await _api.post('/payment/topup', {'amount': amount, 'metodePembayaran': 'gopay'});
+      final ref = created['data']['referenceId'];
+      await _api.post('/payment/mock-success', {'referenceId': ref, 'metodePembayaran': 'gopay'});
+      await _refresh();
+      _toast('Top-up Rp ${NumberFormat.decimalPattern('id_ID').format(amount)} berhasil.');
+    } on ApiException catch (e) {
+      _toast(e.message, ok: false);
+    }
+  }
+
+  /// Beli tiket: pesan kursi lalu bayar. Mengembalikan pesan kesalahan, atau null jika berhasil.
+  Future<String?> _buyTicket(Map<String, dynamic> event, Map<String, dynamic> category, int quantity, String method) async {
+    try {
+      final booking = await _api.post('/tickets/book', {
+        'seatId': category['id'],
+        'quantity': quantity,
+        'metodePembayaran': 'midtrans',
+      });
+      final ref = booking['data']['transaction']['referenceId'];
+      await _api.post('/payment/mock-success', {'referenceId': ref, 'metodePembayaran': method});
+      await _refresh();
+      _tabController.animateTo(0);
+      return null;
+    } on ApiException catch (e) {
+      return e.message;
+    }
   }
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refresh());
   }
 
   @override
@@ -79,7 +158,7 @@ class _VisitorHomeScreenState extends State<VisitorHomeScreen>
                 gradient: AppTheme.primaryGradient,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(Icons.confirmation_number_rounded, color: Colors.white, size: 16),
+              child: const Icon(Icons.confirmation_number_rounded, color: AppTheme.onPrimary, size: 16),
             ),
             const SizedBox(width: 10),
             Text(
@@ -92,6 +171,13 @@ class _VisitorHomeScreenState extends State<VisitorHomeScreen>
             ),
           ],
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Muat ulang',
+            onPressed: _loading ? null : _refresh,
+            icon: const Icon(Icons.refresh_rounded),
+          ),
+        ],
         bottom: TabBar(
           controller: _tabController,
           labelColor: AppTheme.primary,
@@ -109,16 +195,15 @@ class _VisitorHomeScreenState extends State<VisitorHomeScreen>
       body: TabBarView(
         controller: _tabController,
         children: [
-          _MyTicketsTab(tickets: _myTickets),
+          _MyTicketsTab(tickets: _myTickets, loading: _loading, error: _error, onRetry: _refresh),
           _MyWalletTab(balance: _walletBalance, onTopUp: _topUpWallet),
           _EventCatalogTab(
+            events: _events,
+            loading: _loading,
+            error: _error,
             walletBalance: _walletBalance,
-            onBuyTicket: (ticket, cost) {
-              if (_walletBalance >= cost) {
-                _topUpWallet(-cost);
-              }
-              _addNewTicket(ticket);
-            },
+            onRefresh: _refresh,
+            onBuyTicket: _buyTicket,
           ),
         ],
       ),
@@ -129,7 +214,15 @@ class _VisitorHomeScreenState extends State<VisitorHomeScreen>
 // ── Tab 1: Tiket Saya dengan Dynamic AES-256 Encrypted QR ──
 class _MyTicketsTab extends StatefulWidget {
   final List<Map<String, dynamic>> tickets;
-  const _MyTicketsTab({required this.tickets});
+  final bool loading;
+  final String? error;
+  final Future<void> Function() onRetry;
+  const _MyTicketsTab({
+    required this.tickets,
+    required this.loading,
+    required this.error,
+    required this.onRetry,
+  });
 
   @override
   State<_MyTicketsTab> createState() => _MyTicketsTabState();
@@ -160,7 +253,7 @@ class _MyTicketsTabState extends State<_MyTicketsTab> {
   }
 
   void _generateQrPayload() {
-    if (widget.tickets.isEmpty) return;
+    if (widget.tickets.isEmpty || _selectedTicketIndex >= widget.tickets.length) return;
     final selected = widget.tickets[_selectedTicketIndex];
     // Direct unified Ticket ID for Staff Gate Check-in & Vendor POS Payment
     _currentQrPayload = selected['id'];
@@ -176,13 +269,30 @@ class _MyTicketsTabState extends State<_MyTicketsTab> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
+    if (widget.loading && widget.tickets.isEmpty) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (widget.error != null && widget.tickets.isEmpty) {
+      return _StateMessage(
+        icon: Icons.cloud_off_rounded,
+        title: 'Tiket belum bisa dimuat',
+        message: widget.error!,
+        actionLabel: 'Coba lagi',
+        onAction: widget.onRetry,
+      );
+    }
     if (widget.tickets.isEmpty) {
-      return const Center(
-        child: Text('Belum ada tiket. Beli tiket di Katalog Event!'),
+      return const _StateMessage(
+        icon: Icons.confirmation_number_outlined,
+        title: 'Belum ada tiket',
+        message: 'Beli tiket pertamamu di tab Katalog Event.',
       );
     }
 
+    // Daftar tiket bisa berubah setelah muat ulang; jaga indeks tetap valid.
+    if (_selectedTicketIndex >= widget.tickets.length) _selectedTicketIndex = 0;
     final ticket = widget.tickets[_selectedTicketIndex];
+    _currentQrPayload = '${ticket['id']}';
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
@@ -215,7 +325,7 @@ class _MyTicketsTabState extends State<_MyTicketsTab> {
                       child: Text(
                         'Tiket #${i + 1} (${widget.tickets[i]['category']})',
                         style: TextStyle(
-                          color: isSel ? Colors.white : AppTheme.primary,
+                          color: isSel ? AppTheme.onPrimary : AppTheme.primary,
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                         ),
@@ -256,7 +366,7 @@ class _MyTicketsTabState extends State<_MyTicketsTab> {
                             Text(
                               ticket['eventName'],
                               style: const TextStyle(
-                                color: Colors.white,
+                                color: AppTheme.onPrimary,
                                 fontSize: 18,
                                 fontWeight: FontWeight.w800,
                               ),
@@ -265,7 +375,7 @@ class _MyTicketsTabState extends State<_MyTicketsTab> {
                             Text(
                               ticket['date'],
                               style: TextStyle(
-                                color: Colors.white.withOpacity(0.85),
+                                color: AppTheme.onPrimary.withOpacity(0.8),
                                 fontSize: 12,
                               ),
                             ),
@@ -281,7 +391,7 @@ class _MyTicketsTabState extends State<_MyTicketsTab> {
                         child: Text(
                           (ticket['category'] as String).toUpperCase(),
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: AppTheme.onPrimary,
                             fontSize: 11,
                             fontWeight: FontWeight.w800,
                           ),
@@ -439,20 +549,20 @@ class _MyWalletTab extends StatelessWidget {
                     Text(
                       'SALDO E-WALLET PENGUNJUNG',
                       style: TextStyle(
-                        color: Colors.white70,
+                        color: AppTheme.onPrimaryMuted,
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.8,
                       ),
                     ),
-                    Icon(Icons.account_balance_wallet_rounded, color: Colors.white, size: 20),
+                    Icon(Icons.account_balance_wallet_rounded, color: AppTheme.onPrimary, size: 20),
                   ],
                 ),
                 const SizedBox(height: 12),
                 Text(
                   fmt.format(balance),
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: AppTheme.onPrimary,
                     fontSize: 32,
                     fontWeight: FontWeight.w900,
                     letterSpacing: -0.5,
@@ -463,22 +573,12 @@ class _MyWalletTab extends StatelessWidget {
                   children: [
                     _QuickTopUpBtn(
                       label: '+ Rp 50.000',
-                      onTap: () {
-                        onTopUp(50000);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Top-Up Rp 50.000 berhasil!'), backgroundColor: AppTheme.success),
-                        );
-                      },
+                      onTap: () => onTopUp(50000),
                     ),
                     const SizedBox(width: 8),
                     _QuickTopUpBtn(
                       label: '+ Rp 100.000',
-                      onTap: () {
-                        onTopUp(100000);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Top-Up Rp 100.000 berhasil!'), backgroundColor: AppTheme.success),
-                        );
-                      },
+                      onTap: () => onTopUp(100000),
                     ),
                   ],
                 ),
@@ -578,11 +678,11 @@ class _QuickTopUpBtn extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white.withOpacity(0.2),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.white30),
+          border: Border.all(color: Color(0x4D03141A)),
         ),
         child: Text(
           label,
-          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
+          style: const TextStyle(color: AppTheme.onPrimary, fontSize: 12, fontWeight: FontWeight.w700),
         ),
       ),
     );
@@ -591,67 +691,111 @@ class _QuickTopUpBtn extends StatelessWidget {
 
 // ── Tab 3: Katalog Event & In-App Ticket Booking ──
 class _EventCatalogTab extends StatelessWidget {
+  final List<Map<String, dynamic>> events;
+  final bool loading;
+  final String? error;
   final int walletBalance;
-  final Function(Map<String, dynamic>, int) onBuyTicket;
+  final Future<void> Function() onRefresh;
+  final Future<String?> Function(Map<String, dynamic> event, Map<String, dynamic> category, int quantity, String method) onBuyTicket;
 
   const _EventCatalogTab({
+    required this.events,
+    required this.loading,
+    required this.error,
     required this.walletBalance,
+    required this.onRefresh,
     required this.onBuyTicket,
   });
+
+  static IconData _iconFor(String? kategori) {
+    switch (kategori) {
+      case 'konser':
+        return Icons.music_note_rounded;
+      case 'festival':
+        return Icons.celebration_rounded;
+      case 'olahraga':
+        return Icons.sports_soccer_rounded;
+      case 'seminar':
+        return Icons.school_rounded;
+      case 'workshop':
+        return Icons.handyman_rounded;
+      default:
+        return Icons.confirmation_number_rounded;
+    }
+  }
+
+  static Color _colorFor(String? kategori) {
+    switch (kategori) {
+      case 'konser':
+        return AppTheme.primary;
+      case 'festival':
+        return AppTheme.accent;
+      case 'olahraga':
+        return AppTheme.success;
+      case 'seminar':
+        return AppTheme.info;
+      default:
+        return AppTheme.primaryLight;
+    }
+  }
+
+  /// Ubah data event dari API menjadi bentuk yang dipakai kartu dan lembar pembelian.
+  static Map<String, dynamic> _toCard(Map<String, dynamic> e) {
+    final cats = <Map<String, dynamic>>[];
+    for (final raw in (e['seats'] as List? ?? const [])) {
+      final c = raw as Map<String, dynamic>;
+      cats.add({'id': '${c['id']}', 'name': '${c['kategori']}', 'price': toInt(c['harga'])});
+    }
+    final prices = cats.map((c) => c['price'] as int).toList()..sort();
+    return {
+      'id': '${e['id']}',
+      'title': '${e['namaEvent']}',
+      'date': formatTanggalWib(e['tanggal']),
+      'location': '${e['lokasi']}',
+      'price': prices.isEmpty ? 0 : prices.first,
+      'icon': _iconFor(e['kategoriEvent'] as String?),
+      'color': _colorFor(e['kategoriEvent'] as String?),
+      'seated': e['seated'] == true,
+      'categories': cats,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final fmt = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
 
-    final events = [
-      {
-        'id': 'evt-101',
-        'title': 'Neo Music Festival 2026',
-        'date': 'Saturday, 15 Aug 2026 • 19:00 WIB',
-        'location': 'Stadion GBK, Jakarta',
-        'price': 350000,
-        'icon': Icons.music_note_rounded,
-        'color': const Color(0xFF6366F1),
-        'categories': [
-          {'name': 'VIP Fest A', 'price': 500000},
-          {'name': 'Regular CAT 1', 'price': 350000},
-          {'name': 'Presale Early Bird', 'price': 200000},
-        ],
-      },
-      {
-        'id': 'evt-102',
-        'title': 'AI & SaaS Tech Summit 2026',
-        'date': 'Sunday, 20 Sep 2026 • 09:00 WIB',
-        'location': 'Grand Ballroom Ritz-Carlton, Jakarta',
-        'price': 250000,
-        'icon': Icons.memory_rounded,
-        'color': const Color(0xFF10B981),
-        'categories': [
-          {'name': 'All Access Pass', 'price': 400000},
-          {'name': 'General Pass', 'price': 250000},
-        ],
-      },
-      {
-        'id': 'evt-103',
-        'title': 'Indo Gaming Expo 2026',
-        'date': 'Friday, 10 Oct 2026 • 10:00 WIB',
-        'location': 'ICE BSD Hall 1-3, Tangerang',
-        'price': 150000,
-        'icon': Icons.sports_esports_rounded,
-        'color': const Color(0xFFF59E0B),
-        'categories': [
-          {'name': 'VIP Gamer Pass', 'price': 300000},
-          {'name': 'Daily Day 1', 'price': 150000},
-        ],
-      },
-    ];
+    if (loading && events.isEmpty) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (error != null && events.isEmpty) {
+      return _StateMessage(
+        icon: Icons.cloud_off_rounded,
+        title: 'Katalog belum bisa dimuat',
+        message: error!,
+        actionLabel: 'Coba lagi',
+        onAction: onRefresh,
+      );
+    }
 
-    return ListView.builder(
+    final cards = events.map(_toCard).where((c) => (c['categories'] as List).isNotEmpty).toList();
+    if (cards.isEmpty) {
+      return const _StateMessage(
+        icon: Icons.event_busy_rounded,
+        title: 'Belum ada event',
+        message: 'Event yang akan datang akan muncul di sini.',
+      );
+    }
+
+    return RefreshIndicator(
+      color: AppTheme.primary,
+      onRefresh: onRefresh,
+      child: ListView.builder(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(20),
-      itemCount: events.length,
+      itemCount: cards.length,
       itemBuilder: (ctx, i) {
-        final ev = events[i];
+        final ev = cards[i];
         final price = ev['price'] as int;
 
         return Container(
@@ -720,14 +864,21 @@ class _EventCatalogTab extends StatelessWidget {
 
                   // Direct In-App Ticket Purchase Button
                   ElevatedButton.icon(
-                    onPressed: () {
-                      _showBookingBottomSheet(context, ev, walletBalance, onBuyTicket);
-                    },
-                    icon: const Icon(Icons.shopping_cart_checkout_rounded, size: 16),
-                    label: const Text('Beli Tiket'),
+                    onPressed: ev['seated'] == true
+                        ? () => ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Event ini memakai denah kursi 3D. Pilih kursi lewat versi web SynapseTick.'),
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            )
+                        : () {
+                            _showBookingBottomSheet(context, ev, walletBalance, onBuyTicket);
+                          },
+                    icon: Icon(ev['seated'] == true ? Icons.view_in_ar_rounded : Icons.shopping_cart_checkout_rounded, size: 16),
+                    label: Text(ev['seated'] == true ? 'Pilih kursi di web' : 'Beli Tiket'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.primary,
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppTheme.onPrimary,
                       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
@@ -738,6 +889,7 @@ class _EventCatalogTab extends StatelessWidget {
           ),
         );
       },
+      ),
     );
   }
 
@@ -746,7 +898,7 @@ class _EventCatalogTab extends StatelessWidget {
     BuildContext context,
     Map<String, dynamic> event,
     int balance,
-    Function(Map<String, dynamic>, int) onBuy,
+    Future<String?> Function(Map<String, dynamic> event, Map<String, dynamic> category, int quantity, String method) onBuy,
   ) {
     final fmt = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
     final categories = event['categories'] as List<Map<String, dynamic>>;
@@ -767,8 +919,8 @@ class _EventCatalogTab extends StatelessWidget {
             final hasEnoughBalance = balance >= totalPrice;
 
             return Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
+              decoration: BoxDecoration(
+                color: AppTheme.surface,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
               ),
               padding: const EdgeInsets.all(24),
@@ -780,7 +932,7 @@ class _EventCatalogTab extends StatelessWidget {
                     child: Container(
                       width: 40,
                       height: 4,
-                      decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(2)),
+                      decoration: BoxDecoration(color: AppTheme.borderColor, borderRadius: BorderRadius.circular(2)),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -802,9 +954,9 @@ class _EventCatalogTab extends StatelessWidget {
                       return Container(
                         margin: const EdgeInsets.only(bottom: 8),
                         decoration: BoxDecoration(
-                          color: isSelected ? AppTheme.primary.withOpacity(0.08) : Colors.grey.shade50,
+                          color: isSelected ? AppTheme.primary.withOpacity(0.12) : AppTheme.surfaceElevated,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: isSelected ? AppTheme.primary : Colors.grey.shade200, width: isSelected ? 2 : 1),
+                          border: Border.all(color: isSelected ? AppTheme.primary : AppTheme.borderColor, width: isSelected ? 2 : 1),
                         ),
                         child: RadioListTile<int>(
                           value: idx,
@@ -879,29 +1031,34 @@ class _EventCatalogTab extends StatelessWidget {
                       ElevatedButton(
                         onPressed: (payMethod == 'E-Wallet Saldo' && !hasEnoughBalance)
                             ? null
-                            : () {
+                            : () async {
                                 Navigator.pop(bCtx);
-                                final newTicket = {
-                                  'id': 'TKT-${DateTime.now().millisecondsSinceEpoch.toString().substring(5)}',
-                                  'eventName': event['title'],
-                                  'date': event['date'],
-                                  'venue': event['location'],
-                                  'category': selectedCat['name'],
-                                  'seat': 'Zone B - Seat ${quantity * 7}',
-                                  'status': 'ACTIVE',
-                                };
-                                onBuy(newTicket, totalPrice);
-                                ScaffoldMessenger.of(context).showSnackBar(
+                                final messenger = ScaffoldMessenger.of(context);
+                                messenger.showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Memproses pembayaran...'),
+                                    behavior: SnackBarBehavior.floating,
+                                    duration: Duration(seconds: 2),
+                                  ),
+                                );
+                                final err = await onBuy(
+                                  event,
+                                  selectedCat,
+                                  quantity,
+                                  payMethod == 'E-Wallet Saldo' ? 'wallet' : 'qris',
+                                );
+                                messenger.hideCurrentSnackBar();
+                                messenger.showSnackBar(
                                   SnackBar(
-                                    content: Text('🎉 Pembelian Berhasil! Tiket ${selectedCat['name']} ditambahkan ke Tiket Saya.'),
-                                    backgroundColor: AppTheme.success,
+                                    content: Text(err ?? 'Pembelian berhasil. Tiket ${selectedCat['name']} ada di Tiket Saya.'),
+                                    backgroundColor: err == null ? AppTheme.success : AppTheme.error,
                                     behavior: SnackBarBehavior.floating,
                                   ),
                                 );
                               },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.primary,
-                          foregroundColor: Colors.white,
+                          foregroundColor: AppTheme.onPrimary,
                           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         ),
@@ -922,6 +1079,54 @@ class _EventCatalogTab extends StatelessWidget {
           },
         );
       },
+    );
+  }
+}
+
+/// Keadaan kosong atau galat yang menjelaskan apa yang terjadi dan apa yang bisa dilakukan.
+class _StateMessage extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String message;
+  final String? actionLabel;
+  final Future<void> Function()? onAction;
+
+  const _StateMessage({
+    required this.icon,
+    required this.title,
+    required this.message,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 44, color: AppTheme.primary),
+            const SizedBox(height: 14),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.textPrimary),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary, height: 1.5),
+            ),
+            if (actionLabel != null && onAction != null) ...[
+              const SizedBox(height: 18),
+              ElevatedButton(onPressed: onAction, child: Text(actionLabel!)),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

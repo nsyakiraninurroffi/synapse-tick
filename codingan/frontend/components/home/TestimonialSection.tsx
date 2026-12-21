@@ -62,7 +62,7 @@ export default function TestimonialSection() {
 
             {/* Author */}
             <div className="flex items-center gap-3 pt-4 border-t" style={{ borderColor: 'var(--divider)' }}>
-              <div className="w-10 h-10 rounded-full flex items-center justify-center text-[#1A1300] text-sm font-black ring-2 ring-brand-500/30 ring-offset-2 ring-offset-white dark:ring-offset-[rgb(9,9,13)]"
+              <div className="w-10 h-10 rounded-full flex items-center justify-center text-[#03141A] text-sm font-black ring-2 ring-brand-500/30 ring-offset-2 ring-offset-white dark:ring-offset-[rgb(9,9,13)]"
                 style={{ background: 'var(--brand-gradient)' }}>
                 {t.name.charAt(0)}
               </div>

@@ -6,6 +6,8 @@
 3. `cd ../frontend` lalu `npm install`.
 4. Dari root proyek jalankan `.\START_SYSTEM.bat`, buka http://localhost:3000.
 
+Untuk mengosongkan SEMUA data (user, tiket, transaksi, event) lalu mengisi ulang data demo yang segar, jalankan `npm run reset:demo` di folder backend (hentikan backend dulu; perintah ini menghapus semua data).
+
 Jalankan `npm run seed:all` lagi di folder backend kapan saja untuk menyegarkan tanggal event ke depan (tanggal seed selalu dihitung dari hari ini).
 
 ## Akun demo (password: password123)
@@ -27,3 +29,9 @@ Jalankan `npm run seed:all` lagi di folder backend kapan saja untuk menyegarkan 
 ## Catatan
 - Pembayaran memakai mode simulasi (tanpa kunci Midtrans). Ubah ke Snap asli dengan mengisi kunci Midtrans di `.env` backend.
 - Denah kursi 3D dibuat lewat seed (`seed-stadium.js`); form organizer belum membuat denah kursi.
+
+## Tema warna
+Seluruh platform memakai satu palet: dasar tinta-navy #05070D, aksen utama cyan #3CD7F0, aksen koral #FF6F59, teks di atas cyan/koral memakai tinta gelap #03141A. Berlaku di web, adegan stadion 3D, email dan PDF tiket, landing.html, dan aplikasi Flutter (tema malam saja, tanpa mode terang).
+
+## Aplikasi mobile (Flutter)
+Folder `codingan/mobile`. Jalankan `flutter pub get`, `flutter analyze`, lalu `flutter run`. Beranda pengunjung dan dasbor organizer sudah mengambil data asli dari backend (tiket, saldo, katalog event, analitik). Alamat backend diatur di `lib/constants/api_constants.dart` (ADB reverse atau IP Wi-Fi laptop). Kursi stadion 3D dibeli lewat web.

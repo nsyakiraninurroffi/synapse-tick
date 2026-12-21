@@ -68,7 +68,7 @@ const prohibitedItemPresets = [
   'Hewan Peliharaan',
 ];
 
-const defaultWarna = ['#FFB020', '#3B82F6', '#10B981', '#F59E0B', '#FF8A3D', '#EF4444'];
+const defaultWarna = ['#1EA6C4', '#3B82F6', '#10B981', '#F59E0B', '#FF6F59', '#EF4444'];
 
 export default function CreateEventPage() {
   const router = useRouter();
@@ -101,7 +101,7 @@ export default function CreateEventPage() {
       kuota: '100',
       deskripsi: 'Akses baris depan + lounge eksklusif',
       benefits: ['Fast Track Entry (Gate VIP)', 'Free Official Merchandise', 'Free Drink Voucher'],
-      warna: '#FFB020',
+      warna: '#1EA6C4',
       isNumbered: false,
       gateAkses: 'Gate VIP (Fast Track Jalur Bebas Antre)',
       zoneType: 'vip_lounge',
@@ -384,7 +384,7 @@ export default function CreateEventPage() {
         
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-[#1A1300] shadow-glow-sm">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-[#03141A] shadow-glow-sm">
               <Sparkles className="w-6 h-6" />
             </div>
             <div>
@@ -490,7 +490,7 @@ export default function CreateEventPage() {
             className={clsx(
               'py-3 px-3 rounded-2xl text-xs font-bold transition-all text-left border flex flex-col gap-0.5',
               step === s.num
-                ? 'bg-brand-600 text-[#1A1300] border-brand-500 shadow-glow-sm'
+                ? 'bg-brand-600 text-[#03141A] border-brand-500 shadow-glow-sm'
                 : step > s.num
                 ? 'bg-brand-500/10 text-brand-400 border-brand-500/30'
                 : 'bg-[hsl(var(--bg-card))] text-[hsl(var(--text-muted))] border-[hsl(var(--border-subtle))]'
@@ -750,12 +750,12 @@ export default function CreateEventPage() {
                       key={idx}
                       className="p-2.5 rounded-xl border text-left space-y-1 transition-all"
                       style={{
-                        borderColor: s.warna || '#FFC933',
-                        backgroundColor: `${s.warna || '#FFC933'}15`,
+                        borderColor: s.warna || '#3CD7F0',
+                        backgroundColor: `${s.warna || '#3CD7F0'}15`,
                       }}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-bold" style={{ color: s.warna || '#FFC933' }}>
+                        <span className="text-[11px] font-bold" style={{ color: s.warna || '#3CD7F0' }}>
                           {s.kategori || `Zona #${idx + 1}`}
                         </span>
                         <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-white/10 text-white">
@@ -804,7 +804,7 @@ export default function CreateEventPage() {
                     <div className="flex items-center gap-2">
                       <span
                         className="w-3 h-3 rounded-full"
-                        style={{ backgroundColor: seat.warna || '#FFC933' }}
+                        style={{ backgroundColor: seat.warna || '#3CD7F0' }}
                       />
                       <span className="badge-info text-xs font-bold">Zona #{index + 1}</span>
                       <span className="text-xs font-semibold text-[hsl(var(--text-primary))]">
@@ -890,12 +890,12 @@ export default function CreateEventPage() {
                       <div className="flex items-center gap-2">
                         <input
                           type="color"
-                          value={seat.warna || '#FFB020'}
+                          value={seat.warna || '#1EA6C4'}
                           onChange={(e) => updateSeat(index, 'warna', e.target.value)}
                           className="w-10 h-8 rounded-lg cursor-pointer bg-transparent border-0"
                         />
                         <span className="text-xs font-mono text-[hsl(var(--text-muted))]">
-                          {seat.warna || '#FFB020'}
+                          {seat.warna || '#1EA6C4'}
                         </span>
                       </div>
                     </div>

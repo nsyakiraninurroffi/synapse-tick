@@ -9,16 +9,16 @@
     <linearGradient id="st-favicon-bg" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#070A14" />
       <stop offset="50%" stop-color="#10182B" />
-      <stop offset="100%" stop-color="#CC8F0B" />
+      <stop offset="100%" stop-color="#19A7BE" />
     </linearGradient>
     <linearGradient id="st-favicon-border" x1="2" y1="2" x2="46" y2="46" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFD13F" />
+      <stop offset="0%" stop-color="#52DCF3" />
       <stop offset="100%" stop-color="#06B6D4" />
     </linearGradient>
     <linearGradient id="st-favicon-stroke" x1="12" y1="36" x2="36" y2="12" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#06B6D4" />
-      <stop offset="40%" stop-color="#FFC933" />
-      <stop offset="75%" stop-color="#FF9F1C" />
+      <stop offset="40%" stop-color="#3CD7F0" />
+      <stop offset="75%" stop-color="#2F9BF5" />
       <stop offset="100%" stop-color="#10B981" />
     </linearGradient>
   </defs>
@@ -83,6 +83,6 @@
   {/* Synaptic Nodes */}
   <circle cx="15" cy="16.5" r="2.8" fill="#22D3EE" />
   <circle cx="21.5" cy="24" r="2" fill="#C084FC" />
-  <circle cx="19" cy="35" r="2.2" fill="#FFD13F" />
+  <circle cx="19" cy="35" r="2.2" fill="#52DCF3" />
   <circle cx="34.5" cy="14.5" r="3" fill="#34D399" />
 </svg>

@@ -39,7 +39,7 @@
     --glass-bg-active:       rgba(255, 255, 255, 0.12);
     --glass-border:          rgba(255, 255, 255, 0.08);
     --glass-border-hover:    rgba(255, 255, 255, 0.16);
-    --glass-border-focus:    rgba(255, 201, 51, 0.55);
+    --glass-border-focus:    rgba(60, 215, 240, 0.55);
     --glass-specular:        rgba(255, 255, 255, 0.12);
     --glass-specular-strong: rgba(255, 255, 255, 0.2);
     --glass-blur:            28px;
@@ -50,18 +50,18 @@
     --blur-glass-bg:         rgba(10, 14, 24, 0.9);
 
     /* Brand Accents */
-    --brand-primary:         #FFC933;
-    --brand-primary-rgb:     255, 201, 51;
-    --brand-secondary:       #FFB020;
-    --brand-tertiary:        #FF8A3D;
-    --brand-gradient:        linear-gradient(135deg, #FFD75E 0%, #FFC933 55%, #FFB020 100%);
-    --brand-gradient-vivid:  linear-gradient(135deg, #FFE88A 0%, #FFC933 45%, #FF9F1C 100%);
-    --brand-gradient-subtle: linear-gradient(135deg, rgba(255,201,51,0.14) 0%, rgba(255,138,61,0.10) 100%);
+    --brand-primary:         #3CD7F0;
+    --brand-primary-rgb:     60, 215, 240;
+    --brand-secondary:       #1EA6C4;
+    --brand-tertiary:        #FF6F59;
+    --brand-gradient:        linear-gradient(135deg, #6FE3F5 0%, #3CD7F0 55%, #1EA6C4 100%);
+    --brand-gradient-vivid:  linear-gradient(135deg, #B0F2FB 0%, #3CD7F0 45%, #2F9BF5 100%);
+    --brand-gradient-subtle: linear-gradient(135deg, rgba(60,215,240,0.14) 0%, rgba(255,111,89,0.10) 100%);
 
     /* Ambient Orb Colors */
-    --orb-1: rgba(255, 201, 51, 0.07);
+    --orb-1: rgba(60, 215, 240, 0.07);
     --orb-2: rgba(56, 120, 255, 0.08);
-    --orb-3: rgba(255, 138, 61, 0.05);
+    --orb-3: rgba(255, 111, 89, 0.05);
 
     /* Semantic States */
     --state-success:         #34D399;
@@ -84,9 +84,9 @@
     --divider:               rgba(255, 255, 255, 0.06);
 
     /* Unified Bridge */
-    --accent-soft:           rgba(255, 201, 51, 0.12);
-    --accent-border:         rgba(255, 201, 51, 0.32);
-    --accent-text:           #FFE08A;
+    --accent-soft:           rgba(60, 215, 240, 0.12);
+    --accent-border:         rgba(60, 215, 240, 0.32);
+    --accent-text:           #A4F0FA;
     --text-1:                #FFFFFF;
     --text-2:                #A1A1AA;
     --text-3:                #71717A;
@@ -98,8 +98,8 @@
     --shadow-lg:             0 20px 48px -8px rgba(0, 0, 0, 0.5);
     --shadow-xl:             0 32px 64px -12px rgba(0, 0, 0, 0.6);
     --shadow-sheet:          0 24px 64px rgba(0, 0, 0, 0.5);
-    --shadow-glow:           0 0 40px -8px rgba(255, 201, 51, 0.4);
-    --shadow-glow-lg:        0 0 80px -12px rgba(255, 201, 51, 0.3);
+    --shadow-glow:           0 0 40px -8px rgba(60, 215, 240, 0.4);
+    --shadow-glow-lg:        0 0 80px -12px rgba(60, 215, 240, 0.3);
 
     /* Legacy Compat */
     --bg-primary:            240 10% 4%;
@@ -112,7 +112,7 @@
     --border-subtle:         240 6% 16%;
     --glass-bg-hov:          rgba(255, 255, 255, 0.08);
     --glass-bord-h:          rgba(255, 255, 255, 0.22);
-    --shadow-accent:         0 4px 16px -2px rgba(255, 201, 51, 0.45);
+    --shadow-accent:         0 4px 16px -2px rgba(60, 215, 240, 0.45);
   }
 
   /* ── LIGHT THEME (Apple Pearl) ────────────────────────────────────── */
@@ -150,12 +150,12 @@
     --brand-secondary:       #7C3AED;
     --brand-tertiary:        #DB2777;
     --brand-gradient:        linear-gradient(135deg, #4F46E5 0%, #7C3AED 50%, #DB2777 100%);
-    --brand-gradient-vivid:  linear-gradient(135deg, #6366F1 0%, #8B5CF6 40%, #EC4899 80%, #F97316 100%);
+    --brand-gradient-vivid:  linear-gradient(135deg, #6366F1 0%, #8B5CF6 40%, #EC4899 80%, #F93316 100%);
     --brand-gradient-subtle: linear-gradient(135deg, rgba(79,70,229,0.08) 0%, rgba(219,39,119,0.08) 100%);
 
     --orb-1: rgba(79, 70, 229, 0.08);
     --orb-2: rgba(219, 39, 119, 0.06);
-    --orb-3: rgba(249, 115, 22, 0.05);
+    --orb-3: rgba(249, 51, 22, 0.05);
 
     --state-success:         #059669;
     --state-success-bg:      rgba(5, 150, 105, 0.08);
@@ -407,7 +407,7 @@
   .btn-primary {
     @apply btn-base;
     background: var(--brand-gradient);
-    color: #1A1300;
+    color: #03141A;
     box-shadow: 0 4px 20px -4px rgba(var(--brand-primary-rgb), 0.5);
     font-weight: 700;
   }
@@ -534,7 +534,7 @@
 
   .gradient-text {
     @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, #FFF1B8 0%, #FFC933 55%, #FF9F1C 100%);
+    background-image: linear-gradient(135deg, #BDEEFA 0%, #3CD7F0 55%, #2F9BF5 100%);
   }
   .light .gradient-text {
     background-image: linear-gradient(135deg, #4F46E5 0%, #7C3AED 50%, #DB2777 100%);
@@ -820,7 +820,7 @@
   position: absolute;
   inset: -20%;
   border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(var(--brand-primary-rgb), 0.15) 0%, rgba(255, 138, 61, 0.08) 40%, transparent 70%);
+  background: radial-gradient(ellipse, rgba(var(--brand-primary-rgb), 0.15) 0%, rgba(255, 111, 89, 0.08) 40%, transparent 70%);
   pointer-events: none;
   z-index: 0;
 }
@@ -867,9 +867,9 @@
   background: linear-gradient(
     105deg,
     transparent 30%,
-    rgba(255, 201, 51, 0.04) 45%,
-    rgba(255, 201, 51, 0.08) 50%,
-    rgba(255, 201, 51, 0.04) 55%,
+    rgba(60, 215, 240, 0.04) 45%,
+    rgba(60, 215, 240, 0.08) 50%,
+    rgba(60, 215, 240, 0.04) 55%,
     transparent 70%
   );
   background-size: 250% 100%;
@@ -1054,7 +1054,7 @@
   inset: 0;
   border-radius: 24px;
   border: 1px solid transparent;
-  background: linear-gradient(135deg, rgba(var(--brand-primary-rgb), 0.15), rgba(255, 138, 61, 0.1), transparent) border-box;
+  background: linear-gradient(135deg, rgba(var(--brand-primary-rgb), 0.15), rgba(255, 111, 89, 0.1), transparent) border-box;
   -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
   mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
@@ -1153,8 +1153,8 @@
 .fp-md {
   width: 4px;
   height: 4px;
-  background: rgba(255, 138, 61, 0.25);
-  box-shadow: 0 0 8px rgba(255, 138, 61, 0.2);
+  background: rgba(255, 111, 89, 0.25);
+  box-shadow: 0 0 8px rgba(255, 111, 89, 0.2);
 }
 .fp-sm {
   width: 2px;

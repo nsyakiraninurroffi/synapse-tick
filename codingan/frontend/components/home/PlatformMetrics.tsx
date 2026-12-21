@@ -60,7 +60,7 @@ export default function PlatformMetrics() {
                 className="w-11 h-11 mx-auto rounded-xl flex items-center justify-center mb-3"
                 style={{ background: 'var(--accent-soft)' }}
               >
-                <item.Icon className="w-5 h-5 text-[#FFC933]" />
+                <item.Icon className="w-5 h-5 text-[#3CD7F0]" />
               </div>
               <p className="text-2xl sm:text-3xl font-black tracking-tight" style={{ color: 'var(--text-1)' }}>
                 {item.value}

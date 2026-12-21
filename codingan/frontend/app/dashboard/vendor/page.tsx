@@ -218,7 +218,7 @@ export default function VendorDashboard() {
           </button>
           <button
             onClick={() => setShowRegister(!showRegister)}
-            className="px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1A1300] text-xs font-bold transition-all shadow-md shadow-brand-500/25 flex items-center gap-1.5"
+            className="px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#03141A] text-xs font-bold transition-all shadow-md shadow-brand-500/25 flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
             <span>{showRegister ? 'Tutup Pendaftaran' : 'Daftar Booth Baru'}</span>
@@ -335,7 +335,7 @@ export default function VendorDashboard() {
                     <button
                       type="submit"
                       disabled={registering}
-                      className="px-6 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1A1300] text-xs font-bold transition-all shadow-md flex items-center gap-2 disabled:opacity-50"
+                      className="px-6 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#03141A] text-xs font-bold transition-all shadow-md flex items-center gap-2 disabled:opacity-50"
                     >
                       {registering ? (
                         <>
@@ -388,7 +388,7 @@ export default function VendorDashboard() {
                 className={clsx(
                   'py-1.5 px-3 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5',
                   scanMode === 'camera'
-                    ? 'bg-brand-600 text-[#1A1300] shadow-sm'
+                    ? 'bg-brand-600 text-[#03141A] shadow-sm'
                     : 'text-[hsl(var(--text-muted))] hover:text-white'
                 )}
               >
@@ -401,7 +401,7 @@ export default function VendorDashboard() {
                 className={clsx(
                   'py-1.5 px-3 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5',
                   scanMode === 'manual'
-                    ? 'bg-brand-600 text-[#1A1300] shadow-sm'
+                    ? 'bg-brand-600 text-[#03141A] shadow-sm'
                     : 'text-[hsl(var(--text-muted))] hover:text-white'
                 )}
               >
@@ -537,7 +537,7 @@ export default function VendorDashboard() {
             <button
               type="submit"
               disabled={paying}
-              className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-brand-500 to-indigo-600 hover:from-brand-600 hover:to-indigo-700 text-[#1A1300] font-extrabold text-xs shadow-xl shadow-brand-500/25 transition-all flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-50"
+              className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-brand-500 to-indigo-600 hover:from-brand-600 hover:to-indigo-700 text-[#03141A] font-extrabold text-xs shadow-xl shadow-brand-500/25 transition-all flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-50"
             >
               {paying ? (
                 <>

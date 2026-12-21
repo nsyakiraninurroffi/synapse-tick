@@ -177,7 +177,7 @@ export default function Navbar() {
                         : 'border-transparent hover:bg-[var(--glass-bg)] hover:border-[var(--glass-border)]',
                     )}
                   >
-                    <div className="w-7 h-7 rounded-lg flex items-center justify-center text-[#1A1300] text-xs font-bold"
+                    <div className="w-7 h-7 rounded-lg flex items-center justify-center text-[#03141A] text-xs font-bold"
                       style={{ background: 'var(--brand-gradient)' }}>
                       {userInitial}
                     </div>
@@ -329,7 +329,7 @@ export default function Navbar() {
                 <div className="p-4 m-4 mb-0 rounded-2xl"
                   style={{ background: 'var(--glass-bg)', border: '1px solid var(--glass-border)' }}>
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl flex items-center justify-center text-[#1A1300] font-bold"
+                    <div className="w-10 h-10 rounded-xl flex items-center justify-center text-[#03141A] font-bold"
                       style={{ background: 'var(--brand-gradient)' }}>
                       {userInitial}
                     </div>

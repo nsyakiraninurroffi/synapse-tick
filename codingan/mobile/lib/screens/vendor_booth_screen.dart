@@ -221,7 +221,7 @@ class _VendorBoothScreenState extends State<VendorBoothScreen> {
                           const Text(
                             'TOTAL PENDAPATAN BOOTH HARI INI',
                             style: TextStyle(
-                              color: Colors.white70,
+                              color: AppTheme.onPrimaryMuted,
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0.8,
@@ -231,7 +231,7 @@ class _VendorBoothScreenState extends State<VendorBoothScreen> {
                           Text(
                             fmt.format(_totalRevenue),
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: AppTheme.onPrimary,
                               fontSize: 26,
                               fontWeight: FontWeight.w900,
                             ),
@@ -241,8 +241,8 @@ class _VendorBoothScreenState extends State<VendorBoothScreen> {
                     ),
                     IconButton(
                       icon: _loadingTrx
-                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                          : const Icon(Icons.refresh_rounded, color: Colors.white),
+                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(color: AppTheme.onPrimary, strokeWidth: 2))
+                          : const Icon(Icons.refresh_rounded, color: AppTheme.onPrimary),
                       onPressed: _loadingTrx ? null : _loadTransactions,
                     ),
                   ],
@@ -429,7 +429,7 @@ class _VendorBoothScreenState extends State<VendorBoothScreen> {
                                 label: const Text('Scan QR Wallet Penonton'),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppTheme.primary,
-                                  foregroundColor: Colors.white,
+                                  foregroundColor: AppTheme.onPrimary,
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                 ),
                               ),
@@ -511,11 +511,11 @@ class _VendorBoothScreenState extends State<VendorBoothScreen> {
                           onPressed: _isProcessing ? null : _processPayment,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppTheme.primary,
-                            foregroundColor: Colors.white,
+                            foregroundColor: AppTheme.onPrimary,
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                           ),
                           child: _isProcessing
-                              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: AppTheme.onPrimary, strokeWidth: 2))
                               : const Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [

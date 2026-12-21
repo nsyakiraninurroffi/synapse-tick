@@ -22,7 +22,7 @@ export default function HeroStadium({ eventId, title }: { eventId: string; title
         const map = res.data.data;
         const stadium = createStadium(el, {
           layout: map.layout,
-          colors: Object.fromEntries((map.categories as { id: string; warna?: string }[]).map((c) => [c.id, c.warna || '#ffc933'])),
+          colors: Object.fromEntries((map.categories as { id: string; warna?: string }[]).map((c) => [c.id, c.warna || '#3cd7f0'])),
           stageTitle: title.split(':')[0],
           still: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
           callbacks: { hoverSection() {}, hoverSeat() {}, pickSection() {}, pickSeat() {} },

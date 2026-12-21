@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../providers/auth_provider.dart';
+import '../services/api_client.dart';
 import '../theme/app_theme.dart';
 
 class OrganizerDashboardScreen extends StatefulWidget {
@@ -14,46 +15,84 @@ class OrganizerDashboardScreen extends StatefulWidget {
 class _OrganizerDashboardScreenState extends State<OrganizerDashboardScreen> {
   final fmt = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
 
-  final List<Map<String, dynamic>> _myEvents = [
-    {
-      'id': 'evt-1',
-      'title': 'Neo Music Festival 2026',
-      'date': '15 Aug 2026 • 19:00 WIB',
-      'location': 'Stadion GBK, Jakarta',
-      'sold': 450,
-      'quota': 500,
-      'revenue': 157500000,
-      'status': 'PUBLISHED',
-    },
-    {
-      'id': 'evt-2',
-      'title': 'AI & SaaS Tech Summit 2026',
-      'date': '20 Sep 2026 • 09:00 WIB',
-      'location': 'Grand Ballroom Ritz-Carlton',
-      'sold': 280,
-      'quota': 300,
-      'revenue': 70000000,
-      'status': 'PUBLISHED',
-    },
-    {
-      'id': 'evt-3',
-      'title': 'Indo Gaming Expo 2026',
-      'date': '10 Oct 2026 • 10:00 WIB',
-      'location': 'ICE BSD, Tangerang',
-      'sold': 120,
-      'quota': 400,
-      'revenue': 18000000,
-      'status': 'DRAFT',
-    },
-  ];
+  // Data asli dari backend (sama dengan Dashboard Organizer di web)
+  List<Map<String, dynamic>> _myEvents = [];
+  double _summaryRevenue = 0;
+  int _summarySold = 0;
+  bool _loading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  Future<void> _load() async {
+    if (!mounted) return;
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final api = ApiClient(context.read<AuthProvider>().token);
+      final results = await Future.wait([
+        api.get('/analytics/dashboard'),
+        api.get('/events/my'),
+      ]);
+      final data = (results[0]['data'] as Map?) ?? const {};
+      final summary = (data['summary'] as Map?) ?? const {};
+
+      final locations = <String, String>{};
+      for (final raw in (results[1]['data'] as List? ?? const [])) {
+        final e = raw as Map<String, dynamic>;
+        locations['${e['id']}'] = '${e['lokasi'] ?? '-'}';
+      }
+
+      final events = <Map<String, dynamic>>[];
+      for (final raw in (data['eventAnalytics'] as List? ?? const [])) {
+        final e = raw as Map<String, dynamic>;
+        events.add({
+          'id': '${e['id']}',
+          'title': '${e['namaEvent']}',
+          'date': formatTanggalWib(e['tanggal']),
+          'location': locations['${e['id']}'] ?? '-',
+          'sold': toInt(e['soldTickets']),
+          'quota': toInt(e['totalCapacity']),
+          'occupancy': '${e['occupancyRate']}',
+          'status': e['isPublished'] == true ? 'PUBLISHED' : 'DRAFT',
+        });
+      }
+
+      if (!mounted) return;
+      setState(() {
+        _myEvents = events;
+        _summaryRevenue = (num.tryParse('${summary['totalRevenue'] ?? 0}') ?? 0).toDouble();
+        _summarySold = toInt(summary['totalTicketsSold']);
+        _loading = false;
+      });
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.message;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'Gagal memuat data dashboard.';
+        _loading = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final double totalRevenue = _myEvents.fold(0.0, (sum, item) => sum + ((item['revenue'] as num?)?.toDouble() ?? 0.0));
-    final int totalSold = _myEvents.fold(0, (sum, item) => sum + (item['sold'] as int));
+    final double totalRevenue = _summaryRevenue;
+    final int totalSold = _summarySold;
 
     return Scaffold(
       backgroundColor: isDark ? AppTheme.bgPrimary : AppTheme.lightBg,
@@ -82,7 +121,7 @@ class _OrganizerDashboardScreenState extends State<OrganizerDashboardScreen> {
                             color: Colors.white.withOpacity(0.2),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.business_center_rounded, color: Colors.white, size: 22),
+                          child: const Icon(Icons.business_center_rounded, color: AppTheme.onPrimary, size: 22),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -92,7 +131,7 @@ class _OrganizerDashboardScreenState extends State<OrganizerDashboardScreen> {
                               Text(
                                 auth.nama ?? 'Java Festival Production',
                                 style: const TextStyle(
-                                  color: Colors.white,
+                                  color: AppTheme.onPrimary,
                                   fontSize: 18,
                                   fontWeight: FontWeight.w900,
                                 ),
@@ -101,7 +140,7 @@ class _OrganizerDashboardScreenState extends State<OrganizerDashboardScreen> {
                               const Text(
                                 'EVENT ORGANIZER DASHBOARD',
                                 style: TextStyle(
-                                  color: Colors.white70,
+                                  color: AppTheme.onPrimaryMuted,
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: 0.8,
@@ -118,7 +157,7 @@ class _OrganizerDashboardScreenState extends State<OrganizerDashboardScreen> {
                           ),
                           child: const Text(
                             'PRO ORGANIZER',
-                            style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800),
+                            style: TextStyle(color: AppTheme.onPrimary, fontSize: 10, fontWeight: FontWeight.w800),
                           ),
                         ),
                       ],
@@ -126,13 +165,13 @@ class _OrganizerDashboardScreenState extends State<OrganizerDashboardScreen> {
                     const SizedBox(height: 20),
                     const Text(
                       'TOTAL OMSET PENJUALAN TIKET',
-                      style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5),
+                      style: TextStyle(color: AppTheme.onPrimaryMuted, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       fmt.format(totalRevenue),
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: AppTheme.onPrimary,
                         fontSize: 28,
                         fontWeight: FontWeight.w900,
                         letterSpacing: -0.5,
@@ -199,6 +238,33 @@ class _OrganizerDashboardScreenState extends State<OrganizerDashboardScreen> {
               ),
               const SizedBox(height: 12),
 
+              // Keadaan memuat, galat, dan kosong
+              if (_loading) const Padding(
+                padding: EdgeInsets.symmetric(vertical: 24),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+              if (!_loading && _error != null) Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: AppTheme.surface,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppTheme.borderColor),
+                ),
+                child: Column(
+                  children: [
+                    Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
+                    const SizedBox(height: 12),
+                    ElevatedButton(onPressed: _load, child: const Text('Coba lagi')),
+                  ],
+                ),
+              ),
+              if (!_loading && _error == null && _myEvents.isEmpty) const Padding(
+                padding: EdgeInsets.symmetric(vertical: 24),
+                child: Center(
+                  child: Text('Belum ada event. Buat event lewat Dashboard Web.', style: TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
+                ),
+              ),
+
               // Events List
               ListView.builder(
                 shrinkWrap: true,
@@ -206,7 +272,8 @@ class _OrganizerDashboardScreenState extends State<OrganizerDashboardScreen> {
                 itemCount: _myEvents.length,
                 itemBuilder: (ctx, i) {
                   final ev = _myEvents[i];
-                  final double progress = ((ev['sold'] as num?)?.toDouble() ?? 0) / ((ev['quota'] as num?)?.toDouble() ?? 1);
+                  final double quotaValue = ((ev['quota'] as num?)?.toDouble() ?? 0);
+                  final double progress = quotaValue > 0 ? (((ev['sold'] as num?)?.toDouble() ?? 0) / quotaValue).clamp(0.0, 1.0).toDouble() : 0.0;
                   return Container(
                     margin: const EdgeInsets.only(bottom: 14),
                     padding: const EdgeInsets.all(18),
@@ -267,7 +334,7 @@ class _OrganizerDashboardScreenState extends State<OrganizerDashboardScreen> {
                               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.primary),
                             ),
                             Text(
-                              fmt.format(ev['revenue']),
+                              '${ev['occupancy']}% terjual',
                               style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
                             ),
                           ],

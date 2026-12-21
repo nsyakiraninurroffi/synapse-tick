@@ -13,7 +13,8 @@
     "prisma:seed-stadium": "node prisma/seed-stadium.js",
     "db:push": "prisma db push",
     "seed:all": "node prisma/seed-demo.js && node prisma/seed-indonesia-events.js && node prisma/seed-stadium.js",
-    "setup": "prisma generate && prisma db push && npm run seed:all"
+    "setup": "prisma generate && prisma db push && npm run seed:all",
+    "reset:demo": "prisma db push --force-reset --accept-data-loss && npm run seed:all"
   },
   "dependencies": {
     "@prisma/client": "^5.14.0",

@@ -61,7 +61,7 @@ export interface Stadium {
 }
 
 const TAKEN = new THREE.Color('#2a3144');
-const GOLD = new THREE.Color('#ffc933');
+const SELECTED = new THREE.Color('#3cd7f0');
 const HOVER = new THREE.Color('#ffffff');
 const NIGHT = 0x070a14;
 
@@ -325,7 +325,7 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
     stage.add(runway);
     const screenTex = track(canvasTexture(1024, 400, (g) => {
       const grad = g.createLinearGradient(0, 0, 1024, 400);
-      grad.addColorStop(0, '#6a2cff'); grad.addColorStop(0.5, '#ff3d8b'); grad.addColorStop(1, '#2fd6b4');
+      grad.addColorStop(0, '#2f9bf5'); grad.addColorStop(0.5, '#3cd7f0'); grad.addColorStop(1, '#ff6f59');
       g.fillStyle = grad; g.fillRect(0, 0, 1024, 400);
       g.fillStyle = 'rgba(0,0,0,.28)';
       for (let y = 0; y < 400; y += 8) g.fillRect(0, y, 1024, 3);
@@ -347,7 +347,7 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
     const truss = new THREE.Mesh(track(new THREE.BoxGeometry(1, 0.9, 32)), track(new THREE.MeshStandardMaterial({ color: 0x2a3042, metalness: 0.5, roughness: 0.4 })));
     truss.position.set(2, 15, 0);
     stage.add(truss);
-    const beamColors = [0x7a5cff, 0xff4d97, 0x2fd6b4, 0xffc933, 0x7a5cff, 0xff4d97];
+    const beamColors = [0x2f9bf5, 0xff6f59, 0x3cd7f0, 0x8cebfa, 0x2f9bf5, 0xff6f59];
     beamColors.forEach((c, i) => {
       const z = -13 + i * 5.2;
       const cone = new THREE.Mesh(
@@ -361,7 +361,7 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
       lamp.position.set(2, 14.4, z);
       stage.add(lamp);
     });
-    const glow = new THREE.PointLight(0xc060ff, 1.8, 90, 1.5);
+    const glow = new THREE.PointLight(0x3cd7f0, 1.8, 90, 1.5);
     glow.position.set(sx + 8, 12, 0);
     scene.add(glow);
     scene.add(stage);
@@ -388,7 +388,7 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
 
   const sections = new Map<string, SectionInfo>();
   const seats = new Map<string, SeatInfo>();
-  const tierColor = (tier: TierDef) => new THREE.Color(colors[tier.typeId] ?? '#2fd6b4');
+  const tierColor = (tier: TierDef) => new THREE.Color(colors[tier.typeId] ?? '#a394ff');
   const MARGIN = 0.07;
   const dummy = new THREE.Object3D();
   const slabs: THREE.Mesh[] = [];
@@ -462,7 +462,7 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
 
   function paint(seat: SeatInfo) {
     const mesh = sections.get(seat.section)!.mesh!;
-    if (selected.has(seat.key)) tmp.copy(GOLD);
+    if (selected.has(seat.key)) tmp.copy(SELECTED);
     else if (taken.has(seat.key)) tmp.copy(TAKEN);
     else if (hoverSeat === seat) tmp.copy(HOVER);
     else tmp.copy(tierColor(seat.tier));
@@ -473,7 +473,7 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
     for (const section of Array.from(sections.values())) {
       if (!section.mesh) continue;
       for (const seat of section.seats) {
-        if (selected.has(seat.key)) tmp.copy(GOLD);
+        if (selected.has(seat.key)) tmp.copy(SELECTED);
         else if (taken.has(seat.key)) tmp.copy(TAKEN);
         else tmp.copy(tierColor(seat.tier));
         section.mesh.setColorAt(seat.index, tmp);

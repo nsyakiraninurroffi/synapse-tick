@@ -76,14 +76,14 @@ const buildReceiptHTML = ({ ticket, event, seat, user }) => {
     .wrapper { max-width: 600px; margin: 0 auto; padding: 32px 16px; }
     .header { text-align: center; padding: 32px 0 24px; }
     .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
-    .logo-icon { width: 44px; height: 44px; background: linear-gradient(135deg, #6366F1, #4F46E5); border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; }
-    .logo-text { font-size: 22px; font-weight: 900; background: linear-gradient(90deg, #818CF8, #6366F1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .hero-badge { display: inline-block; background: rgba(99,102,241,0.15); border: 1px solid rgba(99,102,241,0.3); color: #818CF8; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 6px 16px; border-radius: 100px; margin-bottom: 16px; }
+    .logo-icon { width: 44px; height: 44px; background: linear-gradient(135deg, #3CD7F0, #1EA6C4); border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; }
+    .logo-text { font-size: 22px; font-weight: 900; background: linear-gradient(90deg, #6FE3F5, #3CD7F0); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero-badge { display: inline-block; background: rgba(60,215,240,0.15); border: 1px solid rgba(60,215,240,0.3); color: #6FE3F5; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 6px 16px; border-radius: 100px; margin-bottom: 16px; }
     .title { font-size: 28px; font-weight: 900; color: #F1F5F9; margin-bottom: 8px; }
     .subtitle { font-size: 14px; color: #94A3B8; }
     /* Ticket Card */
-    .ticket-card { background: linear-gradient(135deg, #131622 0%, #1A1E30 100%); border: 1px solid rgba(99,102,241,0.3); border-radius: 24px; overflow: hidden; margin: 24px 0; box-shadow: 0 25px 50px rgba(0,0,0,0.5); }
-    .ticket-header { background: linear-gradient(135deg, #1E1B4B, #131622); padding: 28px 32px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .ticket-card { background: linear-gradient(135deg, #131622 0%, #1A1E30 100%); border: 1px solid rgba(60,215,240,0.3); border-radius: 24px; overflow: hidden; margin: 24px 0; box-shadow: 0 25px 50px rgba(0,0,0,0.5); }
+    .ticket-header { background: linear-gradient(135deg, #0B1A2A, #131622); padding: 28px 32px; border-bottom: 1px solid rgba(255,255,255,0.08); }
     .event-name { font-size: 22px; font-weight: 900; color: white; margin-bottom: 4px; }
     .organizer { font-size: 12px; color: rgba(255,255,255,0.5); }
     .status-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3); color: #34D399; font-size: 12px; font-weight: 700; padding: 5px 14px; border-radius: 100px; margin-top: 12px; }
@@ -91,16 +91,16 @@ const buildReceiptHTML = ({ ticket, event, seat, user }) => {
     .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
     .info-item label { display: block; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #64748B; margin-bottom: 4px; }
     .info-item .value { font-size: 15px; font-weight: 700; color: #F1F5F9; }
-    .info-item .value.accent { color: #818CF8; }
-    .info-item .value.price { font-size: 18px; font-weight: 900; color: #818CF8; }
+    .info-item .value.accent { color: #6FE3F5; }
+    .info-item .value.price { font-size: 18px; font-weight: 900; color: #6FE3F5; }
     .divider { border: none; border-top: 1px dashed rgba(255,255,255,0.1); margin: 20px 0; }
     .meta-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; color: #94A3B8; }
     .meta-icon { width: 16px; height: 16px; flex-shrink: 0; }
     /* CTA Buttons */
     .cta-section { padding: 0 32px 32px; }
-    .btn-primary { display: block; text-align: center; background: linear-gradient(135deg, #6366F1, #4F46E5); color: white; text-decoration: none; font-weight: 700; font-size: 15px; padding: 16px 24px; border-radius: 14px; margin-bottom: 12px; }
+    .btn-primary { display: block; text-align: center; background: linear-gradient(135deg, #3CD7F0, #1EA6C4); color: #03141A; text-decoration: none; font-weight: 700; font-size: 15px; padding: 16px 24px; border-radius: 14px; margin-bottom: 12px; }
     .btn-calendar { display: block; text-align: center; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15); color: #94A3B8; text-decoration: none; font-weight: 600; font-size: 14px; padding: 14px 24px; border-radius: 14px; }
-    .pdf-note { background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.25); border-radius: 12px; padding: 14px 18px; margin: 16px 0 24px; font-size: 12px; color: #C7D2FE; display: flex; align-items: center; gap: 10px; }
+    .pdf-note { background: rgba(60,215,240,0.1); border: 1px solid rgba(60,215,240,0.25); border-radius: 12px; padding: 14px 18px; margin: 16px 0 24px; font-size: 12px; color: #CDF6FD; display: flex; align-items: center; gap: 10px; }
     /* Ticket Footer */
     .ticket-footer { background: rgba(255,255,255,0.03); border-top: 1px solid rgba(255,255,255,0.06); padding: 16px 32px; display: flex; justify-content: space-between; align-items: center; }
     .ticket-id { font-family: monospace; font-size: 10px; color: #475569; }
@@ -108,7 +108,7 @@ const buildReceiptHTML = ({ ticket, event, seat, user }) => {
     /* Footer email */
     .email-footer { text-align: center; padding: 24px 0; }
     .email-footer p { font-size: 12px; color: #475569; margin-bottom: 4px; }
-    .email-footer a { color: #6366F1; text-decoration: none; }
+    .email-footer a { color: #3CD7F0; text-decoration: none; }
   </style>
 </head>
 <body>
@@ -117,7 +117,7 @@ const buildReceiptHTML = ({ ticket, event, seat, user }) => {
     <div class="header">
       <div class="logo">
         <div class="logo-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#03141A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
           </svg>
         </div>
@@ -166,13 +166,13 @@ const buildReceiptHTML = ({ ticket, event, seat, user }) => {
         <hr class="divider" />
 
         <div class="meta-row">
-          <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="#6366F1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="#3CD7F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line>
           </svg>
           ${formattedDate} · ${formattedTime} WIB
         </div>
         <div class="meta-row">
-          <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="#F43F5E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="#FF6F59" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle>
           </svg>
           ${event.lokasi}
@@ -286,12 +286,12 @@ const buildKycApprovedHTML = ({ user, companyName }) => {
     .wrapper { max-width: 600px; margin: 0 auto; padding: 32px 16px; }
     .header { text-align: center; padding: 32px 0 24px; }
     .logo { display: inline-flex; align-items: center; gap: 10px; }
-    .logo-icon { width: 44px; height: 44px; background: linear-gradient(135deg, #6366F1, #4F46E5); border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; }
-    .logo-text { font-size: 22px; font-weight: 900; color: #818CF8; }
+    .logo-icon { width: 44px; height: 44px; background: linear-gradient(135deg, #3CD7F0, #1EA6C4); border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; }
+    .logo-text { font-size: 22px; font-weight: 900; color: #6FE3F5; }
     .hero-badge { display: inline-block; background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3); color: #34D399; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 6px 16px; border-radius: 100px; margin-bottom: 16px; }
     .title { font-size: 26px; font-weight: 900; color: #F1F5F9; margin-bottom: 8px; }
     .subtitle { font-size: 14px; color: #94A3B8; line-height: 1.6; }
-    .content-card { background: linear-gradient(135deg, #1E1B4B 0%, #1E293B 100%); border: 1px solid rgba(16,185,129,0.3); border-radius: 20px; padding: 32px; margin: 24px 0; }
+    .content-card { background: linear-gradient(135deg, #0B1A2A 0%, #1E293B 100%); border: 1px solid rgba(16,185,129,0.3); border-radius: 20px; padding: 32px; margin: 24px 0; }
     .check-icon { width: 64px; height: 64px; background: rgba(16,185,129,0.15); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; }
     .info-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
     .info-row:last-child { border-bottom: none; }
@@ -300,7 +300,7 @@ const buildKycApprovedHTML = ({ user, companyName }) => {
     .btn-primary { display: block; text-align: center; background: linear-gradient(135deg, #10B981, #059669); color: white; text-decoration: none; font-weight: 700; font-size: 15px; padding: 16px 24px; border-radius: 14px; margin-top: 24px; }
     .footer { text-align: center; padding: 24px 0; }
     .footer p { font-size: 12px; color: #475569; margin-bottom: 4px; }
-    .footer a { color: #6366F1; text-decoration: none; }
+    .footer a { color: #3CD7F0; text-decoration: none; }
   </style>
 </head>
 <body>
@@ -308,7 +308,7 @@ const buildKycApprovedHTML = ({ user, companyName }) => {
     <div class="header">
       <div class="logo">
         <div class="logo-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#03141A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
           </svg>
         </div>
@@ -339,7 +339,7 @@ const buildKycApprovedHTML = ({ user, companyName }) => {
       </div>
       <div class="info-row">
         <span class="info-label">Akses</span>
-        <span class="info-value" style="color: #818CF8;">Membuat Event Aktif</span>
+        <span class="info-value" style="color: #6FE3F5;">Membuat Event Aktif</span>
       </div>
 
       <a href="${dashboardUrl}" class="btn-primary">
@@ -378,12 +378,12 @@ const buildKycRejectedHTML = ({ user, companyName, rejectionReason }) => {
     .wrapper { max-width: 600px; margin: 0 auto; padding: 32px 16px; }
     .header { text-align: center; padding: 32px 0 24px; }
     .logo { display: inline-flex; align-items: center; gap: 10px; }
-    .logo-icon { width: 44px; height: 44px; background: linear-gradient(135deg, #6366F1, #4F46E5); border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; }
-    .logo-text { font-size: 22px; font-weight: 900; color: #818CF8; }
+    .logo-icon { width: 44px; height: 44px; background: linear-gradient(135deg, #3CD7F0, #1EA6C4); border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; }
+    .logo-text { font-size: 22px; font-weight: 900; color: #6FE3F5; }
     .hero-badge { display: inline-block; background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3); color: #F87171; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 6px 16px; border-radius: 100px; margin-bottom: 16px; }
     .title { font-size: 26px; font-weight: 900; color: #F1F5F9; margin-bottom: 8px; }
     .subtitle { font-size: 14px; color: #94A3B8; line-height: 1.6; }
-    .content-card { background: linear-gradient(135deg, #1E1B4B 0%, #1E293B 100%); border: 1px solid rgba(239,68,68,0.3); border-radius: 20px; padding: 32px; margin: 24px 0; }
+    .content-card { background: linear-gradient(135deg, #0B1A2A 0%, #1E293B 100%); border: 1px solid rgba(239,68,68,0.3); border-radius: 20px; padding: 32px; margin: 24px 0; }
     .alert-icon { width: 64px; height: 64px; background: rgba(239,68,68,0.15); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; }
     .info-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
     .info-row:last-child { border-bottom: none; }
@@ -392,10 +392,10 @@ const buildKycRejectedHTML = ({ user, companyName, rejectionReason }) => {
     .reason-box { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); border-radius: 12px; padding: 16px; margin-top: 16px; }
     .reason-label { font-size: 11px; font-weight: 700; color: #F87171; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
     .reason-text { font-size: 14px; color: #FCA5A5; line-height: 1.5; }
-    .btn-resubmit { display: block; text-align: center; background: linear-gradient(135deg, #6366F1, #4F46E5); color: white; text-decoration: none; font-weight: 700; font-size: 15px; padding: 16px 24px; border-radius: 14px; margin-top: 24px; }
+    .btn-resubmit { display: block; text-align: center; background: linear-gradient(135deg, #3CD7F0, #1EA6C4); color: #03141A; text-decoration: none; font-weight: 700; font-size: 15px; padding: 16px 24px; border-radius: 14px; margin-top: 24px; }
     .footer { text-align: center; padding: 24px 0; }
     .footer p { font-size: 12px; color: #475569; margin-bottom: 4px; }
-    .footer a { color: #6366F1; text-decoration: none; }
+    .footer a { color: #3CD7F0; text-decoration: none; }
   </style>
 </head>
 <body>
@@ -403,7 +403,7 @@ const buildKycRejectedHTML = ({ user, companyName, rejectionReason }) => {
     <div class="header">
       <div class="logo">
         <div class="logo-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#03141A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
           </svg>
         </div>

@@ -185,7 +185,7 @@ export default function RegisterPage() {
         <div
           className="hidden md:flex md:col-span-5 flex-col justify-between p-8 relative overflow-hidden"
           style={{
-            background: 'linear-gradient(135deg, rgba(255,201,51,0.12) 0%, rgba(255,201,51,0.04) 100%)',
+            background: 'linear-gradient(135deg, rgba(60,215,240,0.12) 0%, rgba(60,215,240,0.04) 100%)',
             borderRight: '1px solid var(--glass-border)',
           }}
         >
@@ -201,7 +201,7 @@ export default function RegisterPage() {
                   border: '1px solid var(--accent-border)',
                 }}
               >
-                <Sparkles className="w-3.5 h-3.5 text-[#FFC933]" /> Bergabung Gratis
+                <Sparkles className="w-3.5 h-3.5 text-[#3CD7F0]" /> Bergabung Gratis
               </span>
               <h2 className="text-xl font-bold tracking-tight" style={{ color: 'var(--text-1)' }}>
                 Mulai Pengalaman Ticketing Modern
@@ -244,10 +244,10 @@ export default function RegisterPage() {
           >
             <div className="flex items-center gap-3">
               <div className="flex -space-x-2">
-                {['#FFC933', '#34C759', '#FF9F0A', '#BF5AF2'].map((col, i) => (
+                {['#3CD7F0', '#34C759', '#FF6F59', '#A394FF'].map((col, i) => (
                   <div
                     key={i}
-                    className="w-6 h-6 rounded-full border-2 flex items-center justify-center text-[9px] font-bold text-white"
+                    className="w-6 h-6 rounded-full border-2 flex items-center justify-center text-[9px] font-bold text-[#03141A]"
                     style={{
                       backgroundColor: col,
                       borderColor: 'var(--page-bg)',
@@ -343,7 +343,7 @@ export default function RegisterPage() {
                     className={cn(
                       'flex flex-col items-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-semibold transition-all duration-200 text-center',
                       isSelected
-                        ? 'text-[#FFC933] font-bold'
+                        ? 'text-[#3CD7F0] font-bold'
                         : 'text-[var(--text-2)] hover:text-[var(--text-1)]'
                     )}
                     style={{
@@ -351,7 +351,7 @@ export default function RegisterPage() {
                       border: isSelected ? '1px solid var(--accent-border)' : '1px solid var(--glass-border)',
                     }}
                   >
-                    <Icon className={cn('w-4 h-4', isSelected ? 'text-[#FFC933]' : 'text-[var(--text-3)]')} />
+                    <Icon className={cn('w-4 h-4', isSelected ? 'text-[#3CD7F0]' : 'text-[var(--text-3)]')} />
                     <span>{r.label}</span>
                   </button>
                 );
@@ -769,9 +769,9 @@ export default function RegisterPage() {
               type="submit"
               disabled={loading || !!socialLoading}
               id="register-submit"
-              className="w-full py-3 px-4 rounded-xl font-semibold text-sm text-[#1A1300] flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed mt-3"
+              className="w-full py-3 px-4 rounded-xl font-semibold text-sm text-[#03141A] flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed mt-3"
               style={{
-                background: '#FFC933',
+                background: '#3CD7F0',
                 boxShadow: 'var(--shadow-accent)',
               }}
             >
@@ -791,7 +791,7 @@ export default function RegisterPage() {
             <Link
               href="/login"
               className="font-semibold transition-colors hover:underline"
-              style={{ color: '#FFC933' }}
+              style={{ color: '#3CD7F0' }}
             >
               Masuk di sini
             </Link>

@@ -101,12 +101,12 @@ export function DashboardShell({
                         className={cn(
                           'flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200',
                           isActive
-                            ? 'bg-[var(--accent-soft)] text-[#FFC933] font-semibold border border-[var(--accent-border)]'
+                            ? 'bg-[var(--accent-soft)] text-[#3CD7F0] font-semibold border border-[var(--accent-border)]'
                             : 'text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-[var(--glass-bg-hov)]'
                         )}
                       >
                         <div className="flex items-center gap-2.5">
-                          <Icon className={cn('w-4 h-4', isActive ? 'text-[#FFC933]' : 'text-[var(--text-3)]')} />
+                          <Icon className={cn('w-4 h-4', isActive ? 'text-[#3CD7F0]' : 'text-[var(--text-3)]')} />
                           <span>{item.label}</span>
                         </div>
                         {item.badge !== undefined && (
@@ -114,7 +114,7 @@ export function DashboardShell({
                             className={cn(
                               'text-xs px-2 py-0.5 rounded-full font-bold',
                               isActive
-                                ? 'bg-[#FFC933] text-[#1A1300]'
+                                ? 'bg-[#3CD7F0] text-[#03141A]'
                                 : 'bg-[var(--glass-border)] text-[var(--text-2)]'
                             )}
                           >
@@ -148,7 +148,7 @@ export function DashboardShell({
                             className={cn(
                               'flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all',
                               isActive
-                                ? 'bg-[var(--accent-soft)] text-[#FFC933] font-semibold'
+                                ? 'bg-[var(--accent-soft)] text-[#3CD7F0] font-semibold'
                                 : 'text-[var(--text-2)] hover:text-[var(--text-1)]'
                             )}
                           >

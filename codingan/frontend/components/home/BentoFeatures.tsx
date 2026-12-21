@@ -19,7 +19,7 @@ const FEATURES = [
     title: 'Dynamic QR Gate',
     desc: 'Kode QR tiket diperbarui otomatis setiap 30 detik agar tiket yang ditunjukkan selalu aktif.',
     color: 'text-pink-500',
-    colorBg: 'rgba(255,138,61,0.1)',
+    colorBg: 'rgba(255,111,89,0.1)',
     badge: 'QR Dinamis',
   },
   {

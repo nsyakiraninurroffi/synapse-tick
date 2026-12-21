@@ -54,7 +54,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             disabled={disabled}
             className={cn(
               'w-full rounded-xl bg-[var(--glass-bg)] border border-[var(--glass-border)] px-4 py-2.5 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] transition-all duration-200 outline-none backdrop-blur-md',
-              'focus:border-[var(--accent-border)] focus:bg-[var(--glass-bg-hov)] focus:ring-2 focus:ring-[#FFC933]/20',
+              'focus:border-[var(--accent-border)] focus:bg-[var(--glass-bg-hov)] focus:ring-2 focus:ring-[#3CD7F0]/20',
               'disabled:opacity-50 disabled:cursor-not-allowed',
               leftIcon ? 'pl-10' : '',
               rightIcon ? 'pr-10' : '',

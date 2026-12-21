@@ -10,7 +10,7 @@ import { SeatPicker, type SeatCategory, type SeatEvent, type SeatMapData } from 
 interface RawCategory { id: string; kategori: string; harga: number; warna?: string | null }
 interface Loaded { event: SeatEvent; categories: SeatCategory[]; map: SeatMapData }
 
-const FALLBACK_COLORS = ['#ff5d73', '#ffc933', '#38bdf8', '#34d399'];
+const FALLBACK_COLORS = ['#ff6f59', '#a394ff', '#f2c879', '#58e0a8'];
 
 export default function SeatPage() {
   const { id } = useParams<{ id: string }>();
@@ -51,7 +51,7 @@ export default function SeatPage() {
         <div>
           <p className="font-display text-2xl font-extrabold">{error}</p>
           <div className="mt-5 flex justify-center gap-3">
-            <button onClick={() => { setError(undefined); load(); }} className="rounded-xl bg-[#ffc933] px-5 py-3 font-bold text-black">Coba lagi</button>
+            <button onClick={() => { setError(undefined); load(); }} className="rounded-xl bg-[#3cd7f0] px-5 py-3 font-bold text-black">Coba lagi</button>
             <Link href={`/event/${id}`} className="rounded-xl border border-white/20 px-5 py-3 font-bold">Kembali ke event</Link>
           </div>
         </div>

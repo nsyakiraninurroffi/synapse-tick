@@ -25,7 +25,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       subtitle:
           'Temukan dan beli tiket konser, festival, seminar dan event eksklusif dengan mudah. Pembayaran aman via Midtrans.',
       color: AppTheme.primary,
-      gradientColors: [Color(0xFFEEF2FF), Color(0xFFE0E7FF)],
+      gradientColors: [Color(0xFF0A1B26), Color(0xFF08131C)],
     ),
     _OnboardingData(
       icon: Icons.qr_code_scanner_rounded,
@@ -34,7 +34,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       subtitle:
           'QR Code dinamis dengan enkripsi AES-256 yang diperbarui setiap 30 detik. Verifikasi tiket offline dengan SQLite lokal.',
       color: Color(0xFF10B981),
-      gradientColors: [Color(0xFFECFDF5), Color(0xFFD1FAE5)],
+      gradientColors: [Color(0xFF0A1F19), Color(0xFF08150F)],
     ),
     _OnboardingData(
       icon: Icons.account_balance_wallet_rounded,
@@ -42,8 +42,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       title: 'E-Wallet\nCashless',
       subtitle:
           'Top-up saldo digital dan nikmati transaksi cashless di food court & merchandise booth selama event berlangsung.',
-      color: Color(0xFFF59E0B),
-      gradientColors: [Color(0xFFFFFBEB), Color(0xFFFEF3C7)],
+      color: AppTheme.accent,
+      gradientColors: [Color(0xFF241210), Color(0xFF160A09)],
     ),
   ];
 
@@ -108,7 +108,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFFF8FAFC), Color(0xFFFFFFFF)],
+            colors: [Color(0xFF05070D), Color(0xFF0A0F1C)],
           ),
         ),
         child: SafeArea(

@@ -53,19 +53,19 @@ const generateTicketPDF = async ({ ticket, event, seat, user, transaction }) => 
 
       // Subtle ambient gradient orbs simulation (circles with low opacity)
       doc.save();
-      doc.circle(80, 80, 160).fillOpacity(0.08).fill('#6366F1');
-      doc.circle(width - 60, 200, 180).fillOpacity(0.06).fill('#8B5CF6');
-      doc.circle(width / 2, height - 100, 220).fillOpacity(0.05).fill('#EC4899');
+      doc.circle(80, 80, 160).fillOpacity(0.08).fill('#3CD7F0');
+      doc.circle(width - 60, 200, 180).fillOpacity(0.06).fill('#2F9BF5');
+      doc.circle(width / 2, height - 100, 220).fillOpacity(0.05).fill('#FF6F59');
       doc.restore();
 
       // ── Header Bar ──
       const marginX = 40;
       let curY = 36;
 
-      // SynapseTick Logo Mark (Indigo square + icon)
+      // SynapseTick Logo Mark (kotak cyan + huruf S)
       doc.save();
-      doc.roundedRect(marginX, curY, 32, 32, 8).fill('#6366F1');
-      doc.fillColor('#FFFFFF').fontSize(14).font('Helvetica-Bold')
+      doc.roundedRect(marginX, curY, 32, 32, 8).fill('#3CD7F0');
+      doc.fillColor('#03141A').fontSize(14).font('Helvetica-Bold')
          .text('S', marginX + 11, curY + 9);
       doc.restore();
 
@@ -77,8 +77,8 @@ const generateTicketPDF = async ({ ticket, event, seat, user, transaction }) => 
       const pillWidth = 145;
       const pillX = width - marginX - pillWidth;
       doc.save();
-      doc.roundedRect(pillX, curY + 4, pillWidth, 24, 12).fill('#1E1B4B');
-      doc.roundedRect(pillX, curY + 4, pillWidth, 24, 12).lineWidth(1).stroke('#4338CA');
+      doc.roundedRect(pillX, curY + 4, pillWidth, 24, 12).fill('#0B1A2A');
+      doc.roundedRect(pillX, curY + 4, pillWidth, 24, 12).lineWidth(1).stroke('#1A8CA8');
       doc.fillColor('#A5B4FC').fontSize(8.5).font('Helvetica-Bold')
          .text('VERIFIED E-TICKET  ✓', pillX + 16, curY + 11);
       doc.restore();
@@ -152,7 +152,7 @@ const generateTicketPDF = async ({ ticket, event, seat, user, transaction }) => 
 
       // Row 2: Lokasi & Kategori Event
       drawInfoCell(col1X, innerY, 'Lokasi & Venue', event.lokasi);
-      drawInfoCell(col2X, innerY, 'Jenis / Kategori Acara', (event.kategoriEvent || 'Konser Musik').toUpperCase(), '#818CF8');
+      drawInfoCell(col2X, innerY, 'Jenis / Kategori Acara', (event.kategoriEvent || 'Konser Musik').toUpperCase(), '#6FE3F5');
 
       innerY += 42;
 
@@ -204,7 +204,7 @@ const generateTicketPDF = async ({ ticket, event, seat, user, transaction }) => 
       const qrInfoW = qrBoxW - qrSize - 42;
       let qrTextY = qrBoxY + 20;
 
-      doc.fillColor('#818CF8').fontSize(8.5).font('Helvetica-Bold')
+      doc.fillColor('#6FE3F5').fontSize(8.5).font('Helvetica-Bold')
          .text('GATE ACCESS CONTROL', qrInfoX, qrTextY);
       qrTextY += 14;
 
@@ -250,7 +250,7 @@ const generateTicketPDF = async ({ ticket, event, seat, user, transaction }) => 
 
       doc.fillColor('#64748B').fontSize(7.5).font('Helvetica-Bold').text('NO. REFERENSI TRX', attCol3, innerY + 14);
       const refNumber = transaction?.referenceId || `ST-${ticket.id.slice(0, 8).toUpperCase()}`;
-      doc.fillColor('#818CF8').fontSize(10).font('Courier-Bold').text(refNumber, attCol3, innerY + 27, { width: (attW / 3) - 10, ellipsis: true });
+      doc.fillColor('#6FE3F5').fontSize(10).font('Courier-Bold').text(refNumber, attCol3, innerY + 27, { width: (attW / 3) - 10, ellipsis: true });
 
       innerY += attH + 16;
 
