@@ -135,7 +135,7 @@ const upgradeSubscription = async (req, res) => {
     const periodEnd = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 30 days
 
     // In development mode: instant upgrade option
-    if (process.env.NODE_ENV === 'development' && req.body.isInstant) {
+    if (process.env.NODE_ENV !== 'production' && req.body.isInstant) {
       const updated = await prisma.subscription.upsert({
         where: { userId: user.id },
         update: {

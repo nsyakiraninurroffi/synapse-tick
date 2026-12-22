@@ -42,6 +42,8 @@ const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 200,
   message: { success: false, message: 'Terlalu banyak request, coba lagi nanti.' },
+  // Di mode pengembangan/demo satu halaman memanggil banyak endpoint; batas hanya berlaku di produksi.
+  skip: () => process.env.NODE_ENV !== 'production',
 });
 app.use('/api/', limiter);
 

@@ -522,15 +522,15 @@ export default function VendorDashboard() {
               <button
                 type="button"
                 onClick={() => {
-                  setWalletId('WAL-DEMO-PENGUNJUNG-500K');
+                  setWalletId('pengunjung@synapsetick.com');
                   setNominal('35000');
                   setKeterangan('1x Kopi Latte & Donat Cokelat');
-                  setScannedCustomerInfo('E-Wallet: Nesya Kirani (Saldo 500K)');
+                  setScannedCustomerInfo('E-Wallet: Demo Pengunjung');
                   toast.info('Data demo pengunjung berhasil dimuat! Klik tombol bayar di bawah.');
                 }}
                 className="text-[11px] font-bold text-accent-ink hover:text-accent-ink transition-colors"
               >
-                + Muat Akun Pengunjung Demo (Saldo 500K)
+                + Muat Akun Pengunjung Demo
               </button>
             </div>
 

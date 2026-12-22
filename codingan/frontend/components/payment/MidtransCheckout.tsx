@@ -87,10 +87,10 @@ export default function MidtransCheckout({
   // Detect whether real Midtrans credentials are configured.
   // When the client key is still the placeholder, we run an honest,
   // clearly-labelled simulation instead of pretending to charge a card.
+  // Snap asli hanya dipakai bila kunci berbentuk kunci Midtrans sungguhan; selain itu simulasi.
+  const [snapFailed, setSnapFailed] = useState(false);
   const isDemoMode =
-    !clientKey ||
-    clientKey.includes('PLACEHOLDER') ||
-    clientKey.includes('YOUR_KEY');
+    snapFailed || !/^(SB-)?Mid-client-(?!x+$|PLACEHOLDER|YOUR)[\w-]{8,}$/i.test(clientKey || '');
 
   // Fetch wallet balance when wallet category is opened
   useEffect(() => {
@@ -158,7 +158,12 @@ export default function MidtransCheckout({
       }
     } catch (err: any) {
       console.error('Midtrans Snap error:', err);
-      toast.error('Gagal membuka halaman pembayaran Midtrans.');
+      if (process.env.NODE_ENV !== 'production') {
+        setSnapFailed(true);
+        toast.info('Midtrans tidak bisa dihubungi, beralih ke mode simulasi. Tekan bayar sekali lagi.');
+      } else {
+        toast.error('Gagal membuka halaman pembayaran Midtrans.');
+      }
       if (onError) onError(err);
     } finally {
       setLoading(false);

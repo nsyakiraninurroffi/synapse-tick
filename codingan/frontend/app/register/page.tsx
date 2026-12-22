@@ -390,7 +390,7 @@ export default function RegisterPage() {
                   maxLength={16}
                   value={nikKtp}
                   onChange={(e) => setNikKtp(e.target.value.replace(/\D/g, '').slice(0, 16))}
-                  placeholder="3201234567890001 (16 digit angka)"
+                  placeholder="3201230501900001 (16 digit angka)"
                   className="w-full rounded-xl pl-10 pr-24 py-2 text-sm font-mono transition-all duration-200 outline-none"
                   style={{
                     background: 'var(--glass-bg)',
