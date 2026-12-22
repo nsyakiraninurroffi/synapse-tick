@@ -22,7 +22,6 @@ import { toast } from 'sonner';
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
   const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
-  const [isSending, setIsSending] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,12 +29,10 @@ export default function ContactPage() {
       toast.error('Harap lengkapi semua kolom yang wajib diisi.');
       return;
     }
-    setIsSending(true);
-    setTimeout(() => {
-      setIsSending(false);
-      setSubmitted(true);
-      toast.success('Pesan Anda berhasil terkirim. Tim kami akan merespons secepatnya.');
-    }, 600);
+    const subject = encodeURIComponent(formData.subject || 'Pertanyaan SynapseTick');
+    const body = encodeURIComponent(`${formData.message}\n\nDari: ${formData.name} (${formData.email})`);
+    window.location.href = `mailto:nesyakiraninurroff@gmail.com?subject=${subject}&body=${body}`;
+    setSubmitted(true);
   };
 
   return (
@@ -46,14 +43,10 @@ export default function ContactPage() {
         <div>
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-xs font-bold text-brand-600 dark:text-brand-400 hover:opacity-80 transition-opacity mb-4"
+            className="inline-flex items-center gap-2 text-xs font-bold text-accent-ink dark:text-brand-400 hover:opacity-80 transition-opacity mb-4"
           >
             <ArrowLeft className="w-4 h-4" /> Kembali ke Beranda
           </Link>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-brand-500/10 border border-brand-500/20 text-brand-600 dark:text-brand-400 text-xs font-bold">
-            <MessageSquare className="w-3.5 h-3.5" />
-            <span>Kontak & Dukungan Teknis</span>
-          </div>
           <h1 className="text-3xl sm:text-4xl font-bold text-[hsl(var(--text-primary))] mt-2">
             Hubungi Tim SynapseTick
           </h1>
@@ -66,26 +59,23 @@ export default function ContactPage() {
           
           {/* Left Column: Author & Developer Profile (Glass Card) */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="relative overflow-hidden rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-7 sm:p-8 shadow-sm">
+            <div className="relative overflow-hidden rounded-3xl border border-[hsl(var(--border-color))] glass p-7 sm:p-8 shadow-sm">
 
               <div className="relative z-10">
-                <div className="inline-flex items-center gap-1.5 text-[10px] font-bold text-brand-600 dark:text-brand-400 bg-brand-500/10 px-3 py-1 rounded-md border border-brand-500/20">
-                  <Sparkles className="w-3 h-3" /> LEAD DEVELOPER & CREATOR
-                </div>
                 
-                <h2 className="text-2xl font-bold text-[hsl(var(--text-primary))] mt-4">
+                <h2 className="text-2xl font-bold text-[hsl(var(--text-primary))]">
                   Nesya Kirani Nurroffi
                 </h2>
                 
                 <p className="text-xs text-[hsl(var(--text-secondary))] mt-1.5 font-medium flex items-center gap-2">
-                  <School className="w-4 h-4 text-brand-500 flex-shrink-0" />
+                  <School className="w-4 h-4 text-accent-ink flex-shrink-0" />
                   <span>SMKN 1 CIANJUR • Rekayasa Perangkat Lunak</span>
                 </p>
 
                 {/* Direct Contact Info */}
                 <div className="space-y-3 mt-6 pt-6 border-t border-[hsl(var(--border-subtle))]">
                   <div className="flex items-center gap-3 text-xs text-[hsl(var(--text-secondary))]">
-                    <div className="w-9 h-9 rounded-xl bg-white/[0.06] border border-white/10 flex items-center justify-center text-brand-500 flex-shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-fg/[0.06] border border-fg/10 flex items-center justify-center text-accent-ink flex-shrink-0">
                       <Mail className="w-4 h-4" />
                     </div>
                     <span className="font-medium truncate text-[hsl(var(--text-primary))]">
@@ -94,7 +84,7 @@ export default function ContactPage() {
                   </div>
                   
                   <div className="flex items-center gap-3 text-xs text-[hsl(var(--text-secondary))]">
-                    <div className="w-9 h-9 rounded-xl bg-white/[0.06] border border-white/10 flex items-center justify-center text-brand-500 flex-shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-fg/[0.06] border border-fg/10 flex items-center justify-center text-accent-ink flex-shrink-0">
                       <MapPin className="w-4 h-4" />
                     </div>
                     <span className="font-medium text-[hsl(var(--text-primary))]">
@@ -103,7 +93,7 @@ export default function ContactPage() {
                   </div>
 
                   <div className="flex items-center gap-3 text-xs text-[hsl(var(--text-secondary))]">
-                    <div className="w-9 h-9 rounded-xl bg-white/[0.06] border border-white/10 flex items-center justify-center text-brand-500 flex-shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-fg/[0.06] border border-fg/10 flex items-center justify-center text-accent-ink flex-shrink-0">
                       <Clock className="w-4 h-4" />
                     </div>
                     <span className="font-medium text-[hsl(var(--text-primary))]">
@@ -129,7 +119,7 @@ export default function ContactPage() {
                         <Github className="w-4 h-4 text-[hsl(var(--text-primary))]" />
                         <span>GitHub Profile</span>
                       </div>
-                      <ExternalLink className="w-3.5 h-3.5 text-[hsl(var(--text-muted))] group-hover:text-brand-500 transition-colors" />
+                      <ExternalLink className="w-3.5 h-3.5 text-[hsl(var(--text-muted))] group-hover:text-accent-ink transition-colors" />
                     </a>
 
                     <a
@@ -139,10 +129,10 @@ export default function ContactPage() {
                       className="flex items-center justify-between p-3.5 rounded-2xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-secondary))]/60 hover:bg-[hsl(var(--bg-secondary))] transition-all text-xs font-bold text-[hsl(var(--text-primary))] group"
                     >
                       <div className="flex items-center gap-3">
-                        <Instagram className="w-4 h-4 text-pink-500" />
+                        <Instagram className="w-4 h-4 text-accent-ink" />
                         <span>Instagram (@nssyyayy)</span>
                       </div>
-                      <ExternalLink className="w-3.5 h-3.5 text-[hsl(var(--text-muted))] group-hover:text-brand-500 transition-colors" />
+                      <ExternalLink className="w-3.5 h-3.5 text-[hsl(var(--text-muted))] group-hover:text-accent-ink transition-colors" />
                     </a>
 
                     <a
@@ -155,7 +145,7 @@ export default function ContactPage() {
                         <Linkedin className="w-4 h-4 text-blue-500" />
                         <span>LinkedIn Profile</span>
                       </div>
-                      <ExternalLink className="w-3.5 h-3.5 text-[hsl(var(--text-muted))] group-hover:text-brand-500 transition-colors" />
+                      <ExternalLink className="w-3.5 h-3.5 text-[hsl(var(--text-muted))] group-hover:text-accent-ink transition-colors" />
                     </a>
                   </div>
                 </div>
@@ -166,7 +156,7 @@ export default function ContactPage() {
 
           {/* Right Column: Interactive Glass Contact Form */}
           <div className="lg:col-span-7">
-            <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-7 sm:p-10 shadow-sm">
+            <div className="rounded-3xl border border-[hsl(var(--border-color))] glass p-7 sm:p-10 shadow-sm">
               <h2 className="text-2xl font-bold text-[hsl(var(--text-primary))] ">
                 Kirim Pesan Langsung
               </h2>
@@ -176,12 +166,12 @@ export default function ContactPage() {
 
               {submitted ? (
                 <div className="p-8 rounded-3xl bg-emerald-500/10 border border-emerald-500/20 text-center space-y-4">
-                  <div className="w-14 h-14 rounded-2xl bg-white/[0.06] text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
+                  <div className="w-14 h-14 rounded-2xl bg-fg/[0.06] text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
                     <CheckCircle2 className="w-8 h-8" />
                   </div>
-                  <h3 className="text-base font-bold text-emerald-600 dark:text-emerald-400">Pesan Anda Berhasil Terkirim!</h3>
+                  <h3 className="text-base font-bold text-emerald-600 dark:text-emerald-400">Pesan siap dikirim</h3>
                   <p className="text-xs text-[hsl(var(--text-secondary))] max-w-md mx-auto leading-relaxed">
-                    Terima kasih telah menghubungi kami. Kami telah menerima pesan Anda dan akan merespon melalui email secepatnya.
+                    Aplikasi email Anda sudah dibuka dengan isi pesan ini. Tekan kirim di sana untuk menyelesaikannya.
                   </p>
                   <button
                     onClick={() => {
@@ -198,7 +188,7 @@ export default function ContactPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div className="space-y-1.5">
                       <label className="text-xs font-bold text-[hsl(var(--text-primary))]">
-                        Nama Lengkap <span className="text-red-500">*</span>
+                        Nama Lengkap <span className="text-red-700 dark:text-red-400">*</span>
                       </label>
                       <input
                         type="text"
@@ -212,7 +202,7 @@ export default function ContactPage() {
 
                     <div className="space-y-1.5">
                       <label className="text-xs font-bold text-[hsl(var(--text-primary))]">
-                        Alamat Email <span className="text-red-500">*</span>
+                        Alamat Email <span className="text-red-700 dark:text-red-400">*</span>
                       </label>
                       <input
                         type="email"
@@ -240,7 +230,7 @@ export default function ContactPage() {
 
                   <div className="space-y-1.5">
                     <label className="text-xs font-bold text-[hsl(var(--text-primary))]">
-                      Pesan atau Detail Pertanyaan <span className="text-red-500">*</span>
+                      Pesan atau Detail Pertanyaan <span className="text-red-700 dark:text-red-400">*</span>
                     </label>
                     <textarea
                       required
@@ -254,20 +244,12 @@ export default function ContactPage() {
 
                   <button
                     type="submit"
-                    disabled={isSending}
                     className="w-full py-3.5 rounded-2xl bg-brand-500 text-[#1a0804] font-bold text-xs shadow-xl transition-all flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-50"
                   >
-                    {isSending ? (
-                      <>
-                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                        <span>Mengirim Pesan...</span>
-                      </>
-                    ) : (
-                      <>
+                    
                         <Send className="w-4 h-4" />
-                        <span>Kirim Pesan Sekarang</span>
-                      </>
-                    )}
+                        <span>Buka di aplikasi email</span>
+                      
                   </button>
                 </form>
               )}

@@ -233,7 +233,7 @@ export default function MidtransCheckout({
         >
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-bold text-[#ff6f59]">
+              <span className="text-xs font-bold text-accent-ink">
                 Metode Pembayaran
               </span>
               {isDemoMode && (
@@ -269,7 +269,7 @@ export default function MidtransCheckout({
             <p className="text-[10px] font-semibold " style={{ color: 'var(--text-3)' }}>
               Total Bayar
             </p>
-            <p className="text-base font-bold text-[#ff6f59]">
+            <p className="text-base font-bold text-accent-ink">
               Rp {totalBayar.toLocaleString('id-ID')}
             </p>
           </div>
@@ -384,7 +384,7 @@ export default function MidtransCheckout({
                       }}
                     >
                       <p className="font-semibold flex items-center gap-1.5" style={{ color: 'var(--text-1)' }}>
-                        <Info className="w-3.5 h-3.5 text-[#ff6f59]" />
+                        <Info className="w-3.5 h-3.5 text-accent-ink" />
                         Cara kerja
                       </p>
                       <p className="text-[11px]" style={{ color: 'var(--text-3)' }}>
@@ -461,7 +461,7 @@ export default function MidtransCheckout({
                       <span className="text-[11px] font-semibold" style={{ color: 'var(--text-3)' }}>
                         Nomor Virtual Account {selectedSubMethod.toUpperCase()}
                       </span>
-                      <span className="text-[10px] font-bold text-amber-600 bg-amber-500/10 px-2 py-0.5 rounded-md">
+                      <span className="text-[10px] font-bold text-amber-700 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md">
                         Contoh (Simulasi)
                       </span>
                     </div>
@@ -495,7 +495,7 @@ export default function MidtransCheckout({
                     }}
                   >
                     <p className="font-semibold flex items-center gap-1.5" style={{ color: 'var(--text-1)' }}>
-                      <Info className="w-3.5 h-3.5 text-[#ff6f59]" />
+                      <Info className="w-3.5 h-3.5 text-accent-ink" />
                       Instruksi
                     </p>
                     <p className="text-[11px]" style={{ color: 'var(--text-3)' }}>
@@ -541,7 +541,7 @@ export default function MidtransCheckout({
               >
                 {simStep === 'processing' ? (
                   <div className="py-8 text-center space-y-3">
-                    <Loader2 className="w-10 h-10 text-[#ff6f59] animate-spin mx-auto" />
+                    <Loader2 className="w-10 h-10 text-accent-ink animate-spin mx-auto" />
                     <p className="text-sm font-bold" style={{ color: 'var(--text-1)' }}>
                       Memverifikasi pembayaran QRIS...
                     </p>
@@ -553,8 +553,8 @@ export default function MidtransCheckout({
                   <>
                     <div className="p-4 rounded-2xl bg-white text-gray-900 mx-auto max-w-[220px] shadow-md border border-gray-200">
                       <div className="flex items-center justify-between border-b border-gray-100 pb-2 mb-2">
-                        <span className="font-bold text-xs text-red-600">QRIS</span>
-                        <span className="text-[10px] font-semibold text-gray-500">GPN Universal</span>
+                        <span className="font-bold text-xs text-red-700 dark:text-red-400">QRIS</span>
+                        <span className="text-[10px] font-semibold text-[var(--text-3)]">GPN Universal</span>
                       </div>
 
                       {/* Real, scannable QR code */}
@@ -567,7 +567,7 @@ export default function MidtransCheckout({
                         />
                       </div>
 
-                      <p className="text-[10px] font-mono text-gray-400 mt-2 truncate">
+                      <p className="text-[10px] font-mono text-[var(--text-3)] mt-2 truncate">
                         Ref: {referenceId}
                       </p>
                     </div>
@@ -615,15 +615,15 @@ export default function MidtransCheckout({
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Wallet className="w-4 h-4 text-[#ff6f59]" />
+                      <Wallet className="w-4 h-4 text-accent-ink" />
                       <span className="text-xs font-bold" style={{ color: 'var(--text-1)' }}>
                         Saldo E-Wallet Anda
                       </span>
                     </div>
                     {walletLoading ? (
-                      <Loader2 className="w-4 h-4 animate-spin text-[#ff6f59]" />
+                      <Loader2 className="w-4 h-4 animate-spin text-accent-ink" />
                     ) : (
-                      <span className="text-xs font-bold text-emerald-600">
+                      <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">
                         {walletEnough ? 'Saldo Mencukupi' : 'Saldo Tidak Cukup'}
                       </span>
                     )}
@@ -634,7 +634,7 @@ export default function MidtransCheckout({
                       <p className="text-xs" style={{ color: 'var(--text-3)' }}>
                         Saldo Aktif
                       </p>
-                      <p className="text-2xl font-bold text-[#ff6f59]">
+                      <p className="text-2xl font-bold text-accent-ink">
                         Rp {(walletBalance || 0).toLocaleString('id-ID')}
                       </p>
                     </div>
@@ -644,7 +644,7 @@ export default function MidtransCheckout({
                       </p>
                       <p
                         className={`text-sm font-bold ${
-                          walletEnough ? 'text-emerald-600' : 'text-red-500'
+                          walletEnough ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'
                         }`}
                       >
                         Rp {Math.max(0, (walletBalance || 0) - totalBayar).toLocaleString('id-ID')}
@@ -662,7 +662,7 @@ export default function MidtransCheckout({
                     </div>
                     <a
                       href="/wallet"
-                      className="w-full py-3 px-4 rounded-xl font-bold text-xs border border-[var(--glass-border)] bg-[var(--glass-bg)] hover:bg-[var(--glass-border)] transition-all flex items-center justify-center gap-2 text-[#ff6f59]"
+                      className="w-full py-3 px-4 rounded-xl font-bold text-xs border border-[var(--glass-border)] bg-[var(--glass-bg)] hover:bg-[var(--glass-border)] transition-all flex items-center justify-center gap-2 text-accent-ink"
                     >
                       <span>Buka Halaman Top-Up Saldo</span>
                       <ExternalLink className="w-3.5 h-3.5" />
@@ -714,7 +714,7 @@ export default function MidtransCheckout({
                       }}
                     >
                       <p className="font-semibold flex items-center gap-1.5" style={{ color: 'var(--text-1)' }}>
-                        <Lock className="w-3.5 h-3.5 text-[#ff6f59]" />
+                        <Lock className="w-3.5 h-3.5 text-accent-ink" />
                         Pembayaran Kartu yang Aman
                       </p>
                       <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-3)' }}>
@@ -748,7 +748,7 @@ export default function MidtransCheckout({
                         type="button"
                         onClick={handleMidtransSnap}
                         disabled={loading}
-                        className="w-full py-2.5 text-[11px] font-semibold text-[#ff6f59] hover:underline flex items-center justify-center gap-1"
+                        className="w-full py-2.5 text-[11px] font-semibold text-accent-ink hover:underline flex items-center justify-center gap-1"
                       >
                         <span>Buka Midtrans Snap Popup</span>
                         <ChevronRight className="w-3 h-3" />
@@ -873,7 +873,7 @@ function EwalletAuthorize({
         ))}
       </div>
       {pinError && (
-        <p className="text-center text-[11px] text-red-500 flex items-center justify-center gap-1">
+        <p className="text-center text-[11px] text-red-700 dark:text-red-400 flex items-center justify-center gap-1">
           <AlertCircle className="w-3.5 h-3.5" /> PIN minimal 6 digit
         </p>
       )}
@@ -955,7 +955,7 @@ function CardAuthorize({
         <div className="flex items-center gap-1.5 text-[10px] font-bold">
           <span className="text-blue-600">VISA</span>
           <span className="text-[var(--text-3)]">•</span>
-          <span className="text-red-500">Mastercard</span>
+          <span className="text-red-700 dark:text-red-400">Mastercard</span>
         </div>
       </div>
 

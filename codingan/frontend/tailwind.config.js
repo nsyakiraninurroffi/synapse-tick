@@ -9,6 +9,8 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        fg: 'rgb(var(--sys-text) / <alpha-value>)',
+        'accent-ink': 'rgb(var(--accent-ink) / <alpha-value>)',
         /* Apple & Material 3 Synchronized Roles */
         sys: {
           bg: 'rgb(var(--sys-bg) / <alpha-value>)',
@@ -115,7 +117,7 @@ module.exports = {
 
       borderRadius: {
         sm: '3px', DEFAULT: '4px', md: '5px', lg: '6px', xl: '8px',
-        '2xl': '10px', '3xl': '12px', '4xl': '14px', pill: '9999px',
+        '2xl': '12px', '3xl': '14px', '4xl': '16px', pill: '9999px',
       },
 
       spacing: {

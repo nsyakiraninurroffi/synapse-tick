@@ -246,12 +246,12 @@ export default function StaffDashboard() {
       actions={
         <div className="flex items-center gap-2">
           {/* Gate selector */}
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))] text-xs font-semibold text-[hsl(var(--text-primary))]">
-            <DoorClosed className="w-3.5 h-3.5 text-brand-400" />
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[hsl(var(--border-color))] glass text-xs font-semibold text-[hsl(var(--text-primary))]">
+            <DoorClosed className="w-3.5 h-3.5 text-accent-ink" />
             <select
               value={selectedGate}
               onChange={(e) => setSelectedGate(e.target.value)}
-              className="bg-transparent border-none outline-none font-bold text-xs cursor-pointer text-white"
+              className="bg-transparent border-none outline-none font-bold text-xs cursor-pointer text-fg"
             >
               <option value="Gate VIP (Fast Track)" className="bg-zinc-900">Gate VIP (Fast Track)</option>
               <option value="Gate A (Pintu Utama)" className="bg-zinc-900">Gate A (Pintu Utama)</option>
@@ -265,8 +265,8 @@ export default function StaffDashboard() {
             className={clsx(
               'px-3 py-1.5 rounded-md text-xs font-bold flex items-center gap-1.5 border transition-all',
               isOnline
-                ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-                : 'bg-red-500/10 text-red-400 border-red-500/20'
+                ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20'
+                : 'bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20'
             )}
           >
             {isOnline ? <Wifi className="w-3.5 h-3.5" /> : <WifiOff className="w-3.5 h-3.5" />}
@@ -278,25 +278,25 @@ export default function StaffDashboard() {
       <div className="space-y-8">
         {/* KPI Counter Cards */}
         <div className="grid grid-cols-3 gap-4">
-          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-5 text-center shadow-sm">
+          <div className="rounded-3xl border border-[hsl(var(--border-color))] glass p-5 text-center shadow-sm">
             <p className="text-2xl sm:text-4xl font-bold text-[hsl(var(--text-primary))] tabular-nums">
               {todayStats.total}
             </p>
             <p className="text-xs text-[hsl(var(--text-muted))] mt-1 font-medium">Total Pemindaian</p>
           </div>
 
-          <div className="rounded-3xl border border-emerald-500/20 bg-emerald-500/5 p-5 text-center shadow-sm">
-            <p className="text-2xl sm:text-4xl font-bold text-emerald-400 tabular-nums">
+          <div className="rounded-3xl border border-[hsl(var(--border-color))] glass p-5 text-center shadow-sm">
+            <p className="text-2xl sm:text-4xl font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
               {todayStats.success}
             </p>
-            <p className="text-xs text-emerald-400 mt-1 font-medium">Akses Diizinkan</p>
+            <p className="text-xs text-emerald-700 dark:text-emerald-400 mt-1 font-medium">Akses Diizinkan</p>
           </div>
 
           <div className="rounded-3xl border border-red-500/20 bg-red-500/5 p-5 text-center shadow-sm">
-            <p className="text-2xl sm:text-4xl font-bold text-rose-400 tabular-nums">
+            <p className="text-2xl sm:text-4xl font-bold text-rose-700 dark:text-rose-400 tabular-nums">
               {todayStats.failed}
             </p>
-            <p className="text-xs text-rose-400 mt-1 font-medium">Akses Ditolak</p>
+            <p className="text-xs text-rose-700 dark:text-rose-400 mt-1 font-medium">Akses Ditolak</p>
           </div>
         </div>
 
@@ -309,7 +309,7 @@ export default function StaffDashboard() {
               'flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2',
               scanMode === 'camera'
                 ? 'bg-brand-600 text-[#1a0804] shadow-glow-sm'
-                : 'text-[hsl(var(--text-muted))] hover:text-white'
+                : 'text-[hsl(var(--text-muted))] hover:text-fg'
             )}
           >
             <Camera className="w-4 h-4" />
@@ -322,7 +322,7 @@ export default function StaffDashboard() {
               'flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2',
               scanMode === 'manual'
                 ? 'bg-brand-600 text-[#1a0804] shadow-glow-sm'
-                : 'text-[hsl(var(--text-muted))] hover:text-white'
+                : 'text-[hsl(var(--text-muted))] hover:text-fg'
             )}
           >
             <Keyboard className="w-4 h-4" />
@@ -338,7 +338,7 @@ export default function StaffDashboard() {
                 processQrCode(decodedText);
               }}
               title={`Pemindai Kamera Gate: ${selectedGate}`}
-              subtitle="Arahkan kamera ke QR Code e-tiket pengunjung untuk validasi instan 0.3 detik"
+              subtitle="Arahkan kamera ke QR Code e-tiket pengunjung untuk validasi"
               placeholderHint="Posisikan barcode QR tiket pengunjung di dalam bingkai pendar"
               cooldownMs={2000}
             />
@@ -347,10 +347,10 @@ export default function StaffDashboard() {
 
         {/* ── Mode 2: Barcode / QR Input Box ── */}
         {scanMode === 'manual' && (
-          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-6 sm:p-8 shadow-sm space-y-4">
+          <div className="rounded-3xl border border-[hsl(var(--border-color))] glass p-6 sm:p-8 shadow-sm space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-white/[0.06] text-brand-500 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-fg/[0.06] text-accent-ink flex items-center justify-center">
                   <ScanLine className="w-4 h-4" />
                 </div>
                 <h3 className="text-base font-bold text-[hsl(var(--text-primary))]">
@@ -375,7 +375,7 @@ export default function StaffDashboard() {
                   autoComplete="off"
                 />
                 {scanResult === 'scanning' && (
-                  <RefreshCw className="w-4 h-4 animate-spin text-brand-500 absolute right-4 top-1/2 -translate-y-1/2" />
+                  <RefreshCw className="w-4 h-4 animate-spin text-accent-ink absolute right-4 top-1/2 -translate-y-1/2" />
                 )}
               </div>
 
@@ -394,7 +394,7 @@ export default function StaffDashboard() {
         {/* ── Quick Demo Simulation Shortcuts ── */}
         <div className="p-4 rounded-2xl bg-[hsl(var(--bg-secondary))] border border-[hsl(var(--border-subtle))] flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-brand-400" />
+            <Sparkles className="w-4 h-4 text-accent-ink" />
             <span className="text-xs font-bold text-[hsl(var(--text-primary))]">
               Pintasan Uji Simulasi Check-in:
             </span>
@@ -403,21 +403,21 @@ export default function StaffDashboard() {
             <button
               type="button"
               onClick={() => processQrCode('TIK-DEMO-VIP-001')}
-              className="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 text-xs font-semibold border border-emerald-500/30 transition-all"
+              className="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-xs font-semibold border border-emerald-500/30 transition-all"
             >
               Simulasi Tiket VIP Valid
             </button>
             <button
               type="button"
               onClick={() => processQrCode('TIK-DEMO-FESTIVAL-002')}
-              className="px-3 py-1.5 rounded-xl bg-brand-500/15 hover:bg-brand-500/25 text-brand-400 text-xs font-semibold border border-brand-500/30 transition-all"
+              className="px-3 py-1.5 rounded-xl bg-brand-500/15 hover:bg-brand-500/25 text-accent-ink text-xs font-semibold border border-brand-500/30 transition-all"
             >
               Simulasi Tiket Festival Valid
             </button>
             <button
               type="button"
               onClick={() => processQrCode('TIK-EXPIRED-TOKEN-999')}
-              className="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-xs font-semibold border border-rose-500/30 transition-all"
+              className="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-400 text-xs font-semibold border border-rose-500/30 transition-all"
             >
               Simulasi Tiket Tidak Valid
             </button>
@@ -459,10 +459,10 @@ export default function StaffDashboard() {
                 <h2
                   className={`text-2xl sm:text-3xl font-bold ${
  scanResult === 'granted'
- ? 'text-emerald-400'
+ ? 'text-emerald-700 dark:text-emerald-400'
  : scanResult === 'already_used'
- ? 'text-amber-400'
- : 'text-rose-400'
+ ? 'text-amber-700 dark:text-amber-400'
+ : 'text-rose-700 dark:text-rose-400'
  }`}
                 >
                   {scanResult === 'granted'
@@ -484,12 +484,12 @@ export default function StaffDashboard() {
                         </span>
                       )}
                       {resultData.seat && (
-                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-md bg-brand-500/15 text-xs font-bold text-brand-400 border border-brand-500/30">
+                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-md bg-brand-500/15 text-xs font-bold text-accent-ink border border-brand-500/30">
                           <Armchair className="w-3.5 h-3.5" />
                           {resultData.seat}
                         </span>
                       )}
-                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-md bg-white/10 text-xs font-bold text-white border border-white/20">
+                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-md bg-fg/10 text-xs font-bold text-fg border border-fg/20">
                         <DoorClosed className="w-3.5 h-3.5" />
                         {resultData.gate || selectedGate}
                       </span>
@@ -508,7 +508,7 @@ export default function StaffDashboard() {
                 <button
                   type="button"
                   onClick={resetScan}
-                  className="px-6 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-all inline-flex items-center gap-2"
+                  className="px-6 py-2.5 rounded-xl bg-fg/10 hover:bg-fg/20 text-fg text-xs font-bold transition-all inline-flex items-center gap-2"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Lanjut Scan Berikutnya</span>
@@ -519,7 +519,7 @@ export default function StaffDashboard() {
         </AnimatePresence>
 
         {/* Live Real-time Scan Logs History */}
-        <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-6 sm:p-8 shadow-sm space-y-4">
+        <div className="rounded-3xl border border-[hsl(var(--border-color))] glass p-6 sm:p-8 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-[hsl(var(--text-muted))]" />
@@ -564,10 +564,10 @@ export default function StaffDashboard() {
                           className={clsx(
                             'px-2 py-0.5 rounded-md text-[10px] font-bold inline-flex items-center gap-1',
                             log.result === 'granted'
-                              ? 'bg-emerald-500/10 text-emerald-400'
+                              ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
                               : log.result === 'already_used'
-                              ? 'bg-amber-500/10 text-amber-400'
-                              : 'bg-red-500/10 text-red-400'
+                              ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400'
+                              : 'bg-red-500/10 text-red-700 dark:text-red-400'
                           )}
                         >
                           {log.result === 'granted' ? 'Diizinkan' : log.result === 'already_used' ? 'Sudah Dipakai' : 'Ditolak'}

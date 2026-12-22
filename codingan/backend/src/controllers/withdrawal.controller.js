@@ -1,5 +1,23 @@
 const prisma = require('../config/prisma');
 
+// Saldo penyelenggara dihitung dari transaksi tiket yang lunas, dikurangi pencairan yang tidak ditolak.
+const organizerBalance = async (userId) => {
+  const [sales, payouts] = await Promise.all([
+    prisma.transaction.findMany({
+      where: { status: 'success', tipeTransaksi: 'beli_tiket', event: { organizerId: userId } },
+      select: { organizerFee: true, jumlah: true },
+    }),
+    prisma.withdrawal.findMany({
+      where: { userId, status: { not: 'rejected' } },
+      select: { jumlah: true, status: true },
+    }),
+  ]);
+  const omzet = sales.reduce((sum, t) => sum + (Number(t.organizerFee) || Number(t.jumlah)), 0);
+  const diproses = payouts.filter((w) => w.status === 'pending').reduce((sum, w) => sum + Number(w.jumlah), 0);
+  const dicairkan = payouts.filter((w) => w.status !== 'pending').reduce((sum, w) => sum + Number(w.jumlah), 0);
+  return { omzet, diproses, dicairkan, tersedia: Math.max(0, omzet - diproses - dicairkan) };
+};
+
 // POST /api/withdrawals — Request withdrawal (organizer/vendor)
 const requestWithdrawal = async (req, res) => {
   const { jumlah, bankName, accountNumber, accountName } = req.body;
@@ -9,8 +27,11 @@ const requestWithdrawal = async (req, res) => {
     return res.status(400).json({ success: false, message: 'Semua field wajib diisi.' });
   }
 
-  if (parseFloat(jumlah) < 50000) {
-    return res.status(400).json({ success: false, message: 'Minimum pencairan Rp 50.000.' });
+  if (!(Number(jumlah) >= 100000)) {
+    return res.status(400).json({ success: false, message: 'Minimum pencairan Rp 100.000.' });
+  }
+  if (!/^\d{5,30}$/.test(String(accountNumber).trim())) {
+    return res.status(400).json({ success: false, message: 'Nomor rekening harus 5 sampai 30 digit angka.' });
   }
 
   try {
@@ -24,6 +45,13 @@ const requestWithdrawal = async (req, res) => {
         success: false,
         message: 'Anda masih memiliki pencairan yang sedang diproses. Tunggu sampai selesai.',
       });
+    }
+
+    if (req.user.role === 'organizer') {
+      const { tersedia } = await organizerBalance(userId);
+      if (Number(jumlah) > tersedia) {
+        return res.status(400).json({ success: false, message: 'Nominal melebihi saldo yang dapat ditarik.' });
+      }
     }
 
     const withdrawal = await prisma.withdrawal.create({
@@ -67,6 +95,7 @@ const getMyWithdrawals = async (req, res) => {
     return res.json({
       success: true,
       data: withdrawals,
+      saldo: req.user.role === 'organizer' ? await organizerBalance(userId) : null,
       pagination: {
         total,
         page: parseInt(page),

@@ -85,12 +85,12 @@ export default function AuthCallbackPage() {
             <div className="w-16 h-16 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center mx-auto">
               <span className="text-2xl font-bold text-[var(--state-danger)]">!</span>
             </div>
-            <p className="text-sm text-red-400 font-medium">{error}</p>
+            <p className="text-sm text-red-700 dark:text-red-400 font-medium">{error}</p>
             <p className="text-xs text-[hsl(var(--text-muted))]">Mengalihkan ke halaman login...</p>
           </div>
         ) : (
           <div className="space-y-4">
-            <Loader2 className="w-8 h-8 animate-spin text-brand-500 mx-auto" />
+            <Loader2 className="w-8 h-8 animate-spin text-accent-ink mx-auto" />
             <div>
               <p className="text-sm font-semibold text-[hsl(var(--text-primary))]">
                 Memverifikasi akun Anda...

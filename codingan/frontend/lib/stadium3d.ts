@@ -44,6 +44,10 @@ export interface Options {
   stageTitle?: string;
   /** Tanpa putaran otomatis (mis. untuk pengguna yang mematikan animasi). */
   still?: boolean;
+  /** Suasana siang (mode terang); selain itu malam. */
+  day?: boolean;
+  /** Untuk stadion di tengah halaman: roda mouse dan geser vertikal tetap menggulir halaman. */
+  embedded?: boolean;
   callbacks: Callbacks;
 }
 
@@ -63,7 +67,14 @@ export interface Stadium {
 const TAKEN = new THREE.Color('#2a3144');
 const SELECTED = new THREE.Color('#3cd7f0');
 const HOVER = new THREE.Color('#ffffff');
-const NIGHT = 0x070a14;
+const TAKEN_DAY = new THREE.Color('#8d8a93');
+const SELECTED_DAY = new THREE.Color('#0891b2');
+const NIGHT = 0x0c0c0e;
+const DAY_SKY = 0xcfe6f7;
+const SKIN = ['#f1c9a5', '#d9a577', '#b97f56', '#8d5a3b', '#e8b48e'].map((c) => new THREE.Color(c));
+const SHIRTS = ['#e4572e', '#f3a712', '#2e86ab', '#3b7d4f', '#f4f1de', '#8e5572', '#33415c', '#d1495b', '#66a5ad', '#efc7c2'].map((c) => new THREE.Color(c));
+/** Acak tapi tetap: orang yang sama duduk di kursi yang sama setiap kali digambar. */
+const pick = <T,>(list: T[], n: number) => list[Math.abs(Math.imul(n + 7, 2654435761) >> 8) % list.length];
 
 const sgn = (v: number) => (v < 0 ? -1 : 1);
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -121,6 +132,8 @@ function canvasTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D)
 
 export function createStadium(host: HTMLElement, options: Options): Stadium {
   const { layout, colors, callbacks } = options;
+  const day = Boolean(options.day);
+  const SKY = day ? DAY_SKY : NIGHT;
   const S = layout.tiers[0].sections;
   const ring = new Ring(layout.ring.a, layout.ring.b, layout.ring.exponent);
   const closed = new Set(layout.closedSections);
@@ -133,18 +146,19 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
   let ratio = maxRatio;
   const renderer = new THREE.WebGLRenderer({ antialias: maxRatio < 2, powerPreference: 'high-performance' });
   renderer.setPixelRatio(ratio);
-  renderer.setClearColor(NIGHT);
+  renderer.setClearColor(SKY);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
-  renderer.domElement.style.cssText = 'display:block;width:100%;height:100%;touch-action:none;outline:none';
+  renderer.toneMappingExposure = day ? 1.05 : 1.2;
+  renderer.domElement.style.cssText = `display:block;width:100%;height:100%;touch-action:${options.embedded ? 'pan-y' : 'none'};outline:none`;
   host.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(NIGHT, 0.0021);
+  scene.fog = new THREE.FogExp2(SKY, 0.0021);
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1800);
 
-  scene.add(new THREE.HemisphereLight(0x8aa4d8, 0x0b0e16, 1.05));
-  const moon = new THREE.DirectionalLight(0x8fb0ff, 0.55);
+  scene.add(day ? new THREE.HemisphereLight(0xffffff, 0x8f9a80, 1.7) : new THREE.HemisphereLight(0xa9bce6, 0x1d1a20, 1.35));
+  // Siang: matahari sore yang hangat. Malam: cahaya bulan.
+  const moon = new THREE.DirectionalLight(day ? 0xffe3b8 : 0x8fb0ff, day ? 1.9 : 0.7);
   moon.position.set(-80, 120, 60);
   scene.add(moon);
 
@@ -182,13 +196,13 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
     return track(g);
   }
 
-  const concrete = track(new THREE.MeshStandardMaterial({ color: 0x1a2030, roughness: 0.95, metalness: 0, side: THREE.DoubleSide }));
-  const deck = track(new THREE.MeshStandardMaterial({ color: 0x232b3d, roughness: 0.9, side: THREE.DoubleSide }));
+  const concrete = track(new THREE.MeshStandardMaterial({ color: day ? 0xd8d2c6 : 0x252b3c, roughness: 0.95, metalness: 0, side: THREE.DoubleSide }));
+  const deck = track(new THREE.MeshStandardMaterial({ color: day ? 0xbfb7a8 : 0x313a50, roughness: 0.9, side: THREE.DoubleSide }));
 
   // ---------- tanah, lapangan, kota
   const ground = new THREE.Mesh(
     track(new THREE.CircleGeometry(900, 48)),
-    track(new THREE.MeshStandardMaterial({ color: 0x0a0e18, roughness: 1 })),
+    track(new THREE.MeshStandardMaterial({ color: day ? 0xaebf94 : 0x121118, roughness: 1 })),
   );
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -0.05;
@@ -210,14 +224,34 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
   }));
   const pitch = new THREE.Mesh(
     track(new THREE.PlaneGeometry(pw + 6, pd + 6)),
-    track(new THREE.MeshStandardMaterial({ map: pitchTex, roughness: 0.9, emissive: 0x0b5a2c, emissiveIntensity: 0.55 })),
+    track(new THREE.MeshStandardMaterial({ map: pitchTex, roughness: 0.9, emissive: 0x0b5a2c, emissiveIntensity: day ? 0.22 : 0.55 })),
   );
   pitch.rotation.x = -Math.PI / 2;
   pitch.position.y = 0.02;
   scene.add(pitch);
 
+  // siang: pepohonan di sekitar stadion
+  if (day) {
+    const n = 420;
+    const crown = new THREE.InstancedMesh(track(new THREE.IcosahedronGeometry(3.2, 0)), track(new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true })), n);
+    const greens = ['#5f8f4e', '#76a35b', '#4d7c49', '#8fb06a'].map((c) => new THREE.Color(c));
+    const o = new THREE.Object3D();
+    for (let i = 0; i < n; i += 1) {
+      const ang = Math.random() * Math.PI * 2;
+      const r = 150 + Math.pow(Math.random(), 0.8) * 330;
+      const k = 0.6 + Math.random() * 0.9;
+      o.position.set(Math.cos(ang) * r, 2.6 * k, Math.sin(ang) * r);
+      o.scale.set(k, k, k);
+      o.updateMatrix();
+      crown.setMatrixAt(i, o.matrix);
+      crown.setColorAt(i, pick(greens, i));
+    }
+    scene.add(crown);
+    disposables.push({ dispose: () => crown.dispose() });
+  }
+
   // lampu kota di kejauhan
-  {
+  if (!day) {
     const n = 2600;
     const p = new Float32Array(n * 3);
     const c = new Float32Array(n * 3);
@@ -237,14 +271,14 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
 
   // ---------- badan tribun, geladak antar tingkat, atap, fasad
   const glowStrip = track(canvasTexture(256, 64, (g) => {
-    g.fillStyle = '#05070d'; g.fillRect(0, 0, 256, 64);
-    g.fillStyle = '#0f1626';
+    g.fillStyle = day ? '#e9e4da' : '#14121a'; g.fillRect(0, 0, 256, 64);
+    g.fillStyle = day ? '#9fb6c9' : '#1d2334';
     for (let x = 0; x < 256; x += 16) g.fillRect(x + 2, 6, 12, 52);
-    g.fillStyle = '#ffdca0';
+    g.fillStyle = day ? '#c4d8e8' : '#ffdca0';
     for (let x = 0; x < 256; x += 16) for (let y = 10; y < 56; y += 14) if (Math.random() < 0.28) g.fillRect(x + 5, y, 6, 7);
   }));
   glowStrip.wrapS = THREE.RepeatWrapping;
-  const facadeMat = track(new THREE.MeshStandardMaterial({ map: glowStrip, emissiveMap: glowStrip, emissive: 0xffffff, emissiveIntensity: 0.9, roughness: 1, side: THREE.DoubleSide }));
+  const facadeMat = track(new THREE.MeshStandardMaterial({ map: glowStrip, emissiveMap: glowStrip, emissive: 0xffffff, emissiveIntensity: day ? 0.1 : 0.9, roughness: 1, side: THREE.DoubleSide }));
 
   const topY = (tier: TierDef) => tier.baseHeight + (tier.rows - 1) * tier.rise;
   const dIn = (tier: TierDef) => tier.offset - 0.3;
@@ -275,9 +309,9 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
       pts.push(new THREE.Vector3(p.x + p.nx * lastOut, roofY + 0.4, p.z + p.nz * lastOut));
     }
     const tube = track(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 480, 0.45, 6, true));
-    bowl.add(new THREE.Mesh(tube, track(new THREE.MeshBasicMaterial({ color: 0xcfeaff, fog: false }))));
+    bowl.add(new THREE.Mesh(tube, track(new THREE.MeshBasicMaterial({ color: day ? 0xffffff : 0xcfeaff, fog: false }))));
     const halo = track(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 240, 1.8, 6, true));
-    bowl.add(new THREE.Mesh(halo, track(new THREE.MeshBasicMaterial({ color: 0x5fa8ff, transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending }))));
+    if (!day) bowl.add(new THREE.Mesh(halo, track(new THREE.MeshBasicMaterial({ color: 0x5fa8ff, transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending }))));
   }
 
   // ---------- lampu sorot di empat sudut
@@ -305,6 +339,7 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
     const glow = new THREE.Sprite(track(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: 0.8 })));
     glow.scale.set(20, 20, 1);
     glow.position.set(x - p.nx * 2, h + 2, z - p.nz * 2);
+    if (day) return;
     scene.add(glow);
     const light = new THREE.PointLight(0xffe6b0, 1.6, 190, 1.4);
     light.position.set(x - p.nx * 8, h - 2, z - p.nz * 8);
@@ -356,7 +391,7 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
       );
       cone.position.set(2 + (i % 2 ? 6 : 3), 15 - 17, z);
       cone.rotation.z = (i % 2 ? 1 : -1) * 0.25;
-      stage.add(cone);
+      if (!day) stage.add(cone);
       const lamp = new THREE.Mesh(track(new THREE.SphereGeometry(0.5, 8, 8)), track(new THREE.MeshBasicMaterial({ color: c, fog: false })));
       lamp.position.set(2, 14.4, z);
       stage.add(lamp);
@@ -366,6 +401,61 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
     scene.add(glow);
     scene.add(stage);
     stageFront.set(sx + 8, 6, 0);
+  }
+
+  // ---------- orang: penonton, kerumunan di depan panggung, dan yang tampil
+  const bodyGeo = track(new THREE.CapsuleGeometry(0.27, 0.42, 3, 8));
+  const headGeo = track(new THREE.SphereGeometry(0.22, 10, 8));
+  const cloth = track(new THREE.MeshStandardMaterial({ roughness: 0.85 }));
+  const skin = track(new THREE.MeshStandardMaterial({ roughness: 0.7 }));
+  const person = new THREE.Object3D();
+  // Malam: pakaian dan wajah diberi sedikit pantulan lampu supaya penonton tetap terlihat.
+  if (!day) for (const m of [cloth, skin]) m.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vColor.rgb * 0.22;');
+  };
+  /** Sekelompok orang dari dua InstancedMesh (badan dan kepala). */
+  function people(spots: { pos: THREE.Vector3; seed: number }[], size = 1) {
+    const group = new THREE.Group();
+    const bodies = new THREE.InstancedMesh(bodyGeo, cloth, Math.max(1, spots.length));
+    const heads = new THREE.InstancedMesh(headGeo, skin, Math.max(1, spots.length));
+    bodies.count = heads.count = spots.length;
+    spots.forEach(({ pos, seed }, i) => {
+      const tall = size * (0.9 + (Math.abs(seed * 37) % 23) / 100);
+      person.scale.set(size, tall, size);
+      person.position.set(pos.x, pos.y + 0.48 * tall, pos.z);
+      person.updateMatrix();
+      bodies.setMatrixAt(i, person.matrix);
+      bodies.setColorAt(i, pick(SHIRTS, seed));
+      person.scale.set(size, size, size);
+      person.position.y = pos.y + 1.14 * tall;
+      person.updateMatrix();
+      heads.setMatrixAt(i, person.matrix);
+      heads.setColorAt(i, pick(SKIN, seed * 3 + 1));
+    });
+    bodies.frustumCulled = heads.frustumCulled = false;
+    group.add(bodies, heads);
+    return group;
+  }
+  const dropPeople = (group: THREE.Group) => group.children.forEach((m) => (m as THREE.InstancedMesh).dispose());
+
+  const dancers: THREE.Group[] = [];
+  if (layout.stage) {
+    const sx = -pw / 2 + 5;
+    const band = people([-9, -3, 3, 9].map((z, i) => ({ pos: new THREE.Vector3(sx + 3 - (i % 2) * 3, 1.8, z), seed: i + 2 })), 2.1);
+    const singer = people([{ pos: new THREE.Vector3(sx + 22, 1.2, 0), seed: 11 }], 2.3);
+    // Penonton berdiri di lapangan, mengerumuni panggung dan landasannya.
+    const floor: { pos: THREE.Vector3; seed: number }[][] = [[], []];
+    for (let i = 0; i < 520; i += 1) {
+      const x = sx + 12 + Math.pow(Math.random(), 1.6) * 34;
+      const z = (Math.random() - 0.5) * (pd - 12);
+      if (x < sx + 27 && Math.abs(z) < 4) continue;
+      floor[i % 2].push({ pos: new THREE.Vector3(x, 0, z), seed: i });
+    }
+    for (const g of [band, singer, ...floor.map((f) => people(f, 1.35))]) {
+      scene.add(g);
+      dancers.push(g);
+      disposables.push({ dispose: () => dropPeople(g) });
+    }
   }
 
   // ---------- kursi dan slab klik per blok
@@ -382,7 +472,7 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
   seatMat.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <emissivemap_fragment>',
-      '#include <emissivemap_fragment>\n totalEmissiveRadiance += vColor.rgb * 0.34;',
+      '#include <emissivemap_fragment>\n totalEmissiveRadiance += vColor.rgb * ' + (day ? '0.1' : '0.34') + ';',
     );
   };
 
@@ -404,7 +494,7 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
       const d1 = dOut(tier);
       const slabGeo = strip([[d0, yAt(tier, d0) + 0.02], [d1, yAt(tier, d1) + 0.02]], tA + m, tB - m, 12);
       const slabMat = new THREE.MeshStandardMaterial({
-        color: 0x131a28, roughness: 0.9, emissive: isClosed ? 0x000000 : tierColor(tier), emissiveIntensity: 0, side: THREE.DoubleSide,
+        color: day ? 0xa9a296 : 0x1d2130, roughness: 0.9, emissive: isClosed ? 0x000000 : tierColor(tier), emissiveIntensity: 0, side: THREE.DoubleSide,
       });
       disposables.push(slabMat);
       const slab = new THREE.Mesh(slabGeo, slabMat);
@@ -462,8 +552,8 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
 
   function paint(seat: SeatInfo) {
     const mesh = sections.get(seat.section)!.mesh!;
-    if (selected.has(seat.key)) tmp.copy(SELECTED);
-    else if (taken.has(seat.key)) tmp.copy(TAKEN);
+    if (selected.has(seat.key)) tmp.copy(day ? SELECTED_DAY : SELECTED);
+    else if (taken.has(seat.key)) tmp.copy(day ? TAKEN_DAY : TAKEN);
     else if (hoverSeat === seat) tmp.copy(HOVER);
     else tmp.copy(tierColor(seat.tier));
     mesh.setColorAt(seat.index, tmp);
@@ -473,8 +563,8 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
     for (const section of Array.from(sections.values())) {
       if (!section.mesh) continue;
       for (const seat of section.seats) {
-        if (selected.has(seat.key)) tmp.copy(SELECTED);
-        else if (taken.has(seat.key)) tmp.copy(TAKEN);
+        if (selected.has(seat.key)) tmp.copy(day ? SELECTED_DAY : SELECTED);
+        else if (taken.has(seat.key)) tmp.copy(day ? TAKEN_DAY : TAKEN);
         else tmp.copy(tierColor(seat.tier));
         section.mesh.setColorAt(seat.index, tmp);
       }
@@ -482,6 +572,20 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
     }
   }
   paintAll();
+
+  // Kursi yang sudah terjual ditempati orang.
+  let audience: THREE.Group | null = null;
+  function seatPeople() {
+    if (audience) { scene.remove(audience); dropPeople(audience); }
+    const spots: { pos: THREE.Vector3; seed: number }[] = [];
+    let n = 0;
+    for (const seat of Array.from(seats.values())) {
+      n += 1;
+      if (taken.has(seat.key)) spots.push({ pos: seat.pos.clone().setY(seat.pos.y + 0.16), seed: n });
+    }
+    audience = people(spots);
+    scene.add(audience);
+  }
 
   function setHoverSeat(next: SeatInfo | null) {
     if (next === hoverSeat) return;
@@ -699,7 +803,7 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
     callbacks.hoverSection(null, 0, 0);
   };
   const onWheel = (e: WheelEvent) => {
-    if (mode !== 'overview') return;
+    if (mode !== 'overview' || options.embedded) return;
     e.preventDefault();
     orbit.zoomed = true;
     orbit.radius = Math.min(orbitMax(), Math.max(80, orbit.radius * Math.exp(e.deltaY * 0.001)));
@@ -769,10 +873,12 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
       live.pos.copy(pose.pos); live.target.copy(pose.target); live.fov = pose.fov;
     }
 
+    if (!options.still) dancers.forEach((g, i) => { g.position.y = Math.abs(Math.sin(now / 380 + i * 1.7)) * 0.22; });
+
     const flying = tween ? 'true' : 'false';
     if (host.dataset.flying !== flying) host.dataset.flying = flying;
     // Kabut mengikuti jarak kamera supaya stadium tetap terlihat saat dilihat dari jauh.
-    (scene.fog as THREE.FogExp2).density = Math.min(0.0021, 0.42 / Math.max(1, live.pos.length()));
+    (scene.fog as THREE.FogExp2).density = Math.min(0.0021, (day ? 0.2 : 0.42) / Math.max(1, live.pos.length()));
     camera.fov = live.fov;
     camera.updateProjectionMatrix();
     camera.position.copy(live.pos);
@@ -796,7 +902,7 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
     showOverview,
     showSection,
     showSeat,
-    setTaken(next) { taken = next; paintAll(); },
+    setTaken(next) { taken = next; paintAll(); seatPeople(); },
     setSelected(next) { selected = next; paintAll(); },
     setActive(active) {
       if (active === running) return;
@@ -812,6 +918,7 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
       el.removeEventListener('pointercancel', onUp);
       el.removeEventListener('pointerleave', onLeave);
       el.removeEventListener('wheel', onWheel);
+      if (audience) dropPeople(audience);
       for (const d of disposables) d.dispose();
       for (const section of Array.from(sections.values())) section.mesh?.dispose();
       renderer.dispose();

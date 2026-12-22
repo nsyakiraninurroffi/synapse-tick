@@ -13,6 +13,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import NotificationCenter from '@/components/layout/NotificationCenter';
 import { Logo } from '@/components/ui/Logo';
+import ThemeToggle from '@/components/ui/ThemeToggle';
 import clsx from 'clsx';
 import { toast } from 'sonner';
 
@@ -28,23 +29,23 @@ function getRoleDashboardItems(role: string) {
   switch (role) {
     case 'superadmin':
       return [
-        { href: '/dashboard/admin', label: 'Super Admin Governance', icon: LayoutDashboard, color: 'text-purple-500' },
-        { href: '/dashboard/organizer', label: 'Overview Organizer', icon: CalendarDays, color: 'text-indigo-400' },
+        { href: '/dashboard/admin', label: 'Super Admin Governance', icon: LayoutDashboard, color: 'text-accent-ink' },
+        { href: '/dashboard/organizer', label: 'Overview Organizer', icon: CalendarDays, color: 'text-accent-ink' },
       ];
     case 'organizer':
       return [
-        { href: '/dashboard/organizer', label: 'Dashboard Organizer', icon: LayoutDashboard, color: 'text-indigo-400' },
-        { href: '/events/create', label: 'Buat Event', icon: CalendarDays, color: 'text-emerald-500' },
+        { href: '/dashboard/organizer', label: 'Dashboard Organizer', icon: LayoutDashboard, color: 'text-accent-ink' },
+        { href: '/events/create', label: 'Buat Event', icon: CalendarDays, color: 'text-emerald-700 dark:text-emerald-400' },
       ];
     case 'staff':
-      return [{ href: '/dashboard/staff', label: 'Gate Scanner', icon: ScanLine, color: 'text-amber-500' }];
+      return [{ href: '/dashboard/staff', label: 'Gate Scanner', icon: ScanLine, color: 'text-amber-700 dark:text-amber-400' }];
     case 'vendor':
-      return [{ href: '/dashboard/vendor', label: 'Dashboard Vendor', icon: Store, color: 'text-indigo-400' }];
+      return [{ href: '/dashboard/vendor', label: 'Dashboard Vendor', icon: Store, color: 'text-accent-ink' }];
     default:
       return [
-        { href: '/dashboard/pengunjung', label: 'Dashboard Pengunjung', icon: LayoutDashboard, color: 'text-indigo-400' },
-        { href: '/my-tickets', label: 'Tiket Saya', icon: Ticket, color: 'text-emerald-500' },
-        { href: '/wallet', label: 'E-Wallet', icon: CreditCard, color: 'text-amber-500' },
+        { href: '/dashboard/pengunjung', label: 'Dashboard Pengunjung', icon: LayoutDashboard, color: 'text-accent-ink' },
+        { href: '/my-tickets', label: 'Tiket Saya', icon: Ticket, color: 'text-emerald-700 dark:text-emerald-400' },
+        { href: '/wallet', label: 'E-Wallet', icon: CreditCard, color: 'text-amber-700 dark:text-amber-400' },
       ];
   }
 }
@@ -88,7 +89,7 @@ export default function Navbar() {
   return (
     <>
       {/* ── Navbar: bilah solid penuh lebar ── */}
-      <header className="fixed top-0 left-0 right-0 z-50 border-b" style={{ background: 'var(--navbar-bg)', borderColor: 'var(--navbar-border)' }}>
+      <header className="fixed top-0 left-0 right-0 z-50 border-b" style={{ background: 'var(--navbar-bg)', borderColor: 'var(--navbar-border)', backdropFilter: 'blur(14px) saturate(130%)', WebkitBackdropFilter: 'blur(14px) saturate(130%)' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav className="flex items-center justify-between h-16">
             {/* ─── Logo ─── */}
@@ -127,6 +128,7 @@ export default function Navbar() {
 
             {/* ─── Right Side ─── */}
             <div className="hidden md:flex items-center gap-1.5">
+              <ThemeToggle />
               {isAuth && <NotificationCenter />}
 
               {/* Auth: User Menu or Login/Register */}
@@ -166,6 +168,7 @@ export default function Navbar() {
                           className="absolute right-0 top-full mt-2 w-56 z-50 rounded-2xl p-1.5"
                           style={{
                             background: 'var(--sheet-bg)',
+                backdropFilter: 'blur(18px)',
                             border: '1px solid var(--glass-border)',
                             boxShadow: 'var(--shadow-sheet)',
                           }}
@@ -190,11 +193,11 @@ export default function Navbar() {
                             <>
                               <Link href="/my-tickets" onClick={() => setUserMenuOpen(false)}
                                 className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm transition-all duration-150 text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-[var(--glass-bg)]">
-                                <Ticket className="w-4 h-4 text-emerald-500" /> Tiket Saya
+                                <Ticket className="w-4 h-4 text-emerald-700 dark:text-emerald-400" /> Tiket Saya
                               </Link>
                               <Link href="/wallet" onClick={() => setUserMenuOpen(false)}
                                 className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm transition-all duration-150 text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-[var(--glass-bg)]">
-                                <CreditCard className="w-4 h-4 text-amber-500" /> E-Wallet
+                                <CreditCard className="w-4 h-4 text-amber-700 dark:text-amber-400" /> E-Wallet
                               </Link>
                             </>
                           )}
@@ -203,7 +206,7 @@ export default function Navbar() {
 
                           <button
                             onClick={() => { setUserMenuOpen(false); handleLogout(); }}
-                            className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm transition-all duration-150 text-rose-500 hover:bg-[var(--state-danger-bg)]"
+                            className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm transition-all duration-150 text-rose-700 dark:text-rose-400 hover:bg-[var(--state-danger-bg)]"
                           >
                             <LogOut className="w-4 h-4" /> Keluar
                           </button>
@@ -225,9 +228,11 @@ export default function Navbar() {
               )}
             </div>
 
-            {/* ─── Mobile Hamburger ─── */}
+            {/* ─── Mobile ─── */}
+            <div className="flex items-center gap-1 md:hidden">
+            <ThemeToggle />
             <button
-              className="md:hidden w-9 h-9 flex items-center justify-center rounded-xl transition-colors text-[var(--text-1)] hover:bg-[var(--glass-bg)]"
+              className="w-10 h-10 flex items-center justify-center rounded-xl transition-colors text-[var(--text-1)] hover:bg-[var(--glass-bg)]"
               onClick={() => setMobileOpen(!mobileOpen)}
               aria-label="Toggle menu"
             >
@@ -243,6 +248,7 @@ export default function Navbar() {
                 </motion.div>
               </AnimatePresence>
             </button>
+            </div>
           </nav>
         </div>
       </header>
@@ -270,6 +276,7 @@ export default function Navbar() {
               className="fixed top-0 right-0 bottom-0 z-50 w-[85vw] max-w-[320px] md:hidden flex flex-col"
               style={{
                 background: 'var(--sheet-bg)',
+                backdropFilter: 'blur(18px)',
                 borderLeft: '1px solid var(--glass-border)',
                 boxShadow: 'var(--shadow-sheet)',
               }}
@@ -365,7 +372,7 @@ export default function Navbar() {
                 {isAuth ? (
                   <button
                     onClick={() => { setMobileOpen(false); handleLogout(); }}
-                    className="flex items-center gap-3 w-full px-4 py-2.5 rounded-xl text-sm transition-all duration-150 text-rose-500 hover:bg-[var(--state-danger-bg)]"
+                    className="flex items-center gap-3 w-full px-4 py-2.5 rounded-xl text-sm transition-all duration-150 text-rose-700 dark:text-rose-400 hover:bg-[var(--state-danger-bg)]"
                   >
                     <LogOut className="w-4 h-4" /> Keluar
                   </button>

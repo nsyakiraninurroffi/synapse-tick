@@ -1,10 +1,9 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
-import { ThemeProvider } from '@/components/providers/ThemeProvider';
+import { ThemeProvider, ThemedToaster } from '@/components/providers/ThemeProvider';
 import { NextAuthProvider } from '@/components/providers/NextAuthProvider';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
-import { Toaster } from 'sonner';
 
 export const metadata: Metadata = {
   title: 'SynapseTick: tiket event, pilih kursimu',
@@ -21,12 +20,11 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#0c0c0e',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className="dark" suppressHydrationWarning>
+    <html lang="id" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -50,16 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </main>
             <Footer />
 
-            <Toaster
-              theme="dark"
-              position="top-right"
-              richColors
-              closeButton
-              toastOptions={{
-                style: { fontFamily: "'Hanken Grotesk', system-ui, sans-serif", borderRadius: '6px' },
-                duration: 4000,
-              }}
-            />
+            <ThemedToaster />
           </ThemeProvider>
         </NextAuthProvider>
       </body>

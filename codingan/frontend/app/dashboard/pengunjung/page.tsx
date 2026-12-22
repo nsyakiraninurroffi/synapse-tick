@@ -13,7 +13,7 @@ import {
   QrCode,
   ArrowRight,
   ShieldCheck,
-  Sparkles,
+  BarChart3,
   ChevronRight,
   PlusCircle,
   Clock,
@@ -29,7 +29,7 @@ import DashboardShell, { DashboardNavItem } from '@/components/layout/DashboardS
 import Badge from '@/components/ui/Badge';
 
 const pengunjungNavItems: DashboardNavItem[] = [
-  { label: 'Ringkasan Akun', href: '/dashboard/pengunjung', icon: Sparkles },
+  { label: 'Ringkasan Akun', href: '/dashboard/pengunjung', icon: BarChart3 },
   { label: 'Tiket Saya', href: '/my-tickets', icon: Ticket },
   { label: 'Dompet Cashless', href: '/wallet', icon: Wallet },
   { label: 'Katalog Acara', href: '/events', icon: Compass },
@@ -106,18 +106,14 @@ export default function PengunjungDashboard() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           
           {/* Cashless E-Wallet Card */}
-          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-6 shadow-sm flex flex-col justify-between gap-5 relative overflow-hidden group">
-            <div className="absolute top-0 right-0 -mr-8 -mt-8 w-28 h-28 bg-emerald-500/10 rounded-full blur-xl transition-transform" />
+          <div className="rounded-3xl border border-[hsl(var(--border-color))] glass p-6 shadow-sm flex flex-col justify-between gap-5 relative overflow-hidden group">
             
             <div className="relative z-10 flex items-center justify-between">
               <span className="text-xs font-bold text-[hsl(var(--text-secondary))] flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-white/[0.06] text-emerald-500 flex items-center justify-center">
+                <div className="w-7 h-7 rounded-lg bg-fg/[0.06] text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
                   <Wallet className="w-4 h-4" />
                 </div>
                 <span>Saldo Cashless</span>
-              </span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
-                Instant Pay
               </span>
             </div>
 
@@ -135,25 +131,21 @@ export default function PengunjungDashboard() {
                 href="/wallet"
                 className="w-full py-2.5 rounded-xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-secondary))] hover:bg-[hsl(var(--bg-card))] text-xs font-bold text-[hsl(var(--text-primary))] transition-all flex items-center justify-center gap-1.5"
               >
-                <PlusCircle className="w-3.5 h-3.5 text-brand-500" />
+                <PlusCircle className="w-3.5 h-3.5 text-accent-ink" />
                 <span>Top Up Saldo E-Wallet</span>
               </Link>
             </div>
           </div>
 
           {/* Active Tickets Count Card */}
-          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-6 shadow-sm flex flex-col justify-between gap-5 relative overflow-hidden group">
-            <div className="absolute top-0 right-0 -mr-8 -mt-8 w-28 h-28 bg-brand-500/10 rounded-full blur-xl transition-transform" />
+          <div className="rounded-3xl border border-[hsl(var(--border-color))] glass p-6 shadow-sm flex flex-col justify-between gap-5 relative overflow-hidden group">
             
             <div className="relative z-10 flex items-center justify-between">
               <span className="text-xs font-bold text-[hsl(var(--text-secondary))] flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-white/[0.06] text-brand-500 flex items-center justify-center">
+                <div className="w-7 h-7 rounded-lg bg-fg/[0.06] text-accent-ink flex items-center justify-center">
                   <Ticket className="w-4 h-4" />
                 </div>
                 <span>Tiket Aktif</span>
-              </span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-brand-500/10 text-brand-500 border border-brand-500/20">
-                Gate Ready
               </span>
             </div>
 
@@ -172,24 +164,20 @@ export default function PengunjungDashboard() {
                 className="w-full py-2.5 rounded-xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-secondary))] hover:bg-[hsl(var(--bg-card))] text-xs font-bold text-[hsl(var(--text-primary))] transition-all flex items-center justify-center gap-1.5"
               >
                 <span>Lihat Koleksi Tiket</span>
-                <ArrowRight className="w-3.5 h-3.5 text-brand-500" />
+                <ArrowRight className="w-3.5 h-3.5 text-accent-ink" />
               </Link>
             </div>
           </div>
 
           {/* Event History Summary Card */}
-          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-6 shadow-sm flex flex-col justify-between gap-5 relative overflow-hidden group sm:col-span-2 lg:col-span-1">
-            <div className="absolute top-0 right-0 -mr-8 -mt-8 w-28 h-28 bg-purple-500/10 rounded-full blur-xl transition-transform" />
+          <div className="rounded-3xl border border-[hsl(var(--border-color))] glass p-6 shadow-sm flex flex-col justify-between gap-5 relative overflow-hidden group sm:col-span-2 lg:col-span-1">
             
             <div className="relative z-10 flex items-center justify-between">
               <span className="text-xs font-bold text-[hsl(var(--text-secondary))] flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-white/[0.06] text-purple-500 flex items-center justify-center">
-                  <Sparkles className="w-4 h-4" />
+                <div className="w-7 h-7 rounded-lg bg-fg/[0.06] text-accent-ink flex items-center justify-center">
+                  <Ticket className="w-4 h-4" />
                 </div>
                 <span>Total Acara</span>
-              </span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-500/10 text-purple-500 border border-purple-500/20">
-                Lifetime
               </span>
             </div>
 
@@ -208,7 +196,7 @@ export default function PengunjungDashboard() {
                 className="w-full py-2.5 rounded-xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-secondary))] hover:bg-[hsl(var(--bg-card))] text-xs font-bold text-[hsl(var(--text-primary))] transition-all flex items-center justify-center gap-1.5"
               >
                 <span>Jelajahi Konser & Event</span>
-                <ArrowRight className="w-3.5 h-3.5 text-brand-500" />
+                <ArrowRight className="w-3.5 h-3.5 text-accent-ink" />
               </Link>
             </div>
           </div>
@@ -229,7 +217,7 @@ export default function PengunjungDashboard() {
             {activeTickets.length > 0 && (
               <Link
                 href="/my-tickets"
-                className="text-xs font-bold text-brand-500 hover:underline flex items-center gap-1"
+                className="text-xs font-bold text-accent-ink hover:underline flex items-center gap-1"
               >
                 Lihat Semua ({activeTickets.length}) <ChevronRight className="w-3.5 h-3.5" />
               </Link>
@@ -242,8 +230,8 @@ export default function PengunjungDashboard() {
               <div className="h-44 rounded-3xl bg-[hsl(var(--bg-secondary))] animate-pulse" />
             </div>
           ) : activeTickets.length === 0 ? (
-            <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-10 text-center space-y-4 shadow-sm">
-              <div className="w-14 h-14 rounded-2xl bg-white/[0.06] text-brand-500 flex items-center justify-center mx-auto">
+            <div className="rounded-3xl border border-[hsl(var(--border-color))] glass p-10 text-center space-y-4 shadow-sm">
+              <div className="w-14 h-14 rounded-2xl bg-fg/[0.06] text-accent-ink flex items-center justify-center mx-auto">
                 <Ticket className="w-7 h-7" />
               </div>
               <h4 className="text-sm font-bold text-[hsl(var(--text-primary))]">
@@ -265,11 +253,11 @@ export default function PengunjungDashboard() {
               {activeTickets.slice(0, 4).map((t) => (
                 <div
                   key={t.id}
-                  className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-sm hover:border-brand-500/40 transition-all group"
+                  className="rounded-3xl border border-[hsl(var(--border-color))] glass p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-sm hover:border-brand-500/40 transition-all group"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="px-2.5 py-0.5 rounded-md bg-brand-500/10 text-brand-600 dark:text-brand-400 text-[10px] font-bold border border-brand-500/20">
+                      <span className="px-2.5 py-0.5 rounded-md bg-brand-500/10 text-accent-ink dark:text-brand-400 text-[10px] font-bold border border-brand-500/20">
                         {t.seat?.kategori || 'VIP PASS'}
                       </span>
                       <span className="text-[10px] font-mono text-[hsl(var(--text-muted))]">
@@ -277,13 +265,13 @@ export default function PengunjungDashboard() {
                       </span>
                     </div>
 
-                    <h3 className="text-base font-bold text-[hsl(var(--text-primary))] group-hover:text-brand-500 transition-colors line-clamp-1">
+                    <h3 className="text-base font-bold text-[hsl(var(--text-primary))] group-hover:text-accent-ink transition-colors line-clamp-1">
                       {t.event?.namaEvent || 'Event SynapseTick'}
                     </h3>
 
                     <div className="space-y-1.5 text-xs text-[hsl(var(--text-secondary))] pt-1">
                       <div className="flex items-center gap-2">
-                        <Calendar className="w-3.5 h-3.5 text-brand-500 flex-shrink-0" />
+                        <Calendar className="w-3.5 h-3.5 text-accent-ink flex-shrink-0" />
                         <span>
                           {t.event?.tanggal
                             ? format(new Date(t.event.tanggal), 'd MMMM yyyy, HH:mm', { locale: localeId }) + ' WIB'
@@ -291,14 +279,14 @@ export default function PengunjungDashboard() {
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <MapPin className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" />
+                        <MapPin className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 flex-shrink-0" />
                         <span className="truncate">{t.event?.lokasi || 'Venue Event'}</span>
                       </div>
                     </div>
                   </div>
 
                   <div className="pt-3 border-t border-[hsl(var(--border-subtle))] flex items-center justify-between gap-3">
-                    <span className="text-[11px] font-bold text-emerald-500 flex items-center gap-1">
+                    <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
                       <ShieldCheck className="w-3.5 h-3.5" /> Dynamic QR Ready
                     </span>
                     <Link

@@ -1,18 +1,28 @@
 'use client';
 
-import { ThemeProvider as NextThemesProvider } from 'next-themes';
+import { ThemeProvider as NextThemesProvider, useTheme } from 'next-themes';
+import { Toaster } from 'sonner';
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   return (
-    <NextThemesProvider
-      attribute="class"
-      defaultTheme="dark"
-      forcedTheme="dark"
-      enableSystem={false}
-      disableTransitionOnChange={false}
-      themes={['light', 'dark', 'system']}
-    >
+    <NextThemesProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
       {children}
     </NextThemesProvider>
+  );
+}
+
+export function ThemedToaster() {
+  const { resolvedTheme } = useTheme();
+  return (
+    <Toaster
+      theme={resolvedTheme === 'light' ? 'light' : 'dark'}
+      position="top-right"
+      richColors
+      closeButton
+      toastOptions={{
+        style: { fontFamily: "'Hanken Grotesk', system-ui, sans-serif", borderRadius: '10px' },
+        duration: 4000,
+      }}
+    />
   );
 }

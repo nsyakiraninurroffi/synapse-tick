@@ -86,7 +86,7 @@ export default function WhatsAppPreviewModal({
             style={{ borderColor: 'var(--divider)' }}
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-white/[0.06] border border-white/10 text-emerald-500 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-fg/[0.06] border border-fg/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
                 <MessageSquare className="w-5 h-5" />
               </div>
               <div>
@@ -94,12 +94,12 @@ export default function WhatsAppPreviewModal({
                   <h3 className="text-base font-bold ">
                     Layanan WhatsApp Gateway
                   </h3>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
                     Resmi ✓
                   </span>
                 </div>
                 <p className="text-xs text-[var(--text-3)] mt-0.5">
-                  SynapseTick Official Support: <span className="font-semibold text-emerald-500">{OFFICIAL_PHONE}</span>
+                  SynapseTick Official Support: <span className="font-semibold text-emerald-700 dark:text-emerald-400">{OFFICIAL_PHONE}</span>
                 </p>
               </div>
             </div>
@@ -124,7 +124,7 @@ export default function WhatsAppPreviewModal({
                 borderColor: 'rgba(16, 185, 129, 0.2)',
               }}
             >
-              <div className="w-8 h-8 rounded-xl bg-white/[0.06] text-emerald-500 flex items-center justify-center shrink-0 mt-0.5">
+              <div className="w-8 h-8 rounded-xl bg-fg/[0.06] text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
                 <CheckCircle2 className="w-4 h-4" />
               </div>
               <div className="space-y-1">
@@ -167,7 +167,7 @@ export default function WhatsAppPreviewModal({
                     </p>
                   </div>
                 </div>
-                <ExternalLink className="w-4 h-4 text-emerald-500 shrink-0" />
+                <ExternalLink className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
               </a>
 
               {/* 2. Share Ticket via WhatsApp */}
@@ -182,7 +182,7 @@ export default function WhatsAppPreviewModal({
                 }}
               >
                 <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-white/[0.06] text-indigo-500 border border-white/10 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-fg/[0.06] text-accent-ink border border-fg/10 flex items-center justify-center shrink-0">
                     <Share2 className="w-5 h-5" />
                   </div>
                   <div>
@@ -194,7 +194,7 @@ export default function WhatsAppPreviewModal({
                     </p>
                   </div>
                 </div>
-                <ExternalLink className="w-4 h-4 text-indigo-500 shrink-0" />
+                <ExternalLink className="w-4 h-4 text-accent-ink shrink-0" />
               </a>
             </div>
 
@@ -216,7 +216,7 @@ export default function WhatsAppPreviewModal({
                 className="px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-colors hover:bg-black/5 dark:hover:bg-white/5"
                 style={{ borderColor: 'var(--glass-border)' }}
               >
-                {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copied ? 'Tersalin' : 'Salin Data'}</span>
               </button>
             </div>

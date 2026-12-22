@@ -12,41 +12,30 @@ export default function TermsPage() {
         <div>
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-xs font-bold text-brand-600 dark:text-brand-400 hover:opacity-80 transition-opacity mb-4"
+            className="inline-flex items-center gap-2 text-xs font-bold text-accent-ink dark:text-brand-400 hover:opacity-80 transition-opacity mb-4"
           >
             <ArrowLeft className="w-4 h-4" /> Kembali ke Beranda
           </Link>
-          
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-brand-500/10 border border-brand-500/20 text-brand-600 dark:text-brand-400 text-xs font-bold mb-3">
-            <Shield className="w-3.5 h-3.5" />
-            <span>Kebijakan Layanan & Hukum</span>
-          </div>
 
           <h1 className="text-3xl sm:text-4xl font-bold text-[hsl(var(--text-primary))] ">
             Syarat & Ketentuan Penggunaan
           </h1>
           <p className="text-xs text-[hsl(var(--text-muted))] mt-2">
-            Terakhir Diperbarui: 11 Agustus 2026 • Versi 2.4-Production
+            Terakhir Diperbarui: 11 Agustus 2026
           </p>
         </div>
 
         {/* Content Container (Apple HIG Glassmorphism) */}
-        <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-7 sm:p-12 shadow-sm space-y-8">
-          
-          <div className="p-4 rounded-2xl bg-brand-500/10 border border-brand-500/20 flex items-start gap-3">
-            <Sparkles className="w-5 h-5 text-brand-500 flex-shrink-0 mt-0.5" />
-            <p className="text-xs text-[hsl(var(--text-secondary))] leading-relaxed">
+        <div className="rounded-3xl border border-[hsl(var(--border-color))] glass p-7 sm:p-12 shadow-sm space-y-8">
+          <p className="text-sm text-[hsl(var(--text-secondary))] leading-relaxed">
               Selamat datang di <strong>SynapseTick</strong>. Dokumen ini mengatur hak, kewajiban, dan ketentuan penggunaan seluruh layanan platform ticketing terintegrasi dan ekosistem cashless kami.
             </p>
-          </div>
 
           <div className="space-y-8 text-xs sm:text-sm text-[hsl(var(--text-secondary))] leading-relaxed">
             
             <section className="space-y-2.5">
               <h2 className="text-base font-bold text-[hsl(var(--text-primary))] flex items-center gap-2.5">
-                <div className="w-6 h-6 rounded-lg bg-brand-500/10 text-brand-500 flex items-center justify-center text-xs font-bold">
-                  1
-                </div>
+                <span className="text-[hsl(var(--text-muted))]">1.</span>
                 <span>Ketentuan Umum & Akun Pengguna</span>
               </h2>
               <p>
@@ -56,9 +45,7 @@ export default function TermsPage() {
 
             <section className="space-y-2.5">
               <h2 className="text-base font-bold text-[hsl(var(--text-primary))] flex items-center gap-2.5">
-                <div className="w-6 h-6 rounded-lg bg-brand-500/10 text-brand-500 flex items-center justify-center text-xs font-bold">
-                  2
-                </div>
+                <span className="text-[hsl(var(--text-muted))]">2.</span>
                 <span>Pembelian, Validasi & Kepemilikan Tiket</span>
               </h2>
               <p>
@@ -68,9 +55,7 @@ export default function TermsPage() {
 
             <section className="space-y-2.5">
               <h2 className="text-base font-bold text-[hsl(var(--text-primary))] flex items-center gap-2.5">
-                <div className="w-6 h-6 rounded-lg bg-brand-500/10 text-brand-500 flex items-center justify-center text-xs font-bold">
-                  3
-                </div>
+                <span className="text-[hsl(var(--text-muted))]">3.</span>
                 <span>Sistem Gate Access & Verifikasi Venue</span>
               </h2>
               <p>
@@ -80,9 +65,7 @@ export default function TermsPage() {
 
             <section className="space-y-2.5">
               <h2 className="text-base font-bold text-[hsl(var(--text-primary))] flex items-center gap-2.5">
-                <div className="w-6 h-6 rounded-lg bg-brand-500/10 text-brand-500 flex items-center justify-center text-xs font-bold">
-                  4
-                </div>
+                <span className="text-[hsl(var(--text-muted))]">4.</span>
                 <span>Transaksi Cashless & Saldo E-Wallet</span>
               </h2>
               <p>
@@ -92,9 +75,7 @@ export default function TermsPage() {
 
             <section className="space-y-2.5">
               <h2 className="text-base font-bold text-[hsl(var(--text-primary))] flex items-center gap-2.5">
-                <div className="w-6 h-6 rounded-lg bg-brand-500/10 text-brand-500 flex items-center justify-center text-xs font-bold">
-                  5
-                </div>
+                <span className="text-[hsl(var(--text-muted))]">5.</span>
                 <span>Perubahan Ketentuan Layanan</span>
               </h2>
               <p>
@@ -106,7 +87,7 @@ export default function TermsPage() {
 
           <div className="pt-6 border-t border-[hsl(var(--border-subtle))] flex items-center justify-between text-xs text-[hsl(var(--text-muted))]">
             <span>&copy; {new Date().getFullYear()} SynapseTick SaaS Platform.</span>
-            <Link href="/privacy" className="text-brand-500 hover:underline font-bold">
+            <Link href="/privacy" className="text-accent-ink hover:underline font-bold">
               Lihat Kebijakan Privasi &rarr;
             </Link>
           </div>

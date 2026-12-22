@@ -384,15 +384,12 @@ export default function CreateEventPage() {
         
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-brand-500 flex items-center justify-center text-[#1a0804] shadow-glow-sm">
-              <Sparkles className="w-6 h-6" />
-            </div>
             <div>
               <h1 className="text-2xl sm:text-3xl font-bold text-[hsl(var(--text-primary))]">
                 Buat Event Baru
               </h1>
               <p className="text-xs text-[hsl(var(--text-secondary))] mt-0.5">
-                Konfigurasi zona, kursi bernomor, syarat resmi KTP & anti-calo berstandar industri
+                Konfigurasi zona, kursi bernomor, dan aturan masuk event
               </p>
             </div>
           </div>
@@ -404,20 +401,20 @@ export default function CreateEventPage() {
                 <span className="text-[10px] font-bold text-[hsl(var(--text-muted))]">
                   Paket Langganan:
                 </span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-brand-500/20 text-brand-400 ">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-brand-500/20 text-accent-ink ">
                   {organizerTier?.tier || 'FREE'}
                 </span>
               </div>
               <div className="flex items-center gap-1 text-xs font-semibold text-[hsl(var(--text-primary))]">
                 <span>Kuota:</span>
-                <span className={clsx(isQuotaExceeded ? 'text-rose-500' : 'text-emerald-500')}>
+                <span className={clsx(isQuotaExceeded ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400')}>
                   {organizerTier?.activePublishedCount || 0} / {organizerTier?.activeEventLimit || 2} Event Aktif
                 </span>
               </div>
             </div>
             <Link
               href="/dashboard/organizer/subscription"
-              className="p-1.5 rounded-xl bg-brand-500/10 hover:bg-brand-500/20 text-brand-400 transition-colors ml-1"
+              className="p-1.5 rounded-xl bg-brand-500/10 hover:bg-brand-500/20 text-accent-ink transition-colors ml-1"
               title="Kelola Paket Langganan"
             >
               <Crown className="w-4 h-4" />
@@ -430,9 +427,9 @@ export default function CreateEventPage() {
       {isQuotaExceeded && (
         <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <AlertTriangle className="w-5 h-5 text-rose-500 shrink-0" />
+            <AlertTriangle className="w-5 h-5 text-rose-700 dark:text-rose-400 shrink-0" />
             <div>
-              <h4 className="text-xs font-bold text-rose-400">
+              <h4 className="text-xs font-bold text-rose-700 dark:text-rose-400">
                 Batas Kuota Event Aktif Telah Penuh ({organizerTier?.activePublishedCount}/{organizerTier?.activeEventLimit})
               </h4>
               <p className="text-[11px] text-[hsl(var(--text-muted))]">
@@ -449,33 +446,6 @@ export default function CreateEventPage() {
         </div>
       )}
 
-      {/* Organizer Legal Company Info Badge */}
-      <div className="p-3.5 rounded-2xl bg-[hsl(var(--bg-secondary))] border border-[hsl(var(--border-subtle))] mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-white/[0.06] text-indigo-400 flex items-center justify-center">
-            <Building2 className="w-4 h-4" />
-          </div>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-xs font-bold text-[hsl(var(--text-primary))]">
-                {organizerProfile?.namaPerusahaan || `PT ${user?.nama || 'Organizer'} Kreasi Nusantara`}
-              </span>
-              <span className="inline-flex items-center gap-0.5 text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                <BadgeCheck className="w-3 h-3 text-emerald-400" />
-                KYC Legal Verified
-              </span>
-            </div>
-            <p className="text-[10px] text-[hsl(var(--text-muted))]">
-              NIB: {organizerProfile?.nib || '1234567890123'} • NPWP: {organizerProfile?.npwpPerusahaan || '01.234.567.8-012.000'} • Penanggung Jawab: {organizerProfile?.penanggungJawab || user?.nama}
-            </p>
-          </div>
-        </div>
-        <div className="text-right">
-          <span className="text-[10px] text-[hsl(var(--text-muted))] block">Status Akun Promotor</span>
-          <span className="text-[11px] font-semibold text-emerald-400">Resmi Terdaftar RI</span>
-        </div>
-      </div>
-
       {/* Wizard Progress Steps */}
       <div className="grid grid-cols-3 gap-2 mb-8">
         {[
@@ -488,12 +458,12 @@ export default function CreateEventPage() {
             type="button"
             onClick={() => setStep(s.num as any)}
             className={clsx(
-              'py-3 px-3 rounded-2xl text-xs font-bold transition-all text-left border flex flex-col gap-0.5',
+              'py-3 text-xs font-bold text-left border-t-2 flex flex-col gap-0.5',
               step === s.num
-                ? 'bg-brand-600 text-[#1a0804] border-brand-500 shadow-glow-sm'
+                ? 'border-brand-500 text-[hsl(var(--text-primary))]'
                 : step > s.num
-                ? 'bg-brand-500/10 text-brand-400 border-brand-500/30'
-                : 'bg-[hsl(var(--bg-card))] text-[hsl(var(--text-muted))] border-[hsl(var(--border-subtle))]'
+                ? 'border-fg/20 text-[hsl(var(--text-secondary))]'
+                : 'border-fg/10 text-[hsl(var(--text-muted))]'
             )}
           >
             <span className="text-xs font-bold">{s.title}</span>
@@ -507,7 +477,7 @@ export default function CreateEventPage() {
         {step === 1 && (
           <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="card p-6 sm:p-8 space-y-6">
             <h3 className="text-lg font-bold text-[hsl(var(--text-primary))] flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-brand-500" /> Informasi Utama & Kategori Event
+              Informasi utama dan kategori
             </h3>
 
             {/* Kategori Selector Cards */}
@@ -527,11 +497,11 @@ export default function CreateEventPage() {
                       className={clsx(
                         'p-3.5 rounded-2xl border text-left transition-all flex flex-col gap-2',
                         isSelected
-                          ? 'border-brand-500 bg-brand-500/15 shadow-glow-sm text-brand-400'
+                          ? 'border-brand-500 bg-brand-500/15 shadow-glow-sm text-accent-ink'
                           : 'border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-secondary))] text-[hsl(var(--text-muted))] hover:text-[hsl(var(--text-primary))]'
                       )}
                     >
-                      <Icon className="w-5 h-5 text-brand-500" />
+                      <Icon className="w-5 h-5 text-accent-ink" />
                       <div>
                         <p className="text-xs font-bold text-[hsl(var(--text-primary))]">{c.label}</p>
                         <p className="text-[10px] text-[hsl(var(--text-muted))] line-clamp-1">{c.desc}</p>
@@ -546,7 +516,7 @@ export default function CreateEventPage() {
             <div className="space-y-4">
               <div className="space-y-1">
                 <label className="text-xs font-bold text-[hsl(var(--text-secondary))] ">
-                  Nama Event <span className="text-rose-500">*</span>
+                  Nama Event <span className="text-rose-700 dark:text-rose-400">*</span>
                 </label>
                 <input
                   type="text"
@@ -561,7 +531,7 @@ export default function CreateEventPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <label className="text-xs font-bold text-[hsl(var(--text-secondary))] ">
-                    Lokasi Venue / Gedung <span className="text-rose-500">*</span>
+                    Lokasi Venue / Gedung <span className="text-rose-700 dark:text-rose-400">*</span>
                   </label>
                   <input
                     type="text"
@@ -589,7 +559,7 @@ export default function CreateEventPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <label className="text-xs font-bold text-[hsl(var(--text-secondary))] ">
-                    Tanggal Mulai Acara <span className="text-rose-500">*</span>
+                    Tanggal Mulai Acara <span className="text-rose-700 dark:text-rose-400">*</span>
                   </label>
                   <input
                     type="date"
@@ -695,9 +665,9 @@ export default function CreateEventPage() {
           <motion.div initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} className="card p-6 sm:p-8 space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <h3 className="text-lg font-bold text-[hsl(var(--text-primary))] flex items-center gap-2">
-                <Layers className="w-5 h-5 text-brand-500" /> Penataan Area, Kursi Bernomor & Pintu Masuk
+                <Layers className="w-5 h-5 text-accent-ink" /> Penataan Area, Kursi Bernomor & Pintu Masuk
               </h3>
-              <span className="text-xs font-bold px-3 py-1 rounded-md bg-brand-500/10 text-brand-400 border border-brand-500/20">
+              <span className="text-xs font-bold px-3 py-1 rounded-md bg-brand-500/10 text-accent-ink border border-brand-500/20">
                 Total Kuota: {calculatedTotalCapacity} Tiket
               </span>
             </div>
@@ -716,7 +686,7 @@ export default function CreateEventPage() {
                     className={clsx(
                       'p-3.5 rounded-xl border text-left transition-all',
                       seatingType === t.value
-                        ? 'border-brand-500 bg-brand-500/15 text-brand-400 font-bold shadow-glow-sm'
+                        ? 'border-brand-500 bg-brand-500/15 text-accent-ink font-bold shadow-glow-sm'
                         : 'border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-secondary))] text-[hsl(var(--text-muted))]'
                     )}
                   >
@@ -731,7 +701,7 @@ export default function CreateEventPage() {
             <div className="p-4 rounded-2xl bg-[hsl(var(--bg-secondary))] border border-[hsl(var(--border-subtle))] space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-[hsl(var(--text-secondary))] flex items-center gap-1.5">
-                  <Armchair className="w-4 h-4 text-brand-400" /> Denah & Peta Panggung Visual (Live Preview)
+                  <Armchair className="w-4 h-4 text-accent-ink" /> Denah & Peta Panggung Visual (Live Preview)
                 </span>
                 <span className="text-[10px] text-[hsl(var(--text-muted))]">
                   {seats.length} Zona Terdaftar
@@ -740,7 +710,7 @@ export default function CreateEventPage() {
 
               {/* Simulated Stage Map */}
               <div className="border border-dashed border-[hsl(var(--border-subtle))] rounded-xl p-4 text-center space-y-3 bg-black/20">
-                <div className="w-2/3 mx-auto py-1.5 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-xs font-bold ">
+                <div className="w-2/3 mx-auto py-1.5 rounded-lg bg-indigo-500/20 text-accent-ink border border-indigo-500/30 text-xs font-bold ">
                   ── PANGGUNG UTAMA (MAIN STAGE) ──
                 </div>
 
@@ -758,14 +728,14 @@ export default function CreateEventPage() {
                         <span className="text-[11px] font-bold" style={{ color: s.warna || '#ff6f59' }}>
                           {s.kategori || `Zona #${idx + 1}`}
                         </span>
-                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-white/10 text-white">
+                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-fg/10 text-fg">
                           {s.isNumbered ? 'Numbered Seat' : 'Standing'}
                         </span>
                       </div>
                       <p className="text-[10px] text-[hsl(var(--text-muted))] flex items-center gap-1">
-                        <DoorClosed className="w-3 h-3 text-brand-400" /> {s.gateAkses || 'Gate A'}
+                        <DoorClosed className="w-3 h-3 text-accent-ink" /> {s.gateAkses || 'Gate A'}
                       </p>
-                      <div className="flex items-center justify-between text-[10px] font-semibold text-white pt-1">
+                      <div className="flex items-center justify-between text-[10px] font-semibold text-fg pt-1">
                         <span>Rp {parseInt(s.harga || '0').toLocaleString('id-ID')}</span>
                         <span className="text-[hsl(var(--text-muted))]">{s.kuota} Kursi</span>
                       </div>
@@ -814,7 +784,7 @@ export default function CreateEventPage() {
                     <button
                       type="button"
                       onClick={() => removeSeatCategory(index)}
-                      className="text-red-400 hover:text-red-300 p-1 transition-colors"
+                      className="text-red-700 dark:text-red-400 hover:text-red-300 p-1 transition-colors"
                       title="Hapus Kategori"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -868,7 +838,7 @@ export default function CreateEventPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1">
                       <label className="text-[11px] font-semibold text-[hsl(var(--text-secondary))] flex items-center gap-1">
-                        <DoorClosed className="w-3.5 h-3.5 text-brand-400" /> Pintu Akses Masuk (Gate Akses)
+                        <DoorClosed className="w-3.5 h-3.5 text-accent-ink" /> Pintu Akses Masuk (Gate Akses)
                       </label>
                       <select
                         value={seat.gateAkses || gateOptions[0]}
@@ -944,7 +914,7 @@ export default function CreateEventPage() {
                             className="input-field text-xs font-mono"
                           />
                         </div>
-                        <p className="col-span-1 sm:col-span-2 text-[10px] text-brand-400">
+                        <p className="col-span-1 sm:col-span-2 text-[10px] text-accent-ink">
                           ℹ️ Sistem SynapseTick otomatis mencetak kode kursi (misal: A-1, A-2 ... E-20) pada E-Tiket PDF dan Gate Scanner.
                         </p>
                       </div>
@@ -974,9 +944,9 @@ export default function CreateEventPage() {
                       {seat.benefits.map((b, bIdx) => (
                         <span
                           key={bIdx}
-                          className="inline-flex items-center gap-1 text-[10px] font-bold bg-white/10 px-2.5 py-1 rounded-lg text-gray-200 border border-white/10"
+                          className="inline-flex items-center gap-1 text-[10px] font-bold bg-fg/10 px-2.5 py-1 rounded-lg text-gray-200 border border-fg/10"
                         >
-                          <Check className="w-3 h-3 text-emerald-400" /> {b}
+                          <Check className="w-3 h-3 text-emerald-700 dark:text-emerald-400" /> {b}
                           <button
                             type="button"
                             onClick={() => removeBenefitFromSeat(index, bIdx)}
@@ -1029,16 +999,16 @@ export default function CreateEventPage() {
         {step === 3 && (
           <motion.div initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} className="card p-6 sm:p-8 space-y-6">
             <h3 className="text-lg font-bold text-[hsl(var(--text-primary))] flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-brand-500" /> Syarat & Ketentuan Resmi, Kebijakan KTP & Anti-Calo
+              <ShieldCheck className="w-5 h-5 text-accent-ink" /> Syarat & Ketentuan Resmi, Kebijakan KTP & Anti-Calo
             </h3>
 
             {/* ── 1. KEBIJAKAN IDENTITAS & ANTI-CALO ── */}
             <div className="p-4 rounded-2xl bg-[hsl(var(--bg-secondary))] border border-[hsl(var(--border-subtle))] space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-[hsl(var(--text-primary))] flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-emerald-400" /> Protokol Keamanan Identitas (Anti-Calo & Akun Ganda)
+                  <ShieldCheck className="w-4 h-4 text-emerald-700 dark:text-emerald-400" /> Protokol Keamanan Identitas (Anti-Calo & Akun Ganda)
                 </span>
-                <span className="text-[9px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400">
+                <span className="text-[9px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
                   Standar Wajib UU ITE
                 </span>
               </div>
@@ -1118,7 +1088,7 @@ export default function CreateEventPage() {
             {/* ── 2. WAKTU PINTU GERBANG (GATE TIMING) & ATURAN RE-ENTRY ── */}
             <div className="p-4 rounded-2xl bg-[hsl(var(--bg-secondary))] border border-[hsl(var(--border-subtle))] space-y-3">
               <span className="text-xs font-bold text-[hsl(var(--text-primary))] flex items-center gap-1.5">
-                <Clock className="w-4 h-4 text-brand-400" /> Jam Buka Pintu Gerbang & Ketentuan Re-Entry
+                <Clock className="w-4 h-4 text-accent-ink" /> Jam Buka Pintu Gerbang & Ketentuan Re-Entry
               </span>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1157,7 +1127,7 @@ export default function CreateEventPage() {
                     className={clsx(
                       'p-2.5 rounded-xl border text-xs font-bold text-left transition-all',
                       reEntryAllowed === 'no'
-                        ? 'border-brand-500 bg-brand-500/15 text-brand-400'
+                        ? 'border-brand-500 bg-brand-500/15 text-accent-ink'
                         : 'border-[hsl(var(--border-subtle))] text-[hsl(var(--text-muted))]'
                     )}
                   >
@@ -1169,7 +1139,7 @@ export default function CreateEventPage() {
                     className={clsx(
                       'p-2.5 rounded-xl border text-xs font-bold text-left transition-all',
                       reEntryAllowed === 'wristband'
-                        ? 'border-brand-500 bg-brand-500/15 text-brand-400'
+                        ? 'border-brand-500 bg-brand-500/15 text-accent-ink'
                         : 'border-[hsl(var(--border-subtle))] text-[hsl(var(--text-muted))]'
                     )}
                   >
@@ -1183,7 +1153,7 @@ export default function CreateEventPage() {
             <div className="p-4 rounded-2xl bg-[hsl(var(--bg-secondary))] border border-[hsl(var(--border-subtle))] space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-[hsl(var(--text-primary))] flex items-center gap-1.5">
-                  <Ban className="w-4 h-4 text-rose-400" /> Daftar Barang Terlarang Masuk Venue (Prohibited Items)
+                  <Ban className="w-4 h-4 text-rose-700 dark:text-rose-400" /> Daftar Barang Terlarang Masuk Venue (Prohibited Items)
                 </span>
                 <span className="text-[10px] text-[hsl(var(--text-muted))]">
                   {selectedProhibited.length} Barang Dipilih
@@ -1200,7 +1170,7 @@ export default function CreateEventPage() {
                       className={clsx(
                         'p-2.5 rounded-xl border text-xs cursor-pointer flex items-center gap-2 transition-all',
                         isChecked
-                          ? 'border-rose-500/30 bg-rose-500/10 text-rose-300 font-semibold'
+                          ? 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400 font-semibold'
                           : 'border-[hsl(var(--border-subtle))] text-[hsl(var(--text-muted))] hover:border-[hsl(var(--border-color))]'
                       )}
                     >
@@ -1220,7 +1190,7 @@ export default function CreateEventPage() {
             {/* ── 4. KEBIJAKAN REFUND & CATATAN TAMBAHAN PROMOTOR ── */}
             <div className="p-4 rounded-2xl bg-[hsl(var(--bg-secondary))] border border-[hsl(var(--border-subtle))] space-y-3">
               <span className="text-xs font-bold text-[hsl(var(--text-primary))] flex items-center gap-1.5">
-                <DollarSign className="w-4 h-4 text-amber-400" /> Kebijakan Pengembalian Dana (Refund) & Aturan Tambahan
+                <DollarSign className="w-4 h-4 text-amber-700 dark:text-amber-400" /> Kebijakan Pengembalian Dana (Refund) & Aturan Tambahan
               </span>
 
               <label className="flex items-start gap-2.5 cursor-pointer text-xs">
@@ -1258,9 +1228,9 @@ export default function CreateEventPage() {
             <div className="p-4 rounded-2xl bg-[hsl(var(--bg-secondary))] border border-[hsl(var(--border-subtle))] space-y-3">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold text-[hsl(var(--text-secondary))] flex items-center gap-2">
-                  <DollarSign className="w-4 h-4 text-emerald-400" /> Skema Pembebanan Biaya Platform (Fee Payer)
+                  <DollarSign className="w-4 h-4 text-emerald-700 dark:text-emerald-400" /> Skema Pembebanan Biaya Platform (Fee Payer)
                 </label>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                   Tarif Tier {organizerTier?.tier?.toUpperCase() || 'FREE'}: {organizerTier?.serviceFeePercent || '5.0'}% / Tiket
                 </span>
               </div>
@@ -1272,14 +1242,14 @@ export default function CreateEventPage() {
                     'p-4 rounded-xl border cursor-pointer transition-all',
                     feePayer === 'organizer'
                       ? 'bg-brand-500/10 border-brand-500 shadow-glow-sm'
-                      : 'border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-card))]'
+                      : 'border-[hsl(var(--border-subtle))] glass'
                   )}
                 >
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs font-bold text-white flex items-center gap-1.5">
+                    <span className="text-xs font-bold text-fg flex items-center gap-1.5">
                       Ditanggung Organizer (All-in)
                     </span>
-                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-brand-500/20 text-brand-300">
+                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-brand-500/20 text-accent-ink">
                       Disukai Pembeli
                     </span>
                   </div>
@@ -1294,11 +1264,11 @@ export default function CreateEventPage() {
                     'p-4 rounded-xl border cursor-pointer transition-all',
                     feePayer === 'buyer'
                       ? 'bg-brand-500/10 border-brand-500 shadow-glow-sm'
-                      : 'border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-card))]'
+                      : 'border-[hsl(var(--border-subtle))] glass'
                   )}
                 >
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs font-bold text-white">
+                    <span className="text-xs font-bold text-fg">
                       Dibebankan ke Pembeli (Pass-Through)
                     </span>
                   </div>
@@ -1313,11 +1283,11 @@ export default function CreateEventPage() {
             <div className="p-4 rounded-2xl bg-[hsl(var(--bg-secondary))] border border-[hsl(var(--border-subtle))] space-y-3">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold text-[hsl(var(--text-secondary))] flex items-center gap-2">
-                  <Crown className="w-4 h-4 text-amber-400" /> Fitur Tambahan SaaS Tier
+                  <Crown className="w-4 h-4 text-amber-700 dark:text-amber-400" /> Fitur Tambahan SaaS Tier
                 </label>
                 <Link
                   href="/dashboard/organizer/subscription"
-                  className="text-[11px] text-brand-400 hover:underline flex items-center gap-1"
+                  className="text-[11px] text-accent-ink hover:underline flex items-center gap-1"
                 >
                   Upgrade Paket <ExternalLink className="w-3 h-3" />
                 </Link>
@@ -1333,20 +1303,20 @@ export default function CreateEventPage() {
                     <div
                       className={clsx(
                         'p-3.5 rounded-xl border flex items-center justify-between gap-4',
-                        isAllowedWatermark ? 'bg-white/5 border-white/10' : 'bg-white/[0.02] border-white/5 opacity-70'
+                        isAllowedWatermark ? 'bg-fg/5 border-fg/10' : 'bg-fg/[0.02] border-fg/5 opacity-70'
                       )}
                     >
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                            <EyeOff className="w-3.5 h-3.5 text-brand-400" /> Hapus Watermark SynapseTick
+                          <span className="text-xs font-bold text-fg flex items-center gap-1.5">
+                            <EyeOff className="w-3.5 h-3.5 text-accent-ink" /> Hapus Watermark SynapseTick
                           </span>
                           <span
                             className={clsx(
                               'text-[10px] font-bold px-2 py-0.5 rounded-md',
                               isAllowedWatermark
-                                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                                : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                                ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30'
+                                : 'bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/30'
                             )}
                           >
                             {isAllowedWatermark ? 'Tersedia' : 'Memerlukan PRO'}
@@ -1383,20 +1353,20 @@ export default function CreateEventPage() {
                     <div
                       className={clsx(
                         'p-3.5 rounded-xl border space-y-2',
-                        isAllowedDomain ? 'bg-white/5 border-white/10' : 'bg-white/[0.02] border-white/5 opacity-70'
+                        isAllowedDomain ? 'bg-fg/5 border-fg/10' : 'bg-fg/[0.02] border-fg/5 opacity-70'
                       )}
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                            <Globe className="w-3.5 h-3.5 text-amber-400" /> Custom Domain Event
+                          <span className="text-xs font-bold text-fg flex items-center gap-1.5">
+                            <Globe className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" /> Custom Domain Event
                           </span>
                           <span
                             className={clsx(
                               'text-[10px] font-bold px-2 py-0.5 rounded-md',
                               isAllowedDomain
-                                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                                : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                                ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30'
+                                : 'bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/30'
                             )}
                           >
                             {isAllowedDomain ? 'Tersedia' : 'Eksklusif ENTERPRISE'}
@@ -1430,8 +1400,8 @@ export default function CreateEventPage() {
 
             {/* Publishing Guarantee */}
             <div className="p-4 rounded-2xl bg-brand-500/10 border border-brand-500/20 text-xs text-[hsl(var(--text-secondary))] space-y-1">
-              <p className="font-bold text-brand-400 flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-brand-400" /> Event Siap Diterbitkan & Masuk Sistem Midtrans
+              <p className="font-bold text-accent-ink flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-accent-ink" /> Event Siap Diterbitkan & Masuk Sistem Midtrans
               </p>
               <p>
                 Setelah Anda menekan tombol di bawah, event akan aktif, kuota tiket diterbitkan, dan calon pembeli dapat langsung memesan tiket dengan verifikasi NIK KTP resmi.

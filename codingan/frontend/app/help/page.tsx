@@ -100,15 +100,10 @@ export default function HelpPage() {
         <div>
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-xs font-bold text-brand-600 dark:text-brand-400 hover:opacity-80 transition-opacity mb-4"
+            className="inline-flex items-center gap-2 text-xs font-bold text-accent-ink dark:text-brand-400 hover:opacity-80 transition-opacity mb-4"
           >
             <ArrowLeft className="w-4 h-4" /> Kembali ke Beranda
           </Link>
-          
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-brand-500/10 border border-brand-500/20 text-brand-600 dark:text-brand-400 text-xs font-bold mb-3">
-            <HelpCircle className="w-3.5 h-3.5" />
-            <span>Pusat Bantuan & FAQ</span>
-          </div>
 
           <h1 className="text-3xl sm:text-4xl font-bold text-[hsl(var(--text-primary))] ">
             Ada yang bisa kami bantu?
@@ -120,7 +115,7 @@ export default function HelpPage() {
 
         {/* Dynamic Search Box (Glassmorphic) */}
         <div className="relative">
-          <div className="flex items-center gap-3 p-3.5 sm:p-4 rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 shadow-sm focus-within:ring-2 focus-within:ring-brand-500/40 focus-within:border-brand-500 transition-all">
+          <div className="flex items-center gap-3 p-3.5 sm:p-4 rounded-3xl border border-[hsl(var(--border-color))] glass shadow-sm focus-within:ring-2 focus-within:ring-brand-500/40 focus-within:border-brand-500 transition-all">
             <Search className="w-5 h-5 text-[hsl(var(--text-muted))] ml-2 flex-shrink-0" />
             <input
               type="text"
@@ -155,7 +150,7 @@ export default function HelpPage() {
                 className={`flex items-center gap-2.5 px-5 py-3 rounded-2xl text-xs font-bold whitespace-nowrap transition-all border ${
  isActive
  ? 'bg-brand-500 text-[#1a0804] border-brand-500 shadow-md '
- : 'border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 text-[hsl(var(--text-secondary))] hover:bg-[hsl(var(--bg-secondary))] hover:text-[hsl(var(--text-primary))]'
+ : 'border-[hsl(var(--border-color))] glass text-[hsl(var(--text-secondary))] hover:bg-[hsl(var(--bg-secondary))] hover:text-[hsl(var(--text-primary))]'
  }`}
               >
                 <Icon className="w-4 h-4" />
@@ -185,8 +180,8 @@ export default function HelpPage() {
                       key={key}
                       className={`rounded-3xl border transition-all overflow-hidden ${
                         isOpen
-                          ? 'border-brand-500/40 bg-[hsl(var(--bg-card))]/90 shadow-sm'
-                          : 'border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/60 hover:bg-[hsl(var(--bg-card))]'
+                          ? 'border-brand-500/40 glass shadow-sm'
+                          : 'border-[hsl(var(--border-color))] glass hover:bg-[hsl(var(--bg-card))]'
                       }`}
                     >
                       <button
@@ -195,7 +190,7 @@ export default function HelpPage() {
                       >
                         <span className="leading-snug">{item.q}</span>
                         <div className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 transition-transform duration-200 ${
-                          isOpen ? 'bg-brand-500/10 text-brand-500 rotate-180' : 'text-[hsl(var(--text-muted))]'
+                          isOpen ? 'bg-brand-500/10 text-accent-ink rotate-180' : 'text-[hsl(var(--text-muted))]'
                         }`}>
                           <ChevronDown className="w-4 h-4" />
                         </div>
@@ -223,13 +218,13 @@ export default function HelpPage() {
         </div>
 
         {/* Contact Support Banner Card */}
-        <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))] p-8 sm:p-10 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-6 shadow-sm">
+        <div className="rounded-3xl border border-[hsl(var(--border-color))] glass p-8 sm:p-10 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-6 shadow-sm">
           <div className="space-y-1">
             <h3 className="text-xl font-bold text-[hsl(var(--text-primary))]">
               Masih Memerlukan Bantuan Lanjutan?
             </h3>
             <p className="text-xs sm:text-sm text-[hsl(var(--text-secondary))] max-w-md">
-              Tim spesialis kami siap menjawab pertanyaan teknis maupun pertanyaan seputar pembelian Anda 24/7.
+              Tim spesialis kami siap menjawab pertanyaan teknis maupun pertanyaan seputar pembelian Anda.
             </p>
           </div>
           

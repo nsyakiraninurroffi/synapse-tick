@@ -106,10 +106,6 @@ export default function TicketsPage() {
         {/* ── Header ── */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-outline-v pb-8">
           <div>
-            <span className="label-tag mb-3 inline-flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-primary" />
-              Dompet Tiket Anda
-            </span>
             <h1 className="type-display-md font-display text-on-surface">
               Tiket Saya
             </h1>
@@ -202,7 +198,7 @@ export default function TicketsPage() {
                       </h3>
                       <div className="mt-2.5 space-y-1.5 text-xs text-on-variant">
                         <div className="flex items-center gap-2">
-                          <Calendar className="w-3.5 h-3.5 text-primary" />
+                          <Calendar className="w-3.5 h-3.5 text-accent-ink" />
                           <span>{format(new Date(t.event.tanggal), 'd MMMM yyyy, HH:mm', { locale: localeId })} WIB</span>
                         </div>
                         <div className="flex items-center gap-2">
@@ -256,7 +252,7 @@ export default function TicketsPage() {
               >
                 <div className="flex items-center justify-between border-b border-outline-v pb-4">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                    <div className="w-9 h-9 rounded-xl bg-primary/10 text-accent-ink flex items-center justify-center">
                       <Send className="w-4 h-4" />
                     </div>
                     <div>
@@ -275,7 +271,7 @@ export default function TicketsPage() {
                 <div className="p-4 rounded-2xl bg-surface-h border border-outline-v space-y-1 text-xs">
                   <p className="text-on-variant">Event:</p>
                   <p className="font-bold text-sm text-on-surface">{selectedTicket.event.namaEvent}</p>
-                  <p className="text-primary font-semibold">Tier: {selectedTicket.seat.kategori}</p>
+                  <p className="text-accent-ink font-semibold">Tier: {selectedTicket.seat.kategori}</p>
                 </div>
 
                 <form onSubmit={handleTransferSubmit} className="space-y-4">

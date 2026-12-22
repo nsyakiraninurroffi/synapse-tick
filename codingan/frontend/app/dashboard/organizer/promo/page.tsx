@@ -148,10 +148,10 @@ export default function PromoManagerPage() {
           <button
             onClick={() => fetchPromos(selectedEventId)}
             disabled={isRefreshing}
-            className="p-2.5 rounded-xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 hover:bg-[hsl(var(--bg-secondary))] text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--text-primary))] transition-all text-xs font-bold"
+            className="p-2.5 rounded-xl border border-[hsl(var(--border-color))] glass hover:bg-[hsl(var(--bg-secondary))] text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--text-primary))] transition-all text-xs font-bold"
             title="Refresh Promo"
           >
-            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-brand-500' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-accent-ink' : ''}`} />
           </button>
           <button
             onClick={() => setShowForm(!showForm)}
@@ -166,9 +166,9 @@ export default function PromoManagerPage() {
       <div className="space-y-8">
         
         {/* Event Selection Bar (Glassmorphic) */}
-        <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="rounded-3xl border border-[hsl(var(--border-color))] glass p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="p-3 rounded-2xl bg-brand-500/10 text-brand-500">
+            <div className="p-3 rounded-2xl bg-fg/[0.05] text-[hsl(var(--text-secondary))]">
               <Tag className="w-5 h-5" />
             </div>
             <div>
@@ -204,8 +204,8 @@ export default function PromoManagerPage() {
               onSubmit={handleCreatePromo}
               className="overflow-hidden"
             >
-              <div className="rounded-3xl border border-brand-500/30 bg-[hsl(var(--bg-card))]/90 p-6 sm:p-8 shadow-md space-y-5">
-                <div className="flex items-center gap-2 text-brand-500 font-bold text-sm">
+              <div className="rounded-3xl border border-brand-500/30 glass p-6 sm:p-8 shadow-md space-y-5">
+                <div className="flex items-center gap-2 text-accent-ink font-bold text-sm">
                   <Sparkles className="w-4 h-4" />
                   <span>Buat Voucher / Kode Diskon Baru</span>
                 </div>
@@ -306,7 +306,7 @@ export default function PromoManagerPage() {
         </AnimatePresence>
 
         {/* Promo List Table Container */}
-        <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-6 sm:p-8 shadow-sm space-y-4">
+        <div className="rounded-3xl border border-[hsl(var(--border-color))] glass p-6 sm:p-8 shadow-sm space-y-4">
           <div className="flex items-center justify-between pb-4 border-b border-[hsl(var(--border-subtle))]">
             <h3 className="text-base font-bold text-[hsl(var(--text-primary))]">
               Daftar Kode Promo Aktif
@@ -349,7 +349,7 @@ export default function PromoManagerPage() {
                         key={p.id}
                         className="hover:bg-[hsl(var(--bg-secondary))]/50 transition-colors"
                       >
-                        <td className="py-3.5 px-3 font-mono font-bold text-brand-600 dark:text-brand-400">
+                        <td className="py-3.5 px-3 font-mono font-bold text-accent-ink dark:text-brand-400">
                           {p.kode}
                         </td>
 
@@ -372,15 +372,15 @@ export default function PromoManagerPage() {
 
                         <td className="py-3.5 px-3">
                           {isExpired ? (
-                            <span className="px-2.5 py-0.5 rounded-md bg-red-500/10 text-red-500 text-[10px] font-bold border border-red-500/20">
+                            <span className="px-2.5 py-0.5 rounded-md bg-red-500/10 text-red-700 dark:text-red-400 text-[10px] font-bold border border-red-500/20">
                               Kadaluarsa
                             </span>
                           ) : isExhausted ? (
-                            <span className="px-2.5 py-0.5 rounded-md bg-amber-500/10 text-amber-500 text-[10px] font-bold border border-amber-500/20">
+                            <span className="px-2.5 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 text-[10px] font-bold border border-amber-500/20">
                               Kuota Habis
                             </span>
                           ) : (
-                            <span className="px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-500 text-[10px] font-bold border border-emerald-500/20">
+                            <span className="px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold border border-emerald-500/20">
                               Aktif
                             </span>
                           )}

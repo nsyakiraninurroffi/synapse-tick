@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTheme } from 'next-themes';
 import { toast } from 'sonner';
 import { ArrowLeft, ChevronLeft, ChevronRight, List, Maximize2, Minimize2, Minus, X } from 'lucide-react';
 import { promoAPI, ticketAPI } from '@/lib/api';
@@ -40,6 +41,9 @@ export function SeatPicker({ event, categories, data, reload }: {
   const [full, setFull] = useState(false);
   const { user, isAuthenticated } = useAuthStore();
   const router = useRouter();
+  const { resolvedTheme } = useTheme();
+  // Posisi kamera dipertahankan saat scene dibangun ulang karena tema berganti.
+  const view = useRef<{ section?: string; seat?: string }>({});
 
   const maxPerUser = data.maxTicketPerUser;
   const taken = useMemo(() => new Set(data.taken), [data.taken]);
@@ -68,11 +72,12 @@ export function SeatPicker({ event, categories, data, reload }: {
   }, []);
 
   useEffect(() => {
-    if (!hostEl) return;
+    if (!hostEl || !resolvedTheme) return;
     const s = createStadium(hostEl, {
       layout,
       colors,
       stageTitle: title,
+      day: resolvedTheme === 'light',
       callbacks: {
         hoverSection(code, x, y) {
           const section = code ? stadiumRef.current?.sections.get(code) : null;
@@ -99,10 +104,17 @@ export function SeatPicker({ event, categories, data, reload }: {
     });
     stadiumRef.current = s;
     setStadium(s);
+    // ?blok=101 datang dari stadion di beranda.
+    const asked = new URLSearchParams(window.location.search).get('blok');
+    const { section: wasSection, seat: wasSeat } = view.current;
+    if (wasSeat) s.showSeat(wasSeat);
+    else if (wasSection) s.showSection(wasSection);
+    else if (asked && s.sections.get(asked) && !s.sections.get(asked)!.closed) goSection(asked);
     return () => { s.dispose(); stadiumRef.current = undefined; };
     // Scene dibangun sekali per denah (dan sekali per elemen host).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [layout, hostEl]);
+  }, [layout, hostEl, resolvedTheme]);
+  view.current = { section: sectionCode, seat: seatKey };
 
   useEffect(() => stadium?.setTaken(taken), [stadium, taken]);
   useEffect(() => stadium?.setSelected(new Set(selected)), [stadium, selected]);
@@ -180,65 +192,65 @@ export function SeatPicker({ event, categories, data, reload }: {
 
   return (
     <Portal>
-    <div ref={shell} className="fixed inset-0 z-[70] overflow-hidden bg-[#05070d] text-white">
+    <div ref={shell} className="fixed inset-0 z-[70] overflow-hidden bg-[#cfe6f7] text-fg dark:bg-[#0c0c0e]">
       <div ref={setHostEl} className="absolute inset-0" />
 
       {/* atas */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 bg-gradient-to-b from-black/70 to-transparent p-4 sm:p-6">
+      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 bg-gradient-to-b from-white/85 to-transparent dark:from-black/70 p-4 sm:p-6">
         <div className="pointer-events-auto flex items-center gap-3">
-          <Link href={`/event/${event.id}`} aria-label="Kembali ke halaman event" className="grid h-10 w-10 place-items-center rounded-full bg-white/10 hover:bg-white/20"><ArrowLeft className="h-5 w-5" /></Link>
+          <Link href={`/event/${event.id}`} aria-label="Kembali ke halaman event" className="grid h-10 w-10 place-items-center rounded-full bg-fg/10 hover:bg-fg/20"><ArrowLeft className="h-5 w-5" /></Link>
           <div>
             <p className="font-display text-base font-bold leading-tight sm:text-xl">{event.venue}</p>
-            <p className="hidden text-xs text-white/65 sm:block">Pilih kursi</p>
+            <p className="hidden text-xs text-fg/65 sm:block">Pilih kursi</p>
           </div>
         </div>
         <div className="pointer-events-auto flex items-center gap-2">
           <div className="hidden text-right sm:block">
             <p className="text-sm font-bold">{title}</p>
-            <p className="text-xs text-white/65">{when}</p>
+            <p className="text-xs text-fg/65">{when}</p>
           </div>
-          <button type="button" onClick={() => setListOpen(true)} className="flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-md bg-white/10 px-4 text-sm font-semibold hover:bg-white/20"><List className="h-4 w-4" />Daftar blok</button>
-          <button type="button" onClick={toggleFull} aria-label={full ? 'Keluar layar penuh' : 'Layar penuh'} className="hidden h-10 w-10 place-items-center rounded-full bg-white/10 hover:bg-white/20 sm:grid">{full ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}</button>
+          <button type="button" onClick={() => setListOpen(true)} className="flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-md bg-fg/10 px-4 text-sm font-semibold hover:bg-fg/20"><List className="h-4 w-4" />Daftar blok</button>
+          <button type="button" onClick={toggleFull} aria-label={full ? 'Keluar layar penuh' : 'Layar penuh'} className="hidden h-10 w-10 place-items-center rounded-full bg-fg/10 hover:bg-fg/20 sm:grid">{full ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}</button>
         </div>
       </div>
 
       {/* keranjang */}
       {selected.length > 0 && !checkout && (
-        <div className="absolute left-1/2 top-[4.5rem] z-10 flex -translate-x-1/2 items-center gap-3 rounded-full border border-white/15 bg-black/70 py-1.5 pl-5 pr-1.5 sm:top-5">
+        <div className="absolute left-1/2 top-[4.5rem] z-10 flex -translate-x-1/2 items-center gap-3 rounded-full border border-fg/15 bg-white/85 dark:bg-black/70 py-1.5 pl-5 pr-1.5 sm:top-5">
           <span className="text-sm"><b className="tabular-nums">{selected.length}</b> kursi · <b>{rupiah(subtotal)}</b></span>
           <button type="button" onClick={proceed} className="rounded-md bg-[#3cd7f0] px-4 py-2 text-sm font-bold text-black hover:bg-[#6fe3f5]">Lanjut</button>
         </div>
       )}
 
       {/* kiri bawah */}
-      <div className="pointer-events-none absolute bottom-0 left-0 bg-gradient-to-tr from-black/75 via-black/25 to-transparent p-4 pt-16 sm:p-6 sm:pr-24">
+      <div className="pointer-events-none absolute bottom-0 left-0 bg-gradient-to-tr from-white/90 via-white/50 to-transparent dark:from-black/75 dark:via-black/25 p-4 pt-16 sm:p-6 sm:pr-24">
         {mode === 'overview' && (
           <div className="pointer-events-auto">
             <h1 className="font-display text-3xl font-bold sm:text-5xl">{title}</h1>
-            <p className="mt-1 max-w-sm text-sm text-white/70">Pilih blok di denah untuk melihat kursinya. Seret untuk memutar stadion.</p>
+            <p className="mt-1 max-w-sm text-sm text-fg/70">Pilih blok di denah untuk melihat kursinya. Seret untuk memutar stadion.</p>
             <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
               {categories.map((t) => (
-                <li key={t.id} className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm" style={{ background: t.color }} /><span className="font-semibold">{t.name}</span><span className="text-white/65">{rupiah(t.price)}</span></li>
+                <li key={t.id} className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm" style={{ background: t.color }} /><span className="font-semibold">{t.name}</span><span className="text-fg/65">{rupiah(t.price)}</span></li>
               ))}
-              <li className="flex items-center gap-2 text-white/65"><span className="h-3 w-3 rounded-sm bg-[#1a2130] ring-1 ring-white/20" />Terjual</li>
+              <li className="flex items-center gap-2 text-fg/65"><span className="h-3 w-3 rounded-sm bg-[#8d8a93] dark:bg-[#2a3144] ring-1 ring-fg/20" />Terjual</li>
             </ul>
           </div>
         )}
         {mode === 'section' && section && (
           <div className="pointer-events-auto">
-            <button type="button" onClick={goOverview} className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-white/80 hover:text-white"><ArrowLeft className="h-4 w-4" />Denah stadion</button>
+            <button type="button" onClick={goOverview} className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-fg/80 hover:text-fg"><ArrowLeft className="h-4 w-4" />Denah stadion</button>
             <p className="font-display text-5xl font-bold leading-none sm:text-8xl">{section.code}</p>
             <p className="mt-2 text-lg font-semibold">{section.tier.name}</p>
-            <p className="text-sm text-white/70">{sectionFree(section.code)} kursi tersedia · {type ? rupiah(type.price) : ''} per kursi</p>
-            <p className="mt-3 text-sm text-white/55">Pilih satu kursi untuk melihat pemandangan dari sana.</p>
+            <p className="text-sm text-fg/70">{sectionFree(section.code)} kursi tersedia · {type ? rupiah(type.price) : ''} per kursi</p>
+            <p className="mt-3 text-sm text-fg/55">Pilih satu kursi untuk melihat pemandangan dari sana.</p>
           </div>
         )}
         {mode === 'seat' && section && seat && (
           <div className="pointer-events-auto">
-            <button type="button" onClick={() => goSection(section.code)} className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-white/80 hover:text-white"><ArrowLeft className="h-4 w-4" />Blok {section.code}</button>
+            <button type="button" onClick={() => goSection(section.code)} className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-fg/80 hover:text-fg"><ArrowLeft className="h-4 w-4" />Blok {section.code}</button>
             <p className="font-display text-5xl font-bold leading-none sm:text-8xl">{section.code}</p>
             <p className="mt-2 text-xl font-bold sm:text-2xl">Baris {seat.row} · Kursi {seat.number}</p>
-            <p className="text-sm text-white/70">{section.tier.name}</p>
+            <p className="text-sm text-fg/70">{section.tier.name}</p>
           </div>
         )}
       </div>
@@ -247,43 +259,43 @@ export function SeatPicker({ event, categories, data, reload }: {
       {mode === 'seat' && seat && (
         <div className="absolute bottom-4 right-4 flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
           <div className="flex items-center gap-2">
-            <button type="button" aria-label="Kursi sebelumnya" onClick={() => neighbour(-1)} disabled={seat.number <= 1} className="grid h-10 w-10 place-items-center rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-30"><ChevronLeft className="h-5 w-5" /></button>
-            <button type="button" aria-label="Kursi berikutnya" onClick={() => neighbour(1)} disabled={seat.number >= seat.tier.perRow} className="grid h-10 w-10 place-items-center rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-30"><ChevronRight className="h-5 w-5" /></button>
+            <button type="button" aria-label="Kursi sebelumnya" onClick={() => neighbour(-1)} disabled={seat.number <= 1} className="grid h-10 w-10 place-items-center rounded-full bg-fg/10 hover:bg-fg/20 disabled:opacity-30"><ChevronLeft className="h-5 w-5" /></button>
+            <button type="button" aria-label="Kursi berikutnya" onClick={() => neighbour(1)} disabled={seat.number >= seat.tier.perRow} className="grid h-10 w-10 place-items-center rounded-full bg-fg/10 hover:bg-fg/20 disabled:opacity-30"><ChevronRight className="h-5 w-5" /></button>
           </div>
           {taken.has(seat.key) ? (
-            <p className="rounded-xl bg-white/10 px-5 py-3 text-sm font-semibold ">Kursi ini sudah terjual</p>
+            <p className="rounded-xl bg-fg/10 px-5 py-3 text-sm font-semibold ">Kursi ini sudah terjual</p>
           ) : (
             <button type="button" onClick={toggle} className={isSelected
-              ? 'flex items-center gap-2 rounded-xl border border-white/30 bg-black/60 px-6 py-4 text-base font-bold hover:bg-black/80'
+              ? 'flex items-center gap-2 rounded-xl border border-fg/30 bg-white/80 dark:bg-black/60 px-6 py-4 text-base font-bold hover:bg-white dark:hover:bg-white/90 dark:bg-black/80'
               : 'rounded-xl bg-[#3cd7f0] px-4 py-3 text-left text-black hover:bg-[#6fe3f5] sm:px-6 sm:py-4'}>
               {isSelected ? <><Minus className="h-4 w-4" />Hapus dari pilihan</> : (
                 <span className="block"><span className="block text-xs font-bold opacity-70">Pilih kursi ini</span><span className="block font-display text-xl font-bold sm:text-2xl">{rupiah(type?.price ?? 0)}</span></span>
               )}
             </button>
           )}
-          <p className="hidden text-xs text-white/50 sm:block">Seret untuk menoleh · Esc untuk kembali</p>
+          <p className="hidden text-xs text-fg/50 sm:block">Seret untuk menoleh · Esc untuk kembali</p>
         </div>
       )}
 
       {tip && mode !== 'seat' && (
-        <div className="pointer-events-none absolute z-20 max-w-[16rem] rounded-lg border border-white/15 bg-black/80 px-3 py-2 text-sm " style={{ left: Math.min(tip.x + 16, (hostEl?.clientWidth ?? 0) - 260), top: tip.y + 16 }}>
+        <div className="pointer-events-none absolute z-20 max-w-[16rem] rounded-lg border border-fg/15 bg-white/90 dark:bg-black/80 px-3 py-2 text-sm " style={{ left: Math.min(tip.x + 16, (hostEl?.clientWidth ?? 0) - 260), top: tip.y + 16 }}>
           <p className="font-bold">{tip.title}</p>
-          {tip.lines.map((l) => <p key={l} className="text-white/70">{l}</p>)}
+          {tip.lines.map((l) => <p key={l} className="text-fg/70">{l}</p>)}
         </div>
       )}
 
       {listOpen && stadium && (
         <div className="absolute inset-0 z-30 flex justify-end bg-black/50" onClick={() => setListOpen(false)}>
-          <aside role="dialog" aria-label="Daftar blok" className="h-full w-full max-w-md overflow-y-auto bg-[#0b0e16] p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+          <aside role="dialog" aria-label="Daftar blok" className="h-full w-full max-w-md overflow-y-auto bg-[hsl(var(--bg-card))] p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="mb-4 flex items-center justify-between">
               <h2 className="font-display text-2xl font-bold">Daftar blok</h2>
-              <button type="button" aria-label="Tutup" onClick={() => setListOpen(false)} className="grid h-9 w-9 place-items-center rounded-full bg-white/10 hover:bg-white/20"><X className="h-4 w-4" /></button>
+              <button type="button" aria-label="Tutup" onClick={() => setListOpen(false)} className="grid h-9 w-9 place-items-center rounded-full bg-fg/10 hover:bg-fg/20"><X className="h-4 w-4" /></button>
             </div>
             {data.layout.tiers.map((tier) => {
               const t = typeOf.get(tier.typeId);
               return (
                 <section key={tier.key} className="mb-6">
-                  <h3 className="flex items-center gap-2 font-bold"><span className="h-3 w-3 rounded-sm" style={{ background: t?.color }} />{tier.name}<span className="ml-auto text-sm font-normal text-white/65">{rupiah(t?.price ?? 0)}</span></h3>
+                  <h3 className="flex items-center gap-2 font-bold"><span className="h-3 w-3 rounded-sm" style={{ background: t?.color }} />{tier.name}<span className="ml-auto text-sm font-normal text-fg/65">{rupiah(t?.price ?? 0)}</span></h3>
                   <ul className="mt-3 grid grid-cols-4 gap-2">
                     {Array.from({ length: tier.sections }, (_, i) => `${tier.code}${String(i + 1).padStart(2, '0')}`).map((code) => {
                       const info = stadium.sections.get(code);
@@ -291,9 +303,9 @@ export function SeatPicker({ event, categories, data, reload }: {
                       const free = sectionFree(code);
                       return (
                         <li key={code}>
-                          <button type="button" disabled={!free} onClick={() => goSection(code)} className="w-full rounded-lg border border-white/10 bg-white/5 px-2 py-2 text-center hover:border-white/40 disabled:opacity-35">
+                          <button type="button" disabled={!free} onClick={() => goSection(code)} className="w-full rounded-lg border border-fg/10 bg-fg/5 px-2 py-2 text-center hover:border-fg/40 disabled:opacity-35">
                             <span className="block font-bold tabular-nums">{code}</span>
-                            <span className="block text-[11px] text-white/60">{free ? `${free} kursi` : 'Penuh'}</span>
+                            <span className="block text-[11px] text-fg/60">{free ? `${free} kursi` : 'Penuh'}</span>
                           </button>
                         </li>
                       );
@@ -369,32 +381,32 @@ function Checkout({ event, keys, stadium, typeOf, onClose, onRemove, onConflict 
   };
 
   return (
-    <div className="absolute inset-0 z-40 grid place-items-end bg-black/60 sm:place-items-center" onClick={onClose}>
-      <form role="dialog" aria-label="Pesan kursi" onSubmit={submit} onClick={(e) => e.stopPropagation()} className="max-h-[92vh] w-full max-w-lg space-y-4 overflow-y-auto rounded-t-2xl border border-white/10 bg-[#0b0e16] p-5 shadow-2xl sm:rounded-2xl">
+    <div className="absolute inset-0 z-40 grid place-items-end bg-white/80 dark:bg-black/60 sm:place-items-center" onClick={onClose}>
+      <form role="dialog" aria-label="Pesan kursi" onSubmit={submit} onClick={(e) => e.stopPropagation()} className="max-h-[92vh] w-full max-w-lg space-y-4 overflow-y-auto rounded-t-2xl border border-fg/10 bg-[hsl(var(--bg-card))] p-5 shadow-2xl sm:rounded-2xl">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-2xl font-bold">Pesan {rows.length} kursi</h2>
-          <button type="button" aria-label="Tutup" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full bg-white/10 hover:bg-white/20"><X className="h-4 w-4" /></button>
+          <button type="button" aria-label="Tutup" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full bg-fg/10 hover:bg-fg/20"><X className="h-4 w-4" /></button>
         </div>
         <ul className="space-y-2">
           {rows.map((r) => (
-            <li key={r.key} className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 p-3">
+            <li key={r.key} className="flex items-center justify-between gap-3 rounded-xl border border-fg/10 bg-fg/5 p-3">
               <p className="font-bold"><span className="mr-2 inline-block h-3 w-3 rounded-sm align-middle" style={{ background: r.type?.color }} />Blok {r.seat.section} · Baris {r.seat.row} · Kursi {r.seat.number}</p>
               <span className="ml-auto text-sm font-semibold">{rupiah(r.type?.price ?? 0)}</span>
-              <button type="button" aria-label="Hapus kursi" onClick={() => onRemove(r.key)} className="text-white/55 hover:text-white"><X className="h-4 w-4" /></button>
+              <button type="button" aria-label="Hapus kursi" onClick={() => onRemove(r.key)} className="text-fg/55 hover:text-fg"><X className="h-4 w-4" /></button>
             </li>
           ))}
         </ul>
         <div className="flex gap-2">
-          <input className="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-sm text-white outline-none placeholder:normal-case placeholder:text-white/40 focus:border-[#3cd7f0]" aria-label="Kode promo" placeholder="Kode promo" value={promoInput} onChange={(e) => setPromoInput(e.target.value)} />
-          <button type="button" className="shrink-0 rounded-xl border border-white/20 px-5 text-sm font-bold hover:bg-white/10 disabled:opacity-40" disabled={!promoInput || busy} onClick={applyPromo}>Pakai</button>
+          <input className="w-full rounded-xl border border-fg/15 bg-black/40 px-4 py-3 text-sm text-white outline-none placeholder:normal-case placeholder:text-white/40 focus:border-[#3cd7f0]" aria-label="Kode promo" placeholder="Kode promo" value={promoInput} onChange={(e) => setPromoInput(e.target.value)} />
+          <button type="button" className="shrink-0 rounded-xl border border-fg/20 px-5 text-sm font-bold hover:bg-fg/10 disabled:opacity-40" disabled={!promoInput || busy} onClick={applyPromo}>Pakai</button>
         </div>
         <dl className="space-y-1 text-sm">
-          <div className="flex justify-between"><dt className="text-white/65">Harga tiket</dt><dd>{rupiah(subtotal)}</dd></div>
+          <div className="flex justify-between"><dt className="text-fg/65">Harga tiket</dt><dd>{rupiah(subtotal)}</dd></div>
           {promo && promo.discount > 0 && <div className="flex justify-between text-emerald-300"><dt>Potongan promo</dt><dd>-{rupiah(promo.discount)}</dd></div>}
-          <div className="flex justify-between border-t border-white/10 pt-2 text-lg font-bold"><dt>Subtotal</dt><dd>{rupiah(total)}</dd></div>
+          <div className="flex justify-between border-t border-fg/10 pt-2 text-lg font-bold"><dt>Subtotal</dt><dd>{rupiah(total)}</dd></div>
         </dl>
         <button className="w-full rounded-xl bg-[#3cd7f0] py-3.5 font-bold text-black hover:bg-[#6fe3f5] disabled:opacity-50" disabled={busy}>{busy ? 'Memproses...' : 'Lanjut ke pembayaran'}</button>
-        <p className="text-center text-xs text-white/55">Biaya layanan, jika ada, tampil di halaman pembayaran. Kursi ditahan 15 menit; kalau tidak dibayar, kursi dilepas lagi.</p>
+        <p className="text-center text-xs text-fg/55">Biaya layanan, jika ada, tampil di halaman pembayaran. Kursi ditahan 15 menit; kalau tidak dibayar, kursi dilepas lagi.</p>
       </form>
     </div>
   );

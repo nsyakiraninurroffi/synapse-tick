@@ -1,5 +1,6 @@
 'use client';
 
+import HandNote from '@/components/ui/HandNote';
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { signIn } from 'next-auth/react';
@@ -43,7 +44,7 @@ const DEMO_ACCOUNTS = [
     label: 'Petugas gerbang',
     email: 'staff@synapsetick.com',
     password: 'password123',
-    desc: 'Scanner QR 0.3s check-in gate',
+    desc: 'Pindai QR di gerbang masuk',
   },
   {
     role: 'vendor',
@@ -277,6 +278,7 @@ function LoginForm() {
         <p className="mt-2 text-sm" style={{ color: 'var(--text-2)' }}>
           Kelola tiket, event, dan e-wallet kamu.
         </p>
+        <HandNote className="mt-3">senang lihat kamu lagi</HandNote>
 
         <form onSubmit={handleSubmit} className="mt-8 space-y-4">
           <div>
@@ -382,17 +384,17 @@ function LoginForm() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-md frosted-glass p-6 sm:p-8 relative shadow-2xl border border-white/15 overflow-hidden"
+              className="w-full max-w-md frosted-glass p-6 sm:p-8 relative shadow-2xl border border-fg/15 overflow-hidden"
             >
               <button
                 onClick={() => setSelectedSocial(null)}
-                className="absolute top-4 right-4 text-zinc-400 hover:text-zinc-200 transition-colors"
+                className="absolute top-4 right-4 text-[var(--text-3)] hover:text-zinc-200 transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
 
               <div className="flex items-center gap-3.5 mb-5">
-                <div className="w-11 h-11 rounded-2xl bg-black text-white border border-white/10 flex items-center justify-center shadow-md">
+                <div className="w-11 h-11 rounded-2xl bg-black text-white border border-fg/10 flex items-center justify-center shadow-md">
                   {selectedSocial.icon}
                 </div>
                 <div>
@@ -412,7 +414,7 @@ function LoginForm() {
 
               {/* TikTok Quick Profile Card */}
               {selectedSocial.id === 'tiktok' && (
-                <div className="p-3.5 mb-4 rounded-2xl bg-zinc-950/60 border border-white/10 flex items-center justify-between">
+                <div className="p-3.5 mb-4 rounded-2xl bg-zinc-950/60 border border-fg/10 flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-cyan-400 p-0.5">
                       <div className="w-full h-full rounded-full bg-black flex items-center justify-center font-bold text-xs text-white">
@@ -420,11 +422,11 @@ function LoginForm() {
                       </div>
                     </div>
                     <div>
-                      <p className="font-bold text-xs text-white flex items-center gap-1">
+                      <p className="font-bold text-xs text-fg flex items-center gap-1">
                         Nesya Kirani
                         <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400" />
                       </p>
-                      <p className="text-[11px] text-zinc-400 font-mono">@nesyakirani • TikTok</p>
+                      <p className="text-[11px] text-[var(--text-3)] font-mono">@nesyakirani • TikTok</p>
                     </div>
                   </div>
                   <button
@@ -467,8 +469,8 @@ function LoginForm() {
                   />
                 </div>
 
-                <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-500 dark:text-emerald-400 flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 flex-shrink-0 text-emerald-400" />
+                <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-700 dark:text-emerald-400 dark:text-emerald-400 flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 flex-shrink-0 text-emerald-700 dark:text-emerald-400" />
                   <span>Autentikasi aman terenkripsi & pembuatan otomatis E-Wallet saldo demo.</span>
                 </div>
 
@@ -502,7 +504,7 @@ export default function LoginPage() {
     <Suspense
       fallback={
         <div className="min-h-screen flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-indigo-500" />
+          <Loader2 className="w-8 h-8 animate-spin text-accent-ink" />
         </div>
       }
     >

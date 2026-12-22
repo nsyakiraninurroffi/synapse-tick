@@ -63,6 +63,8 @@ const getOrganizerDashboard = async (req, res) => {
       },
     });
 
+    const totalCheckIns = await prisma.ticket.count({ where: { event: { organizerId }, status: 'check_in' } });
+
     return res.json({
       success: true,
       data: {
@@ -70,6 +72,7 @@ const getOrganizerDashboard = async (req, res) => {
           totalEvents,
           publishedEvents,
           totalTicketsSold,
+          totalCheckIns,
           totalRevenue: parseFloat(revenue._sum.jumlah?.toString() || '0'),
         },
         eventAnalytics,

@@ -1,5 +1,6 @@
 'use client';
 
+import HandNote from '@/components/ui/HandNote';
 import Link from 'next/link';
 import { Logo } from '@/components/ui/Logo';
 
@@ -42,6 +43,7 @@ export default function Footer() {
             <p className="mt-3 max-w-[16rem] text-sm leading-relaxed" style={{ color: 'var(--text-2)' }}>
               Tiket event dengan pilihan kursi di denah stadion 3D.
             </p>
+            <HandNote className="mt-4">dibuat dengan teliti di Cianjur</HandNote>
           </div>
           {footerLinks.map(({ heading, links }) => (
             <div key={heading}>

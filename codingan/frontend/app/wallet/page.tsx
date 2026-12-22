@@ -1,5 +1,6 @@
 'use client';
 
+import HandNote from '@/components/ui/HandNote';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { walletAPI, paymentAPI } from '@/lib/api';
@@ -162,26 +163,23 @@ export default function WalletPage() {
         {/* Header Title Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-brand-500/10 border border-brand-500/20 text-brand-500 dark:text-brand-400 text-xs font-bold mb-2">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Cashless Event Ecosystem</span>
-            </div>
             <h1 className="text-3xl sm:text-4xl font-bold text-[hsl(var(--text-primary))] ">
               E-Wallet Saya
             </h1>
             <p className="text-sm text-[hsl(var(--text-secondary))] mt-1">
               Saldo terintegrasi untuk transaksi instan di booth F&B, merchandise, dan seluruh event SynapseTick
             </p>
+            <HandNote className="mt-2">buat jajan tanpa antre kembalian</HandNote>
           </div>
 
           <div className="flex items-center gap-3">
             <button
               onClick={fetchWallet}
               disabled={isRefreshing}
-              className="px-4 py-2.5 rounded-xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 hover:bg-[hsl(var(--bg-secondary))] text-xs font-bold text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--text-primary))] transition-all flex items-center gap-2 shadow-sm"
+              className="px-4 py-2.5 rounded-xl border border-[hsl(var(--border-color))] glass hover:bg-[hsl(var(--bg-secondary))] text-xs font-bold text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--text-primary))] transition-all flex items-center gap-2 shadow-sm"
               title="Perbarui Data"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-brand-500' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-accent-ink' : ''}`} />
               <span>{isRefreshing ? 'Sinkronisasi...' : 'Segarkan'}</span>
             </button>
           </div>
@@ -191,11 +189,8 @@ export default function WalletPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           
           {/* Main Visual Card Mockup (Apple Card Style Glassmorphism) */}
-          <div className="lg:col-span-7 relative overflow-hidden rounded-3xl p-7 sm:p-9 bg-[#1d2744] text-white shadow-2xl border border-[#ff6f59]/30 flex flex-col justify-between min-h-[260px] group">
+          <div className="dark lg:col-span-7 relative overflow-hidden rounded-3xl p-7 sm:p-9 bg-[#1b1b21] text-white border border-white/10 flex flex-col justify-between min-h-[260px]">
             {/* Ambient Lighting Circles */}
-
-            {/* Glass Overlay Pattern */}
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.15),transparent_70%)] pointer-events-none" />
 
             {/* Top Bar */}
             <div className="relative z-10 flex items-start justify-between">
@@ -215,7 +210,7 @@ export default function WalletPage() {
 
               <div className="flex items-center gap-2 px-3 py-1 rounded-md bg-white/10 border border-white/20 text-[11px] font-medium text-white/90">
                 <Nfc className="w-3.5 h-3.5 text-emerald-300" />
-                <span className="font-mono">{nfcUid ? `UID: ${nfcUid.slice(0, 10)}...` : 'NFC Aktif'}</span>
+                <span className="font-mono">{nfcUid ? `UID: ${nfcUid.slice(0, 10)}...` : 'Kartu NFC belum ditautkan'}</span>
               </div>
             </div>
 
@@ -230,8 +225,7 @@ export default function WalletPage() {
             {/* Bottom Controls */}
             <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-white/15">
               <div className="flex items-center gap-2 text-[11px] text-white/80">
-                <ShieldCheck className="w-4 h-4 text-emerald-300" />
-                <span>Enkripsi Aman AES-256</span>
+                <span>Berlaku di booth F&B dan merchandise</span>
               </div>
 
               <button
@@ -250,8 +244,8 @@ export default function WalletPage() {
           {/* Side Info & Quick Action Cards */}
           <div className="lg:col-span-5 flex flex-col justify-between gap-4">
             {/* Quick Feature 1: NFC Tap & Go */}
-            <div className="p-5 rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 shadow-sm flex items-start gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-white/[0.06] border border-white/10 text-emerald-500 flex items-center justify-center flex-shrink-0">
+            <div className="p-5 rounded-3xl border border-[hsl(var(--border-color))] glass shadow-sm flex items-start gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-white/[0.06] border border-white/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
                 <QrCode className="w-6 h-6" />
               </div>
               <div>
@@ -263,8 +257,8 @@ export default function WalletPage() {
             </div>
 
             {/* Quick Feature 2: Auto Instant Refund */}
-            <div className="p-5 rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 shadow-sm flex items-start gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-white/[0.06] border border-white/10 text-brand-500 flex items-center justify-center flex-shrink-0">
+            <div className="p-5 rounded-3xl border border-[hsl(var(--border-color))] glass shadow-sm flex items-start gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-fg/[0.06] border border-fg/10 text-accent-ink flex items-center justify-center flex-shrink-0">
                 <Receipt className="w-6 h-6" />
               </div>
               <div>
@@ -288,9 +282,9 @@ export default function WalletPage() {
               </button>
               <button
                 onClick={() => router.push('/events')}
-                className="p-3.5 rounded-2xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))] hover:bg-[hsl(var(--bg-secondary))] text-[hsl(var(--text-primary))] text-xs font-bold transition-all flex items-center justify-center gap-2"
+                className="p-3.5 rounded-2xl border border-[hsl(var(--border-color))] glass hover:bg-[hsl(var(--bg-secondary))] text-[hsl(var(--text-primary))] text-xs font-bold transition-all flex items-center justify-center gap-2"
               >
-                <TrendingUp className="w-4 h-4 text-brand-500" /> Beli Tiket Event
+                <TrendingUp className="w-4 h-4 text-accent-ink" /> Beli Tiket Event
               </button>
             </div>
           </div>
@@ -298,10 +292,10 @@ export default function WalletPage() {
         </div>
 
         {/* Transactions History Section */}
-        <div className="p-6 sm:p-8 rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 shadow-sm space-y-6">
+        <div className="p-6 sm:p-8 rounded-3xl border border-[hsl(var(--border-color))] glass shadow-sm space-y-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-white/[0.06] text-brand-500 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-fg/[0.06] text-accent-ink flex items-center justify-center">
                 <History className="w-5 h-5" />
               </div>
               <div>
@@ -352,8 +346,8 @@ export default function WalletPage() {
                     <div className="flex items-center gap-3.5">
                       <div className={`w-11 h-11 rounded-2xl flex items-center justify-center font-bold flex-shrink-0 transition-transform ${
  isTopUp
- ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-500'
- : 'bg-purple-500/10 border border-purple-500/20 text-purple-500'
+ ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400'
+ : 'bg-purple-500/10 border border-purple-500/20 text-accent-ink'
  }`}>
                         {isTopUp ? <ArrowDownLeft className="w-5 h-5" /> : <ArrowUpRight className="w-5 h-5" />}
                       </div>
@@ -374,13 +368,13 @@ export default function WalletPage() {
                     </div>
 
                     <div className="text-right sm:self-center flex sm:flex-col items-center sm:items-end justify-between border-t sm:border-t-0 pt-2 sm:pt-0 border-[hsl(var(--border-subtle))]">
-                      <p className={`text-base font-bold ${isTopUp ? 'text-emerald-500' : 'text-[hsl(var(--text-primary))]'}`}>
+                      <p className={`text-base font-bold ${isTopUp ? 'text-emerald-700 dark:text-emerald-400' : 'text-[hsl(var(--text-primary))]'}`}>
                         {isTopUp ? '+' : '-'} Rp {Number(trx.jumlah).toLocaleString('id-ID')}
                       </p>
                       <span className={`inline-block px-2.5 py-0.5 rounded-md text-[10px] font-bold mt-1 ${
  isSuccess
- ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'
- : 'bg-amber-500/10 text-amber-500 border border-amber-500/20'
+ ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20'
+ : 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20'
  }`}>
                         {trx.status}
                       </span>
@@ -408,7 +402,7 @@ export default function WalletPage() {
               className="space-y-5 pt-2"
             >
               <div className="p-3.5 rounded-2xl bg-brand-500/10 border border-brand-500/20 flex items-start gap-2.5">
-                <Info className="w-4 h-4 text-brand-500 flex-shrink-0 mt-0.5" />
+                <Info className="w-4 h-4 text-accent-ink flex-shrink-0 mt-0.5" />
                 <p className="text-xs text-[hsl(var(--text-secondary))] leading-relaxed">
                   Pilih nominal dan kanal pembayaran. Saldo e-wallet akan aktif instan setelah pembayaran terkonfirmasi.
                 </p>
@@ -484,7 +478,7 @@ export default function WalletPage() {
                           <p className="text-xs font-bold text-[hsl(var(--text-primary))]">{m.name}</p>
                           <p className="text-[10px] text-[hsl(var(--text-muted))]">{m.sub}</p>
                         </div>
-                        {isSel && <Check className="w-3.5 h-3.5 text-brand-500" />}
+                        {isSel && <Check className="w-3.5 h-3.5 text-accent-ink" />}
                       </button>
                     );
                   })}
@@ -541,7 +535,7 @@ export default function WalletPage() {
                     <span className="text-[10px] font-bold text-[hsl(var(--text-muted))]">
                       Nomor Virtual Account {selectedMethod.toUpperCase()}
                     </span>
-                    <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-[hsl(var(--bg-card))] border border-[hsl(var(--border-subtle))]">
+                    <div className="flex items-center justify-between gap-2 p-3 rounded-xl glass border border-[hsl(var(--border-subtle))]">
                       <span className="text-lg font-mono font-bold text-[hsl(var(--text-primary))] ">
                         {paymentData.vaNumber}
                       </span>
@@ -568,13 +562,13 @@ export default function WalletPage() {
                 <div className="space-y-3 text-center">
                   <div className="p-4 rounded-2xl bg-white text-gray-900 mx-auto max-w-[200px] shadow-md border">
                     <div className="flex items-center justify-between border-b pb-1 mb-2">
-                      <span className="font-bold text-xs text-red-600">QRIS</span>
-                      <span className="text-[9px] font-bold text-gray-500">ID Universal</span>
+                      <span className="font-bold text-xs text-red-700 dark:text-red-400">QRIS</span>
+                      <span className="text-[9px] font-bold text-[var(--text-3)]">ID Universal</span>
                     </div>
                     <div className="p-2 bg-gray-50 rounded-lg aspect-square flex items-center justify-center relative">
                       <QrCode className="w-full h-full text-gray-900" />
                     </div>
-                    <p className="text-[9px] font-mono text-gray-500 mt-1">NMID: ID1020049281729</p>
+                    <p className="text-[9px] font-mono text-[var(--text-3)] mt-1">NMID: ID1020049281729</p>
                   </div>
 
                   <p className="text-xs text-[hsl(var(--text-secondary))]">
@@ -586,7 +580,7 @@ export default function WalletPage() {
               {/* Total summary */}
               <div className="flex items-center justify-between p-3 rounded-xl bg-brand-500/10 border border-brand-500/20 text-xs">
                 <span className="font-semibold text-[hsl(var(--text-secondary))]">Total Tagihan</span>
-                <span className="text-base font-bold text-brand-500">
+                <span className="text-base font-bold text-accent-ink">
                   Rp {Number(paymentData.jumlah).toLocaleString('id-ID')}
                 </span>
               </div>
@@ -630,12 +624,12 @@ export default function WalletPage() {
                   Top-Up Berhasil Dikonfirmasi!
                 </h3>
                 <p className="text-xs text-[hsl(var(--text-secondary))] max-w-xs mx-auto">
-                  Saldo sebesar <strong className="text-emerald-500">Rp {Number(amount).toLocaleString('id-ID')}</strong> telah masuk ke dompet digital SynapseTick Anda.
+                  Saldo sebesar <strong className="text-emerald-700 dark:text-emerald-400">Rp {Number(amount).toLocaleString('id-ID')}</strong> telah masuk ke dompet digital SynapseTick Anda.
                 </p>
               </div>
 
               <div className="p-3 rounded-xl bg-[hsl(var(--bg-secondary))] border border-[hsl(var(--border-color))] text-xs font-semibold text-[hsl(var(--text-primary))]">
-                Saldo Aktif Sekarang: <strong className="text-brand-500">Rp {balance.toLocaleString('id-ID')}</strong>
+                Saldo Aktif Sekarang: <strong className="text-accent-ink">Rp {balance.toLocaleString('id-ID')}</strong>
               </div>
 
               <button

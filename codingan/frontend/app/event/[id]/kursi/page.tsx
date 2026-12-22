@@ -47,12 +47,12 @@ export default function SeatPage() {
   if (error) {
     return (
       <Portal>
-      <div className="fixed inset-0 z-[70] grid place-items-center bg-[#05070d] p-6 text-center text-white">
+      <div className="fixed inset-0 z-[70] grid place-items-center bg-[#cfe6f7] dark:bg-[#0c0c0e] p-6 text-center text-fg">
         <div>
           <p className="font-display text-2xl font-bold">{error}</p>
           <div className="mt-5 flex justify-center gap-3">
             <button onClick={() => { setError(undefined); load(); }} className="rounded-xl bg-[#3cd7f0] px-5 py-3 font-bold text-black">Coba lagi</button>
-            <Link href={`/event/${id}`} className="rounded-xl border border-white/20 px-5 py-3 font-bold">Kembali ke event</Link>
+            <Link href={`/event/${id}`} className="rounded-xl border border-fg/20 px-5 py-3 font-bold">Kembali ke event</Link>
           </div>
         </div>
       </div>
@@ -60,7 +60,7 @@ export default function SeatPage() {
     );
   }
   if (!picker) {
-    return <Portal><div className="fixed inset-0 z-[70] grid place-items-center bg-[#05070d] text-white/70">Memuat denah stadion…</div></Portal>;
+    return <Portal><div className="fixed inset-0 z-[70] grid place-items-center bg-[#cfe6f7] dark:bg-[#0c0c0e] text-fg/70">Memuat denah stadion…</div></Portal>;
   }
   return picker;
 }

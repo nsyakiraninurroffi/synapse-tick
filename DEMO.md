@@ -30,8 +30,11 @@ Jalankan `npm run seed:all` lagi di folder backend kapan saja untuk menyegarkan 
 - Pembayaran memakai mode simulasi (tanpa kunci Midtrans). Ubah ke Snap asli dengan mengisi kunci Midtrans di `.env` backend.
 - Denah kursi 3D dibuat lewat seed (`seed-stadium.js`); form organizer belum membuat denah kursi.
 
-## Tema warna
-Satu aksen saja: koral #FF6F59 di atas grafit hangat #0C0C0E, teks putih kertas #EEEAE3, teks di atas koral memakai tinta gelap #1A0804. Permukaan solid dengan garis tipis, tanpa kaca buram, gradien, atau cahaya. Cyan #3CD7F0 hanya dipakai untuk kursi yang sedang dipilih di denah 3D. Huruf: Barlow Condensed untuk judul, Hanken Grotesk untuk teks (keduanya dipasang lewat npm, tidak memanggil Google Fonts). Berlaku di web, adegan stadion 3D, email dan PDF tiket, landing.html, dan aplikasi Flutter.
+## Tema tampilan
+Web punya mode gelap (bawaan) dan mode terang. Tombol matahari/bulan ada di bilah atas, pilihan tersimpan di browser. Gayanya kaca buram halus dengan garis tipis dan satu aksen koral #FF6F59. Stadion 3D ikut tema: siang di mode terang, malam di mode gelap, lengkap dengan penonton di kursi terjual. Di beranda, stadion bisa digeser, disorot per blok, dan diklik untuk langsung memilih kursi. Huruf: Barlow Condensed (judul), Hanken Grotesk (teks), Caveat (catatan tulisan tangan), semua dipasang lewat npm. Mode terang dan kaca buram hanya untuk web; aplikasi Flutter, email, PDF tiket, dan landing.html masih memakai tema gelap koral.
+
+## Tarik dana
+Pengajuan penarikan penyelenggara tersimpan di database dan saldonya dihitung di server, sehingga muncul di dasbor Admin untuk disetujui.
 
 ## Aplikasi mobile (Flutter)
 Folder `codingan/mobile`. Jalankan `flutter pub get`, `flutter analyze`, lalu `flutter run`. Beranda pengunjung dan dasbor organizer sudah mengambil data asli dari backend (tiket, saldo, katalog event, analitik). Alamat backend diatur di `lib/constants/api_constants.dart` (ADB reverse atau IP Wi-Fi laptop). Kursi stadion 3D dibeli lewat web.

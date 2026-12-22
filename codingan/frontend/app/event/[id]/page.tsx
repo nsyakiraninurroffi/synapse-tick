@@ -57,13 +57,13 @@ interface Event {
 }
 
 const categoryBadgeMap: Record<string, { label: string; icon: any; color: string }> = {
-  konser: { label: 'Konser Musik', icon: Music, color: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20' },
-  seminar: { label: 'Seminar & Talk', icon: Mic2, color: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' },
-  festival: { label: 'Festival Musik & Seni', icon: Star, color: 'bg-pink-500/10 text-pink-400 border-pink-500/20' },
-  theater: { label: 'Teater & Drama', icon: Film, color: 'bg-rose-500/10 text-rose-400 border-rose-500/20' },
+  konser: { label: 'Konser Musik', icon: Music, color: 'bg-indigo-500/10 text-accent-ink border-indigo-500/20' },
+  seminar: { label: 'Seminar & Talk', icon: Mic2, color: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20' },
+  festival: { label: 'Festival Musik & Seni', icon: Star, color: 'bg-pink-500/10 text-accent-ink border-pink-500/20' },
+  theater: { label: 'Teater & Drama', icon: Film, color: 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20' },
   olahraga: { label: 'Olahraga & Turnamen', icon: Trophy, color: 'bg-blue-500/10 text-blue-400 border-blue-500/20' },
   exhibition: { label: 'Pameran & Expo', icon: Palette, color: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20' },
-  lainnya: { label: 'Stand-Up Comedy', icon: Laugh, color: 'bg-amber-500/10 text-amber-400 border-amber-500/20' },
+  lainnya: { label: 'Stand-Up Comedy', icon: Laugh, color: 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20' },
   workshop: { label: 'Workshop & Kuliner', icon: Utensils, color: 'bg-teal-500/10 text-teal-400 border-teal-500/20' },
 };
 
@@ -157,7 +157,7 @@ export default function EventDetailPage() {
     return (
       <div className="min-h-[80vh] flex items-center justify-center pt-24">
         <div className="text-center space-y-3">
-          <Loader2 className="w-10 h-10 text-[#ff6f59] animate-spin mx-auto" />
+          <Loader2 className="w-10 h-10 text-accent-ink animate-spin mx-auto" />
           <p className="text-sm font-medium" style={{ color: 'var(--text-2)' }}>
             Memuat detail event...
           </p>
@@ -224,7 +224,7 @@ export default function EventDetailPage() {
                 {categoryBadge.label}
               </span>
               {event.minAge && (
-                <span className="px-3 py-1 rounded-md text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 ">
+                <span className="px-3 py-1 rounded-md text-xs font-bold bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/30 ">
                   {event.minAge}+ Only
                 </span>
               )}
@@ -235,12 +235,12 @@ export default function EventDetailPage() {
           {seated && (
             <Link
               href={`/event/${event.id}/kursi`}
-              className="group relative block overflow-hidden rounded-3xl p-6 sm:p-8"
+              className="dark group relative block overflow-hidden rounded-3xl p-6 sm:p-8"
               style={{ background: 'linear-gradient(135deg, #0b0e16 0%, #141a2b 60%, #1b2340 100%)', border: '1px solid var(--glass-border)', boxShadow: 'var(--shadow-md)' }}
             >
               <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="text-xs font-bold text-amber-300">Kursi bernomor</p>
+                  <p className="text-xs font-bold text-amber-700 dark:text-amber-400">Kursi bernomor</p>
                   <h2 className="mt-1 text-2xl font-bold text-white sm:text-3xl">Pilih kursimu, lihat panggung dari sana</h2>
                   <p className="mt-1 max-w-xl text-sm text-white/65">Putar stadion 3D, buka blok yang kamu mau, lalu klik kursi untuk melihat pemandangannya sebelum membeli.</p>
                 </div>
@@ -279,7 +279,7 @@ export default function EventDetailPage() {
               <div className="flex items-start gap-3">
                 <div
                   className="p-2.5 rounded-xl shrink-0"
-                  style={{ background: 'var(--accent-soft)', color: '#ff6f59' }}
+                  style={{ background: 'var(--accent-soft)', color: 'var(--accent-text)' }}
                 >
                   <Calendar className="w-5 h-5" />
                 </div>
@@ -371,7 +371,7 @@ export default function EventDetailPage() {
                   border: '1px solid rgba(255,159,10,0.20)',
                 }}
               >
-                <h4 className="text-xs font-bold text-amber-500 flex items-center gap-1.5 ">
+                <h4 className="text-xs font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1.5 ">
                   <AlertTriangle className="w-4 h-4" /> Syarat & Ketentuan
                 </h4>
                 <p className="text-xs leading-relaxed whitespace-pre-line" style={{ color: 'var(--text-2)' }}>
@@ -464,7 +464,7 @@ export default function EventDetailPage() {
                       </div>
 
                       <div className="text-left sm:text-right">
-                        <p className="text-xl font-bold" style={{ color: '#ff6f59' }}>
+                        <p className="text-xl font-bold" style={{ color: 'var(--accent-text)' }}>
                           Rp {Number(seat.harga).toLocaleString('id-ID')}
                         </p>
                       </div>
@@ -578,7 +578,7 @@ export default function EventDetailPage() {
                   <p className="font-bold text-base" style={{ color: 'var(--text-1)' }}>
                     {selectedSeat.kategori}
                   </p>
-                  <p className="text-sm font-semibold" style={{ color: '#ff6f59' }}>
+                  <p className="text-sm font-semibold" style={{ color: 'var(--accent-text)' }}>
                     Rp {Number(selectedSeat.harga).toLocaleString('id-ID')} / tiket
                   </p>
                 </div>
@@ -636,7 +636,7 @@ export default function EventDetailPage() {
               {/* Promo Code Input Box */}
               <div className="space-y-2 pt-2" style={{ borderTop: '1px solid var(--divider)' }}>
                 <label className="text-xs font-semibold flex items-center gap-1" style={{ color: 'var(--text-2)' }}>
-                  <Tag className="w-3.5 h-3.5 text-[#ff6f59]" /> Kode Promo
+                  <Tag className="w-3.5 h-3.5 text-accent-ink" /> Kode Promo
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -708,7 +708,7 @@ export default function EventDetailPage() {
                   style={{ borderTop: '1px solid var(--divider)' }}
                 >
                   <span style={{ color: 'var(--text-1)' }}>Total Bayar</span>
-                  <span className="text-2xl font-bold" style={{ color: '#ff6f59' }}>
+                  <span className="text-2xl font-bold" style={{ color: 'var(--accent-text)' }}>
                     Rp {finalPrice.toLocaleString('id-ID')}
                   </span>
                 </div>
@@ -739,7 +739,7 @@ export default function EventDetailPage() {
 
               {!isAuthenticated && (
                 <p className="text-center text-xs" style={{ color: 'var(--text-3)' }}>
-                  <Link href="/login" className="font-semibold hover:underline" style={{ color: '#ff6f59' }}>
+                  <Link href="/login" className="font-semibold hover:underline" style={{ color: 'var(--accent-text)' }}>
                     Masuk
                   </Link>{' '}
                   untuk pesan tiket

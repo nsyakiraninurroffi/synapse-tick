@@ -30,9 +30,9 @@ export function Badge({
     accent:
       'bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent-border)]',
     success:
-      'bg-emerald-500/10 text-emerald-500 dark:text-emerald-400 border border-emerald-500/20',
+      'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 dark:text-emerald-400 border border-emerald-500/20',
     danger:
-      'bg-red-500/10 text-red-500 dark:text-red-400 border border-red-500/20',
+      'bg-red-500/10 text-red-700 dark:text-red-400 dark:text-red-400 border border-red-500/20',
     warning:
       'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20',
     neutral:
@@ -54,7 +54,7 @@ export function Badge({
     >
       {dot && (
         <span
-          className={cn('w-1.5 h-1.5 rounded-full shrink-0 animate-pulse', dotColors[variant])}
+          className={cn('w-1.5 h-1.5 rounded-full shrink-0', dotColors[variant])}
         />
       )}
       {children}

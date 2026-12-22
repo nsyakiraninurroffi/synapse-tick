@@ -31,7 +31,7 @@ export default function DashboardRouter() {
   return (
     <div className="min-h-screen flex items-center justify-center">
       <div className="text-center space-y-4">
-        <Loader2 className="w-8 h-8 animate-spin text-brand-500 mx-auto" />
+        <Loader2 className="w-8 h-8 animate-spin text-accent-ink mx-auto" />
         <p className="text-sm text-[hsl(var(--text-muted))]">Mengarahkan ke dashboard...</p>
       </div>
     </div>

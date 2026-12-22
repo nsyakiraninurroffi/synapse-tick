@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import HandNote from '@/components/ui/HandNote';
+import React, { useEffect, useState } from 'react';
+import { useAuthStore } from '@/store/authStore';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { LucideIcon, Menu, X } from 'lucide-react';
@@ -33,6 +35,15 @@ export function DashboardShell({
 }: DashboardShellProps) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const name = useAuthStore((s) => s.user?.nama);
+  // Dihitung setelah mount supaya jam server dan browser tidak bentrok.
+  const [greeting, setGreeting] = useState('');
+  useEffect(() => {
+    if (!name) return;
+    const h = new Date().getHours();
+    const part = h < 11 ? 'pagi' : h < 15 ? 'siang' : h < 18 ? 'sore' : 'malam';
+    setGreeting(`Selamat ${part}, ${name.split(' ')[0]}. Semoga acaranya ramai!`);
+  }, [name]);
 
   return (
     <div className="min-h-screen px-4 pb-20 pt-28 sm:px-6 lg:px-8">
@@ -44,6 +55,7 @@ export function DashboardShell({
             {subtitle && (
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--text-2)]">{subtitle}</p>
             )}
+            {greeting && <HandNote className="mt-3">{greeting}</HandNote>}
           </div>
 
           <div className="flex shrink-0 items-center gap-3">

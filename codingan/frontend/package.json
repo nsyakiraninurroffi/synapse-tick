@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/caveat": "^5.3.1",
     "@fontsource/hanken-grotesk": "^5.3.1",
     "@radix-ui/react-dialog": "^1.1.1",
     "@radix-ui/react-dropdown-menu": "^2.1.1",

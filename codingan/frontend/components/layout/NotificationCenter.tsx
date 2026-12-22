@@ -60,9 +60,9 @@ export default function NotificationCenter() {
 
   const typeIcon = (type: NotificationItem['type']) => {
     switch (type) {
-      case 'ticket': return <Ticket className="w-3.5 h-3.5" style={{ color: '#ff6f59' }} />;
-      case 'wallet': return <Wallet className="w-3.5 h-3.5 text-emerald-500" />;
-      case 'promo':  return <Tag className="w-3.5 h-3.5 text-amber-500" />;
+      case 'ticket': return <Ticket className="w-3.5 h-3.5" style={{ color: 'var(--accent-text)' }} />;
+      case 'wallet': return <Wallet className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />;
+      case 'promo':  return <Tag className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />;
       default:       return <Info className="w-3.5 h-3.5" style={{ color: 'var(--accent-text)' }} />;
     }
   };
@@ -123,7 +123,7 @@ export default function NotificationCenter() {
               style={{ borderBottom: '1px solid var(--divider)' }}
             >
               <div className="flex items-center gap-2">
-                <Bell className="w-4 h-4" style={{ color: '#ff6f59' }} />
+                <Bell className="w-4 h-4" style={{ color: 'var(--accent-text)' }} />
                 <h4 className="text-sm font-semibold" style={{ color: 'var(--text-1)' }}>Notifikasi</h4>
                 {unreadCount > 0 && (
                   <span className="badge badge-accent text-[10px] py-0.5">{unreadCount} baru</span>

@@ -48,7 +48,7 @@ export default function CountdownTimer({ expiresAt, onExpire, className, compact
     return (
       <span className={clsx(
         'font-mono font-bold tabular-nums',
-        isCritical ? 'text-red-500' : isUrgent ? 'text-amber-500' : 'text-emerald-500',
+        isCritical ? 'text-red-700 dark:text-red-400' : isUrgent ? 'text-amber-700 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400',
         className
       )}>
         {String(minutes).padStart(2, '0')}:{String(seconds).padStart(2, '0')}
@@ -61,9 +61,9 @@ export default function CountdownTimer({ expiresAt, onExpire, className, compact
       <div className={clsx(
         'flex items-center gap-1 px-3 py-1.5 rounded-xl font-mono font-bold text-lg tabular-nums transition-all duration-500',
         isCritical
-          ? 'bg-red-500/15 text-red-500 border border-red-500/30 animate-pulse'
+          ? 'bg-red-500/15 text-red-700 dark:text-red-400 border border-red-500/30 animate-pulse'
           : isUrgent
-          ? 'bg-amber-500/15 text-amber-500 border border-amber-500/30'
+          ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30'
           : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
       )}>
         <span>{String(minutes).padStart(2, '0')}</span>

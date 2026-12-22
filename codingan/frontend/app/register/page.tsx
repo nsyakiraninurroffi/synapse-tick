@@ -232,7 +232,7 @@ export default function RegisterPage() {
                     className={cn(
                       'flex flex-col items-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-semibold transition-all duration-200 text-center',
                       isSelected
-                        ? 'text-[#ff6f59] font-bold'
+                        ? 'text-accent-ink font-bold'
                         : 'text-[var(--text-2)] hover:text-[var(--text-1)]'
                     )}
                     style={{
@@ -240,7 +240,7 @@ export default function RegisterPage() {
                       border: isSelected ? '1px solid var(--accent-border)' : '1px solid var(--glass-border)',
                     }}
                   >
-                    <Icon className={cn('w-4 h-4', isSelected ? 'text-[#ff6f59]' : 'text-[var(--text-3)]')} />
+                    <Icon className={cn('w-4 h-4', isSelected ? 'text-accent-ink' : 'text-[var(--text-3)]')} />
                     <span>{r.label}</span>
                   </button>
                 );
@@ -367,7 +367,7 @@ export default function RegisterPage() {
                   className="block text-xs font-semibold "
                   style={{ color: 'var(--text-2)' }}
                 >
-                  NIK KTP (16 Digit Resmi) <span className="text-rose-500">*</span>
+                  NIK KTP (16 Digit Resmi) <span className="text-rose-700 dark:text-rose-400">*</span>
                 </label>
                 <span
                   className={cn(
@@ -410,12 +410,12 @@ export default function RegisterPage() {
                 {nikKtp.length > 0 && (
                   <div className="absolute right-3 flex items-center gap-1 pointer-events-none">
                     {isNikValid ? (
-                      <span className="flex items-center gap-1 text-[11px] font-semibold text-emerald-500">
-                        <Check className="w-4 h-4 text-emerald-500" />
+                      <span className="flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                        <Check className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
                         16 digit
                       </span>
                     ) : (
-                      <span className="text-[10px] text-amber-500 font-medium">
+                      <span className="text-[10px] text-amber-700 dark:text-amber-400 font-medium">
                         Kurang {16 - nikKtp.length}
                       </span>
                     )}
@@ -441,7 +441,7 @@ export default function RegisterPage() {
               >
                 <div className="flex items-center justify-between pb-2 border-b border-[var(--divider)]">
                   <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-lg bg-white/[0.06] text-indigo-500 flex items-center justify-center">
+                    <div className="w-7 h-7 rounded-lg bg-fg/[0.06] text-accent-ink flex items-center justify-center">
                       <Building2 className="w-4 h-4" />
                     </div>
                     <div>
@@ -453,7 +453,7 @@ export default function RegisterPage() {
                       </p>
                     </div>
                   </div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-400">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-500/20 text-accent-ink">
                     KYC Wajib
                   </span>
                 </div>
@@ -462,7 +462,7 @@ export default function RegisterPage() {
                   {/* Nama Perusahaan */}
                   <div className="space-y-1">
                     <label className="block text-[11px] font-semibold" style={{ color: 'var(--text-2)' }}>
-                      Nama PT / CV / Event Organizer <span className="text-rose-500">*</span>
+                      Nama PT / CV / Event Organizer <span className="text-rose-700 dark:text-rose-400">*</span>
                     </label>
                     <div className="relative flex items-center">
                       <Building className="w-4 h-4 absolute left-3 pointer-events-none" style={{ color: 'var(--text-3)' }} />
@@ -485,7 +485,7 @@ export default function RegisterPage() {
                   {/* NIB */}
                   <div className="space-y-1">
                     <label className="block text-[11px] font-semibold" style={{ color: 'var(--text-2)' }}>
-                      NIB (Nomor Induk Berusaha - 13 digit) <span className="text-rose-500">*</span>
+                      NIB (Nomor Induk Berusaha - 13 digit) <span className="text-rose-700 dark:text-rose-400">*</span>
                     </label>
                     <div className="relative flex items-center">
                       <FileText className="w-4 h-4 absolute left-3 pointer-events-none" style={{ color: 'var(--text-3)' }} />
@@ -511,7 +511,7 @@ export default function RegisterPage() {
                   {/* NPWP Perusahaan */}
                   <div className="space-y-1">
                     <label className="block text-[11px] font-semibold" style={{ color: 'var(--text-2)' }}>
-                      NPWP Perusahaan (15/16 Digit) <span className="text-rose-500">*</span>
+                      NPWP Perusahaan (15/16 Digit) <span className="text-rose-700 dark:text-rose-400">*</span>
                     </label>
                     <div className="relative flex items-center">
                       <CreditCard className="w-4 h-4 absolute left-3 pointer-events-none" style={{ color: 'var(--text-3)' }} />
@@ -642,10 +642,10 @@ export default function RegisterPage() {
                     className={cn(
                       'text-[11px] font-medium',
                       passwordStrength === 1
-                        ? 'text-red-500'
+                        ? 'text-red-700 dark:text-red-400'
                         : passwordStrength === 2
-                        ? 'text-amber-500'
-                        : 'text-emerald-500'
+                        ? 'text-amber-700 dark:text-amber-400'
+                        : 'text-emerald-700 dark:text-emerald-400'
                     )}
                   >
                     Kekuatan: {strengthLabel}
@@ -680,7 +680,7 @@ export default function RegisterPage() {
             <Link
               href="/login"
               className="font-semibold transition-colors hover:underline"
-              style={{ color: '#ff6f59' }}
+              style={{ color: 'var(--accent-text)' }}
             >
               Masuk
             </Link>

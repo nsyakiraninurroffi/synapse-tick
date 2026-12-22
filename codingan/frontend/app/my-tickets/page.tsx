@@ -1,5 +1,6 @@
 'use client';
 
+import HandNote from '@/components/ui/HandNote';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ticketAPI } from '@/lib/api';
@@ -72,15 +73,13 @@ export default function MyTicketsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <Badge variant="accent" size="sm" dot>
-            Dompet Tiket
-          </Badge>
           <h1 className="text-2xl sm:text-3xl font-bold mt-1.5" style={{ color: 'var(--text-1)' }}>
             Tiket Saya
           </h1>
           <p className="text-xs sm:text-sm mt-0.5" style={{ color: 'var(--text-2)' }}>
             Kelola dan tampilkan E-Ticket event Anda secara instan & offline
           </p>
+          <HandNote className="mt-2">tunjukkan QR-nya di gerbang, ya</HandNote>
         </div>
 
         <Link
@@ -88,7 +87,7 @@ export default function MyTicketsPage() {
           className="px-4 py-2 rounded-xl text-xs font-semibold text-[#1a0804] inline-flex items-center gap-1.5 transition-all active:scale-[0.98] self-start sm:self-auto "
           style={{ background: '#ff6f59' }}
         >
-          + Cari Event Baru
+          Cari event
         </Link>
       </div>
 
@@ -139,7 +138,7 @@ export default function MyTicketsPage() {
         >
           <div
             className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto"
-            style={{ background: 'var(--accent-soft)', color: '#ff6f59' }}
+            style={{ background: 'var(--accent-soft)', color: 'var(--accent-text)' }}
           >
             <Ticket className="w-8 h-8" />
           </div>
@@ -200,7 +199,7 @@ export default function MyTicketsPage() {
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
-                          <Ticket className="w-8 h-8 text-[#ff6f59]/30" />
+                          <Ticket className="w-8 h-8 text-accent-ink/30" />
                         </div>
                       )}
                     </div>
@@ -240,7 +239,7 @@ export default function MyTicketsPage() {
                       </div>
 
                       <h3
-                        className="text-base sm:text-lg font-bold truncate group-hover:text-[#ff6f59] transition-colors"
+                        className="text-base sm:text-lg font-bold truncate group-hover:text-accent-ink transition-colors"
                         style={{ color: 'var(--text-1)' }}
                       >
                         {t.event.namaEvent}
@@ -248,11 +247,11 @@ export default function MyTicketsPage() {
 
                       <div className="flex flex-wrap items-center gap-3 text-xs" style={{ color: 'var(--text-2)' }}>
                         <span className="flex items-center gap-1">
-                          <Calendar className="w-3.5 h-3.5 text-[#ff6f59]" />
+                          <Calendar className="w-3.5 h-3.5 text-accent-ink" />
                           {format(new Date(t.event.tanggal), 'd MMM yyyy, HH:mm', { locale: id })} WIB
                         </span>
                         <span className="flex items-center gap-1">
-                          <MapPin className="w-3.5 h-3.5 text-amber-500" />
+                          <MapPin className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
                           <span className="truncate">{t.event.lokasi}</span>
                         </span>
                       </div>

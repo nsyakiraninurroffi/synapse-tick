@@ -72,22 +72,22 @@ export default function CompleteProfilePage() {
         className="w-full max-w-sm"
       >
         {/* Card */}
-        <div className="p-8 rounded-3xl border border-white/8" style={{ background: '#111111' }}>
+        <div className="p-8 rounded-3xl border border-fg/8" style={{ background: '#111111' }}>
           {/* Header */}
           <div className="text-center mb-8">
-            <div className="w-14 h-14 rounded-2xl bg-white/[0.06] border border-white/10 flex items-center justify-center mx-auto mb-4">
+            <div className="w-14 h-14 rounded-2xl bg-fg/[0.06] border border-fg/10 flex items-center justify-center mx-auto mb-4">
               <Fingerprint className="w-7 h-7 text-zinc-300" />
             </div>
-            <h1 className="heading-display text-xl text-white">Verifikasi Identitas</h1>
-            <p className="text-sm text-white/40 mt-2 leading-relaxed">
+            <h1 className="heading-display text-xl text-fg">Verifikasi Identitas</h1>
+            <p className="text-sm text-fg/40 mt-2 leading-relaxed">
               Masukkan NIK KTP 16 digit untuk menyelesaikan pendaftaran
             </p>
           </div>
 
           {/* Info banner */}
           <div className="flex items-start gap-3 p-3.5 rounded-xl bg-amber-500/6 border border-amber-500/15 mb-6">
-            <AlertCircle className="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" />
-            <p className="text-xs text-amber-400/80 leading-relaxed">
+            <AlertCircle className="w-4 h-4 text-amber-700 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+            <p className="text-xs text-amber-700 dark:text-amber-400/80 leading-relaxed">
               NIK digunakan untuk verifikasi identitas dan tidak akan dibagikan kepada pihak ketiga.
             </p>
           </div>
@@ -96,17 +96,17 @@ export default function CompleteProfilePage() {
             {/* NIK Input */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="text-[10px] font-bold text-white/30 ">NIK KTP (16 Digit)</label>
+                <label className="text-[10px] font-bold text-fg/30 ">NIK KTP (16 Digit)</label>
                 <button
                   type="button"
                   onClick={() => { setNik('3201150501990001'); setTouched(true); }}
-                  className="text-[11px] text-amber-400 hover:text-amber-300 font-semibold underline underline-offset-2 transition-colors cursor-pointer"
+                  className="text-[11px] text-amber-700 dark:text-amber-400 hover:text-amber-300 font-semibold underline underline-offset-2 transition-colors cursor-pointer"
                 >
                   Isi Contoh NIK Demo
                 </button>
               </div>
               <div className="relative">
-                <Fingerprint className="w-4 h-4 text-white/20 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Fingerprint className="w-4 h-4 text-fg/20 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   id="nik-input"
                   type="text"
@@ -123,8 +123,8 @@ export default function CompleteProfilePage() {
                 {touched && nik && (
                   <div className="absolute right-3.5 top-1/2 -translate-y-1/2">
                     {valid
-                      ? <CheckCircle className="w-4.5 h-4.5 text-emerald-400" />
-                      : <XCircle className="w-4.5 h-4.5 text-red-400" />
+                      ? <CheckCircle className="w-4.5 h-4.5 text-emerald-700 dark:text-emerald-400" />
+                      : <XCircle className="w-4.5 h-4.5 text-red-700 dark:text-red-400" />
                     }
                   </div>
                 )}
@@ -137,20 +137,20 @@ export default function CompleteProfilePage() {
                     'flex-1 h-0.5 rounded-full transition-all duration-150',
                     i < nik.length
                       ? valid ? 'bg-emerald-400' : 'bg-amber-500'
-                      : 'bg-white/8'
+                      : 'bg-fg/8'
                   )} />
                 ))}
               </div>
 
               {/* Validation message */}
               {touched && nik && (
-                <p className={clsx('text-xs flex items-center gap-1.5 font-medium', valid ? 'text-emerald-400' : 'text-red-400')}>
+                <p className={clsx('text-xs flex items-center gap-1.5 font-medium', valid ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400')}>
                   {valid ? <CheckCircle className="w-3.5 h-3.5" /> : <AlertCircle className="w-3.5 h-3.5" />}
                   {message}
                 </p>
               )}
 
-              <p className="text-[10px] text-white/25 text-center">{nik.length} / 16 digit</p>
+              <p className="text-[10px] text-fg/25 text-center">{nik.length} / 16 digit</p>
             </div>
 
             {/* Submit */}
@@ -168,7 +168,7 @@ export default function CompleteProfilePage() {
           </form>
 
           {/* Footer note */}
-          <p className="text-center text-[11px] text-white/20 mt-5">
+          <p className="text-center text-[11px] text-fg/20 mt-5">
             Data NIK dienkripsi dan disimpan dengan aman sesuai regulasi PDP Indonesia.
           </p>
         </div>

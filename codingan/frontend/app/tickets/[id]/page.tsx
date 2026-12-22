@@ -229,7 +229,7 @@ export default function TicketDetailPage() {
     return (
       <div className="min-h-[80vh] flex items-center justify-center pt-24">
         <div className="text-center space-y-3">
-          <RefreshCw className="w-10 h-10 text-[#ff6f59] animate-spin mx-auto" />
+          <RefreshCw className="w-10 h-10 text-accent-ink animate-spin mx-auto" />
           <p className="text-sm font-medium" style={{ color: 'var(--text-2)' }}>
             Memuat E-Ticket...
           </p>
@@ -270,7 +270,7 @@ export default function TicketDetailPage() {
             <button
               type="button"
               onClick={() => setIsRefundModalOpen(true)}
-              className="px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all text-red-500 hover:text-red-600 border border-red-500/20 bg-red-500/5 hover:bg-red-500/10"
+              className="px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all text-red-700 dark:text-red-400 hover:text-red-600 border border-red-500/20 bg-red-500/5 hover:bg-red-500/10"
             >
               <RotateCcw className="w-3.5 h-3.5" /> Ajukan Refund
             </button>
@@ -346,9 +346,6 @@ export default function TicketDetailPage() {
         <div className="p-6 sm:p-8 relative z-10" style={{ borderBottom: '1px solid var(--divider)' }}>
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
-              <Badge variant="accent" size="sm" dot>
-                Official E-Ticket
-              </Badge>
               <h1 className="text-xl sm:text-3xl font-bold mt-2 leading-tight" style={{ color: 'var(--text-1)' }}>
                 {ticket.event.namaEvent}
               </h1>
@@ -360,7 +357,7 @@ export default function TicketDetailPage() {
             <div className="shrink-0">
               {isRefunded ? (
                 <Badge variant="danger" size="lg">
-                  <XCircle className="w-4 h-4 text-red-500" /> Dibatalkan / Di-refund
+                  <XCircle className="w-4 h-4 text-red-700 dark:text-red-400" /> Dibatalkan / Di-refund
                 </Badge>
               ) : isCheckedIn ? (
                 <Badge variant="neutral" size="lg">
@@ -388,7 +385,7 @@ export default function TicketDetailPage() {
                 <p className="text-[10px] font-bold " style={{ color: 'var(--text-3)' }}>
                   Kategori Tiket
                 </p>
-                <p className="font-bold text-base" style={{ color: '#ff6f59' }}>
+                <p className="font-bold text-base" style={{ color: 'var(--accent-text)' }}>
                   {ticket.seat.kategori}
                 </p>
               </div>
@@ -430,7 +427,7 @@ export default function TicketDetailPage() {
 
             <div className="space-y-2.5 pt-3" style={{ borderTop: '1px solid var(--divider)' }}>
               <div className="flex items-center gap-2.5 text-sm" style={{ color: 'var(--text-2)' }}>
-                <div className="p-1.5 rounded-lg shrink-0" style={{ background: 'var(--accent-soft)', color: '#ff6f59' }}>
+                <div className="p-1.5 rounded-lg shrink-0" style={{ background: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
                   <Calendar className="w-3.5 h-3.5" />
                 </div>
                 <span className="font-medium">
@@ -438,7 +435,7 @@ export default function TicketDetailPage() {
                 </span>
               </div>
               <div className="flex items-center gap-2.5 text-sm" style={{ color: 'var(--text-2)' }}>
-                <div className="p-1.5 rounded-lg shrink-0" style={{ background: 'var(--accent-soft)', color: '#ff6f59' }}>
+                <div className="p-1.5 rounded-lg shrink-0" style={{ background: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
                   <Clock className="w-3.5 h-3.5" />
                 </div>
                 <span className="font-medium">{format(eventDate, 'HH:mm')} WIB</span>
@@ -460,12 +457,12 @@ export default function TicketDetailPage() {
             >
               {isRefunded ? (
                 <div className="py-6 px-2 text-center space-y-3">
-                  <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
+                  <div className="w-12 h-12 rounded-full bg-red-100 text-red-700 dark:text-red-400 flex items-center justify-center mx-auto">
                     <XCircle className="w-6 h-6" />
                   </div>
                   <div>
-                    <p className="font-bold text-red-600 text-sm">Tiket Telah Di-refund</p>
-                    <p className="text-[11px] text-gray-500 mt-1 leading-relaxed">
+                    <p className="font-bold text-red-700 dark:text-red-400 text-sm">Tiket Telah Di-refund</p>
+                    <p className="text-[11px] text-[var(--text-3)] mt-1 leading-relaxed">
                       Dana pengembalian telah otomatis masuk ke Saldo E-Wallet Anda.
                     </p>
                   </div>
@@ -486,8 +483,8 @@ export default function TicketDetailPage() {
                       includeMargin={true}
                     />
                   </div>
-                  <div className="flex items-center justify-center gap-1 text-[10px] text-gray-500 font-mono">
-                    <RefreshCw className="w-3 h-3 text-[#ff6f59] animate-spin" />
+                  <div className="flex items-center justify-center gap-1 text-[10px] text-[var(--text-3)] font-mono">
+                    <RefreshCw className="w-3 h-3 text-accent-ink animate-spin" />
                     <span>QR diperbarui otomatis tiap 30 detik</span>
                   </div>
                   <p className="text-[10px] text-gray-700 font-bold mt-1">Gate Access Pass</p>
@@ -498,7 +495,7 @@ export default function TicketDetailPage() {
                     onClick={handleCopyTicketId}
                     className="mt-2.5 w-full py-1.5 px-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-[11px] font-semibold flex items-center justify-center gap-1 transition-all"
                   >
-                    {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-gray-500" />}
+                    {copied ? <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-[var(--text-3)]" />}
                     <span>{copied ? 'ID Disalin!' : 'Salin ID Tiket untuk POS/Gate'}</span>
                   </button>
 
@@ -519,9 +516,9 @@ export default function TicketDetailPage() {
                 </>
               ) : (
                 <div className="py-8 text-center space-y-3">
-                  <AlertTriangle className="w-8 h-8 text-amber-500 mx-auto" />
-                  <p className="font-bold text-amber-600 text-sm">Pembayaran Belum Selesai</p>
-                  <p className="text-xs text-gray-500 max-w-[240px] mx-auto">
+                  <AlertTriangle className="w-8 h-8 text-amber-700 dark:text-amber-400 mx-auto" />
+                  <p className="font-bold text-amber-700 dark:text-amber-400 text-sm">Pembayaran Belum Selesai</p>
+                  <p className="text-xs text-[var(--text-3)] max-w-[240px] mx-auto">
                     QR gate aktif setelah pembayaran dikonfirmasi. Selesaikan pembayaran untuk
                     melanjutkan.
                   </p>
@@ -558,7 +555,7 @@ export default function TicketDetailPage() {
               }}
             >
               <div className="flex items-center gap-2">
-                <CalendarPlus className="w-4 h-4 text-[#ff6f59]" />
+                <CalendarPlus className="w-4 h-4 text-accent-ink" />
                 <p className="text-sm font-semibold" style={{ color: 'var(--text-1)' }}>
                   Simpan Jadwal ke Kalender
                 </p>
@@ -617,7 +614,6 @@ export default function TicketDetailPage() {
           }}
         >
           <span>Tunjukkan QR Code ini kepada petugas gate saat masuk event</span>
-          <span className="font-mono text-[10px]">SYNAPSETICK-SECURE</span>
         </div>
       </motion.div>
 
@@ -633,19 +629,19 @@ export default function TicketDetailPage() {
             }}
           >
             <div className="flex items-center justify-between border-b pb-4" style={{ borderColor: 'var(--divider)' }}>
-              <div className="flex items-center gap-2.5 text-red-500">
+              <div className="flex items-center gap-2.5 text-red-700 dark:text-red-400">
                 <div className="p-2 rounded-xl bg-red-500/10">
                   <RotateCcw className="w-5 h-5" />
                 </div>
                 <div>
                   <h3 className="text-base font-bold">Pengajuan Refund Tiket</h3>
-                  <p className="text-xs text-gray-500">Proses pembatalan resmi tiket event</p>
+                  <p className="text-xs text-[var(--text-3)]">Proses pembatalan resmi tiket event</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsRefundModalOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-black/5 text-gray-400 hover:text-gray-700"
+                className="p-1.5 rounded-lg hover:bg-black/5 text-[var(--text-3)] hover:text-gray-700"
               >
                 ✕
               </button>
@@ -653,7 +649,7 @@ export default function TicketDetailPage() {
 
             {/* Rincian Refund */}
             <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 space-y-2">
-              <div className="flex items-center gap-2 text-amber-600 font-bold text-xs">
+              <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 font-bold text-xs">
                 <ShieldAlert className="w-4 h-4" />
                 <span>Ketentuan Pengembalian Dana</span>
               </div>
@@ -671,7 +667,7 @@ export default function TicketDetailPage() {
             <form onSubmit={handleRefundSubmit} className="space-y-4">
               <div className="space-y-1.5">
                 <label className="text-xs font-bold" style={{ color: 'var(--text-2)' }}>
-                  Pilih Alasan Pembatalan / Refund <span className="text-red-500">*</span>
+                  Pilih Alasan Pembatalan / Refund <span className="text-red-700 dark:text-red-400">*</span>
                 </label>
                 <select
                   value={refundReason}
@@ -703,15 +699,15 @@ export default function TicketDetailPage() {
                   }}
                 >
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-white/[0.06] text-indigo-500 flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-xl bg-fg/[0.06] text-accent-ink flex items-center justify-center">
                       <Wallet className="w-4 h-4" />
                     </div>
                     <div>
                       <p className="text-xs font-bold">Saldo E-Wallet SynapseTick</p>
-                      <p className="text-[10px] text-gray-500">Dikreditkan setelah pengajuan disetujui</p>
+                      <p className="text-[10px] text-[var(--text-3)]">Dikreditkan setelah pengajuan disetujui</p>
                     </div>
                   </div>
-                  <span className="text-[11px] font-bold text-emerald-600 px-2 py-0.5 rounded-md bg-emerald-500/10">
+                  <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 px-2 py-0.5 rounded-md bg-emerald-500/10">
                     Ke E-Wallet
                   </span>
                 </div>
@@ -722,7 +718,7 @@ export default function TicketDetailPage() {
                   type="button"
                   onClick={() => setIsRefundModalOpen(false)}
                   disabled={refundSubmitting}
-                  className="px-4 py-2.5 rounded-xl border text-xs font-bold text-gray-500 hover:bg-black/5"
+                  className="px-4 py-2.5 rounded-xl border text-xs font-bold text-[var(--text-3)] hover:bg-black/5"
                   style={{ borderColor: 'var(--glass-border)' }}
                 >
                   Batal

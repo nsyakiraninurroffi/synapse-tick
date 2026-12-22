@@ -317,7 +317,7 @@ export default function CameraQrScanner({
   };
 
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-[hsl(var(--border-subtle))] bg-black/40 shadow-2xl p-4 sm:p-6 space-y-4">
+    <div className="dark relative overflow-hidden rounded-3xl border border-[hsl(var(--border-subtle))] bg-[#17171c] text-white shadow-2xl p-4 sm:p-6 space-y-4">
       {/* Header bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>

@@ -1,5 +1,6 @@
 'use client';
 
+import HandNote from '@/components/ui/HandNote';
 import { useEffect, useState, useMemo } from 'react';
 import { eventAPI } from '@/lib/api';
 import { EVENT_CATEGORIES, type IndonesianEvent } from '@/lib/data/indonesianEvents';
@@ -162,7 +163,10 @@ export default function EventsPage() {
   return (
     <div className="mx-auto min-h-screen max-w-7xl px-4 pb-24 pt-28 sm:px-6 lg:px-8">
       <header className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-5xl sm:text-7xl">Semua event</h1>
+        <div>
+          <h1 className="text-5xl sm:text-7xl">Semua event</h1>
+          <HandNote className="mt-2">mau nonton apa akhir pekan ini?</HandNote>
+        </div>
         {!loading && !loadError && (
           <p className="pb-1.5 text-sm" style={{ color: 'var(--text-2)' }}>
             {filteredEvents.length} dari {events.length} event

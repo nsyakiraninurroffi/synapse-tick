@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { analyticsAPI } from '@/lib/api';
+import { withdrawalAPI } from '@/lib/api';
 import {
   Wallet,
   Building2,
@@ -90,52 +90,33 @@ export default function OrganizerWithdrawalPage() {
   const fetchData = async () => {
     setIsRefreshing(true);
     try {
-      const res = await analyticsAPI.getDashboard();
-      const overview = res.data?.data?.overview || {};
-      const rev = Number(overview.totalRevenue || 0);
-      setTotalRevenue(rev);
-
-      const savedHistory = localStorage.getItem('organizer_withdrawals');
-      let records: WithdrawalRecord[] = [];
-      if (savedHistory) {
-        records = JSON.parse(savedHistory);
-      } else {
-        records = [
-          {
-            id: 'WD-8821',
-            nominal: 5000000,
-            bankName: 'Bank Central Asia (BCA)',
-            accountNumber: '8830192811',
-            accountName: 'Organizer Pro Indonesia',
-            status: 'completed',
-            createdAt: new Date(Date.now() - 86400000 * 3).toISOString(),
-            notes: 'Transfer sukses via RTGS',
-          },
-        ];
-        localStorage.setItem('organizer_withdrawals', JSON.stringify(records));
-      }
-
-      setHistory(records);
-
-      const pendingSum = records
-        .filter((r) => r.status === 'pending')
-        .reduce((sum, r) => sum + r.nominal, 0);
-      const completedSum = records
-        .filter((r) => r.status === 'completed' || r.status === 'approved')
-        .reduce((sum, r) => sum + r.nominal, 0);
-
-      setPendingWithdrawal(pendingSum);
-      setWithdrawnAmount(completedSum);
-      setAvailableBalance(Math.max(0, rev - completedSum - pendingSum));
+      const res = await withdrawalAPI.getMyWithdrawals({ limit: 50 });
+      const saldo = res.data?.saldo;
+      setHistory(
+        (res.data?.data || []).map((w: any) => ({
+          id: w.id,
+          nominal: Number(w.jumlah),
+          bankName: w.bankName,
+          accountNumber: w.accountNumber,
+          accountName: w.accountName,
+          status: w.status,
+          createdAt: w.createdAt,
+          notes: w.note || undefined,
+        }))
+      );
+      setTotalRevenue(saldo?.omzet || 0);
+      setAvailableBalance(saldo?.tersedia || 0);
+      setPendingWithdrawal(saldo?.diproses || 0);
+      setWithdrawnAmount(saldo?.dicairkan || 0);
     } catch {
-      toast.error('Gagal memuat saldo organizer.');
+      toast.error('Gagal memuat saldo penyelenggara.');
     } finally {
       setLoading(false);
       setIsRefreshing(false);
     }
   };
 
-  const handleWithdraw = (e: React.FormEvent) => {
+  const handleWithdraw = async (e: React.FormEvent) => {
     e.preventDefault();
     const nominal = Number(amountInput);
 
@@ -143,43 +124,32 @@ export default function OrganizerWithdrawalPage() {
       toast.error('Minimal penarikan dana adalah Rp 100.000');
       return;
     }
-
     if (nominal > availableBalance) {
       toast.error('Nominal melebihi saldo tersedia yang dapat ditarik.');
       return;
     }
-
     if (!accountNumber || !accountName) {
       toast.error('Lengkapi nomor dan nama pemilik rekening bank.');
       return;
     }
 
     setSubmitting(true);
-
-    setTimeout(() => {
+    try {
       const bankObj = BANK_OPTIONS.find((b) => b.id === selectedBank);
-      const newRecord: WithdrawalRecord = {
-        id: `WD-${Math.floor(1000 + Math.random() * 9000)}`,
-        nominal,
+      await withdrawalAPI.request({
+        jumlah: nominal,
         bankName: bankObj ? bankObj.name : selectedBank,
         accountNumber,
         accountName,
-        status: 'pending',
-        createdAt: new Date().toISOString(),
-        notes: 'Permohonan penarikan sedang diverifikasi Admin',
-      };
-
-      const updatedHistory = [newRecord, ...history];
-      setHistory(updatedHistory);
-      localStorage.setItem('organizer_withdrawals', JSON.stringify(updatedHistory));
-
-      setAvailableBalance((prev) => prev - nominal);
-      setPendingWithdrawal((prev) => prev + nominal);
-
+      });
       setAmountInput('');
+      toast.success(`Pengajuan penarikan Rp ${nominal.toLocaleString('id-ID')} terkirim ke admin.`);
+      await fetchData();
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || 'Pengajuan gagal dikirim.');
+    } finally {
       setSubmitting(false);
-      toast.success(`Pengajuan penarikan Rp ${nominal.toLocaleString('id-ID')} berhasil dibuat!`);
-    }, 800);
+    }
   };
 
   return (
@@ -192,9 +162,9 @@ export default function OrganizerWithdrawalPage() {
         <button
           onClick={fetchData}
           disabled={isRefreshing}
-          className="px-4 py-2.5 rounded-xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 hover:bg-[hsl(var(--bg-secondary))] text-xs font-bold text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--text-primary))] transition-all flex items-center gap-2 shadow-sm"
+          className="px-4 py-2.5 rounded-xl border border-[hsl(var(--border-color))] glass hover:bg-[hsl(var(--bg-secondary))] text-xs font-bold text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--text-primary))] transition-all flex items-center gap-2 shadow-sm"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-brand-500' : ''}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-accent-ink' : ''}`} />
           <span>{isRefreshing ? 'Sinkronisasi...' : 'Segarkan Saldo'}</span>
         </button>
       }
@@ -203,32 +173,32 @@ export default function OrganizerWithdrawalPage() {
         
         {/* KPI Balance Cards (Apple HIG Glassmorphism) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-5 shadow-sm space-y-3 relative overflow-hidden group">
+          <div className="rounded-3xl border border-[hsl(var(--border-color))] glass p-5 shadow-sm space-y-3 relative overflow-hidden group">
             <div className="flex items-center justify-between text-[hsl(var(--text-secondary))]">
               <span className="text-[11px] font-bold ">Total Omzet Tiket</span>
-              <div className="p-2.5 rounded-xl bg-brand-500/10 text-brand-500 border border-brand-500/20">
+              <div className="p-2.5 rounded-xl bg-fg/[0.05] text-[hsl(var(--text-secondary))]">
                 <TrendingUp className="w-4 h-4" />
               </div>
             </div>
             <div>
-              <p className="text-2xl sm:text-3xl font-bold text-[hsl(var(--text-primary))] tabular-nums">
+              <p className="text-xl xl:text-[1.35rem] font-bold whitespace-nowrap text-[hsl(var(--text-primary))] tabular-nums">
                 Rp {totalRevenue.toLocaleString('id-ID')}
               </p>
               <p className="text-[11px] text-[hsl(var(--text-muted))] mt-1">
-                Kotor sebelum potongan penarikan
+                Setelah biaya platform, sebelum penarikan
               </p>
             </div>
           </div>
 
-          <div className="rounded-3xl border border-emerald-500/20 bg-emerald-500/5 p-5 shadow-sm space-y-3 relative overflow-hidden group">
-            <div className="flex items-center justify-between text-emerald-600 dark:text-emerald-400">
+          <div className="rounded-3xl border border-[hsl(var(--border-color))] glass p-5 shadow-sm space-y-3 relative overflow-hidden group">
+            <div className="flex items-center justify-between text-[hsl(var(--text-secondary))]">
               <span className="text-[11px] font-bold ">Saldo Siap Ditarik</span>
-              <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+              <div className="p-2.5 rounded-xl bg-fg/[0.05] text-[hsl(var(--text-secondary))]">
                 <DollarSign className="w-4 h-4" />
               </div>
             </div>
             <div>
-              <p className="text-2xl sm:text-3xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+              <p className="text-xl xl:text-[1.35rem] font-bold whitespace-nowrap text-[hsl(var(--text-primary))] tabular-nums">
                 Rp {availableBalance.toLocaleString('id-ID')}
               </p>
               <p className="text-[11px] text-[hsl(var(--text-muted))] mt-1">
@@ -237,15 +207,15 @@ export default function OrganizerWithdrawalPage() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-amber-500/20 bg-amber-500/5 p-5 shadow-sm space-y-3 relative overflow-hidden group">
-            <div className="flex items-center justify-between text-amber-600 dark:text-amber-400">
+          <div className="rounded-3xl border border-[hsl(var(--border-color))] glass p-5 shadow-sm space-y-3 relative overflow-hidden group">
+            <div className="flex items-center justify-between text-[hsl(var(--text-secondary))]">
               <span className="text-[11px] font-bold ">Sedang Diproses</span>
-              <div className="p-2.5 rounded-xl bg-amber-500/10 text-amber-500 border border-amber-500/20">
+              <div className="p-2.5 rounded-xl bg-fg/[0.05] text-[hsl(var(--text-secondary))]">
                 <Clock className="w-4 h-4" />
               </div>
             </div>
             <div>
-              <p className="text-2xl sm:text-3xl font-bold text-amber-600 dark:text-amber-400 tabular-nums">
+              <p className="text-xl xl:text-[1.35rem] font-bold whitespace-nowrap text-[hsl(var(--text-primary))] tabular-nums">
                 Rp {pendingWithdrawal.toLocaleString('id-ID')}
               </p>
               <p className="text-[11px] text-[hsl(var(--text-muted))] mt-1">
@@ -254,15 +224,15 @@ export default function OrganizerWithdrawalPage() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-5 shadow-sm space-y-3 relative overflow-hidden group">
+          <div className="rounded-3xl border border-[hsl(var(--border-color))] glass p-5 shadow-sm space-y-3 relative overflow-hidden group">
             <div className="flex items-center justify-between text-[hsl(var(--text-secondary))]">
               <span className="text-[11px] font-bold ">Sudah Dicairkan</span>
-              <div className="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-500 border border-indigo-500/20">
+              <div className="p-2.5 rounded-xl bg-fg/[0.05] text-[hsl(var(--text-secondary))]">
                 <CheckCircle2 className="w-4 h-4" />
               </div>
             </div>
             <div>
-              <p className="text-2xl sm:text-3xl font-bold text-[hsl(var(--text-primary))] tabular-nums">
+              <p className="text-xl xl:text-[1.35rem] font-bold whitespace-nowrap text-[hsl(var(--text-primary))] tabular-nums">
                 Rp {withdrawnAmount.toLocaleString('id-ID')}
               </p>
               <p className="text-[11px] text-[hsl(var(--text-muted))] mt-1">
@@ -276,10 +246,10 @@ export default function OrganizerWithdrawalPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
           {/* Withdrawal Form (Left) */}
-          <div className="lg:col-span-5 rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-6 sm:p-8 shadow-sm space-y-5">
+          <div className="lg:col-span-5 rounded-3xl border border-[hsl(var(--border-color))] glass p-6 sm:p-8 shadow-sm space-y-5">
             <div className="pb-4 border-b border-[hsl(var(--border-subtle))]">
               <h3 className="text-base font-bold text-[hsl(var(--text-primary))] flex items-center gap-2">
-                <Send className="w-4 h-4 text-brand-500" />
+                <Send className="w-4 h-4 text-accent-ink" />
                 <span>Pengajuan Penarikan Saldo</span>
               </h3>
               <p className="text-xs text-[hsl(var(--text-muted))] mt-0.5">
@@ -290,7 +260,7 @@ export default function OrganizerWithdrawalPage() {
             <form onSubmit={handleWithdraw} className="space-y-4">
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-[hsl(var(--text-primary))]">
-                  Nominal Penarikan (Rp) <span className="text-red-500">*</span>
+                  Nominal Penarikan (Rp) <span className="text-red-700 dark:text-red-400">*</span>
                 </label>
                 <div className="relative">
                   <span className="absolute left-4 top-3 text-xs font-bold text-[hsl(var(--text-muted))]">
@@ -312,7 +282,7 @@ export default function OrganizerWithdrawalPage() {
                   <button
                     type="button"
                     onClick={() => setAmountInput(String(availableBalance))}
-                    className="text-brand-500 font-bold hover:underline"
+                    className="text-accent-ink font-bold hover:underline"
                   >
                     Tarik Seluruh Saldo
                   </button>
@@ -338,7 +308,7 @@ export default function OrganizerWithdrawalPage() {
 
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-[hsl(var(--text-primary))]">
-                  Nomor Rekening Bank <span className="text-red-500">*</span>
+                  Nomor Rekening Bank <span className="text-red-700 dark:text-red-400">*</span>
                 </label>
                 <input
                   type="text"
@@ -352,7 +322,7 @@ export default function OrganizerWithdrawalPage() {
 
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-[hsl(var(--text-primary))]">
-                  Nama Pemilik Rekening <span className="text-red-500">*</span>
+                  Nama Pemilik Rekening <span className="text-red-700 dark:text-red-400">*</span>
                 </label>
                 <input
                   type="text"
@@ -385,7 +355,7 @@ export default function OrganizerWithdrawalPage() {
           </div>
 
           {/* History Table (Right) */}
-          <div className="lg:col-span-7 rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-6 sm:p-8 shadow-sm space-y-4">
+          <div className="lg:col-span-7 rounded-3xl border border-[hsl(var(--border-color))] glass p-6 sm:p-8 shadow-sm space-y-4">
             <div className="flex items-center justify-between pb-4 border-b border-[hsl(var(--border-subtle))]">
               <div className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-[hsl(var(--text-muted))]" />
@@ -419,11 +389,11 @@ export default function OrganizerWithdrawalPage() {
                   <tbody className="divide-y divide-[hsl(var(--border-subtle))]">
                     {history.map((item) => (
                       <tr
-                        key={item.id}
+                        key={item.id.slice(0, 8)}
                         className="hover:bg-[hsl(var(--bg-secondary))]/50 transition-colors"
                       >
-                        <td className="py-3.5 px-3 font-mono font-bold text-brand-600 dark:text-brand-400">
-                          {item.id}
+                        <td className="py-3.5 px-3 font-mono font-bold text-accent-ink dark:text-brand-400">
+                          {item.id.slice(0, 8)}
                         </td>
 
                         <td className="py-3.5 px-3">
@@ -433,18 +403,18 @@ export default function OrganizerWithdrawalPage() {
                           </p>
                         </td>
 
-                        <td className="py-3.5 px-3 font-bold font-mono text-emerald-500 text-sm">
+                        <td className="py-3.5 px-3 font-bold font-mono text-emerald-700 dark:text-emerald-400 text-sm">
                           Rp {item.nominal.toLocaleString('id-ID')}
                         </td>
 
                         <td className="py-3.5 px-3">
                           {item.status === 'completed' && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-500 text-[10px] font-bold border border-emerald-500/20">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold border border-emerald-500/20">
                               <CheckCircle2 className="w-3 h-3" /> DICAIRKAN
                             </span>
                           )}
                           {item.status === 'pending' && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-amber-500/10 text-amber-500 text-[10px] font-bold border border-amber-500/20">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 text-[10px] font-bold border border-amber-500/20">
                               <Clock className="w-3 h-3" /> DIPROSES
                             </span>
                           )}
@@ -454,7 +424,7 @@ export default function OrganizerWithdrawalPage() {
                             </span>
                           )}
                           {item.status === 'rejected' && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-red-500/10 text-red-500 text-[10px] font-bold border border-red-500/20">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-red-500/10 text-red-700 dark:text-red-400 text-[10px] font-bold border border-red-500/20">
                               DITOLAK
                             </span>
                           )}

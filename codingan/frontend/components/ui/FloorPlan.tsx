@@ -72,7 +72,7 @@ export function FloorPlan({ seats, selectedSeatId, onSelectSeat }: FloorPlanProp
     <div className="card p-6 border border-[hsl(var(--border-subtle))] space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-brand-500/10 text-brand-500">
+          <div className="p-2 rounded-xl bg-brand-500/10 text-accent-ink">
             <Layers className="w-5 h-5" />
           </div>
           <div>
@@ -101,7 +101,7 @@ export function FloorPlan({ seats, selectedSeatId, onSelectSeat }: FloorPlanProp
         />
 
         {/* ── STAGE / PANGGUNG UTAMA ── */}
-        <div className="relative z-10 mx-auto max-w-md text-center py-3 px-6 rounded-2xl bg-brand-600 text-[#1a0804] font-bold text-xs shadow-glow-sm flex items-center justify-center gap-2 border border-white/20">
+        <div className="relative z-10 mx-auto max-w-md text-center py-3 px-6 rounded-2xl bg-brand-600 text-[#1a0804] font-bold text-xs shadow-glow-sm flex items-center justify-center gap-2 border border-fg/20">
           <span className="w-2 h-2 rounded-full bg-emerald-400 " />
           PANGGUNG UTAMA / MAIN STAGE
         </div>
@@ -142,20 +142,20 @@ export function FloorPlan({ seats, selectedSeatId, onSelectSeat }: FloorPlanProp
                     </span>
                   )}
                   {isSelected && (
-                    <CheckCircle2 className="w-4 h-4 text-brand-400 fill-brand-500/20" />
+                    <CheckCircle2 className="w-4 h-4 text-accent-ink fill-brand-500/20" />
                   )}
                 </div>
 
                 {/* Info */}
                 <div className="mt-2">
-                  <p className="text-xs font-bold text-[hsl(var(--text-primary))] group-hover:text-brand-400 transition-colors">
+                  <p className="text-xs font-bold text-[hsl(var(--text-primary))] group-hover:text-accent-ink transition-colors">
                     Rp {Number(seat.harga).toLocaleString('id-ID')}
                   </p>
                   <div className="flex items-center gap-1 text-[11px] text-[hsl(var(--text-muted))] mt-1">
                     <Users className="w-3 h-3" />
                     <span>
                       {isSoldOut ? (
-                        <span className="text-red-500 font-bold">HABIS</span>
+                        <span className="text-red-700 dark:text-red-400 font-bold">HABIS</span>
                       ) : (
                         <span>Tersedia: <strong>{seat.tersedia}</strong></span>
                       )}
@@ -164,7 +164,7 @@ export function FloorPlan({ seats, selectedSeatId, onSelectSeat }: FloorPlanProp
                 </div>
 
                 {/* Bottom zone indicator bar */}
-                <div className="w-full h-1 rounded-full bg-white/10 overflow-hidden mt-auto">
+                <div className="w-full h-1 rounded-full bg-fg/10 overflow-hidden mt-auto">
                   <div
                     className="h-full bg-current transition-all"
                     style={{ width: `${Math.min(100, (seat.tersedia / (seat.kuota || 1)) * 100)}%` }}

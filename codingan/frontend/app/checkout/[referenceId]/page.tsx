@@ -92,7 +92,7 @@ export default function CheckoutPage() {
     return (
       <div className="min-h-screen pt-28 pb-20 flex items-center justify-center">
         <div className="text-center space-y-3">
-          <Loader2 className="w-10 h-10 text-[#ff6f59] animate-spin mx-auto" />
+          <Loader2 className="w-10 h-10 text-accent-ink animate-spin mx-auto" />
           <p className="text-sm font-medium" style={{ color: 'var(--text-2)' }}>
             Memuat detail pembayaran...
           </p>
@@ -112,7 +112,7 @@ export default function CheckoutPage() {
             boxShadow: 'var(--shadow-md)',
           }}
         >
-          <AlertCircle className="w-12 h-12 text-red-500 mx-auto" />
+          <AlertCircle className="w-12 h-12 text-red-700 dark:text-red-400 mx-auto" />
           <h2 className="text-lg font-bold" style={{ color: 'var(--text-1)' }}>
             Transaksi Tidak Ditemukan
           </h2>
@@ -166,12 +166,8 @@ export default function CheckoutPage() {
           </div>
 
           <div className="relative z-10 space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-500 dark:text-emerald-400 text-xs font-bold mb-2">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Pembayaran Berhasil Dikonfirmasi</span>
-            </div>
             <h1 className="text-2xl sm:text-3xl font-bold " style={{ color: 'var(--text-1)' }}>
-              E-Ticket Resmi Anda Telah Terbit!
+              Pembayaran berhasil, tiket sudah terbit
             </h1>
             <p className="text-sm max-w-lg mx-auto" style={{ color: 'var(--text-2)' }}>
               Transaksi selesai dan tiket digital Anda telah aktif serta siap digunakan untuk masuk venue.
@@ -187,7 +183,7 @@ export default function CheckoutPage() {
             }}
           >
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#ff6f59]/15 text-[#ff6f59] flex items-center justify-center shrink-0 mt-0.5">
+              <div className="w-10 h-10 rounded-xl bg-[#ff6f59]/15 text-accent-ink flex items-center justify-center shrink-0 mt-0.5">
                 <Mail className="w-5 h-5" />
               </div>
               <div className="space-y-0.5">
@@ -197,7 +193,7 @@ export default function CheckoutPage() {
                 <p className="text-[11px]" style={{ color: 'var(--text-2)' }}>
                   Tiket digital Anda aktif dan bisa langsung digunakan untuk masuk venue. Unduh atau cetak PDF-nya
                   dari halaman ini, dan simpan juga di{' '}
-                  <strong className="text-[#ff6f59]">{transaction.user?.email || 'akun Anda'}</strong>.
+                  <strong className="text-accent-ink">{transaction.user?.email || 'akun Anda'}</strong>.
                 </p>
                 {primaryTicket && (
                   <div className="pt-1.5">
@@ -205,7 +201,7 @@ export default function CheckoutPage() {
                       href={`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api'}/tickets/${primaryTicket.id}/email-preview`}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#ff6f59]/15 hover:bg-[#ff6f59]/25 text-[#ff8068] text-[11px] font-bold border border-[#ff6f59]/30 transition-all cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#ff6f59]/15 hover:bg-[#ff6f59]/25 text-accent-ink text-[11px] font-bold border border-[#ff6f59]/30 transition-all cursor-pointer"
                     >
                       <span>Lihat Format E-Ticket</span>
                       <span className="text-[10px]">↗</span>
@@ -245,7 +241,7 @@ export default function CheckoutPage() {
                 className="py-3 px-5 rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg)] hover:bg-[var(--glass-border)] text-xs font-bold transition-all flex items-center gap-2"
                 style={{ color: 'var(--text-1)' }}
               >
-                <QrCode className="w-4 h-4 text-[#ff6f59]" />
+                <QrCode className="w-4 h-4 text-accent-ink" />
                 <span>Buka QR Gate Masuk</span>
               </Link>
             )}
@@ -255,7 +251,7 @@ export default function CheckoutPage() {
               className="py-3 px-5 rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg)] hover:bg-[var(--glass-border)] text-xs font-bold transition-all flex items-center gap-2"
               style={{ color: 'var(--text-1)' }}
             >
-              <Ticket className="w-4 h-4 text-emerald-500" />
+              <Ticket className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
               <span>Semua Tiket Saya</span>
             </Link>
           </div>
@@ -277,7 +273,7 @@ export default function CheckoutPage() {
             <button
               type="button"
               onClick={() => window.print()}
-              className="text-xs font-semibold text-[#ff6f59] flex items-center gap-1.5 hover:underline"
+              className="text-xs font-semibold text-accent-ink flex items-center gap-1.5 hover:underline"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Cetak Bukti</span>
@@ -294,12 +290,12 @@ export default function CheckoutPage() {
                   className="w-full sm:w-28 h-28 rounded-xl object-cover shrink-0"
                 />
               ) : (
-                <div className="w-full sm:w-28 h-28 rounded-xl bg-[#ff6f59]/10 text-[#ff6f59] flex items-center justify-center shrink-0">
+                <div className="w-full sm:w-28 h-28 rounded-xl bg-[#ff6f59]/10 text-accent-ink flex items-center justify-center shrink-0">
                   <Ticket className="w-10 h-10" />
                 </div>
               )}
               <div className="space-y-1.5 flex-1">
-                <span className="text-[10px] font-bold text-[#ff6f59]">
+                <span className="text-[10px] font-bold text-accent-ink">
                   {transaction.event.kategoriEvent || 'Festival & Konser'}
                 </span>
                 <h3 className="text-base font-bold leading-snug" style={{ color: 'var(--text-1)' }}>
@@ -307,14 +303,14 @@ export default function CheckoutPage() {
                 </h3>
                 <div className="text-xs space-y-1 pt-1" style={{ color: 'var(--text-2)' }}>
                   <div className="flex items-center gap-2">
-                    <Calendar className="w-3.5 h-3.5 text-[#ff6f59]" />
+                    <Calendar className="w-3.5 h-3.5 text-accent-ink" />
                     <span>
                       {format(new Date(transaction.event.tanggal), 'EEEE, d MMMM yyyy', { locale: id })}
                       {transaction.event.jamBuka ? ` • ${transaction.event.jamBuka} WIB` : ''}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <MapPin className="w-3.5 h-3.5 text-amber-500" />
+                    <MapPin className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
                     <span>{transaction.event.lokasi}</span>
                   </div>
                 </div>
@@ -340,7 +336,7 @@ export default function CheckoutPage() {
 
             <div className="flex justify-between py-2 border-b border-[var(--divider)]">
               <span style={{ color: 'var(--text-3)' }}>Metode Pembayaran</span>
-              <span className="font-bold text-[#ff6f59]">
+              <span className="font-bold text-accent-ink">
                 {transaction.metodePembayaran?.replace(/_/g, ' ') || 'E-Wallet / Transfer'}
               </span>
             </div>
@@ -358,7 +354,7 @@ export default function CheckoutPage() {
             {primaryTicket?.seat && (
               <div className="flex justify-between py-2 border-b border-[var(--divider)]">
                 <span style={{ color: 'var(--text-3)' }}>Kategori & Kursi</span>
-                <span className="font-bold text-emerald-500">
+                <span className="font-bold text-emerald-700 dark:text-emerald-400">
                   {primaryTicket.seat.kategori} {primaryTicket.seat.nomorKursi ? `• Seat ${primaryTicket.seat.nomorKursi}` : ''}
                 </span>
               </div>
@@ -366,7 +362,7 @@ export default function CheckoutPage() {
 
             <div className="flex justify-between py-3 text-base font-bold pt-4">
               <span style={{ color: 'var(--text-1)' }}>Total Terbayar (Lunas)</span>
-              <span className="text-xl font-bold text-[#ff6f59]">
+              <span className="text-xl font-bold text-accent-ink">
                 Rp {Number(transaction.totalBayar || transaction.jumlah).toLocaleString('id-ID')}
               </span>
             </div>
@@ -428,9 +424,7 @@ export default function CheckoutPage() {
               className="flex items-center justify-between pb-4"
               style={{ borderBottom: '1px solid var(--divider)' }}
             >
-              <Badge variant="accent" size="sm" dot>
-                Ringkasan Pesanan
-              </Badge>
+              <h2 className="text-lg font-bold" style={{ color: 'var(--text-1)' }}>Ringkasan pesanan</h2>
               <span className="text-xs font-mono font-bold" style={{ color: 'var(--text-3)' }}>
                 #{transaction.referenceId}
               </span>
@@ -449,7 +443,7 @@ export default function CheckoutPage() {
                 ) : (
                   <div
                     className="w-20 h-20 rounded-2xl flex items-center justify-center shrink-0"
-                    style={{ background: 'var(--accent-soft)', color: '#ff6f59' }}
+                    style={{ background: 'var(--accent-soft)', color: 'var(--accent-text)' }}
                   >
                     <Ticket className="w-8 h-8" />
                   </div>
@@ -460,7 +454,7 @@ export default function CheckoutPage() {
                   </h3>
                   <div className="space-y-1 mt-2 text-xs" style={{ color: 'var(--text-2)' }}>
                     <div className="flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5 text-[#ff6f59]" />
+                      <Calendar className="w-3.5 h-3.5 text-accent-ink" />
                       <span>
                         {format(new Date(transaction.event.tanggal), 'EEEE, d MMMM yyyy · HH:mm', {
                           locale: id,
@@ -468,7 +462,7 @@ export default function CheckoutPage() {
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-amber-500" />
+                      <MapPin className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
                       <span>{transaction.event.lokasi}</span>
                     </div>
                   </div>
@@ -505,7 +499,7 @@ export default function CheckoutPage() {
                 }}
               >
                 <span>Total Pembayaran</span>
-                <span className="text-xl font-bold" style={{ color: '#ff6f59' }}>
+                <span className="text-xl font-bold" style={{ color: 'var(--accent-text)' }}>
                   Rp {Number(transaction.totalBayar || transaction.jumlah).toLocaleString('id-ID')}
                 </span>
               </div>
@@ -522,7 +516,7 @@ export default function CheckoutPage() {
               }}
             >
               <div className="flex items-center gap-3">
-                <Clock className="w-5 h-5 text-amber-500 shrink-0 animate-pulse" />
+                <Clock className="w-5 h-5 text-amber-700 dark:text-amber-400 shrink-0 animate-pulse" />
                 <div>
                   <p className="text-xs font-bold" style={{ color: 'var(--text-1)' }}>
                     Batas Waktu Pembayaran
@@ -547,7 +541,7 @@ export default function CheckoutPage() {
                 border: '1px solid rgba(255,69,58,0.20)',
               }}
             >
-              <AlertCircle className="w-12 h-12 text-red-500 mx-auto" />
+              <AlertCircle className="w-12 h-12 text-red-700 dark:text-red-400 mx-auto" />
               <h3 className="text-base font-bold" style={{ color: 'var(--text-1)' }}>
                 Pembayaran Kadaluarsa
               </h3>

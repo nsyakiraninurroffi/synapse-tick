@@ -72,7 +72,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         </div>
 
         {error ? (
-          <p className="text-xs text-red-500 font-medium pl-1">{error}</p>
+          <p className="text-xs text-red-700 dark:text-red-400 font-medium pl-1">{error}</p>
         ) : helperText ? (
           <p className="text-xs text-[var(--text-3)] pl-1">{helperText}</p>
         ) : null}

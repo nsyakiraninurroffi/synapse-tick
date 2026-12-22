@@ -13,7 +13,7 @@ export default function NotFound() {
         transition={{ duration: 0.4 }}
         className="max-w-md card p-8 space-y-6 shadow-card-dark border-brand-500/20"
       >
-        <div className="w-16 h-16 rounded-2xl bg-brand-500/10 border border-brand-500/30 flex items-center justify-center mx-auto text-brand-500 shadow-glow-sm">
+        <div className="w-16 h-16 rounded-2xl bg-brand-500/10 border border-brand-500/30 flex items-center justify-center mx-auto text-accent-ink shadow-glow-sm">
           <Ticket className="w-8 h-8" />
         </div>
 

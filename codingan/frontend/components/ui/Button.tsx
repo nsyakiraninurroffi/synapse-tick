@@ -45,7 +45,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       ghost:
         'text-[var(--text-2)] hover:text-[var(--text-1)] bg-transparent hover:bg-[var(--glass-bg)] border border-transparent',
       danger:
-        'text-red-500 bg-red-500/10 hover:bg-red-500/15 border border-red-500/20 active:bg-red-500/20',
+        'text-red-700 dark:text-red-400 bg-red-500/10 hover:bg-red-500/15 border border-red-500/20 active:bg-red-500/20',
       secondary:
         'text-[var(--accent-text)] bg-[var(--accent-soft)] hover:bg-[var(--accent-soft)]/80 border border-[var(--accent-border)]',
     };

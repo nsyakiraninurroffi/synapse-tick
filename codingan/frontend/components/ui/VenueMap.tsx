@@ -74,7 +74,7 @@ export function VenueMap({ address, venueName }: VenueMapProps) {
             href={mapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-ink dark:text-brand-400 hover:underline"
           >
             <Navigation className="w-3.5 h-3.5" />
             Google Maps
@@ -90,7 +90,7 @@ export function VenueMap({ address, venueName }: VenueMapProps) {
         {loading || !isClient ? (
           <div className="h-full flex items-center justify-center">
             <div className="text-center space-y-2">
-              <MapPin className="w-8 h-8 text-brand-500/40 mx-auto animate-bounce" />
+              <MapPin className="w-8 h-8 text-accent-ink/40 mx-auto animate-bounce" />
               <p className="text-xs text-[hsl(var(--text-muted))]">Mencari lokasi...</p>
             </div>
           </div>

@@ -45,7 +45,7 @@ export default function DetailedAnalyticsPage() {
   if (loading) {
     return (
       <div className="pt-20 pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3">
-        <Loader2 className="w-10 h-10 animate-spin mx-auto text-brand-500" />
+        <Loader2 className="w-10 h-10 animate-spin mx-auto text-accent-ink" />
         <p className="text-sm text-[hsl(var(--text-muted))]">Memuat data analytics detail...</p>
       </div>
     );
@@ -69,14 +69,14 @@ export default function DetailedAnalyticsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <Link href="/dashboard/organizer" className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 dark:text-brand-400 mb-2 hover:underline">
+          <Link href="/dashboard/organizer" className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-ink dark:text-brand-400 mb-2 hover:underline">
             <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Dashboard
           </Link>
           <h1 className="text-3xl font-bold text-[hsl(var(--text-primary))] flex items-center gap-2.5">
-            <BarChart3 className="w-8 h-8 text-brand-500" /> Analytics Detail: {event.namaEvent}
+            <BarChart3 className="w-8 h-8 text-accent-ink" /> Analytics Detail: {event.namaEvent}
           </h1>
           <p className="text-sm text-[hsl(var(--text-secondary))] mt-1 flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-brand-500" />
+            <Calendar className="w-4 h-4 text-accent-ink" />
             {format(new Date(event.tanggal), 'dd MMMM yyyy · HH:mm', { locale: localeId })}
           </p>
         </div>
@@ -88,10 +88,10 @@ export default function DetailedAnalyticsPage() {
 
       {/* Overview Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div className="card p-5 space-y-2 border-emerald-500/20 bg-emerald-500/5">
+        <div className="card p-5 space-y-2 border-[hsl(var(--border-color))] glass">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-[hsl(var(--text-muted))] ">Pendapatan Tiket</span>
-            <DollarSign className="w-5 h-5 text-emerald-500" />
+            <DollarSign className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
           </div>
           <p className="text-2xl font-bold text-[hsl(var(--text-primary))]">
             Rp {Number(totalRevenue || 0).toLocaleString('id-ID')}
@@ -102,7 +102,7 @@ export default function DetailedAnalyticsPage() {
         <div className="card p-5 space-y-2 border-brand-500/20 bg-brand-500/5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-[hsl(var(--text-muted))] ">Pendapatan Vendor</span>
-            <Store className="w-5 h-5 text-brand-500" />
+            <Store className="w-5 h-5 text-accent-ink" />
           </div>
           <p className="text-2xl font-bold text-[hsl(var(--text-primary))]">
             Rp {Number(vendorRevenue || 0).toLocaleString('id-ID')}
@@ -123,10 +123,10 @@ export default function DetailedAnalyticsPage() {
           </p>
         </div>
 
-        <div className="card p-5 space-y-2 border-amber-500/20 bg-amber-500/5">
+        <div className="card p-5 space-y-2 border-[hsl(var(--border-color))] glass">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-[hsl(var(--text-muted))] ">Gate Check-Ins</span>
-            <CheckCircle2 className="w-5 h-5 text-amber-500" />
+            <CheckCircle2 className="w-5 h-5 text-amber-700 dark:text-amber-400" />
           </div>
           <p className="text-2xl font-bold text-[hsl(var(--text-primary))]">
             {checkInCount} <span className="text-sm font-normal text-[hsl(var(--text-muted))]">penonton</span>
@@ -140,7 +140,7 @@ export default function DetailedAnalyticsPage() {
       {/* Zone Category Breakdown Table */}
       <div className="card p-6 space-y-4">
         <h2 className="text-xl font-bold text-[hsl(var(--text-primary))] flex items-center gap-2">
-          <Ticket className="w-5 h-5 text-brand-500" /> Breakdown Per Kategori Zona Tiket
+          <Ticket className="w-5 h-5 text-accent-ink" /> Breakdown Per Kategori Zona Tiket
         </h2>
 
         <div className="overflow-x-auto">
@@ -170,14 +170,14 @@ export default function DetailedAnalyticsPage() {
                     <td className="py-4 px-4 font-mono">{cat.kuota}</td>
                     <td className="py-4 px-4">
                       <div className="space-y-1">
-                        <span className="font-bold text-emerald-500">{cat.terjual}</span>
+                        <span className="font-bold text-emerald-700 dark:text-emerald-400">{cat.terjual}</span>
                         <div className="w-24 h-1.5 rounded-full bg-[hsl(var(--bg-secondary))] overflow-hidden">
                           <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${Math.min(occupancy, 100)}%` }} />
                         </div>
                       </div>
                     </td>
                     <td className="py-4 px-4 font-mono text-[hsl(var(--text-muted))]">{cat.tersedia}</td>
-                    <td className="py-4 px-4 text-right font-bold font-mono text-emerald-500">
+                    <td className="py-4 px-4 text-right font-bold font-mono text-emerald-700 dark:text-emerald-400">
                       Rp {Number(cat.revenue).toLocaleString('id-ID')}
                     </td>
                   </tr>
@@ -191,7 +191,7 @@ export default function DetailedAnalyticsPage() {
       {/* Check-in Timeline Log */}
       <div className="card p-6 space-y-4">
         <h2 className="text-xl font-bold text-[hsl(var(--text-primary))] flex items-center gap-2">
-          <Clock className="w-5 h-5 text-amber-500" /> Log Check-in Penonton
+          <Clock className="w-5 h-5 text-amber-700 dark:text-amber-400" /> Log Check-in Penonton
         </h2>
 
         {checkInTimeline.length === 0 ? (
@@ -203,7 +203,7 @@ export default function DetailedAnalyticsPage() {
             {checkInTimeline.map((timeStr: string, idx: number) => (
               <div key={idx} className="p-3 rounded-xl bg-[hsl(var(--bg-secondary))] flex items-center justify-between text-xs">
                 <span className="flex items-center gap-2 text-[hsl(var(--text-primary))] font-semibold">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Penonton Check-in #{idx + 1}
+                  <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400" /> Penonton Check-in #{idx + 1}
                 </span>
                 <span className="text-[hsl(var(--text-muted))] font-mono">
                   {format(new Date(timeStr), 'dd MMM yyyy · HH:mm:ss', { locale: localeId })}

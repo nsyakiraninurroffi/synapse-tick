@@ -130,7 +130,7 @@ export default function OrganizerDashboard() {
         eventAPI.getMyEvents(),
         refundAPI.getOrganizerRefunds(),
       ]);
-      if (dashRes.status === 'fulfilled') setStats(dashRes.value.data.data);
+      if (dashRes.status === 'fulfilled') setStats(dashRes.value.data.data.summary);
       if (eventRes.status === 'fulfilled') setEvents(eventRes.value.data.data || []);
       if (refundRes.status === 'fulfilled') setRefundData(refundRes.value.data.data || { totalRefundCount: 0, totalRefundAmount: 0, refunds: [] });
     } catch {
@@ -207,10 +207,10 @@ export default function OrganizerDashboard() {
           <button
             onClick={fetchData}
             disabled={isRefreshing}
-            className="p-2.5 rounded-xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 hover:bg-[hsl(var(--bg-secondary))] text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--text-primary))] transition-all text-xs font-bold"
+            className="p-2.5 rounded-xl border border-[hsl(var(--border-color))] glass hover:bg-[hsl(var(--bg-secondary))] text-[hsl(var(--text-secondary))] hover:text-[hsl(var(--text-primary))] transition-all text-xs font-bold"
             title="Refresh Data"
           >
-            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-brand-500' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-accent-ink' : ''}`} />
           </button>
 
           {/* Export CSV Button */}
@@ -262,9 +262,9 @@ export default function OrganizerDashboard() {
             animate={{ opacity: 1, y: 0 }}
             className={`rounded-2xl border p-4 flex items-start gap-3 ${
               user.organizerProfile.kycStatus === 'pending'
-                ? 'bg-amber-500/8 border-amber-500/20 text-amber-400'
+                ? 'bg-amber-500/8 border-amber-500/20 text-amber-700 dark:text-amber-400'
                 : user.organizerProfile.kycStatus === 'rejected'
-                ? 'bg-rose-500/8 border-rose-500/20 text-rose-400'
+                ? 'bg-rose-500/8 border-rose-500/20 text-rose-700 dark:text-rose-400'
                 : 'bg-blue-500/8 border-blue-500/20 text-blue-400'
             }`}
           >
@@ -292,34 +292,34 @@ export default function OrganizerDashboard() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           
           {/* Revenue Card */}
-          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-5 shadow-sm space-y-3 relative overflow-hidden group">
+          <div className="rounded-3xl border border-[hsl(var(--border-color))] glass p-5 shadow-sm space-y-3 relative overflow-hidden group">
             <div className="flex items-center justify-between text-[hsl(var(--text-secondary))]">
               <span className="text-[11px] font-bold ">Total Pendapatan</span>
-              <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+              <div className="p-2.5 rounded-xl bg-fg/[0.05] text-[hsl(var(--text-secondary))]">
                 <DollarSign className="w-4 h-4" />
               </div>
             </div>
             <div>
-              <p className="text-2xl sm:text-3xl font-bold text-[hsl(var(--text-primary))] tabular-nums">
+              <p className="text-xl xl:text-[1.35rem] font-bold whitespace-nowrap text-[hsl(var(--text-primary))] tabular-nums">
                 Rp {Number(stats?.totalRevenue || 0).toLocaleString('id-ID')}
               </p>
               <p className="text-[11px] text-[hsl(var(--text-muted))] mt-1 flex items-center gap-1">
-                <TrendingUp className="w-3 h-3 text-emerald-500" />
+                <TrendingUp className="w-3 h-3 text-emerald-700 dark:text-emerald-400" />
                 <span>Dari penjualan tiket terverifikasi</span>
               </p>
             </div>
           </div>
 
           {/* Tickets Sold Card */}
-          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-5 shadow-sm space-y-3 relative overflow-hidden group">
+          <div className="rounded-3xl border border-[hsl(var(--border-color))] glass p-5 shadow-sm space-y-3 relative overflow-hidden group">
             <div className="flex items-center justify-between text-[hsl(var(--text-secondary))]">
               <span className="text-[11px] font-bold ">Tiket Terjual</span>
-              <div className="p-2.5 rounded-xl bg-brand-500/10 text-brand-500 border border-brand-500/20">
+              <div className="p-2.5 rounded-xl bg-fg/[0.05] text-[hsl(var(--text-secondary))]">
                 <Ticket className="w-4 h-4" />
               </div>
             </div>
             <div>
-              <p className="text-2xl sm:text-3xl font-bold text-[hsl(var(--text-primary))] tabular-nums">
+              <p className="text-xl xl:text-[1.35rem] font-bold whitespace-nowrap text-[hsl(var(--text-primary))] tabular-nums">
                 {(stats?.totalTicketsSold || 0).toLocaleString('id-ID')}
               </p>
               <p className="text-[11px] text-[hsl(var(--text-muted))] mt-1">
@@ -329,15 +329,15 @@ export default function OrganizerDashboard() {
           </div>
 
           {/* Gate Check-Ins */}
-          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-5 shadow-sm space-y-3 relative overflow-hidden group">
+          <div className="rounded-3xl border border-[hsl(var(--border-color))] glass p-5 shadow-sm space-y-3 relative overflow-hidden group">
             <div className="flex items-center justify-between text-[hsl(var(--text-secondary))]">
               <span className="text-[11px] font-bold ">Gate Check-Ins</span>
-              <div className="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-500 border border-indigo-500/20">
+              <div className="p-2.5 rounded-xl bg-fg/[0.05] text-[hsl(var(--text-secondary))]">
                 <CheckCircle2 className="w-4 h-4" />
               </div>
             </div>
             <div>
-              <p className="text-2xl sm:text-3xl font-bold text-[hsl(var(--text-primary))] tabular-nums">
+              <p className="text-xl xl:text-[1.35rem] font-bold whitespace-nowrap text-[hsl(var(--text-primary))] tabular-nums">
                 {(stats?.totalCheckIns || 0).toLocaleString('id-ID')}
               </p>
               <p className="text-[11px] text-[hsl(var(--text-muted))] mt-1">
@@ -347,15 +347,15 @@ export default function OrganizerDashboard() {
           </div>
 
           {/* Active Events */}
-          <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-5 shadow-sm space-y-3 relative overflow-hidden group">
+          <div className="rounded-3xl border border-[hsl(var(--border-color))] glass p-5 shadow-sm space-y-3 relative overflow-hidden group">
             <div className="flex items-center justify-between text-[hsl(var(--text-secondary))]">
               <span className="text-[11px] font-bold ">Total Acara</span>
-              <div className="p-2.5 rounded-xl bg-purple-500/10 text-purple-500 border border-purple-500/20">
+              <div className="p-2.5 rounded-xl bg-fg/[0.05] text-[hsl(var(--text-secondary))]">
                 <Calendar className="w-4 h-4" />
               </div>
             </div>
             <div>
-              <p className="text-2xl sm:text-3xl font-bold text-[hsl(var(--text-primary))] tabular-nums">
+              <p className="text-xl xl:text-[1.35rem] font-bold whitespace-nowrap text-[hsl(var(--text-primary))] tabular-nums">
                 {events.length}
               </p>
               <p className="text-[11px] text-[hsl(var(--text-muted))] mt-1">
@@ -370,13 +370,13 @@ export default function OrganizerDashboard() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Link
             href="/events/create"
-            className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-5 hover:border-brand-500/40 transition-all flex items-center gap-4 group shadow-sm"
+            className="rounded-3xl border border-[hsl(var(--border-color))] glass p-5 hover:border-brand-500/40 transition-all flex items-center gap-4 group shadow-sm"
           >
-            <div className="w-12 h-12 rounded-2xl bg-white/[0.06] border border-white/10 text-brand-500 flex items-center justify-center flex-shrink-0 transition-transform">
+            <div className="w-12 h-12 rounded-2xl bg-fg/[0.06] border border-fg/10 text-accent-ink flex items-center justify-center flex-shrink-0 transition-transform">
               <Plus className="w-6 h-6" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-[hsl(var(--text-primary))] group-hover:text-brand-500 transition-colors">
+              <h4 className="text-sm font-bold text-[hsl(var(--text-primary))] group-hover:text-accent-ink transition-colors">
                 Publikasikan Event
               </h4>
               <p className="text-xs text-[hsl(var(--text-muted))] mt-0.5">
@@ -388,9 +388,9 @@ export default function OrganizerDashboard() {
 
           <Link
             href="/dashboard/organizer/withdrawal"
-            className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-5 hover:border-emerald-500/40 transition-all flex items-center gap-4 group shadow-sm"
+            className="rounded-3xl border border-[hsl(var(--border-color))] glass p-5 hover:border-emerald-500/40 transition-all flex items-center gap-4 group shadow-sm"
           >
-            <div className="w-12 h-12 rounded-2xl bg-white/[0.06] border border-white/10 text-emerald-500 flex items-center justify-center flex-shrink-0 transition-transform">
+            <div className="w-12 h-12 rounded-2xl bg-fg/[0.06] border border-fg/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center flex-shrink-0 transition-transform">
               <DollarSign className="w-6 h-6" />
             </div>
             <div>
@@ -406,9 +406,9 @@ export default function OrganizerDashboard() {
 
           <Link
             href="/dashboard/organizer/promo"
-            className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-5 hover:border-purple-500/40 transition-all flex items-center gap-4 group shadow-sm"
+            className="rounded-3xl border border-[hsl(var(--border-color))] glass p-5 hover:border-purple-500/40 transition-all flex items-center gap-4 group shadow-sm"
           >
-            <div className="w-12 h-12 rounded-2xl bg-white/[0.06] border border-white/10 text-purple-500 flex items-center justify-center flex-shrink-0 transition-transform">
+            <div className="w-12 h-12 rounded-2xl bg-fg/[0.06] border border-fg/10 text-accent-ink flex items-center justify-center flex-shrink-0 transition-transform">
               <Gift className="w-6 h-6" />
             </div>
             <div>
@@ -424,7 +424,7 @@ export default function OrganizerDashboard() {
         </div>
 
         {/* Events Table Container (Glassmorphism) */}
-        <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-6 sm:p-8 shadow-sm space-y-5">
+        <div className="rounded-3xl border border-[hsl(var(--border-color))] glass p-6 sm:p-8 shadow-sm space-y-5">
           
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -455,7 +455,7 @@ export default function OrganizerDashboard() {
 
           {events.length === 0 ? (
             <div className="py-16 text-center space-y-4">
-              <div className="w-14 h-14 rounded-2xl bg-white/[0.06] text-brand-500 flex items-center justify-center mx-auto">
+              <div className="w-14 h-14 rounded-2xl bg-fg/[0.06] text-accent-ink flex items-center justify-center mx-auto">
                 <Calendar className="w-7 h-7" />
               </div>
               <h4 className="text-sm font-bold text-[hsl(var(--text-primary))]">
@@ -494,14 +494,14 @@ export default function OrganizerDashboard() {
                       <td className="py-4 px-4 font-bold text-[hsl(var(--text-primary))]">
                         <Link
                           href={`/event/${evt.id}`}
-                          className="group-hover:text-brand-500 transition-colors line-clamp-1"
+                          className="group-hover:text-accent-ink transition-colors line-clamp-1"
                         >
                           {evt.namaEvent}
                         </Link>
                       </td>
 
                       <td className="py-4 px-4">
-                        <span className="px-2.5 py-0.5 rounded-md bg-brand-500/10 text-brand-600 dark:text-brand-400 text-[10px] font-bold border border-brand-500/20 capitalize">
+                        <span className="px-2.5 py-0.5 rounded-md bg-brand-500/10 text-accent-ink dark:text-brand-400 text-[10px] font-bold border border-brand-500/20 capitalize">
                           {evt.kategoriEvent || 'Konser'}
                         </span>
                       </td>
@@ -518,7 +518,7 @@ export default function OrganizerDashboard() {
 
                       <td className="py-4 px-4">
                         {evt.isPublished ? (
-                          <span className="px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-500 text-[10px] font-bold border border-emerald-500/20 flex items-center gap-1 w-fit">
+                          <span className="px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold border border-emerald-500/20 flex items-center gap-1 w-fit">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                             Live
                           </span>
@@ -535,7 +535,7 @@ export default function OrganizerDashboard() {
                             href={`/dashboard/organizer/analytics/${evt.id}`}
                             className="px-3 py-1.5 rounded-lg border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-secondary))] hover:bg-[hsl(var(--bg-card))] text-[hsl(var(--text-primary))] font-bold text-[11px] transition-all flex items-center gap-1"
                           >
-                            <BarChart3 className="w-3.5 h-3.5 text-brand-500" />
+                            <BarChart3 className="w-3.5 h-3.5 text-accent-ink" />
                             <span>Analitik</span>
                           </Link>
 
@@ -559,12 +559,12 @@ export default function OrganizerDashboard() {
                           >
                             {evt.isPublished ? (
                               <>
-                                <EyeOff className="w-3.5 h-3.5 text-amber-500" />
+                                <EyeOff className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
                                 <span>Draft</span>
                               </>
                             ) : (
                               <>
-                                <Eye className="w-3.5 h-3.5 text-emerald-500" />
+                                <Eye className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                                 <span>Publikasikan</span>
                               </>
                             )}
@@ -581,10 +581,10 @@ export default function OrganizerDashboard() {
         </div>
 
         {/* ── Section: Monitoring Refund Tiket Event ── */}
-        <div className="rounded-3xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-card))]/80 p-6 sm:p-8 shadow-sm space-y-6">
+        <div className="rounded-3xl border border-[hsl(var(--border-color))] glass p-6 sm:p-8 shadow-sm space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[hsl(var(--border-subtle))] pb-4">
             <div>
-              <div className="flex items-center gap-2 text-rose-500 font-bold text-sm">
+              <div className="flex items-center gap-2 text-rose-700 dark:text-rose-400 font-bold text-sm">
                 <Ticket className="w-4 h-4" />
                 <span>Monitoring Pembatalan & Refund Tiket</span>
               </div>
@@ -594,10 +594,10 @@ export default function OrganizerDashboard() {
             </div>
 
             <div className="flex items-center gap-3">
-              <span className="text-xs font-bold px-3 py-1.5 rounded-xl bg-rose-500/10 text-rose-500 border border-rose-500/20">
+              <span className="text-xs font-bold px-3 py-1.5 rounded-xl bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20">
                 {refundData.totalRefundCount} Tiket Di-refund
               </span>
-              <span className="text-xs font-bold px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+              <span className="text-xs font-bold px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                 Rp {refundData.totalRefundAmount.toLocaleString('id-ID')}
               </span>
             </div>
@@ -605,7 +605,7 @@ export default function OrganizerDashboard() {
 
           {refundData.refunds.length === 0 ? (
             <div className="text-center py-8 space-y-2">
-              <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto" />
+              <CheckCircle2 className="w-8 h-8 text-emerald-700 dark:text-emerald-400 mx-auto" />
               <p className="text-sm font-bold text-[hsl(var(--text-primary))]">Belum Ada Pengajuan Refund</p>
               <p className="text-xs text-[hsl(var(--text-muted))]">Semua penjualan tiket berjalan optimal tanpa pembatalan.</p>
             </div>
@@ -627,13 +627,13 @@ export default function OrganizerDashboard() {
                     <tr key={r.id} className="hover:bg-[hsl(var(--bg-secondary))]/50 transition-colors">
                       <td className="py-3.5 px-4 font-bold text-[hsl(var(--text-primary))]">
                         <p>{r.event?.namaEvent}</p>
-                        <span className="text-[10px] text-brand-500">{r.ticket?.seat?.kategori}</span>
+                        <span className="text-[10px] text-accent-ink">{r.ticket?.seat?.kategori}</span>
                       </td>
                       <td className="py-3.5 px-4">
                         <p className="font-semibold text-[hsl(var(--text-primary))]">{r.user?.nama}</p>
                         <p className="text-[10px] text-[hsl(var(--text-muted))]">{r.user?.email}</p>
                       </td>
-                      <td className="py-3.5 px-4 font-mono font-bold text-rose-500">
+                      <td className="py-3.5 px-4 font-mono font-bold text-rose-700 dark:text-rose-400">
                         Rp {Number(r.nominal).toLocaleString('id-ID')}
                       </td>
                       <td className="py-3.5 px-4 text-[hsl(var(--text-secondary))] max-w-[200px] truncate" title={r.alasan}>
@@ -643,7 +643,7 @@ export default function OrganizerDashboard() {
                         {r.processedAt ? format(new Date(r.processedAt), 'd MMM yyyy, HH:mm', { locale: localeId }) : '-'}
                       </td>
                       <td className="py-3.5 px-4">
-                        <span className="px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-500 text-[10px] font-bold border border-emerald-500/20">
+                        <span className="px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold border border-emerald-500/20">
                           Selesai (E-Wallet)
                         </span>
                       </td>

@@ -31,8 +31,8 @@ async function main() {
   // Organizer demo memiliki banyak event seed, jadi diberi paket PRO agar bisa membuat event baru saat demo.
   await prisma.subscription.upsert({
     where: { userId: organizerJavaFest.id },
-    update: { tier: 'pro', activeEventLimit: 999, serviceFeePercent: 3.0, allowNumberedSeats: true, allowCustomBranding: true },
-    create: { userId: organizerJavaFest.id, tier: 'pro', activeEventLimit: 999, serviceFeePercent: 3.0, allowNumberedSeats: true, allowCustomBranding: true },
+    update: { tier: 'pro', activeEventLimit: 999, serviceFeePercent: 2.5, allowNumberedSeats: true, allowCustomBranding: true },
+    create: { userId: organizerJavaFest.id, tier: 'pro', activeEventLimit: 999, serviceFeePercent: 2.5, allowNumberedSeats: true, allowCustomBranding: true },
   });
 
   const organizerIsmaya = await prisma.user.upsert({
