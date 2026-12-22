@@ -449,3 +449,12 @@
 @media (pointer: coarse) {
   button, [role="button"], a.btn-base, select { min-height: 40px; }
 }
+
+/* Indikator memuat */
+.route-progress { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 130; overflow: hidden; background: rgba(255, 111, 89, 0.22); }
+.route-progress::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 40%; background: #ff6f59; animation: progress-slide 1.1s ease-in-out infinite; }
+.loader-ticket { display: block; animation: ticket-bob 1.2s ease-in-out infinite; }
+.loader-track { position: relative; display: block; width: 9rem; height: 4px; overflow: hidden; border-radius: 99px; background: rgba(255, 111, 89, 0.22); }
+.loader-track::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 40%; border-radius: 99px; background: #ff6f59; animation: progress-slide 1.1s ease-in-out infinite; }
+@keyframes progress-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@keyframes ticket-bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-8px) rotate(4deg); } }

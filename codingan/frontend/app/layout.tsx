@@ -3,6 +3,7 @@ import './globals.css';
 import { ThemeProvider, ThemedToaster } from '@/components/providers/ThemeProvider';
 import { NextAuthProvider } from '@/components/providers/NextAuthProvider';
 import Navbar from '@/components/layout/Navbar';
+import ActivityIndicator from '@/components/ui/ActivityIndicator';
 import Footer from '@/components/layout/Footer';
 
 export const metadata: Metadata = {
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="font-sans antialiased min-h-screen">
         <NextAuthProvider>
           <ThemeProvider>
+            <ActivityIndicator />
             <Navbar />
             <main className="relative z-10">
               {children}

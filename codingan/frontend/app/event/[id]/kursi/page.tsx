@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
+import PageLoader from '@/components/ui/PageLoader';
 import Link from 'next/link';
 import { eventAPI } from '@/lib/api';
 import Portal from '@/components/seats/Portal';
@@ -60,7 +61,7 @@ export default function SeatPage() {
     );
   }
   if (!picker) {
-    return <Portal><div className="fixed inset-0 z-[70] grid place-items-center bg-[#cfe6f7] dark:bg-[#0c0c0e] text-fg/70">Memuat denah stadion…</div></Portal>;
+    return <Portal><div className="fixed inset-0 z-[70] grid place-items-center bg-[#cfe6f7] dark:bg-[#0c0c0e] text-fg"><PageLoader label="Menyiapkan denah stadion" /></div></Portal>;
   }
   return picker;
 }

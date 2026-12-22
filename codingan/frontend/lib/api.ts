@@ -1,11 +1,17 @@
 import axios from 'axios';
+import { toast } from 'sonner';
+import { track } from './activity';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
 
 const api = axios.create({
   baseURL: API_URL,
   headers: { 'Content-Type': 'application/json' },
+  timeout: 30000,
 });
+
+// Polling latar tidak perlu memunculkan indikator.
+const quiet = (url?: string) => !!url && /notification/.test(url);
 
 // Attach token to every request
 api.interceptors.request.use((config) => {
@@ -15,13 +21,23 @@ api.interceptors.request.use((config) => {
       config.headers.Authorization = `Bearer ${token}`;
     }
   }
+  if (!quiet(config.url)) track(config.method, 1);
   return config;
 });
 
 // Handle 401 globally
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (!quiet(response.config.url)) track(response.config.method, -1);
+    return response;
+  },
   (error) => {
+    if (error.config && !quiet(error.config.url)) {
+      track(error.config.method, -1);
+      if (!error.response && !axios.isCancel(error)) {
+        toast.error('Server tidak merespons. Pastikan backend menyala, lalu muat ulang halaman.', { id: 'server-mati' });
+      }
+    }
     if (error.response?.status === 401 && typeof window !== 'undefined') {
       const isLoginPath = window.location.pathname.startsWith('/login');
       if (!isLoginPath) {
