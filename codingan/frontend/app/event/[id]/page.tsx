@@ -732,7 +732,7 @@ export default function EventDetailPage() {
                 ) : (
                   <>
                     <Zap className="w-4 h-4" />
-                    <span>Lanjut ke Pembayaran Midtrans</span>
+                    <span>Lanjut ke Pembayaran</span>
                   </>
                 )}
               </button>

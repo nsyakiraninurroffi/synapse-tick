@@ -87,10 +87,11 @@ export default function MidtransCheckout({
   // Detect whether real Midtrans credentials are configured.
   // When the client key is still the placeholder, we run an honest,
   // clearly-labelled simulation instead of pretending to charge a card.
-  // Snap asli hanya dipakai bila kunci berbentuk kunci Midtrans sungguhan; selain itu simulasi.
+  // Bawaan: simulasi. Snap asli butuh webhook publik (tidak sampai ke localhost), jadi harus diaktifkan
+  // sengaja dengan NEXT_PUBLIC_PAYMENT_MODE=midtrans.
   const [snapFailed, setSnapFailed] = useState(false);
   const isDemoMode =
-    snapFailed || !/^(SB-)?Mid-client-(?!x+$|PLACEHOLDER|YOUR)[\w-]{8,}$/i.test(clientKey || '');
+    process.env.NEXT_PUBLIC_PAYMENT_MODE !== 'midtrans' || snapFailed || !/^(SB-)?Mid-client-(?!x+$|PLACEHOLDER|YOUR)[\w-]{8,}$/i.test(clientKey || '');
 
   // Fetch wallet balance when wallet category is opened
   useEffect(() => {

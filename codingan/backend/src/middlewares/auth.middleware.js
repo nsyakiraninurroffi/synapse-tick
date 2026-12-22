@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
+const prisma = require('../config/prisma');
 
-const authenticate = (req, res, next) => {
+const authenticate = async (req, res, next) => {
   let token = null;
   const authHeader = req.headers.authorization;
   if (authHeader && authHeader.startsWith('Bearer ')) {
@@ -30,11 +31,20 @@ const authenticate = (req, res, next) => {
       return res.status(500).json({ success: false, message: 'Server configuration error.' });
     }
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    // Sesi lama (misalnya setelah database di-reset) menunjuk akun yang sudah tidak ada.
+    const exists = await prisma.user.findUnique({ where: { id: decoded.id }, select: { id: true } });
+    if (!exists) {
+      return res.status(401).json({ success: false, message: 'Sesi sudah tidak berlaku. Silakan login kembali.' });
+    }
     req.user = decoded;
     next();
   } catch (error) {
     if (error.name === 'TokenExpiredError') {
       return res.status(401).json({ success: false, message: 'Token sudah kadaluarsa. Silakan login kembali.' });
+    }
+    if (error.name !== 'JsonWebTokenError' && error.name !== 'NotBeforeError') {
+      console.error('Auth error:', error);
+      return res.status(500).json({ success: false, message: 'Database tidak bisa dihubungi.' });
     }
     return res.status(401).json({ success: false, message: 'Token tidak valid.' });
   }
