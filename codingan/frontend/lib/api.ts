@@ -88,7 +88,9 @@ export const ticketAPI = {
 // Payment
 export const paymentAPI = {
   // Midtrans Snap
+  config: () => api.get('/payment/config'),
   createSnap: (referenceId: string) => api.post('/payment/create-snap', { referenceId }),
+  verify: (referenceId: string) => api.post('/payment/verify', { referenceId }),
 
   // Legacy
   callback: (data: any) => api.post('/payment/callback', data),

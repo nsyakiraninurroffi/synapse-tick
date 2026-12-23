@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { subscriptionAPI } from '@/lib/api';
+import { payWithSnap, paymentErrorMessage, usePaymentConfig } from '@/lib/payment';
 import {
   Crown,
   Sparkles,
@@ -41,6 +42,7 @@ export default function OrganizerSubscriptionPage() {
   const [plans, setPlans] = useState<any[]>([]);
   const [billingHistory, setBillingHistory] = useState<any[]>([]);
   const [upgradingTier, setUpgradingTier] = useState<string | null>(null);
+  const { config: payConfig } = usePaymentConfig();
 
   // Auth & role guard: only organizers (and admins) may access
   useEffect(() => {
@@ -76,38 +78,39 @@ export default function OrganizerSubscriptionPage() {
     fetchData();
   }, []);
 
-  const handleUpgrade = async (targetTier: string) => {
+  // Server mengaktifkan langsung (paket gratis atau simulasi), atau membuat tagihan Midtrans.
+  const subscribe = async (targetTier: string, successMessage: string) => {
+    try {
+      setUpgradingTier(targetTier);
+      const res = await subscriptionAPI.upgrade({ targetTier, isInstant: true });
+      const { snapToken, referenceId } = res.data.data || {};
+      if (snapToken) {
+        if (!payConfig) throw new Error('Pengaturan pembayaran belum termuat. Muat ulang halaman.');
+        const result = await payWithSnap(referenceId, payConfig, snapToken);
+        if (result === 'success') toast.success(successMessage);
+        else if (result === 'failed') toast.error('Pembayaran gagal atau kedaluwarsa.');
+        else toast.info('Tagihan menunggu pembayaran. Paket aktif setelah Midtrans menerimanya.');
+      } else {
+        toast.success(res.data.message || successMessage);
+      }
+      await fetchData();
+    } catch (err) {
+      toast.error(paymentErrorMessage(err));
+    } finally {
+      setUpgradingTier(null);
+    }
+  };
+
+  const handleUpgrade = (targetTier: string) => {
     if (myTier?.tier === targetTier) {
       toast.info('Anda saat ini sudah menggunakan paket ini.');
       return;
     }
-
-    try {
-      setUpgradingTier(targetTier);
-      const res = await subscriptionAPI.upgrade({ targetTier, isInstant: true });
-      toast.success(res.data.message || `Berhasil beralih ke paket ${targetTier.toUpperCase()}!`);
-      await fetchData();
-    } catch (err: any) {
-      console.error('Upgrade error:', err);
-      toast.error(err.response?.data?.message || 'Gagal mengubah paket langganan.');
-    } finally {
-      setUpgradingTier(null);
-    }
+    subscribe(targetTier, `Berhasil beralih ke paket ${targetTier.toUpperCase()}!`);
   };
 
-  const handleRenew = async (targetTier: string) => {
-    try {
-      setUpgradingTier(targetTier);
-      const res = await subscriptionAPI.upgrade({ targetTier, isInstant: true });
-      toast.success(res.data.message || `Masa aktif paket ${targetTier.toUpperCase()} berhasil diperpanjang 30 hari!`);
-      await fetchData();
-    } catch (err: any) {
-      console.error('Renew error:', err);
-      toast.error(err.response?.data?.message || 'Gagal memperpanjang paket langganan.');
-    } finally {
-      setUpgradingTier(null);
-    }
-  };
+  const handleRenew = (targetTier: string) =>
+    subscribe(targetTier, `Masa aktif paket ${targetTier.toUpperCase()} diperpanjang 30 hari!`);
 
   return (
     <DashboardShell

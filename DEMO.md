@@ -10,6 +10,21 @@ Untuk mengosongkan SEMUA data (user, tiket, transaksi, event) lalu mengisi ulang
 
 Jalankan `npm run seed:all` lagi di folder backend kapan saja untuk menyegarkan tanggal event ke depan (tanggal seed selalu dihitung dari hari ini).
 
+## Pembayaran Midtrans (Sandbox)
+Popup dan server Midtrans sungguhan, uangnya uang tes. Sekali saja per komputer:
+
+1. Daftar atau masuk di https://dashboard.sandbox.midtrans.com, buka Settings > Access Keys.
+2. `cd codingan/backend` lalu `npm run midtrans`, tempel Server Key dan Client Key. Skrip menyimpannya di `backend/.env` dan mengujinya ke Midtrans.
+3. Restart backend. Di jendela backend muncul `Pembayaran: Midtrans Sandbox`.
+
+Saat demo: tekan bayar, pilih metode di popup Midtrans, lalu selesaikan di https://simulator.sandbox.midtrans.com
+- QRIS / GoPay: klik kanan gambar QR, salin alamat gambarnya, tempel di simulator QRIS.
+- Virtual account: salin nomor VA ke simulator bank yang sesuai.
+- Kartu: 4811 1111 1111 1114, masa berlaku bulan/tahun mendatang, CVV 123, OTP 112233.
+
+Status pembayaran ditanyakan server langsung ke Midtrans, jadi tetap jalan di localhost tanpa webhook. Butuh internet.
+Kembali ke simulasi: `npm run midtrans -- off`.
+
 ## Akun demo (password: password123)
 - pengunjung@synapsetick.com  : membeli tiket
 - organizer@synapsetick.com   : membuat event, promo, penarikan dana
@@ -20,14 +35,15 @@ Jalankan `npm run seed:all` lagi di folder backend kapan saja untuk menyegarkan 
 ## Alur demo yang disarankan (sekitar 5 menit)
 1. Landing: tunjukkan stadion 3D, filter kategori, pencarian.
 2. Klik "Pilih kursi di stadion 3D": pilih blok, baris, kursi, lihat pemandangan dari kursi, lalu "Beli kursi ini".
-3. Login sebagai pengunjung, terapkan kode promo, lanjut ke checkout dan bayar (mode simulasi).
+3. Login sebagai pengunjung, terapkan kode promo, lanjut ke checkout dan bayar lewat popup Midtrans.
 4. Tiket Saya: buka tiket, tampilkan QR dinamis.
 5. Login sebagai staff, Dashboard Staff, mode "Barcode Gun / Manual", tempel token QR, hasilnya "granted".
 6. Login sebagai organizer: buat event baru, event langsung muncul di katalog pengunjung.
 7. Login sebagai admin: ringkasan platform.
 
 ## Catatan
-- Pembayaran memakai mode simulasi (tanpa kunci Midtrans). Ubah ke Snap asli dengan mengisi kunci Midtrans di `.env` backend.
+- Tanpa kunci Midtrans, pembayaran berjalan sebagai simulasi berlabel "Mode Simulasi".
+- Aplikasi Flutter belum membuka popup Midtrans, jadi beli dan top up saat demo Midtrans dilakukan di web.
 - Denah kursi 3D dibuat lewat seed (`seed-stadium.js`); form organizer belum membuat denah kursi.
 
 ## Tema tampilan

@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { ticketAPI, paymentAPI } from '@/lib/api';
+import { ticketAPI } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
 import { toast } from 'sonner';
 
@@ -76,32 +76,6 @@ export function useCheckout(eventId: string) {
     }
   }, [isAuthenticated, router]);
 
-  const simulatePayment = useCallback(async () => {
-    if (!bookingResult?.transaction?.referenceId) return;
-
-    setIsProcessing(true);
-    try {
-      const res = await paymentAPI.mockSuccess(bookingResult.transaction.referenceId);
-      if (res.data.success) {
-        setStep('success');
-        toast.success('Pembayaran berhasil! Tiket Anda sudah aktif.', { duration: 5000 });
-        // Redirect to first ticket
-        const firstTicket = res.data.data?.tickets?.[0];
-        if (firstTicket?.id) {
-          setTimeout(() => router.push(`/tickets/${firstTicket.id}`), 1500);
-        } else {
-          setTimeout(() => router.push('/my-tickets'), 1500);
-        }
-      }
-    } catch (err: any) {
-      const msg = err.response?.data?.message || 'Pembayaran gagal.';
-      toast.error(msg);
-      if (msg.includes('kadaluarsa')) setStep('expired');
-    } finally {
-      setIsProcessing(false);
-    }
-  }, [bookingResult, router]);
-
   const handleExpire = useCallback(() => {
     setStep('expired');
     toast.warning('Waktu pembayaran habis. Silakan pesan ulang.');
@@ -122,7 +96,6 @@ export function useCheckout(eventId: string) {
     error,
     isProcessing,
     book,
-    simulatePayment,
     handleExpire,
     reset,
   };

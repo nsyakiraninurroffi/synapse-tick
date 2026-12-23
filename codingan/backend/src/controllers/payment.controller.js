@@ -1,87 +1,27 @@
 const prisma = require('../config/prisma');
-const { generateDynamicQRToken } = require('../utils/crypto.utils');
-const { sendTicketReceipt } = require('../utils/emailService');
-const { sendTicketPurchaseWhatsApp } = require('../utils/whatsappService');
-const { createSnapTransaction, verifyNotification, checkTransactionStatus } = require('../utils/midtrans');
-const { settleTransactionSplit } = require('../services/billing.service');
+const { createSnapTransaction, verifyNotification, isMidtransActive, publicConfig } = require('../utils/midtrans');
+const { settleTransaction, failTransaction, syncWithMidtrans } = require('../services/payment.service');
 
-// ── Helper: process successful payment ──
-const processSuccessPayment = async (transaction) => {
-  if (transaction.expiredAt && new Date() > transaction.expiredAt) {
-    await prisma.transaction.update({
-      where: { id: transaction.id },
-      data: { status: 'failed' },
-    });
-    await prisma.ticket.updateMany({
-      where: { userId: transaction.userId, eventId: transaction.eventId, status: 'booking' },
-      data: { status: 'expired' },
-    });
-    throw new Error('EXPIRED');
+// ── GET /api/payment/config — mode pembayaran untuk web (Client Key memang publik) ──
+const getPaymentConfig = (req, res) => res.json({ success: true, data: publicConfig() });
+
+// ── POST /api/payment/verify — tanyakan status langsung ke Midtrans ──
+const verifyPayment = async (req, res) => {
+  const { referenceId } = req.body;
+  if (!referenceId) return res.status(400).json({ success: false, message: 'referenceId diperlukan.' });
+
+  try {
+    const model = referenceId.startsWith('SUB-') ? prisma.billingHistory : prisma.transaction;
+    const record = await model.findFirst({ where: { referenceId }, select: { userId: true } });
+    if (!record) return res.status(404).json({ success: false, message: 'Transaksi tidak ditemukan.' });
+    if (record.userId !== req.user.id) return res.status(403).json({ success: false, message: 'Akses ditolak.' });
+
+    const { status } = await syncWithMidtrans(referenceId);
+    return res.json({ success: true, data: { referenceId, status } });
+  } catch (error) {
+    console.error('VerifyPayment error:', error.message);
+    return res.status(502).json({ success: false, message: 'Status belum bisa dicek ke Midtrans. Coba lagi sebentar.' });
   }
-
-  await prisma.transaction.update({
-    where: { id: transaction.id },
-    data: { status: 'success' },
-  });
-
-  let updatedTickets = [];
-
-  if (transaction.tipeTransaksi === 'beli_tiket') {
-    const tickets = await prisma.ticket.findMany({
-      where: {
-        userId: transaction.userId,
-        eventId: transaction.eventId,
-        status: 'booking',
-      },
-    });
-
-    for (const ticket of tickets) {
-      const newQrToken = generateDynamicQRToken(ticket.id, transaction.userId, transaction.eventId);
-      const updated = await prisma.ticket.update({
-        where: { id: ticket.id },
-        data: { status: 'lunas', qrToken: newQrToken },
-        include: {
-          event: {
-            select: {
-              id: true,
-              namaEvent: true,
-              lokasi: true,
-              tanggal: true,
-              jamBuka: true,
-              jamTutup: true,
-              kategoriEvent: true,
-              organizer: { select: { nama: true } },
-            },
-          },
-          seat: { select: { id: true, kategori: true, harga: true, benefits: true } },
-        },
-      });
-      updatedTickets.push(updated);
-    }
-
-    // Update promo code usage if applied
-    if (transaction.promoCodeId) {
-      await prisma.promoCode.update({
-        where: { id: transaction.promoCodeId },
-        data: { terpakai: { increment: 1 } },
-      });
-    }
-
-    // Execute automated split settlement to Organizer Wallet
-    try {
-      await settleTransactionSplit(transaction.id);
-    } catch (settleErr) {
-      console.error('[SplitSettlement] Error in processSuccessPayment:', settleErr.message);
-    }
-  } else if (transaction.tipeTransaksi === 'topup_wallet') {
-    await prisma.wallet.upsert({
-      where: { userId: transaction.userId },
-      update: { saldo: { increment: transaction.jumlah } },
-      create: { userId: transaction.userId, saldo: transaction.jumlah },
-    });
-  }
-
-  return updatedTickets;
 };
 
 // ── POST /api/payment/create-snap — Generate Midtrans Snap Token ──
@@ -90,6 +30,9 @@ const createSnap = async (req, res) => {
 
   if (!referenceId) {
     return res.status(400).json({ success: false, message: 'referenceId diperlukan.' });
+  }
+  if (!isMidtransActive()) {
+    return res.status(400).json({ success: false, message: 'Midtrans belum aktif. Isi kunci lewat: npm run midtrans' });
   }
 
   try {
@@ -123,45 +66,23 @@ const createSnap = async (req, res) => {
       });
     }
 
-    const totalBayar = parseFloat(transaction.totalBayar || transaction.jumlah);
+    const totalBayar = Math.round(parseFloat(transaction.totalBayar || transaction.jumlah));
+    const topUp = transaction.tipeTransaksi === 'topup_wallet';
 
-    // Get ticket details for item_details
-    const tickets = await prisma.ticket.findMany({
-      where: { userId: transaction.userId, eventId: transaction.eventId, status: 'booking' },
-      include: {
-        seat: { select: { kategori: true, harga: true } },
-        slot: { select: { section: true, row: true, number: true } },
-      },
-    });
-
-    const items = tickets.map((t, i) => ({
-      id: `ticket-${i + 1}`,
-      name: `${transaction.event?.namaEvent || 'Event'} - ${t.seat.kategori}${t.slot ? ` ${t.slot.section}/${t.slot.row}/${t.slot.number}` : ''}`,
-      price: parseFloat(t.seat.harga),
-      quantity: 1,
-    }));
-
-    // Add discount as negative item if applicable
-    const diskon = parseFloat(transaction.diskon || 0);
-    if (diskon > 0) {
-      items.push({
-        id: 'discount',
-        name: 'Diskon Promo',
-        price: -diskon,
-        quantity: 1,
-      });
+    // Total nol (tiket gratis atau promo 100%) tidak perlu lewat Midtrans.
+    if (totalBayar <= 0) {
+      await settleTransaction(transaction);
+      return res.json({ success: true, data: { referenceId, status: 'success' } });
     }
 
-    // Add platform service fee if paid by buyer
-    if (transaction.feePayer === 'buyer' && parseFloat(transaction.platformFee || 0) > 0) {
-      items.push({
-        id: 'service-fee',
-        name: 'Biaya Layanan Platform',
-        price: parseFloat(transaction.platformFee),
-        quantity: 1,
-      });
+    // Batas bayar di Midtrans disamakan dengan sisa waktu tiket ditahan.
+    const minutes = transaction.expiredAt ? Math.ceil((transaction.expiredAt - Date.now()) / 60000) : 15;
+    if (minutes <= 0) {
+      await failTransaction(transaction);
+      return res.status(400).json({ success: false, message: 'Transaksi kadaluarsa. Silakan pesan ulang.' });
     }
 
+    const label = topUp ? 'Top up saldo SynapseTick' : `Tiket ${transaction.event?.namaEvent || 'Event'}`;
     const snapResult = await createSnapTransaction({
       orderId: referenceId,
       grossAmount: totalBayar,
@@ -170,8 +91,11 @@ const createSnap = async (req, res) => {
         email: transaction.user.email,
         phone: transaction.user.noHp || '',
       },
-      items,
+      // Satu baris berisi total, agar selalu sama dengan gross_amount (diskon dan biaya layanan sudah dihitung).
+      items: [{ id: transaction.tipeTransaksi, name: label, price: totalBayar, quantity: 1 }],
       eventName: transaction.event?.namaEvent || '',
+      minutes,
+      returnPath: topUp ? '/wallet' : `/checkout/${referenceId}`,
     });
 
     // Save snap token to transaction
@@ -192,81 +116,21 @@ const createSnap = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('CreateSnap error:', error);
-    return res.status(500).json({ success: false, message: error.message || 'Gagal membuat pembayaran.' });
+    console.error('CreateSnap error:', error.message);
+    return res.status(error.midtrans ? 502 : 500).json({ success: false, message: error.message || 'Gagal membuat pembayaran.' });
   }
 };
 
 // ── POST /api/payment/midtrans-notification — Webhook from Midtrans ──
 const midtransNotification = async (req, res) => {
   try {
+    // Isi webhook tidak dipercaya begitu saja: status diambil ulang dari Midtrans.
     const verified = await verifyNotification(req.body);
-    const { orderId, transactionStatus, fraudStatus } = verified;
-
-    const transaction = await prisma.transaction.findUnique({ where: { referenceId: orderId } });
-    if (!transaction) {
-      console.warn(`[Midtrans Webhook] Transaction not found: ${orderId}`);
-      return res.status(200).json({ success: true }); // Always return 200 to Midtrans
-    }
-
-    if (transaction.status !== 'pending') {
-      return res.status(200).json({ success: true, message: 'Already processed' });
-    }
-
-    // Determine action based on Midtrans status
-    if (transactionStatus === 'capture' || transactionStatus === 'settlement') {
-      if (fraudStatus === 'accept' || !fraudStatus) {
-        try {
-          const updatedTickets = await processSuccessPayment(transaction);
-
-          // Send email receipt async
-          if (updatedTickets.length > 0 && transaction.tipeTransaksi === 'beli_tiket') {
-            setImmediate(async () => {
-              try {
-                const user = await prisma.user.findUnique({
-                  where: { id: transaction.userId },
-                  select: { id: true, nama: true, email: true, noHp: true },
-                });
-                if (user) {
-                  for (const ticket of updatedTickets) {
-                    await sendTicketReceipt({ ticket: { id: ticket.id }, event: ticket.event, seat: ticket.seat, user });
-                    try {
-                      await sendTicketPurchaseWhatsApp({ ticket: { id: ticket.id }, event: ticket.event, seat: ticket.seat, user });
-                    } catch (waErr) {
-                      console.warn('[WhatsApp] Failed to send ticket purchase notice:', waErr.message);
-                    }
-                  }
-                }
-              } catch (emailErr) {
-                console.error('[Email] Failed:', emailErr.message);
-              }
-            });
-          }
-
-          console.log(`[Midtrans] Payment SUCCESS: ${orderId} (${verified.paymentType})`);
-        } catch (err) {
-          if (err.message === 'EXPIRED') {
-            console.warn(`[Midtrans] Transaction expired: ${orderId}`);
-          } else {
-            throw err;
-          }
-        }
-      }
-    } else if (['deny', 'cancel', 'expire'].includes(transactionStatus)) {
-      await prisma.transaction.update({ where: { referenceId: orderId }, data: { status: 'failed' } });
-      await prisma.ticket.updateMany({
-        where: { userId: transaction.userId, eventId: transaction.eventId, status: 'booking' },
-        data: { status: 'expired' },
-      });
-      console.log(`[Midtrans] Payment FAILED: ${orderId} (${transactionStatus})`);
-    }
-    // 'pending' status = do nothing, wait for settlement
-
-    return res.status(200).json({ success: true });
+    await syncWithMidtrans(verified.orderId);
   } catch (error) {
-    console.error('[Midtrans Webhook] Error:', error);
-    return res.status(200).json({ success: true }); // Always 200 for Midtrans
+    console.error('[Midtrans Webhook] Error:', error.message);
   }
+  return res.status(200).json({ success: true }); // Always 200 for Midtrans
 };
 
 // ── POST /api/payment/callback — Legacy webhook (keep for backward compat) ──
@@ -276,6 +140,11 @@ const paymentCallback = async (req, res) => {
   const webhookSecret = req.headers['x-webhook-secret'];
   if (process.env.NODE_ENV === 'production' && webhookSecret !== process.env.WEBHOOK_SECRET) {
     return res.status(401).json({ success: false, message: 'Unauthorized webhook.' });
+  }
+
+  // Endpoint lama ini menerima status tanpa bukti, jadi ditutup selama Midtrans asli aktif.
+  if (isMidtransActive() && (!process.env.WEBHOOK_SECRET || webhookSecret !== process.env.WEBHOOK_SECRET)) {
+    return res.status(403).json({ success: false, message: 'Pembayaran dikonfirmasi oleh Midtrans.' });
   }
 
   if (!referenceId || !status) {
@@ -293,18 +162,14 @@ const paymentCallback = async (req, res) => {
 
     if (status === 'success') {
       try {
-        const updatedTickets = await processSuccessPayment(transaction);
+        const updatedTickets = (await settleTransaction(transaction)) || [];
         return res.json({ success: true, message: 'Pembayaran berhasil.', data: { referenceId, ticketsUpdated: updatedTickets.length } });
       } catch (err) {
         if (err.message === 'EXPIRED') return res.status(400).json({ success: false, message: 'Transaksi kadaluarsa.' });
         throw err;
       }
     } else if (status === 'failed') {
-      await prisma.transaction.update({ where: { referenceId }, data: { status: 'failed' } });
-      await prisma.ticket.updateMany({
-        where: { userId: transaction.userId, eventId: transaction.eventId, status: 'booking' },
-        data: { status: 'expired' },
-      });
+      await failTransaction(transaction);
       return res.json({ success: true, message: 'Pembayaran gagal.' });
     }
 
@@ -315,7 +180,7 @@ const paymentCallback = async (req, res) => {
   }
 };
 
-// ── POST /api/payment/mock-success — Dev-only ──
+// ── POST /api/payment/mock-success — simulasi (dev) dan bayar pakai saldo ──
 const mockPaymentSuccess = async (req, res) => {
   if (process.env.NODE_ENV === 'production') {
     return res.status(403).json({ success: false, message: 'Endpoint ini hanya untuk testing.' });
@@ -325,64 +190,50 @@ const mockPaymentSuccess = async (req, res) => {
   if (!referenceId) return res.status(400).json({ success: false, message: 'referenceId diperlukan.' });
 
   try {
-    let transaction = await prisma.transaction.findUnique({ where: { referenceId } });
+    const transaction = await prisma.transaction.findUnique({ where: { referenceId } });
     if (!transaction) return res.status(404).json({ success: false, message: 'Transaksi tidak ditemukan.' });
+    if (transaction.userId !== req.user.id) return res.status(403).json({ success: false, message: 'Akses ditolak.' });
     if (transaction.status !== 'pending') return res.status(409).json({ success: false, message: `Sudah diproses: ${transaction.status}` });
 
-    if (metodePembayaran) {
-      // If paying with internal wallet, verify and deduct balance
-      if (metodePembayaran === 'wallet' && transaction.tipeTransaksi === 'beli_tiket') {
-        const wallet = await prisma.wallet.findUnique({ where: { userId: transaction.userId } });
-        const currentBalance = wallet ? Number(wallet.saldo) : 0;
-        const requiredAmount = Number(transaction.totalBayar || transaction.jumlah);
-        if (currentBalance < requiredAmount) {
-          return res.status(400).json({ success: false, message: 'Saldo wallet tidak mencukupi untuk pembayaran ini.' });
-        }
-        await prisma.wallet.update({
-          where: { userId: transaction.userId },
-          data: { saldo: { decrement: requiredAmount } },
-        });
-      }
-
-      transaction = await prisma.transaction.update({
-        where: { referenceId },
-        data: { metodePembayaran },
-      });
+    const withWallet = metodePembayaran === 'wallet';
+    if (withWallet && transaction.tipeTransaksi !== 'beli_tiket') {
+      return res.status(400).json({ success: false, message: 'Saldo hanya bisa dipakai untuk membeli tiket.' });
+    }
+    if (!withWallet && isMidtransActive()) {
+      return res.status(403).json({ success: false, message: 'Midtrans aktif: bayar lewat popup Midtrans, bukan simulasi.' });
     }
 
-    try {
-      const updatedTickets = await processSuccessPayment(transaction);
-
-      // Send email receipt async
-      if (updatedTickets.length > 0) {
-        setImmediate(async () => {
-          try {
-            const user = await prisma.user.findUnique({
-              where: { id: transaction.userId },
-              select: { id: true, nama: true, email: true, noHp: true },
-            });
-            if (user) {
-              for (const ticket of updatedTickets) {
-                await sendTicketReceipt({ ticket: { id: ticket.id, qrToken: ticket.qrToken }, event: ticket.event, seat: ticket.seat, user, transaction });
-                try {
-                  await sendTicketPurchaseWhatsApp({ ticket: { id: ticket.id }, event: ticket.event, seat: ticket.seat, user });
-                } catch (waErr) {
-                  console.warn('[WhatsApp] Failed to send ticket purchase notice:', waErr.message);
-                }
-              }
-            }
-          } catch (emailErr) {
-            console.error('[Email] Failed:', emailErr.message);
-          }
-        });
+    const amount = transaction.totalBayar || transaction.jumlah;
+    if (withWallet) {
+      // Potong saldo secara atomik, hanya kalau cukup.
+      const debit = await prisma.wallet.updateMany({
+        where: { userId: transaction.userId, saldo: { gte: amount } },
+        data: { saldo: { decrement: amount } },
+      });
+      if (!debit.count) {
+        return res.status(400).json({ success: false, message: 'Saldo wallet tidak mencukupi untuk pembayaran ini.' });
       }
+    }
+    const refund = () => (withWallet
+      ? prisma.wallet.update({ where: { userId: transaction.userId }, data: { saldo: { increment: amount } } })
+      : null);
 
+    try {
+      if (metodePembayaran) {
+        await prisma.transaction.update({ where: { referenceId }, data: { metodePembayaran } });
+      }
+      const tickets = await settleTransaction({ ...transaction, ...(metodePembayaran && { metodePembayaran }) });
+      if (tickets === null) {
+        await refund();
+        return res.status(409).json({ success: false, message: 'Sudah diproses.' });
+      }
       return res.json({
         success: true,
-        message: 'Pembayaran berhasil dikonfirmasi! Tiket aktif.',
-        data: { referenceId, status: 'success', tickets: updatedTickets.map(t => ({ id: t.id, status: t.status })) },
+        message: transaction.tipeTransaksi === 'topup_wallet' ? 'Top up berhasil.' : 'Pembayaran berhasil dikonfirmasi! Tiket aktif.',
+        data: { referenceId, status: 'success', tickets: tickets.map((t) => ({ id: t.id, status: t.status })) },
       });
     } catch (err) {
+      await refund();
       if (err.message === 'EXPIRED') return res.status(400).json({ success: false, message: 'Transaksi kadaluarsa.' });
       throw err;
     }
@@ -396,6 +247,13 @@ const mockPaymentSuccess = async (req, res) => {
 const checkPaymentStatus = async (req, res) => {
   const { referenceId } = req.params;
   try {
+    let midtransReachable = true;
+    try {
+      await syncWithMidtrans(referenceId);
+    } catch {
+      midtransReachable = false;
+    }
+
     const transaction = await prisma.transaction.findUnique({
       where: { referenceId },
       include: {
@@ -420,13 +278,10 @@ const checkPaymentStatus = async (req, res) => {
       return res.status(403).json({ success: false, message: 'Akses ditolak.' });
     }
 
-    // Auto-expire check
-    if (transaction.expiredAt && new Date() > transaction.expiredAt && transaction.status === 'pending') {
-      await prisma.transaction.update({ where: { referenceId }, data: { status: 'failed' } });
-      await prisma.ticket.updateMany({
-        where: { userId: transaction.userId, eventId: transaction.eventId, status: 'booking' },
-        data: { status: 'expired' },
-      });
+    // Auto-expire check (ditunda kalau Midtrans tidak bisa dihubungi: bisa jadi sudah dibayar)
+    const unsure = transaction.snapToken && !midtransReachable;
+    if (!unsure && transaction.expiredAt && new Date() > transaction.expiredAt && transaction.status === 'pending') {
+      await failTransaction(transaction);
       return res.json({ success: true, data: { ...transaction, status: 'failed' } });
     }
 
@@ -499,14 +354,14 @@ const topUpWallet = async (req, res) => {
   const { amount, metodePembayaran = 'gopay' } = req.body;
   const userId = req.user.id;
 
-  if (!amount || parseFloat(amount) < 10000) {
+  const parsedAmount = Math.round(Number(amount));
+  if (!(parsedAmount >= 10000)) {
     return res.status(400).json({ success: false, message: 'Minimum top-up Rp 10.000.' });
   }
 
   try {
     const { v4: uuidv4 } = require('uuid');
     const referenceId = `TOPUP-${Date.now().toString().slice(-6)}-${uuidv4().substring(0, 4).toUpperCase()}`;
-    const parsedAmount = parseFloat(amount);
 
     // Realistic channel identifiers
     let vaNumber = null;
@@ -556,6 +411,8 @@ const topUpWallet = async (req, res) => {
 };
 
 module.exports = {
+  getPaymentConfig,
+  verifyPayment,
   createSnap,
   midtransNotification,
   paymentCallback,

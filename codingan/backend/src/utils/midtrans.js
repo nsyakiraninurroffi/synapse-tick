@@ -1,18 +1,40 @@
 const midtransClient = require('midtrans-client');
 
-// ── Midtrans Snap Client ──
-const snap = new midtransClient.Snap({
-  isProduction: process.env.MIDTRANS_IS_PRODUCTION === 'true',
-  serverKey: process.env.MIDTRANS_SERVER_KEY || 'SB-Mid-server-PLACEHOLDER',
-  clientKey: process.env.MIDTRANS_CLIENT_KEY || 'SB-Mid-client-PLACEHOLDER',
+const env = (name) => (process.env[name] || '').trim();
+const serverKey = env('MIDTRANS_SERVER_KEY');
+const clientKey = env('MIDTRANS_CLIENT_KEY');
+const isProduction = env('MIDTRANS_IS_PRODUCTION') === 'true';
+
+const looksReal = (key, kind) =>
+  new RegExp(`^(SB-)?Mid-${kind}-[\\w-]{8,}$`).test(key) && !/YOUR|PLACEHOLDER|x{4,}/i.test(key);
+
+/** Midtrans asli dipakai begitu kedua kunci terisi. PAYMENT_MODE=simulasi mematikannya. */
+const isMidtransActive = () =>
+  env('PAYMENT_MODE') !== 'simulasi' && looksReal(serverKey, 'server') && looksReal(clientKey, 'client');
+
+const publicConfig = () => ({
+  mode: isMidtransActive() ? 'midtrans' : 'simulasi',
+  clientKey: isMidtransActive() ? clientKey : null,
+  isProduction,
 });
 
+// ── Midtrans Snap Client ──
+const snap = new midtransClient.Snap({ isProduction, serverKey, clientKey });
+
 // ── Midtrans Core API Client (for status check & refund) ──
-const coreApi = new midtransClient.CoreApi({
-  isProduction: process.env.MIDTRANS_IS_PRODUCTION === 'true',
-  serverKey: process.env.MIDTRANS_SERVER_KEY || 'SB-Mid-server-PLACEHOLDER',
-  clientKey: process.env.MIDTRANS_CLIENT_KEY || 'SB-Mid-client-PLACEHOLDER',
-});
+const coreApi = new midtransClient.CoreApi({ isProduction, serverKey, clientKey });
+
+// Jangan biarkan halaman menunggu tanpa batas kalau internet bermasalah.
+for (const client of [snap, coreApi]) client.httpClient.http_client.defaults.timeout = 15000;
+
+/** Pesan error Midtrans yang bisa ditindaklanjuti. */
+const explainMidtransError = (error) => {
+  const code = String(error.httpStatusCode || '');
+  if (code === '401') return 'Kunci Midtrans ditolak. Periksa Server Key dan Client Key (Sandbox) lewat: npm run midtrans';
+  if (!code) return 'Server Midtrans tidak bisa dihubungi. Periksa koneksi internet.';
+  const detail = error.ApiResponse?.error_messages?.join(', ') || error.ApiResponse?.status_message;
+  return `Midtrans menolak permintaan (${code})${detail ? `: ${detail}` : ''}.`;
+};
 
 /**
  * Create Midtrans Snap Transaction Token
@@ -24,7 +46,7 @@ const coreApi = new midtransClient.CoreApi({
  * @param {string} params.eventName - For custom display
  * @returns {Promise<{token: string, redirect_url: string}>}
  */
-async function createSnapTransaction({ orderId, grossAmount, customer, items, eventName }) {
+async function createSnapTransaction({ orderId, grossAmount, customer, items, eventName, minutes = 15, returnPath = '/my-tickets' }) {
   const parameter = {
     transaction_details: {
       order_id: orderId,
@@ -42,13 +64,11 @@ async function createSnapTransaction({ orderId, grossAmount, customer, items, ev
       phone: customer.phone || '',
     },
     callbacks: {
-      finish: `${process.env.FRONTEND_URL || 'http://localhost:3000'}/my-tickets`,
-      error: `${process.env.FRONTEND_URL || 'http://localhost:3000'}/my-tickets`,
-      pending: `${process.env.FRONTEND_URL || 'http://localhost:3000'}/my-tickets`,
+      finish: `${process.env.FRONTEND_URL || 'http://localhost:3000'}${returnPath}`,
     },
     expiry: {
       unit: 'minutes',
-      duration: 15, // Payment expires in 15 minutes
+      duration: minutes,
     },
     custom_field1: eventName || '',
   };
@@ -61,7 +81,7 @@ async function createSnapTransaction({ orderId, grossAmount, customer, items, ev
     };
   } catch (error) {
     console.error('[Midtrans] Failed to create Snap transaction:', error.message);
-    throw new Error(`Midtrans Snap error: ${error.message}`);
+    throw Object.assign(new Error(explainMidtransError(error)), { midtrans: true });
   }
 }
 
@@ -98,9 +118,12 @@ async function checkTransactionStatus(orderId) {
     const response = await coreApi.transaction.status(orderId);
     return response;
   } catch (error) {
-    console.error('[Midtrans] Status check failed:', error.message);
+    if (String(error.httpStatusCode) !== '404') console.error('[Midtrans] Status check failed:', error.message);
     throw error;
   }
 }
 
-module.exports = { snap, coreApi, createSnapTransaction, verifyNotification, checkTransactionStatus };
+module.exports = {
+  snap, coreApi, createSnapTransaction, verifyNotification, checkTransactionStatus,
+  isMidtransActive, publicConfig, explainMidtransError,
+};

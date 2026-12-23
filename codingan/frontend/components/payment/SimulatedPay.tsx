@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Script from 'next/script';
 import { QRCodeSVG } from 'qrcode.react';
 import {
   CreditCard,
@@ -12,7 +11,6 @@ import {
   Check,
   Copy,
   Loader2,
-  ChevronRight,
   Info,
   ExternalLink,
   CheckCircle2,
@@ -24,18 +22,10 @@ import { paymentAPI, walletAPI } from '@/lib/api';
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
 
-interface MidtransCheckoutProps {
+interface SimulatedPayProps {
   referenceId: string;
   totalBayar: number;
   onSuccess?: () => void;
-  onPending?: () => void;
-  onError?: (err: any) => void;
-}
-
-declare global {
-  interface Window {
-    snap: any;
-  }
 }
 
 type PaymentCategory = 'ewallet' | 'qris' | 'va' | 'wallet' | 'card';
@@ -56,17 +46,15 @@ const BANKS = [
 
 type SimStep = 'idle' | 'authorize' | 'processing';
 
-export default function MidtransCheckout({
+/** Dipakai selama kunci Midtrans belum diisi (npm run midtrans). Tidak ada dana yang ditarik. */
+export default function SimulatedPay({
   referenceId,
   totalBayar,
   onSuccess,
-  onPending,
-  onError,
-}: MidtransCheckoutProps) {
+}: SimulatedPayProps) {
   const [category, setCategory] = useState<PaymentCategory>('ewallet');
   const [selectedSubMethod, setSelectedSubMethod] = useState<string>('gopay');
   const [loading, setLoading] = useState(false);
-  const [snapToken, setSnapToken] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
   // Simulated-flow step state (demo mode only)
@@ -77,21 +65,6 @@ export default function MidtransCheckout({
   // SynapseTick internal wallet balance
   const [walletBalance, setWalletBalance] = useState<number | null>(null);
   const [walletLoading, setWalletLoading] = useState(false);
-
-  const clientKey = process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY || '';
-  const isProduction = process.env.NEXT_PUBLIC_MIDTRANS_IS_PRODUCTION === 'true';
-  const snapScriptUrl = isProduction
-    ? 'https://app.midtrans.com/snap/snap.js'
-    : 'https://app.sandbox.midtrans.com/snap/snap.js';
-
-  // Detect whether real Midtrans credentials are configured.
-  // When the client key is still the placeholder, we run an honest,
-  // clearly-labelled simulation instead of pretending to charge a card.
-  // Bawaan: simulasi. Snap asli butuh webhook publik (tidak sampai ke localhost), jadi harus diaktifkan
-  // sengaja dengan NEXT_PUBLIC_PAYMENT_MODE=midtrans.
-  const [snapFailed, setSnapFailed] = useState(false);
-  const isDemoMode =
-    process.env.NEXT_PUBLIC_PAYMENT_MODE !== 'midtrans' || snapFailed || !/^(SB-)?Mid-client-(?!x+$|PLACEHOLDER|YOUR)[\w-]{8,}$/i.test(clientKey || '');
 
   // Fetch wallet balance when wallet category is opened
   useEffect(() => {
@@ -125,52 +98,6 @@ export default function MidtransCheckout({
     setTimeout(() => setCopied(false), 2000);
   };
 
-  // ── Real Midtrans Snap popup (production path) ──
-  const handleMidtransSnap = async () => {
-    setLoading(true);
-    try {
-      let token = snapToken;
-      if (!token) {
-        const res = await paymentAPI.createSnap(referenceId);
-        token = res.data.data.snapToken;
-        setSnapToken(token);
-      }
-
-      if (window.snap && token) {
-        window.snap.pay(token, {
-          onSuccess: () => {
-            toast.success('Pembayaran berhasil.');
-            if (onSuccess) onSuccess();
-          },
-          onPending: () => {
-            toast.info('Pembayaran sedang diproses.');
-            if (onPending) onPending();
-          },
-          onError: (result: any) => {
-            toast.error('Pembayaran gagal atau dibatalkan.');
-            if (onError) onError(result);
-          },
-          onClose: () => {
-            toast.info('Popup pembayaran ditutup.');
-          },
-        });
-      } else {
-        throw new Error('Snap tidak tersedia');
-      }
-    } catch (err: any) {
-      console.error('Midtrans Snap error:', err);
-      if (process.env.NODE_ENV !== 'production') {
-        setSnapFailed(true);
-        toast.info('Midtrans tidak bisa dihubungi, beralih ke mode simulasi. Tekan bayar sekali lagi.');
-      } else {
-        toast.error('Gagal membuka halaman pembayaran Midtrans.');
-      }
-      if (onError) onError(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   // ── Confirm the (simulated) payment with the backend ──
   const confirmPayment = async (method: string) => {
     setLoading(true);
@@ -188,27 +115,20 @@ export default function MidtransCheckout({
       const errMsg = err.response?.data?.message || 'Gagal memproses pembayaran.';
       toast.error(errMsg);
       setSimStep('idle');
-      if (onError) onError(err);
     } finally {
       setLoading(false);
     }
   };
 
-  // Route the primary action: real Snap in production, honest simulation in demo
   const handlePay = (method: string) => {
-    if (!isDemoMode) {
-      handleMidtransSnap();
+    if (category === 'wallet') {
+      confirmPayment('wallet');
+    } else if (category === 'va' || category === 'qris') {
+      setSimStep('processing');
+      confirmPayment(method);
     } else {
-      // Enter the method-specific simulation step
-      if (category === 'wallet') {
-        confirmPayment('wallet');
-      } else if (category === 'va' || category === 'qris') {
-        setSimStep('processing');
-        confirmPayment(method);
-      } else {
-        // e-wallet & card show an authorization step first
-        setSimStep('authorize');
-      }
+      // e-wallet & card show an authorization step first
+      setSimStep('authorize');
     }
   };
 
@@ -216,14 +136,6 @@ export default function MidtransCheckout({
 
   return (
     <>
-      {!isDemoMode && (
-        <Script
-          src={snapScriptUrl}
-          data-client-key={clientKey}
-          onLoad={() => {}}
-        />
-      )}
-
       <div
         className="rounded-3xl overflow-hidden"
         style={{
@@ -242,30 +154,16 @@ export default function MidtransCheckout({
               <span className="text-xs font-bold text-accent-ink">
                 Metode Pembayaran
               </span>
-              {isDemoMode && (
-                <span
-                  className="text-[10px] font-bold px-2 py-0.5 rounded-md"
-                  style={{
-                    background: 'rgba(255,159,10,0.14)',
-                    color: '#b45309',
-                    border: '1px solid rgba(255,159,10,0.28)',
-                  }}
-                >
-                  Mode Simulasi
-                </span>
-              )}
-              {!isDemoMode && (
-                <span
-                  className="text-[10px] font-bold px-2 py-0.5 rounded-md flex items-center gap-1"
-                  style={{
-                    background: 'rgba(52,199,89,0.12)',
-                    color: '#059669',
-                    border: '1px solid rgba(52,199,89,0.20)',
-                  }}
-                >
-                  <Lock className="w-3 h-3" /> Terenkripsi
-                </span>
-              )}
+              <span
+                className="text-[10px] font-bold px-2 py-0.5 rounded-md"
+                style={{
+                  background: 'rgba(255,159,10,0.14)',
+                  color: '#b45309',
+                  border: '1px solid rgba(255,159,10,0.28)',
+                }}
+              >
+                Mode Simulasi
+              </span>
             </div>
             <h3 className="text-sm font-bold mt-0.5" style={{ color: 'var(--text-1)' }}>
               Pilih Kanal Pembayaran
@@ -394,9 +292,8 @@ export default function MidtransCheckout({
                         Cara kerja
                       </p>
                       <p className="text-[11px]" style={{ color: 'var(--text-3)' }}>
-                        {isDemoMode
-                          ? 'Pada mode simulasi, Anda akan diminta konfirmasi PIN layaknya aplikasi e-wallet asli. Tidak ada dana nyata yang ditarik.'
-                          : `Anda akan diarahkan ke aplikasi ${selectedSubMethod} untuk konfirmasi PIN.`}
+                        Pada mode simulasi, Anda akan diminta konfirmasi PIN layaknya aplikasi e-wallet asli. Tidak ada
+                        dana nyata yang ditarik.
                       </p>
                     </div>
 
@@ -455,7 +352,6 @@ export default function MidtransCheckout({
                   ))}
                 </div>
 
-                {isDemoMode ? (
                   <div
                     className="p-4 rounded-2xl space-y-2.5"
                     style={{
@@ -492,24 +388,6 @@ export default function MidtransCheckout({
                       <p>• Masukkan nomor VA di atas dan konfirmasi pembayaran</p>
                     </div>
                   </div>
-                ) : (
-                  <div
-                    className="p-4 rounded-2xl text-xs space-y-1"
-                    style={{
-                      background: 'var(--glass-bg)',
-                      border: '1px solid var(--glass-border)',
-                    }}
-                  >
-                    <p className="font-semibold flex items-center gap-1.5" style={{ color: 'var(--text-1)' }}>
-                      <Info className="w-3.5 h-3.5 text-accent-ink" />
-                      Instruksi
-                    </p>
-                    <p className="text-[11px]" style={{ color: 'var(--text-3)' }}>
-                      Nomor Virtual Account {selectedSubMethod.toUpperCase()} akan diterbitkan oleh Midtrans setelah
-                      Anda menekan tombol di bawah.
-                    </p>
-                  </div>
-                )}
 
                 <button
                   type="button"
@@ -522,14 +400,10 @@ export default function MidtransCheckout({
                       <Loader2 className="w-4 h-4 animate-spin" />
                       <span>Memverifikasi Pembayaran...</span>
                     </>
-                  ) : isDemoMode ? (
+                  ) : (
                     <>
                       <CheckCircle2 className="w-4 h-4" />
                       <span>Saya Sudah Transfer / Konfirmasi Bayar</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Buat Virtual Account</span>
                     </>
                   )}
                 </button>
@@ -724,9 +598,8 @@ export default function MidtransCheckout({
                         Pembayaran Kartu yang Aman
                       </p>
                       <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-3)' }}>
-                        {isDemoMode
-                          ? 'Pada mode simulasi, otorisasi kartu disimulasikan. SynapseTick tidak pernah menyimpan nomor kartu atau CVV Anda.'
-                          : 'Anda akan diarahkan ke halaman pembayaran Midtrans yang aman (PCI-DSS) untuk memasukkan data kartu. SynapseTick tidak menyimpan data kartu Anda.'}
+                        Pada mode simulasi, otorisasi kartu disimulasikan. SynapseTick tidak pernah menyimpan nomor
+                        kartu atau CVV Anda.
                       </p>
                     </div>
 
@@ -749,17 +622,6 @@ export default function MidtransCheckout({
                       )}
                     </button>
 
-                    {!isDemoMode && (
-                      <button
-                        type="button"
-                        onClick={handleMidtransSnap}
-                        disabled={loading}
-                        className="w-full py-2.5 text-[11px] font-semibold text-accent-ink hover:underline flex items-center justify-center gap-1"
-                      >
-                        <span>Buka Midtrans Snap Popup</span>
-                        <ChevronRight className="w-3 h-3" />
-                      </button>
-                    )}
                   </>
                 )}
               </motion.div>
@@ -776,14 +638,10 @@ export default function MidtransCheckout({
             color: 'var(--text-3)',
           }}
         >
-          {isDemoMode ? (
-            <span>
-              Mode Simulasi — untuk pengalaman pembayaran sesungguhnya, konfigurasi kunci Midtrans di{' '}
-              <code className="font-mono">.env.local</code>.
-            </span>
-          ) : (
-            <span>Pembayaran diproses secara aman oleh Midtrans.</span>
-          )}
+          <span>
+            Mode Simulasi. Untuk pembayaran Midtrans asli, jalankan <code className="font-mono">npm run midtrans</code> di
+            folder backend.
+          </span>
         </div>
       </div>
     </>

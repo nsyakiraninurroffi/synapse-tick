@@ -38,8 +38,15 @@ async function call(label, path, body) {
   const login = await call('login pengunjung', '/auth/login', { email: 'pengunjung@synapsetick.com', password: 'password123' });
   token = login.token;
 
+  const { mode } = await call('baca mode pembayaran', '/payment/config');
+  console.log(`Mode pembayaran = ${mode}`);
+  // Simulasi: langsung dikonfirmasi. Midtrans: cukup pastikan tagihannya diterima Midtrans.
+  const pay = (label, referenceId) => (mode === 'midtrans'
+    ? call(`${label}: Midtrans menerima tagihan`, '/payment/create-snap', { referenceId })
+    : call(`${label}: konfirmasi simulasi`, '/payment/mock-success', { referenceId, metodePembayaran: 'qris' }));
+
   const topup = await call('buat tagihan top up', '/payment/topup', { amount: 50000, metodePembayaran: 'qris' });
-  await call('konfirmasi top up', '/payment/mock-success', { referenceId: topup.referenceId, metodePembayaran: 'qris' });
+  await pay('top up', topup.referenceId);
 
   const events = await call('daftar event', '/events');
   let seat;
@@ -51,6 +58,6 @@ async function call(label, path, body) {
   if (!seat) return console.log('GAGAL  tidak ada tiket tanpa nomor kursi. Jalankan: npm run reset:demo');
 
   const booking = await call('pesan tiket', '/tickets/book', { seatId: seat.id, quantity: 1 });
-  await call('bayar tiket', '/payment/mock-success', { referenceId: booking.transaction.referenceId, metodePembayaran: 'qris' });
+  await pay('tiket', booking.transaction.referenceId);
   console.log('\nSEMUA OK. Backend dan database beres; kalau di browser masih gagal, logout lalu login lagi dan tekan Ctrl+Shift+R.');
 })();

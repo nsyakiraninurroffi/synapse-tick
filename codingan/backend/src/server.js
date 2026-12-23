@@ -116,6 +116,11 @@ const server = app.listen(PORT, () => {
   console.log(`🚀 Server running on http://localhost:${PORT}`);
   console.log(`📚 Health check: http://localhost:${PORT}/health`);
   console.log(`🌍 Environment: ${process.env.NODE_ENV}`);
+  const { mode, isProduction } = require('./utils/midtrans').publicConfig();
+  console.log(mode === 'midtrans'
+    ? `💳 Pembayaran: Midtrans ${isProduction ? 'PRODUCTION (uang asli)' : 'Sandbox'}`
+    : '💳 Pembayaran: SIMULASI. Untuk Midtrans asli jalankan: npm run midtrans');
+  require('./services/payment.service').startPaymentWatcher();
 });
 
 // Graceful EADDRINUSE handling — auto-retry after killing stale process

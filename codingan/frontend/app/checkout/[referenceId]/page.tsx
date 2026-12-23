@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { paymentAPI } from '@/lib/api';
-import MidtransCheckout from '@/components/payment/MidtransCheckout';
+import PaymentPanel from '@/components/payment/PaymentPanel';
 import CountdownTimer from '@/components/ui/CountdownTimer';
 import {
   Ticket,
@@ -145,7 +145,7 @@ export default function CheckoutPage() {
     return (
       <div className="min-h-screen pt-24 pb-24 px-4 sm:px-6 lg:px-8 max-w-3xl mx-auto space-y-8">
         {/* Checkout Step Indicator */}
-        <CheckoutStepper current={2} />
+        <CheckoutStepper current={3} />
 
         {/* Animated Success Banner */}
         <motion.div
@@ -392,7 +392,7 @@ export default function CheckoutPage() {
   return (
     <div className="min-h-screen pt-24 pb-24 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto space-y-6">
       {/* Checkout Step Indicator */}
-      <CheckoutStepper current={1} />
+      <CheckoutStepper current={2} />
 
       {/* Header Back Link */}
       <Link
@@ -557,13 +557,10 @@ export default function CheckoutPage() {
               </Link>
             </div>
           ) : (
-            <MidtransCheckout
+            <PaymentPanel
               referenceId={transaction.referenceId}
               totalBayar={Number(transaction.totalBayar || transaction.jumlah)}
-              onSuccess={() => {
-                fetchStatus();
-              }}
-              onPending={() => fetchStatus()}
+              onSuccess={fetchStatus}
             />
           )}
         </div>
@@ -573,7 +570,7 @@ export default function CheckoutPage() {
 }
 
 /* ── Checkout progress stepper: Pesan → Bayar → Selesai ── */
-function CheckoutStepper({ current }: { current: 1 | 2 }) {
+function CheckoutStepper({ current }: { current: 2 | 3 }) {
   const steps = [
     { label: 'Pesan Tiket', desc: 'Pilih kursi & jumlah' },
     { label: 'Pembayaran', desc: 'Selesaikan pembayaran' },

@@ -1,5 +1,6 @@
 const prisma = require('../config/prisma');
-const { createSnapTransaction } = require('../utils/midtrans');
+const { createSnapTransaction, isMidtransActive } = require('../utils/midtrans');
+const { activatePlan } = require('../services/payment.service');
 const { v4: uuidv4 } = require('uuid');
 
 // GET /api/subscription/plans — Get all active subscription plans from DB
@@ -134,38 +135,9 @@ const upgradeSubscription = async (req, res) => {
     const periodStart = new Date();
     const periodEnd = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 30 days
 
-    // In development mode: instant upgrade option
-    if (process.env.NODE_ENV !== 'production' && req.body.isInstant) {
-      const updated = await prisma.subscription.upsert({
-        where: { userId: user.id },
-        update: {
-          planId: plan.id,
-          tier: plan.tier,
-          activeEventLimit: plan.eventLimit,
-          serviceFeePercent: plan.feePercent,
-          allowNumberedSeats: plan.allowNumberedSeats,
-          allowCustomBranding: plan.allowCustomBranding,
-          allowCustomDomain: plan.allowCustomDomain,
-          allowRemoveWatermark: plan.allowRemoveWatermark,
-          allowAiAnalytics: plan.allowAiAnalytics,
-          validUntil: periodEnd,
-          isActive: true,
-        },
-        create: {
-          userId: user.id,
-          planId: plan.id,
-          tier: plan.tier,
-          activeEventLimit: plan.eventLimit,
-          serviceFeePercent: plan.feePercent,
-          allowNumberedSeats: plan.allowNumberedSeats,
-          allowCustomBranding: plan.allowCustomBranding,
-          allowCustomDomain: plan.allowCustomDomain,
-          allowRemoveWatermark: plan.allowRemoveWatermark,
-          allowAiAnalytics: plan.allowAiAnalytics,
-          validUntil: periodEnd,
-          isActive: true,
-        },
-      });
+    // Aktif langsung hanya untuk paket gratis atau saat pembayaran disimulasikan.
+    if (price <= 0 || (!isMidtransActive() && process.env.NODE_ENV !== 'production' && req.body.isInstant)) {
+      const updated = await activatePlan(user.id, plan, periodEnd);
 
       // Record in BillingHistory
       await prisma.billingHistory.create({
@@ -208,6 +180,8 @@ const upgradeSubscription = async (req, res) => {
         },
       ],
       eventName: `Upgrade Paket: ${plan.namaPlan}`,
+      minutes: 60,
+      returnPath: '/dashboard/organizer/subscription',
     });
 
     // Record pending invoice in BillingHistory
@@ -244,7 +218,7 @@ const upgradeSubscription = async (req, res) => {
     });
   } catch (error) {
     console.error('UpgradeSubscription error:', error);
-    return res.status(500).json({ success: false, message: 'Gagal membuat pembayaran langganan.' });
+    return res.status(error.midtrans ? 502 : 500).json({ success: false, message: error.midtrans ? error.message : 'Gagal membuat pembayaran langganan.' });
   }
 };
 

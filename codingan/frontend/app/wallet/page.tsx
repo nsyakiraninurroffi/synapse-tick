@@ -4,6 +4,7 @@ import HandNote from '@/components/ui/HandNote';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { walletAPI, paymentAPI } from '@/lib/api';
+import { confirmPayment, payWithSnap, paymentErrorMessage, usePaymentConfig } from '@/lib/payment';
 import { useAuthStore } from '@/store/authStore';
 import { useMounted } from '@/lib/hooks/useMounted';
 import {
@@ -64,6 +65,8 @@ export default function WalletPage() {
   const [submitting, setSubmitting] = useState(false);
   const [paymentData, setPaymentData] = useState<any>(null);
   const [copiedVa, setCopiedVa] = useState(false);
+  const { config: payConfig } = usePaymentConfig();
+  const useMidtrans = payConfig?.mode === 'midtrans';
 
   const fetchWallet = async () => {
     try {
@@ -91,6 +94,29 @@ export default function WalletPage() {
     fetchWallet();
   }, [isAuthenticated, router]);
 
+  const finishTopUp = () => {
+    setTopUpStep('success');
+    fetchWallet();
+    toast.success(`Saldo +Rp ${Number(amount).toLocaleString('id-ID')} berhasil ditambahkan!`);
+  };
+
+  // Midtrans asli: buka popup, atau cek ulang status tagihan yang sama.
+  const runMidtrans = async (referenceId: string, action: 'popup' | 'check') => {
+    if (!payConfig) return;
+    setSubmitting(true);
+    try {
+      const result =
+        action === 'popup' ? await payWithSnap(referenceId, payConfig) : await confirmPayment(referenceId);
+      if (result === 'success') finishTopUp();
+      else if (result === 'failed') toast.error('Pembayaran gagal atau kedaluwarsa. Buat tagihan baru.');
+      else if (action === 'check') toast.info('Midtrans belum menerima pembayaran untuk tagihan ini.');
+    } catch (err) {
+      toast.error(paymentErrorMessage(err));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   // Step 1 -> Step 2: Request payment instruction
   const handleProceedToPayment = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -105,6 +131,7 @@ export default function WalletPage() {
       const res = await paymentAPI.topUp({ amount: val, metodePembayaran: selectedMethod });
       setPaymentData(res.data.data);
       setTopUpStep('payment');
+      if (useMidtrans) await runMidtrans(res.data.data.referenceId, 'popup');
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'Gagal membuat tagihan top-up.');
     } finally {
@@ -120,9 +147,7 @@ export default function WalletPage() {
     try {
       const res = await paymentAPI.mockSuccess(paymentData.referenceId, selectedMethod);
       if (res.data.success) {
-        setTopUpStep('success');
-        fetchWallet();
-        toast.success(`Saldo +Rp ${Number(amount).toLocaleString('id-ID')} berhasil ditambahkan!`);
+        finishTopUp();
       }
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'Konfirmasi pembayaran gagal.');
@@ -456,6 +481,11 @@ export default function WalletPage() {
               </div>
 
               {/* Payment Methods */}
+              {useMidtrans ? (
+                <p className="text-xs text-[hsl(var(--text-secondary))]">
+                  Metode (QRIS, GoPay, virtual account, kartu) dipilih di jendela Midtrans.
+                </p>
+              ) : (
               <div className="space-y-2">
                 <label className="text-xs font-bold text-[hsl(var(--text-secondary))]">
                   Metode Pembayaran
@@ -484,11 +514,12 @@ export default function WalletPage() {
                   })}
                 </div>
               </div>
+              )}
 
               <div className="pt-2">
                 <button
                   type="submit"
-                  disabled={submitting}
+                  disabled={submitting || !payConfig}
                   className="w-full py-3.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1a0804] font-bold text-xs shadow-lg transition-all flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-50"
                 >
                   {submitting ? (
@@ -507,7 +538,43 @@ export default function WalletPage() {
           )}
 
           {/* STEP 2: Realistic Payment Screen (VA / QRIS) */}
-          {topUpStep === 'payment' && paymentData && (
+          {topUpStep === 'payment' && paymentData && useMidtrans && (
+            <motion.div key="step-midtrans" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4 pt-2 text-center">
+              <p className="text-sm font-bold text-[hsl(var(--text-primary))]">
+                Menunggu pembayaran Rp {Number(paymentData.jumlah).toLocaleString('id-ID')}
+              </p>
+              <p className="text-xs text-[hsl(var(--text-secondary))]">
+                Tagihan {paymentData.referenceId}. Saldo bertambah setelah Midtrans menerima pembayaran.
+              </p>
+              <button
+                type="button"
+                onClick={() => runMidtrans(paymentData.referenceId, 'popup')}
+                disabled={submitting}
+                className="w-full py-3.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1a0804] font-bold text-xs flex items-center justify-center gap-2 disabled:opacity-60"
+              >
+                {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
+                {submitting ? 'Memproses...' : 'Buka pembayaran Midtrans'}
+              </button>
+              <button
+                type="button"
+                onClick={() => runMidtrans(paymentData.referenceId, 'check')}
+                disabled={submitting}
+                className="w-full py-2.5 rounded-xl border border-[hsl(var(--border-color))] text-xs font-bold text-[hsl(var(--text-secondary))] disabled:opacity-60"
+              >
+                Sudah bayar? Cek status
+              </button>
+              {!payConfig?.isProduction && (
+                <p className="text-[11px] text-[hsl(var(--text-muted))]">
+                  Sandbox, tanpa uang asli.{' '}
+                  <a href="https://simulator.sandbox.midtrans.com" target="_blank" rel="noreferrer" className="font-semibold text-accent-ink underline">
+                    Buka simulator Midtrans
+                  </a>
+                </p>
+              )}
+            </motion.div>
+          )}
+
+          {topUpStep === 'payment' && paymentData && !useMidtrans && (
             <motion.div
               key="step-payment"
               initial={{ opacity: 0, x: 10 }}
