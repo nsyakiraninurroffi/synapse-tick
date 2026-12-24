@@ -236,6 +236,7 @@
     inset: 0;
     z-index: -1;
     pointer-events: none;
+    will-change: transform; /* lapisan sendiri, tidak digambar ulang saat scroll */
     background:
       radial-gradient(60vw 50vh at 8% 0%, var(--ambient-a), transparent 70%),
       radial-gradient(55vw 55vh at 100% 35%, var(--ambient-b), transparent 70%);
@@ -271,11 +272,11 @@
 
 @layer components {
 
-  /* ===== Permukaan kaca ===== */
+  /* ===== Permukaan kaca =====
+     Kartu cukup tembus pandang tanpa backdrop-filter: di atas latar yang lembut hasilnya sama,
+     sedangkan blur per kartu membuat scroll patah-patah. Blur dipakai di navbar, menu, dan modal saja. */
   .glass, .card, .frosted-glass, .clear-glass, .glass-card, .bento-card {
     background: var(--surface-glass);
-    -webkit-backdrop-filter: blur(14px) saturate(130%);
-    backdrop-filter: blur(14px) saturate(130%);
     border: 1px solid var(--glass-border);
     box-shadow: var(--surface-glass-shadow);
   }
@@ -287,12 +288,6 @@
     border-color: var(--glass-border-hover);
   }
   .bento-card { overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
-  @media (pointer: coarse) {
-    .glass, .card, .frosted-glass, .clear-glass, .glass-card, .bento-card {
-      -webkit-backdrop-filter: blur(8px);
-      backdrop-filter: blur(8px);
-    }
-  }
 
   /* Sobekan karcis: dua lubang di sisi kiri dan kanan */
   .ticket-notch { position: relative; }

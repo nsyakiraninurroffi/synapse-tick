@@ -745,6 +745,7 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
   }
 
   const onDown = (e: PointerEvent) => {
+    inputAt = performance.now();
     el.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size === 1) down = { x: e.clientX, y: e.clientY, t: performance.now(), moved: false };
@@ -755,6 +756,7 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
     }
   };
   const onMove = (e: PointerEvent) => {
+    inputAt = performance.now();
     const prev = pointers.get(e.pointerId);
     if (!prev) return hover(e);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -805,6 +807,7 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
   const onWheel = (e: WheelEvent) => {
     if (mode !== 'overview' || options.embedded) return;
     e.preventDefault();
+    inputAt = performance.now();
     orbit.zoomed = true;
     orbit.radius = Math.min(orbitMax(), Math.max(80, orbit.radius * Math.exp(e.deltaY * 0.001)));
   };
@@ -816,7 +819,16 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
   el.addEventListener('wheel', onWheel, { passive: false });
 
   // ---------- ukuran dan putaran render
+  // Gambar penuh hanya saat ada interaksi; saat diam 30 fps, saat halaman digulir berhenti dulu.
+  let scrollAt = -1e9;
+  let inputAt = -1e9;
+  let drawnAt = 0;
+  let weak = false; // perangkat tanpa GPU yang memadai: tidak berputar sendiri
+  const onScroll = () => { scrollAt = performance.now(); };
+  if (options.embedded) window.addEventListener('scroll', onScroll, { passive: true });
+
   function resize() {
+    drawnAt = 0; scrollAt = -1e9; // ukuran berubah mengosongkan kanvas, jadi gambar ulang segera
     const w = Math.max(1, host.clientWidth);
     const h = Math.max(1, host.clientHeight);
     renderer.setSize(w, h, false);
@@ -842,13 +854,22 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
 
   let raf = 0;
   let running = true;
-  let lastFrame = performance.now();
-  const perf = { sum: 0, n: 0, last: performance.now() };
+  let tick = performance.now();
+  let drew = false;
+  const perf = { sum: 0, n: 0 };
   const frame = (now: number) => {
     if (!running) return;
     raf = requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (now - lastFrame) / 1000);
-    lastFrame = now;
+    // Jeda setelah frame yang digambar menunjukkan berat tidaknya gambar di perangkat ini.
+    if (drew) { perf.sum += now - tick; perf.n += 1; }
+    tick = now;
+    drew = false;
+    if (now - scrollAt < 160) return;
+    const busy = tween || pointers.size > 0 || now - inputAt < 800;
+    if (!busy && now - drawnAt < (weak ? 600 : 32)) return;
+    const dt = Math.min(0.1, (now - drawnAt) / 1000);
+    drawnAt = now;
+    drew = true;
 
     if (tween) {
       const k = Math.min(1, (now - tween.start) / tween.dur);
@@ -885,12 +906,12 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
     camera.lookAt(live.target);
     renderer.render(scene, camera);
 
-    // Ukur rata-rata waktu per frame tiap ~40 frame, lalu naik/turunkan resolusi.
-    perf.sum += now - perf.last; perf.n += 1; perf.last = now;
-    if (perf.n >= 40) {
+    // Tiap ~20 frame yang digambar, naik/turunkan resolusi sesuai kemampuan perangkat.
+    if (perf.n >= 20) {
       const avg = perf.sum / perf.n;
       perf.sum = 0; perf.n = 0;
       if (avg > 24 && ratio > minRatio) { ratio = Math.max(minRatio, ratio - 0.25); renderer.setPixelRatio(ratio); resize(); }
+      else if (avg > 70 && !weak) { weak = true; orbit.auto = false; }
       else if (avg < 15 && ratio < maxRatio) { ratio = Math.min(maxRatio, ratio + 0.25); renderer.setPixelRatio(ratio); resize(); }
     }
   };
@@ -907,7 +928,7 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
     setActive(active) {
       if (active === running) return;
       running = active;
-      if (active) { lastFrame = performance.now(); perf.last = lastFrame; perf.sum = 0; perf.n = 0; raf = requestAnimationFrame(frame); } else cancelAnimationFrame(raf);
+      if (active) { drawnAt = 0; drew = false; perf.sum = 0; perf.n = 0; raf = requestAnimationFrame(frame); } else cancelAnimationFrame(raf);
     },
     dispose() {
       cancelAnimationFrame(raf);
@@ -918,6 +939,7 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
       el.removeEventListener('pointercancel', onUp);
       el.removeEventListener('pointerleave', onLeave);
       el.removeEventListener('wheel', onWheel);
+      window.removeEventListener('scroll', onScroll);
       if (audience) dropPeople(audience);
       for (const d of disposables) d.dispose();
       for (const section of Array.from(sections.values())) section.mesh?.dispose();
