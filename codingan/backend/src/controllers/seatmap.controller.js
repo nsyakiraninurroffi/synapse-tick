@@ -2,6 +2,7 @@ const { hasEnded } = require('../utils/eventTime');
 const { Prisma } = require('@prisma/client');
 const { v4: uuidv4 } = require('uuid');
 const prisma = require('../config/prisma');
+const { purchaseBlock } = require('../services/purchaseRules.service');
 const { calculateSplitPayment, getOrganizerTierFee } = require('../services/billing.service');
 const { seatKey } = require('../lib/stadium');
 
@@ -89,6 +90,9 @@ const bookSeats = async (req, res) => {
     if (!event || !event.isPublished) return res.status(404).json({ success: false, message: 'Event belum tersedia.' });
     if (!event.layout) return res.status(400).json({ success: false, message: 'Event ini tidak memakai denah kursi.' });
     if (hasEnded(event)) return res.status(400).json({ success: false, message: 'Event ini sudah berakhir, penjualan tiket ditutup.' });
+
+    const blocked = purchaseBlock(buyer, event);
+    if (blocked) return res.status(403).json({ success: false, ...blocked });
 
     const maxTicket = event.maxTicketPerUser || 4;
     if (seats.length > maxTicket) {

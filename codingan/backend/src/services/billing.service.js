@@ -1,4 +1,5 @@
 const prisma = require('../config/prisma');
+const { getCurrentSubscription } = require('./subscription.service');
 
 /**
  * Service Billing & Split Payment Engine SynapseTick SaaS
@@ -58,32 +59,7 @@ const calculateSplitPayment = ({
  * @param {string} organizerId
  */
 const getOrganizerTierFee = async (organizerId) => {
-  let subscription = await prisma.subscription.findUnique({
-    where: { userId: organizerId },
-    include: { plan: true },
-  });
-
-  if (!subscription) {
-    const freePlan = await prisma.subscriptionPlan.findUnique({
-      where: { tier: 'free' },
-    });
-
-    subscription = await prisma.subscription.create({
-      data: {
-        userId: organizerId,
-        tier: 'free',
-        planId: freePlan ? freePlan.id : null,
-        activeEventLimit: freePlan ? freePlan.eventLimit : 2,
-        serviceFeePercent: freePlan ? freePlan.feePercent : 5.0,
-        allowNumberedSeats: false,
-        allowCustomBranding: false,
-        allowCustomDomain: false,
-        allowRemoveWatermark: false,
-        allowAiAnalytics: false,
-      },
-      include: { plan: true },
-    });
-  }
+  const subscription = await getCurrentSubscription(organizerId);
 
   const feePercent = subscription.plan
     ? parseFloat(subscription.plan.feePercent.toString())

@@ -37,6 +37,10 @@ const organizerNavItems: DashboardNavItem[] = [
   { label: 'Buat Event Baru', href: '/events/create', icon: Plus },
 ];
 
+const labelClass = 'block text-xs font-bold text-[hsl(var(--text-secondary))]';
+const hintClass = 'block text-[11px] text-[hsl(var(--text-muted))]';
+const fieldClass = 'h-12 w-full min-w-0 rounded-xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-secondary))] px-4 text-sm font-semibold text-[hsl(var(--text-primary))] outline-none focus:ring-2 focus:ring-brand-500/40';
+
 export default function PromoManagerPage() {
   const router = useRouter();
   const { isAuthenticated, user } = useAuthStore();
@@ -94,6 +98,17 @@ export default function PromoManagerPage() {
   useEffect(() => {
     if (selectedEventId) fetchPromos(selectedEventId);
   }, [selectedEventId]);
+
+  // Contoh hitungan dari harga tiket termurah event yang dipilih.
+  const prices = (events.find((e) => e.id === selectedEventId)?.seats || [])
+    .map((seat: any) => Number(seat.harga))
+    .filter((harga: number) => harga > 0);
+  const samplePrice = prices.length ? Math.min(...prices) : 500000;
+  const discountValue = Number(diskon) || 0;
+  const afterDiscount = Math.max(0, samplePrice - (isPercentage ? (samplePrice * Math.min(discountValue, 100)) / 100 : discountValue));
+  const discountExample = discountValue > 0
+    ? `Tiket Rp ${samplePrice.toLocaleString('id-ID')} jadi Rp ${Math.round(afterDiscount).toLocaleString('id-ID')}.`
+    : 'Pilih persen atau potongan rupiah.';
 
   const handleCreatePromo = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -207,74 +222,81 @@ export default function PromoManagerPage() {
               <div className="rounded-3xl border border-brand-500/30 glass p-6 sm:p-8 shadow-md space-y-5">
                 <div className="flex items-center gap-2 text-accent-ink font-bold text-sm">
                   <Sparkles className="w-4 h-4" />
-                  <span>Buat Voucher / Kode Diskon Baru</span>
+                  <span>Kode promo baru</span>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-[hsl(var(--text-secondary))] ">
-                      Kode Promo
-                    </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
+                  <label className="min-w-0 space-y-1.5">
+                    <span className={labelClass}>Kode promo</span>
                     <input
                       type="text"
                       value={kode}
-                      onChange={(e) => setKode(e.target.value.toUpperCase())}
-                      placeholder="CONTOH: EARLYBIRD"
-                      className="w-full px-4 py-3 rounded-2xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-secondary))] text-[hsl(var(--text-primary))] font-mono font-bold text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+                      onChange={(e) => setKode(e.target.value.toUpperCase().replace(/\s/g, ''))}
+                      placeholder="EARLYBIRD"
+                      maxLength={20}
+                      className={`${fieldClass} font-mono`}
                       required
                     />
-                  </div>
+                    <span className={hintClass}>Diketik pembeli saat checkout, tanpa spasi.</span>
+                  </label>
 
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-[hsl(var(--text-secondary))] ">
-                      Tipe & Besar Diskon
-                    </label>
-                    <div className="flex gap-2">
-                      <select
-                        value={isPercentage ? 'percent' : 'flat'}
-                        onChange={(e) => setIsPercentage(e.target.value === 'percent')}
-                        className="px-3 py-3 rounded-2xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-secondary))] text-[hsl(var(--text-primary))] text-xs font-bold focus:outline-none"
-                      >
-                        <option value="percent">% Persen</option>
-                        <option value="flat">Rp Nominal</option>
-                      </select>
+                  <div className="min-w-0 space-y-1.5">
+                    <span className={labelClass}>Besar diskon</span>
+                    <div className="flex h-12 overflow-hidden rounded-xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-secondary))] focus-within:ring-2 focus-within:ring-brand-500/40">
+                      {[true, false].map((percent) => (
+                        <button
+                          key={String(percent)}
+                          type="button"
+                          onClick={() => setIsPercentage(percent)}
+                          aria-pressed={isPercentage === percent}
+                          className={`w-12 shrink-0 text-sm font-bold ${isPercentage === percent ? 'bg-brand-500 text-[#1a0804]' : 'text-fg/60 hover:bg-fg/5'}`}
+                        >
+                          {percent ? '%' : 'Rp'}
+                        </button>
+                      ))}
                       <input
                         type="number"
+                        inputMode="numeric"
+                        aria-label="Besar diskon"
                         value={diskon}
                         onChange={(e) => setDiskon(e.target.value)}
                         placeholder={isPercentage ? '20' : '50000'}
-                        className="flex-1 px-4 py-3 rounded-2xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-secondary))] text-[hsl(var(--text-primary))] text-xs font-bold focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+                        min={1}
+                        max={isPercentage ? 100 : undefined}
+                        className="w-full min-w-0 bg-transparent px-4 text-sm font-semibold text-fg outline-none"
                         required
                       />
                     </div>
+                    <span className={hintClass}>{discountExample}</span>
                   </div>
 
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-[hsl(var(--text-secondary))] ">
-                      Batas Kuota Pemakaian
-                    </label>
+                  <label className="min-w-0 space-y-1.5">
+                    <span className={labelClass}>Kuota pemakaian</span>
                     <input
                       type="number"
+                      inputMode="numeric"
                       value={kuota}
                       onChange={(e) => setKuota(e.target.value)}
                       placeholder="100"
-                      className="w-full px-4 py-3 rounded-2xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-secondary))] text-[hsl(var(--text-primary))] text-xs font-bold focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+                      min={1}
+                      className={fieldClass}
                       required
                     />
-                  </div>
+                    <span className={hintClass}>Berapa kali kode ini bisa dipakai.</span>
+                  </label>
 
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-[hsl(var(--text-secondary))] ">
-                      Berlaku Sampai
-                    </label>
+                  <label className="min-w-0 space-y-1.5">
+                    <span className={labelClass}>Berlaku sampai</span>
                     <input
                       type="date"
                       value={berlakuSampai}
+                      min={format(new Date(), 'yyyy-MM-dd')}
                       onChange={(e) => setBerlakuSampai(e.target.value)}
-                      className="w-full px-4 py-3 rounded-2xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-secondary))] text-[hsl(var(--text-primary))] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+                      className={fieldClass}
                       required
                     />
-                  </div>
+                    <span className={hintClass}>Sampai pukul 23.59 di tanggal itu.</span>
+                  </label>
                 </div>
 
                 <div className="flex justify-end gap-3 pt-2">

@@ -1,4 +1,5 @@
 const prisma = require('../config/prisma');
+const { maskNik } = require('../services/purchaseRules.service');
 const { decryptQRToken } = require('../utils/crypto.utils');
 const { sendGateCheckInWhatsApp } = require('../utils/whatsappService');
 
@@ -40,7 +41,7 @@ const verifyGate = async (req, res) => {
       ticket = await prisma.ticket.findUnique({
         where: { id: targetTicketId },
         include: {
-          user: { select: { id: true, nama: true, email: true } },
+          user: { select: { id: true, nama: true, email: true, nikKtp: true } },
           event: { select: { namaEvent: true, lokasi: true } },
           seat: { select: { kategori: true } },
         },
@@ -56,7 +57,7 @@ const verifyGate = async (req, res) => {
           ],
         },
         include: {
-          user: { select: { id: true, nama: true, email: true } },
+          user: { select: { id: true, nama: true, email: true, nikKtp: true } },
           event: { select: { namaEvent: true, lokasi: true } },
           seat: { select: { kategori: true } },
         },
@@ -158,6 +159,7 @@ const verifyGate = async (req, res) => {
       data: {
         ticketId: updatedTicket.id,
         holder: updatedTicket.user.nama,
+        nik: maskNik(updatedTicket.user.nikKtp),
         event: updatedTicket.event.namaEvent,
         kategori: updatedTicket.seat.kategori,
         // Tiket bernomor kursi: staf gerbang bisa mengarahkan tamu ke blok, baris, dan kursinya.

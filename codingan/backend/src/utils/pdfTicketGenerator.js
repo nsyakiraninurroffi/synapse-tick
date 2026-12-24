@@ -277,8 +277,11 @@ const generateTicketPDF = async ({ ticket, event, seat, user, transaction }) => 
       doc.fillColor('#475569').fontSize(7).font('Courier')
          .text(`SYNAPSETICK DIGITAL SECURITY SYSTEM · HASH: ${Buffer.from(ticket.id).toString('base64').slice(0, 24)} · ISSUED: ${new Date().toISOString()}`, 0, footerY, { align: 'center', width });
 
-      doc.fillColor('#334155').fontSize(7).font('Helvetica')
-         .text('© 2026 SynapseTick Platform. Hak Cipta Dilindungi Undang-Undang.', 0, footerY + 11, { align: 'center', width });
+      // Paket Pro ke atas boleh menghapus tulisan platform per event.
+      if (!event?.hideWatermark) {
+        doc.fillColor('#334155').fontSize(7).font('Helvetica')
+           .text('© 2026 SynapseTick Platform. Hak Cipta Dilindungi Undang-Undang.', 0, footerY + 11, { align: 'center', width });
+      }
 
       // Finalize document
       doc.end();

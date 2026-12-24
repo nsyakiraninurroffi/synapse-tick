@@ -1,6 +1,8 @@
 const prisma = require('../config/prisma');
 const { createSnapTransaction, isMidtransActive } = require('../utils/midtrans');
-const { activatePlan } = require('../services/payment.service');
+const {
+  activatePlan, getCurrentSubscription, countActiveEvents, quote, remainingDays,
+} = require('../services/subscription.service');
 const { v4: uuidv4 } = require('uuid');
 
 // GET /api/subscription/plans — Get all active subscription plans from DB
@@ -42,39 +44,25 @@ const getMySubscription = async (req, res) => {
   const userId = req.user.id;
 
   try {
-    let subscription = await prisma.subscription.findUnique({
-      where: { userId },
-      include: { plan: true },
-    });
+    const subscription = await getCurrentSubscription(userId);
+    const activePublishedCount = await countActiveEvents(userId);
+    const plans = await prisma.subscriptionPlan.findMany({ where: { isActive: true } });
+    // Harga dicari lewat tier: data lama bisa belum tertaut ke planId.
+    const currentPrice = Number(plans.find((p) => p.tier === subscription.tier)?.hargaBulanan || 0);
 
-    if (!subscription) {
-      const freePlan = await prisma.subscriptionPlan.findUnique({
-        where: { tier: 'free' },
-      });
-
-      subscription = await prisma.subscription.create({
-        data: {
-          userId,
-          tier: 'free',
-          planId: freePlan ? freePlan.id : null,
-          activeEventLimit: freePlan ? freePlan.eventLimit : 2,
-          serviceFeePercent: freePlan ? freePlan.feePercent : 5.0,
-          allowNumberedSeats: false,
-          allowCustomBranding: false,
-          allowCustomDomain: false,
-          allowRemoveWatermark: false,
-          allowAiAnalytics: false,
-        },
-        include: { plan: true },
-      });
-    }
-
-    const activePublishedCount = await prisma.event.count({
+    // Penjualan tiket 30 hari terakhir, untuk membandingkan biaya tiap paket secara nyata.
+    const sales = await prisma.transaction.findMany({
       where: {
-        organizerId: userId,
-        isPublished: true,
+        status: 'success',
+        event: { organizerId: userId },
+        createdAt: { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) },
       },
+      select: { organizerFee: true, platformFee: true, feePayer: true },
     });
+    const sales30d = Math.round(sales.reduce(
+      (sum, t) => sum + Number(t.organizerFee) + (t.feePayer === 'buyer' ? 0 : Number(t.platformFee)),
+      0,
+    ));
 
     const feePercent = subscription.plan
       ? parseFloat(subscription.plan.feePercent.toString())
@@ -108,6 +96,9 @@ const getMySubscription = async (req, res) => {
         features: planFeatures,
         activePublishedCount,
         remainingQuota: Math.max(0, subscription.activeEventLimit - activePublishedCount),
+        remainingDays: remainingDays(subscription),
+        sales30d,
+        options: Object.fromEntries(plans.map((plan) => [plan.tier, quote(subscription, currentPrice, plan)])),
       },
     });
   } catch (error) {
@@ -126,17 +117,24 @@ const upgradeSubscription = async (req, res) => {
       where: { tier: targetTier },
     });
 
-    if (!plan || parseFloat(plan.hargaBulanan.toString()) === 0) {
-      return res.status(400).json({ success: false, message: 'Paket langganan upgrade tidak valid.' });
+    if (!plan || Number(plan.hargaBulanan) === 0) {
+      return res.status(400).json({ success: false, message: 'Paket Gratis tidak perlu dibayar.' });
     }
 
-    const price = parseFloat(plan.hargaBulanan.toString());
+    const current = await getCurrentSubscription(user.id);
+    const currentPlan = current.plan || await prisma.subscriptionPlan.findUnique({ where: { tier: current.tier } });
+    const offer = quote(current, Number(currentPlan?.hargaBulanan || 0), plan);
+    if (offer.action === 'blocked') {
+      return res.status(400).json({ success: false, message: offer.reason });
+    }
+
+    const price = offer.amount;
     const referenceId = `SUB-${uuidv4().substring(0, 8).toUpperCase()}`;
     const periodStart = new Date();
-    const periodEnd = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 30 days
+    const periodEnd = offer.validUntil;
 
     // Aktif langsung hanya untuk paket gratis atau saat pembayaran disimulasikan.
-    if (price <= 0 || (!isMidtransActive() && process.env.NODE_ENV !== 'production' && req.body.isInstant)) {
+    if ((!isMidtransActive() && process.env.NODE_ENV !== 'production' && req.body.isInstant)) {
       const updated = await activatePlan(user.id, plan, periodEnd);
 
       // Record in BillingHistory
@@ -150,7 +148,7 @@ const upgradeSubscription = async (req, res) => {
           paymentMethod: 'instant_dev',
           referenceId,
           periodStart,
-          periodEnd,
+          periodEnd: updated.validUntil,
           paidAt: new Date(),
         },
       });

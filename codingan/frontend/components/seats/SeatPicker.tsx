@@ -1,5 +1,6 @@
 'use client';
 
+import PurchaseRules from '@/components/tickets/PurchaseRules';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -13,7 +14,7 @@ import Portal from './Portal';
 
 export interface SeatCategory { id: string; name: string; price: number; color: string }
 export interface SeatMapData { layout: StadiumLayout; taken: string[]; maxTicketPerUser: number }
-export interface SeatEvent { id: string; title: string; venue: string; startsAt: string }
+export interface SeatEvent { id: string; title: string; venue: string; startsAt: string; minAge?: number | null; terms?: string | null }
 
 const rupiah = (n: number) => `Rp ${Math.round(n).toLocaleString('id-ID')}`;
 const parseKey = (key: string) => {
@@ -322,6 +323,7 @@ export function SeatPicker({ event, categories, data, reload }: {
         <Checkout
           event={event}
           keys={selected}
+          maxPerUser={maxPerUser}
           stadium={stadium}
           typeOf={typeOf}
           onClose={() => setCheckout(false)}
@@ -334,8 +336,8 @@ export function SeatPicker({ event, categories, data, reload }: {
   );
 }
 
-function Checkout({ event, keys, stadium, typeOf, onClose, onRemove, onConflict }: {
-  event: SeatEvent; keys: string[]; stadium: Stadium; typeOf: Map<string, SeatCategory>;
+function Checkout({ event, keys, maxPerUser, stadium, typeOf, onClose, onRemove, onConflict }: {
+  event: SeatEvent; keys: string[]; maxPerUser: number; stadium: Stadium; typeOf: Map<string, SeatCategory>;
   onClose: () => void; onRemove: (key: string) => void; onConflict: () => void;
 }) {
   const router = useRouter();
@@ -365,8 +367,11 @@ function Checkout({ event, keys, stadium, typeOf, onClose, onRemove, onConflict 
     } finally { setBusy(false); }
   };
 
+  const [agreed, setAgreed] = useState(false);
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!agreed) return;
     setBusy(true);
     try {
       const res = await ticketAPI.bookSeats({ eventId: event.id, seats: seatsBody, promoCode: promo?.code });
@@ -376,6 +381,7 @@ function Checkout({ event, keys, stadium, typeOf, onClose, onRemove, onConflict 
     } catch (err: any) {
       toast.error(apiMessage(err, 'Pesanan gagal. Coba lagi.'));
       if (err?.response?.status === 409) onConflict();
+      if (err?.response?.data?.code === 'NIK_REQUIRED') router.push('/auth/complete-profile');
       setBusy(false);
     }
   };
@@ -397,7 +403,7 @@ function Checkout({ event, keys, stadium, typeOf, onClose, onRemove, onConflict 
           ))}
         </ul>
         <div className="flex gap-2">
-          <input className="w-full rounded-xl border border-fg/15 bg-black/40 px-4 py-3 text-sm text-white outline-none placeholder:normal-case placeholder:text-white/40 focus:border-[#3cd7f0]" aria-label="Kode promo" placeholder="Kode promo" value={promoInput} onChange={(e) => setPromoInput(e.target.value)} />
+          <input className="input-field" aria-label="Kode promo" placeholder="Kode promo" value={promoInput} onChange={(e) => setPromoInput(e.target.value)} />
           <button type="button" className="shrink-0 rounded-xl border border-fg/20 px-5 text-sm font-bold hover:bg-fg/10 disabled:opacity-40" disabled={!promoInput || busy} onClick={applyPromo}>Pakai</button>
         </div>
         <dl className="space-y-1 text-sm">
@@ -405,7 +411,8 @@ function Checkout({ event, keys, stadium, typeOf, onClose, onRemove, onConflict 
           {promo && promo.discount > 0 && <div className="flex justify-between text-emerald-300"><dt>Potongan promo</dt><dd>-{rupiah(promo.discount)}</dd></div>}
           <div className="flex justify-between border-t border-fg/10 pt-2 text-lg font-bold"><dt>Subtotal</dt><dd>{rupiah(total)}</dd></div>
         </dl>
-        <button className="w-full rounded-xl bg-[#3cd7f0] py-3.5 font-bold text-black hover:bg-[#6fe3f5] disabled:opacity-50" disabled={busy}>{busy ? 'Memproses...' : 'Lanjut ke pembayaran'}</button>
+        <PurchaseRules maxPerUser={maxPerUser} minAge={event.minAge} terms={event.terms} agreed={agreed} onChange={setAgreed} />
+        <button className="btn-primary w-full justify-center" disabled={busy || !agreed}>{busy ? 'Memproses...' : 'Lanjut ke pembayaran'}</button>
         <p className="text-center text-xs text-fg/55">Biaya layanan, jika ada, tampil di halaman pembayaran. Kursi ditahan 15 menit; kalau tidak dibayar, kursi dilepas lagi.</p>
       </form>
     </div>

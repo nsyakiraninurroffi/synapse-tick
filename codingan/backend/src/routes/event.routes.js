@@ -1,4 +1,5 @@
 const express = require('express');
+const { resolveMapsLink } = require('../utils/mapsLink');
 const { body } = require('express-validator');
 const {
   getAllEvents,
@@ -28,6 +29,18 @@ router.get('/:id/seat-map', getSeatMap);
 router.get('/:id', getEventById);
 
 // Organizer only routes
+router.post('/resolve-map', authenticate, requireRole('organizer'), async (req, res) => {
+  try {
+    const point = await resolveMapsLink(req.body.url);
+    if (!point) {
+      return res.status(422).json({ success: false, message: 'Titik lokasi tidak terbaca dari link itu. Peta akan memakai nama venue.' });
+    }
+    return res.json({ success: true, data: point });
+  } catch (error) {
+    const known = error.message.startsWith('Itu bukan');
+    return res.status(known ? 422 : 502).json({ success: false, message: known ? error.message : 'Link pendek tidak bisa dibuka. Cek internet, atau tempel link panjangnya.' });
+  }
+});
 
 router.post(
   '/',

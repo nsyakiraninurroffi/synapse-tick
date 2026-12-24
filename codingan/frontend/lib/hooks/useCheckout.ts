@@ -71,6 +71,7 @@ export function useCheckout(eventId: string) {
       setError(msg);
       setStep('idle');
       toast.error(msg);
+      if (err.response?.data?.code === 'NIK_REQUIRED') router.push('/auth/complete-profile');
     } finally {
       setIsProcessing(false);
     }

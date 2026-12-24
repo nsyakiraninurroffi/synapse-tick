@@ -38,3 +38,6 @@ codingan/mobile/build/
 codingan/mobile/flutter_*.log
 codingan/mobile/*.iml
 
+
+# Poster yang diunggah organizer
+codingan/backend/uploads/

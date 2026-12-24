@@ -5,7 +5,6 @@ import { subscriptionAPI } from '@/lib/api';
 import { payWithSnap, paymentErrorMessage, usePaymentConfig } from '@/lib/payment';
 import {
   Crown,
-  Sparkles,
   Zap,
   Check,
   X,
@@ -16,7 +15,6 @@ import {
   BarChart3,
   RefreshCw,
   CheckCircle2,
-  ArrowRight,
   FileText
 } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -42,6 +40,7 @@ export default function OrganizerSubscriptionPage() {
   const [plans, setPlans] = useState<any[]>([]);
   const [billingHistory, setBillingHistory] = useState<any[]>([]);
   const [upgradingTier, setUpgradingTier] = useState<string | null>(null);
+  const [confirmTier, setConfirmTier] = useState<string | null>(null);
   const { config: payConfig } = usePaymentConfig();
 
   // Auth & role guard: only organizers (and admins) may access
@@ -101,16 +100,28 @@ export default function OrganizerSubscriptionPage() {
     }
   };
 
-  const handleUpgrade = (targetTier: string) => {
-    if (myTier?.tier === targetTier) {
-      toast.info('Anda saat ini sudah menggunakan paket ini.');
+  // Klik pertama minta konfirmasi nominal, klik kedua baru membayar.
+  const choose = (tier: string, message: string) => {
+    if (confirmTier !== tier) {
+      setConfirmTier(tier);
       return;
     }
-    subscribe(targetTier, `Berhasil beralih ke paket ${targetTier.toUpperCase()}!`);
+    setConfirmTier(null);
+    subscribe(tier, message);
   };
 
-  const handleRenew = (targetTier: string) =>
-    subscribe(targetTier, `Masa aktif paket ${targetTier.toUpperCase()} diperpanjang 30 hari!`);
+  const rupiah = (n: number) => `Rp ${Math.round(n).toLocaleString('id-ID')}`;
+  const tanggal = (value: string) =>
+    new Date(value).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+
+  // Biaya sebulan = harga paket + potongan per tiket dari penjualan 30 hari terakhir.
+  const sales = myTier?.sales30d || 0;
+  const shownPlans = plans.filter((p) => ['free', 'pro', 'enterprise'].includes(p.tier));
+  const monthlyCost = (plan: any) => plan.price + (sales * plan.feePercent) / 100;
+  const cheapest = sales
+    ? shownPlans.reduce((best, p) => (!best || monthlyCost(p) < monthlyCost(best) ? p : best), null as any)?.tier
+    : null;
+  const expiringSoon = myTier?.validUntil && myTier.remainingDays <= 7;
 
   return (
     <DashboardShell
@@ -163,10 +174,10 @@ export default function OrganizerSubscriptionPage() {
               </h2>
 
               <p className="text-sm text-stone-600 dark:text-stone-300 max-w-xl">
-                Anda menikmati potongan transaksi istimewa sebesar{' '}
-                <span className="text-emerald-600 dark:text-emerald-400 font-bold">
-                  {myTier.serviceFeePercent}% per tiket terjual
-                </span>.
+                Penjualan tiket 30 hari terakhir{' '}
+                <span className="font-bold">{rupiah(sales)}</span>, potongan platform{' '}
+                <span className="text-emerald-600 dark:text-emerald-400 font-bold">{myTier.serviceFeePercent}%</span>{' '}
+                per tiket. Paket berbayar tidak dipotong otomatis, dan kembali ke Gratis kalau tidak diperpanjang.
               </p>
             </div>
 
@@ -202,7 +213,11 @@ export default function OrganizerSubscriptionPage() {
                       })
                     : 'Selamanya'}
                 </span>
-                <span className="text-[10px] text-stone-500 dark:text-stone-400">Pembaruan otomatis bulanan</span>
+                <span className={`text-[10px] ${expiringSoon ? 'font-bold text-amber-600 dark:text-amber-400' : 'text-stone-500 dark:text-stone-400'}`}>
+                  {myTier.validUntil
+                    ? `${myTier.remainingDays} hari lagi, perpanjang manual`
+                    : 'Tanpa biaya bulanan'}
+                </span>
               </div>
             </div>
           </div>
@@ -221,10 +236,24 @@ export default function OrganizerSubscriptionPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 pt-4">
-          {plans
-            .filter((p) => ['free', 'pro', 'enterprise'].includes(p.tier))
-            .map((plan) => {
+          {shownPlans.map((plan) => {
               const isCurrent = myTier?.tier === plan.tier;
+              const offer = myTier?.options?.[plan.tier];
+              const asking = confirmTier === plan.tier;
+              const actionLabel = !offer ? '' : asking
+                ? `Klik lagi untuk bayar ${rupiah(offer.amount)}`
+                : offer.action === 'renew'
+                ? `Perpanjang 30 hari, ${rupiah(offer.amount)}`
+                : offer.action === 'upgrade'
+                ? `Naik paket, bayar ${rupiah(offer.amount)}`
+                : `Langganan 30 hari, ${rupiah(offer.amount)}`;
+              const actionNote = !offer ? '' : offer.action === 'renew'
+                ? `Aktif sampai ${tanggal(offer.validUntil)}, sisa hari tidak hangus.`
+                : offer.action === 'upgrade'
+                ? `Hanya selisih harga untuk ${offer.days} hari tersisa, sampai ${tanggal(offer.validUntil)}.`
+                : offer.action === 'subscribe'
+                ? `Aktif sampai ${tanggal(offer.validUntil)}.`
+                : offer.reason || '';
               const isPro = plan.tier === 'pro';
               const isEnterprise = plan.tier === 'enterprise';
 
@@ -239,16 +268,9 @@ export default function OrganizerSubscriptionPage() {
  : 'glass border border-stone-200 dark:border-white/10 shadow-sm'
  }`}
                 >
-                  {/* Badge Rekomendasi */}
-                  {isPro && (
-                    <div className="absolute -top-3.5 left-1/2 -transtone-x-1/2 px-3.5 py-1 rounded-md bg-indigo-600 text-[11px] font-bold text-[#1a0804] shadow-md flex items-center gap-1.5 z-20 whitespace-nowrap">
-                      <span>Paling Banyak Dipilih</span>
-                    </div>
-                  )}
-                  {isEnterprise && (
-                    <div className="absolute -top-3.5 left-1/2 -transtone-x-1/2 px-3.5 py-1 rounded-md bg-stone-900 dark:bg-white/10 text-[11px] font-bold text-stone-100 shadow-md border border-stone-700 flex items-center gap-1.5 z-20 whitespace-nowrap">
-                      <Crown className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
-                      <span>Kebutuhan Enterprise</span>
+                  {cheapest === plan.tier && (
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-md bg-emerald-600 text-[11px] font-bold text-white shadow-md z-20 whitespace-nowrap">
+                      Paling hemat untuk penjualan Anda
                     </div>
                   )}
 
@@ -290,6 +312,12 @@ export default function OrganizerSubscriptionPage() {
                           {plan.feePercent}% per tiket terjual
                         </span>
                       </div>
+                      {sales > 0 && (
+                        <p className="mt-2 text-[11px] leading-relaxed text-stone-500 dark:text-stone-400">
+                          Dengan penjualan Anda, total biaya sebulan sekitar{' '}
+                          <strong className="text-stone-900 dark:text-white">{rupiah(monthlyCost(plan))}</strong>
+                        </p>
+                      )}
                     </div>
 
                     {/* Feature Checklist */}
@@ -300,58 +328,25 @@ export default function OrganizerSubscriptionPage() {
                       {plan.features?.map((feature: string, fIdx: number) => (
                         <div key={fIdx} className="flex items-start gap-2.5 text-xs text-stone-700 dark:text-stone-300 leading-snug">
                           <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                          <span>{feature}</span>
+                          <span>{feature}{/custom domain|white-label|SLA/i.test(feature) ? ' (segera)' : ''}</span>
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  {/* Action CTA Button */}
-                  <div className="pt-4 border-t border-stone-200 dark:border-white/10">
-                    {isCurrent ? (
-                      <div className="space-y-2.5">
-                        <div className="flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 text-xs font-semibold">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                          <span>Paket Anda Saat Ini</span>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => handleRenew(plan.tier)}
-                          disabled={upgradingTier === plan.tier}
-                          className={`w-full py-3 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all duration-150 active:scale-[0.98] cursor-pointer shadow-md ${
- isPro
- ? 'bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-[#1a0804] '
- : isEnterprise
- ? 'bg-stone-900 hover:bg-stone-800 dark:bg-white dark:hover:bg-stone-100 text-white dark:text-stone-950'
- : 'bg-stone-100 hover:bg-stone-200 dark:bg-white/10 dark:hover:bg-white/15 text-stone-800 dark:text-stone-100 border border-stone-300 dark:border-stone-700'
- }`}
-                        >
-                          {upgradingTier === plan.tier ? (
-                            <>
-                              <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                              <span>Memperpanjang...</span>
-                            </>
-                          ) : (
-                            <>
-                              <RefreshCw className="w-3.5 h-3.5" />
-                              <span>{plan.price === 0 ? 'Perbarui Paket Starter' : 'Perpanjang Langganan (30 Hari)'}</span>
-                            </>
-                          )}
-                        </button>
+                  <div className="pt-4 border-t border-stone-200 dark:border-white/10 space-y-2.5">
+                    {isCurrent && (
+                      <div className="flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-semibold">
+                        <CheckCircle2 className="w-4 h-4 shrink-0" />
+                        <span>Paket Anda saat ini</span>
                       </div>
-                    ) : (
+                    )}
+                    {offer && ['subscribe', 'renew', 'upgrade'].includes(offer.action) && (
                       <button
                         type="button"
-                        onClick={() => handleUpgrade(plan.tier)}
-                        disabled={upgradingTier === plan.tier}
-                        className={`w-full py-3 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all duration-150 active:scale-[0.98] cursor-pointer shadow-md ${
- isPro
- ? 'bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-[#1a0804] '
- : isEnterprise
- ? 'bg-stone-900 hover:bg-stone-800 dark:bg-white dark:hover:bg-stone-100 text-white dark:text-stone-950'
- : 'bg-stone-100 hover:bg-stone-200 dark:bg-white/10 dark:hover:bg-white/15 text-stone-800 dark:text-stone-100 border border-stone-300 dark:border-stone-700'
- }`}
+                        onClick={() => choose(plan.tier, offer.action === 'renew' ? 'Masa aktif diperpanjang 30 hari.' : `Paket ${plan.name} aktif.`)}
+                        disabled={upgradingTier !== null}
+                        className={`w-full justify-center ${asking || isPro ? 'btn-primary' : 'btn-secondary'} btn-sm`}
                       >
                         {upgradingTier === plan.tier ? (
                           <>
@@ -359,12 +354,12 @@ export default function OrganizerSubscriptionPage() {
                             <span>Memproses...</span>
                           </>
                         ) : (
-                          <>
-                            <span>{isPro ? 'Pilih Paket Business Pro' : isEnterprise ? 'Pilih Paket Enterprise' : 'Pilih Paket Starter'}</span>
-                            <ArrowRight className="w-4 h-4" />
-                          </>
+                          <span>{actionLabel}</span>
                         )}
                       </button>
+                    )}
+                    {actionNote && (
+                      <p className="text-center text-[11px] leading-relaxed text-stone-500 dark:text-stone-400">{actionNote}</p>
                     )}
                   </div>
                 </div>
@@ -422,7 +417,7 @@ export default function OrganizerSubscriptionPage() {
                 <td className="py-3.5 text-center"><Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 mx-auto" /></td>
               </tr>
               <tr>
-                <td className="py-3.5 font-medium text-stone-900 dark:text-white">Domain kustom sendiri (tiket.brandanda.com)</td>
+                <td className="py-3.5 font-medium text-stone-900 dark:text-white">Domain kustom sendiri (segera hadir)</td>
                 <td className="py-3.5 text-center"><X className="w-4 h-4 text-stone-300 dark:text-stone-600 mx-auto" /></td>
                 <td className="py-3.5 text-center"><X className="w-4 h-4 text-stone-300 dark:text-stone-600 mx-auto" /></td>
                 <td className="py-3.5 text-center"><Check className="w-4 h-4 text-amber-600 dark:text-amber-400 mx-auto" /></td>

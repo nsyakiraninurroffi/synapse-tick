@@ -62,6 +62,7 @@ export const authAPI = {
 
 // Events
 export const eventAPI = {
+  resolveMap: (url: string) => api.post('/events/resolve-map', { url }),
   getAll: (params?: any) => api.get('/events', { params }),
   getById: (id: string) => api.get(`/events/${id}`),
   create: (data: any) => api.post('/events', data),
@@ -106,6 +107,15 @@ export const gateAPI = {
   history: () => api.get('/gate/history'),
   sync: (offlineLogs: any[]) => api.post('/gate/sync', { offlineLogs }),
   download: (eventId: string) => api.get(`/gate/download/${eventId}`),
+};
+
+// Upload
+export const uploadAPI = {
+  banner: (file: File) => {
+    const form = new FormData();
+    form.append('banner', file);
+    return api.post('/uploads/banner', form, { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 60000 });
+  },
 };
 
 // Wallet

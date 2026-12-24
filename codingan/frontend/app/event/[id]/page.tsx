@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { eventAPI, promoAPI } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
 import { useCheckout } from '@/lib/hooks/useCheckout';
+import PurchaseRules from '@/components/tickets/PurchaseRules';
 import { VenueMap } from '@/components/ui/VenueMap';
 import { FloorPlan } from '@/components/ui/FloorPlan';
 import {
@@ -38,6 +39,8 @@ interface Event {
   id: string;
   namaEvent: string;
   lokasi: string;
+  latitude?: number | string | null;
+  longitude?: number | string | null;
   tanggal: string;
   kapasitas: number;
   logoUrl: string;
@@ -83,6 +86,7 @@ export default function EventDetailPage() {
   const [validatingPromo, setValidatingPromo] = useState(false);
 
   const checkout = useCheckout(eventId as string);
+  const [agreed, setAgreed] = useState(false);
 
   useEffect(() => {
     const fetchEvent = async () => {
@@ -504,7 +508,7 @@ export default function EventDetailPage() {
           </div>
           )}
 
-          {/* Leaflet OpenStreetMap */}
+          {/* Peta venue */}
           <div
             className="p-6 sm:p-8 rounded-3xl "
             style={{
@@ -513,7 +517,7 @@ export default function EventDetailPage() {
               boxShadow: 'var(--shadow-sm)',
             }}
           >
-            <VenueMap address={event.lokasi} venueName={event.namaEvent} />
+            <VenueMap address={event.lokasi} venueName={event.namaEvent} latitude={event.latitude} longitude={event.longitude} />
           </div>
         </div>
 
@@ -714,11 +718,19 @@ export default function EventDetailPage() {
                 </div>
               </div>
 
+              <PurchaseRules
+                maxPerUser={maxAllowed}
+                minAge={event.minAge}
+                terms={event.syaratKetentuan}
+                agreed={agreed}
+                onChange={setAgreed}
+              />
+
               {/* Book Button */}
               <button
                 type="button"
                 onClick={handleBook}
-                disabled={checkout.isProcessing || !selectedSeat}
+                disabled={checkout.isProcessing || !selectedSeat || !agreed}
                 className="w-full py-3.5 px-4 rounded-xl font-semibold text-sm text-[#1a0804] flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed "
                 style={{
                   background: '#ff6f59',

@@ -1,4 +1,5 @@
 const prisma = require('../config/prisma');
+const { purchaseBlock } = require('../services/purchaseRules.service');
 const { acquireLock, releaseLock, addToQueue, getQueuePosition, removeFromQueue, getQueueLength } = require('../config/redis');
 const { generateDynamicQRToken } = require('../utils/crypto.utils');
 const { calculateSplitPayment, getOrganizerTierFee } = require('../services/billing.service');
@@ -11,33 +12,7 @@ const bookTicket = async (req, res) => {
   const { seatId, quantity = 1, metodePembayaran = 'midtrans', promoCode } = req.body;
   const userId = req.user.id;
 
-  // Ensure userId exists in DB (creates demo user record if using mock/instant token)
-  let targetUserId = userId;
-  const userInDb = await prisma.user.findUnique({ where: { id: userId } });
-  if (!userInDb) {
-    let existingUser = req.user?.email ? await prisma.user.findUnique({ where: { email: req.user.email } }) : null;
-    if (!existingUser) {
-      existingUser = await prisma.user.findFirst({ where: { role: 'pengunjung' } });
-    }
-    if (existingUser) {
-      targetUserId = existingUser.id;
-    } else {
-      const createdUser = await prisma.user.create({
-        data: {
-          id: userId,
-          nama: req.user?.nama || 'Demo Pengunjung',
-          email: req.user?.email || `user_${Date.now()}@ticketing.com`,
-          password: '$2a$12$e0MYzXyjpJS7Pd0RVvHwHeFp9G1L8NqQ9E/z2N7lW0q/w.0G',
-          role: 'pengunjung',
-        },
-      });
-      targetUserId = createdUser.id;
-    }
-  }
-
-  if (!seatId) {
-    return res.status(400).json({ success: false, message: 'seatId wajib diisi.' });
-  }
+  const targetUserId = userId;
 
   const lockKey = `seat_lock:${seatId}`;
   let lockValue = null;
@@ -54,6 +29,11 @@ const bookTicket = async (req, res) => {
     if (seat.event.layout) {
       return res.status(400).json({ success: false, message: 'Event ini memakai denah kursi. Pilih kursimu lewat peta kursi.' });
     }
+
+    const buyer = await prisma.user.findUnique({ where: { id: userId } });
+    if (!buyer) return res.status(401).json({ success: false, message: 'Sesi tidak valid. Silakan login ulang.' });
+    const blocked = purchaseBlock(buyer, seat.event);
+    if (blocked) return res.status(403).json({ success: false, ...blocked });
 
     // Dynamic max ticket from event config
     const maxTicket = seat.event.maxTicketPerUser || 4;

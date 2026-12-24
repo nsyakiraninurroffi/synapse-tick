@@ -16,6 +16,17 @@ const createPromo = async (req, res) => {
       return res.status(403).json({ success: false, message: 'Anda tidak berhak membuat promo untuk event ini.' });
     }
 
+    const amount = Number(diskon);
+    const percent = Boolean(isPercentage);
+    if (!(amount > 0) || (percent && amount > 100) || !(parseInt(kuota, 10) >= 1)) {
+      return res.status(400).json({ success: false, message: 'Diskon harus lebih dari 0 (maksimal 100%) dan kuota minimal 1.' });
+    }
+    // Tanggal tanpa jam berarti berlaku sampai akhir hari itu (WIB), bukan pukul 07.00.
+    const until = new Date(/^\d{4}-\d{2}-\d{2}$/.test(berlakuSampai) ? `${berlakuSampai}T23:59:59+07:00` : berlakuSampai);
+    if (Number.isNaN(until.getTime()) || until < new Date()) {
+      return res.status(400).json({ success: false, message: 'Tanggal berlaku sudah lewat.' });
+    }
+
     // Check duplicate code
     const existing = await prisma.promoCode.findUnique({ where: { kode: kode.toUpperCase() } });
     if (existing) {
@@ -29,7 +40,7 @@ const createPromo = async (req, res) => {
         diskon: parseFloat(diskon),
         isPercentage: Boolean(isPercentage),
         kuota: parseInt(kuota),
-        berlakuSampai: new Date(berlakuSampai),
+        berlakuSampai: until,
       },
     });
 

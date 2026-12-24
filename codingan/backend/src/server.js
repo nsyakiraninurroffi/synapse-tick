@@ -21,6 +21,8 @@ const aiRoutes = require('./routes/ai.routes');
 const refundRoutes = require('./routes/refund.routes');
 const notificationRoutes = require('./routes/notification.routes');
 
+const uploadRoutes = require('./routes/upload.routes');
+
 const app = express();
 const PORT = process.env.PORT || 3001;
 
@@ -94,6 +96,11 @@ app.use('/api/promo', promoRoutes);
 app.use('/api/withdrawals', withdrawalRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/subscription', subscriptionRoutes);
+app.use('/api/uploads', uploadRoutes);
+// Poster unggahan ditampilkan oleh web di port lain, jadi boleh diambil lintas origin.
+app.use('/uploads', express.static(require('path').join(__dirname, '../uploads'), {
+  setHeaders: (res) => res.set('Cross-Origin-Resource-Policy', 'cross-origin'),
+}));
 app.use('/api/ai', aiRoutes);
 app.use('/api/refunds', refundRoutes);
 app.use('/api/notifications', notificationRoutes);

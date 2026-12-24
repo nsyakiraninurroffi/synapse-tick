@@ -4,6 +4,7 @@
  * (perlu karena webhook Midtrans tidak bisa menjangkau localhost).
  */
 const prisma = require('../config/prisma');
+const { activatePlan } = require('./subscription.service');
 const { generateDynamicQRToken } = require('../utils/crypto.utils');
 const { sendTicketReceipt } = require('../utils/emailService');
 const { sendTicketPurchaseWhatsApp } = require('../utils/whatsappService');
@@ -131,23 +132,6 @@ const settleTransaction = async (transaction, { paidByGateway = false } = {}) =>
 };
 
 /** Aktifkan paket langganan penyelenggara selama 30 hari. */
-const activatePlan = (userId, plan, validUntil) => {
-  const data = {
-    planId: plan.id,
-    tier: plan.tier,
-    activeEventLimit: plan.eventLimit,
-    serviceFeePercent: plan.feePercent,
-    allowNumberedSeats: plan.allowNumberedSeats,
-    allowCustomBranding: plan.allowCustomBranding,
-    allowCustomDomain: plan.allowCustomDomain,
-    allowRemoveWatermark: plan.allowRemoveWatermark,
-    allowAiAnalytics: plan.allowAiAnalytics,
-    validUntil,
-    isActive: true,
-  };
-  return prisma.subscription.upsert({ where: { userId }, update: data, create: { userId, ...data } });
-};
-
 /** Jawaban Midtrans untuk satu order, atau null kalau pembeli belum memilih metode bayar. */
 const askMidtrans = async (orderId) => {
   try {
@@ -186,7 +170,10 @@ const syncSubscription = async (invoice, res) => {
   if (!claim.count) return null;
   const plan = await prisma.subscriptionPlan.findFirst({ where: { tier: invoice.tier } });
   const subscription = await activatePlan(invoice.userId, plan, invoice.periodEnd);
-  return prisma.billingHistory.update({ where: { id: invoice.id }, data: { subscriptionId: subscription.id } });
+  return prisma.billingHistory.update({
+    where: { id: invoice.id },
+    data: { subscriptionId: subscription.id, periodEnd: subscription.validUntil },
+  });
 };
 
 /**

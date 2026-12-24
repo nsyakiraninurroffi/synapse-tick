@@ -1,4 +1,4 @@
-const prisma = require('../config/prisma');
+const { getCurrentSubscription: getTenantSubscription } = require('../services/subscription.service');
 
 /**
  * Pemetaan Definisi Fitur & Tingkatan Tier Minimum yang Diperlukan
@@ -39,37 +39,6 @@ const FEATURE_DEFINITIONS = {
     field: 'allowCustomBranding',
     description: 'Kustomisasi warna tema dan aset visual tenant.',
   },
-};
-
-/**
- * Helper internal untuk mengambil subscription aktif tenant
- */
-const getTenantSubscription = async (userId) => {
-  let subscription = await prisma.subscription.findUnique({
-    where: { userId },
-    include: { plan: true },
-  });
-
-  if (!subscription) {
-    const freePlan = await prisma.subscriptionPlan.findUnique({ where: { tier: 'free' } });
-    subscription = await prisma.subscription.create({
-      data: {
-        userId,
-        tier: 'free',
-        planId: freePlan ? freePlan.id : null,
-        activeEventLimit: freePlan ? freePlan.eventLimit : 2,
-        serviceFeePercent: freePlan ? freePlan.feePercent : 5.0,
-        allowNumberedSeats: false,
-        allowCustomBranding: false,
-        allowCustomDomain: false,
-        allowRemoveWatermark: false,
-        allowAiAnalytics: false,
-      },
-      include: { plan: true },
-    });
-  }
-
-  return subscription;
 };
 
 /**

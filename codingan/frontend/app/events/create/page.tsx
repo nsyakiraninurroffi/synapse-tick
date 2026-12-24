@@ -1,5 +1,7 @@
 'use client';
 
+import BannerPicker from '@/components/events/BannerPicker';
+import MapsLinkField, { type Point } from '@/components/events/MapsLinkField';
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { eventAPI, subscriptionAPI, authAPI } from '@/lib/api';
@@ -89,6 +91,7 @@ export default function CreateEventPage() {
   const [jamTutup, setJamTutup] = useState('23:00');
   const [logoUrl, setLogoUrl] = useState('');
   const [bannerUrl, setBannerUrl] = useState('');
+  const [mapPoint, setMapPoint] = useState<Point | null>(null);
   const [deskripsi, setDeskripsi] = useState('');
 
   // Form Step 2: Seating & Kategori Tiket
@@ -261,7 +264,7 @@ export default function CreateEventPage() {
       sections.push(`- Wajib membawa dan menunjukkan KTP/Paspor Asli yang sah sesuai NIK KTP yang didaftarkan saat pembelian tiket. Nama pada E-Tiket tidak dapat diubah.`);
     }
     if (dynamicQrAntiCalo) {
-      sections.push(`- E-Tiket SynapseTick menggunakan Dynamic QR Code yang berotasi otomatis setiap 30 detik. Tangkapan layar (screenshot) atau hasil cetak tidak akan diterima oleh scanner gerbang.`);
+      sections.push(`- QR pada e-tiket hanya berlaku untuk satu kali masuk. Salinan atau tangkapan layar dari tiket yang sudah dipakai akan ditolak di gerbang.`);
     }
     sections.push(`- Batas kuota transaksi maksimal adalah ${maxTicketPerUser} tiket per NIK KTP untuk mencegah monopoli calo tiket.`);
     sections.push(`- Pihak Penyelenggara berhak membatalkan tiket yang terindikasi didapatkan melalui sindikat calo atau bot ilegal.`);
@@ -333,12 +336,14 @@ export default function CreateEventPage() {
         namaEvent,
         lokasi,
         lokasiDetail: lokasiDetail || null,
+        latitude: mapPoint?.lat,
+        longitude: mapPoint?.lng,
         tanggal,
         tanggalSelesai: tanggalSelesai || null,
         jamBuka,
         jamTutup,
         kapasitas: calculatedTotalCapacity || parseInt(kapasitas) || 500,
-        logoUrl: logoUrl || 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&q=80',
+        logoUrl: logoUrl || bannerUrl || 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&q=80',
         bannerUrl: bannerUrl || logoUrl || 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=1200&q=80',
         deskripsi,
         kategoriEvent,
@@ -556,6 +561,8 @@ export default function CreateEventPage() {
                 </div>
               </div>
 
+              <MapsLinkField point={mapPoint} onPoint={setMapPoint} />
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <label className="text-xs font-bold text-[hsl(var(--text-secondary))] ">
@@ -612,22 +619,7 @@ export default function CreateEventPage() {
                 </div>
               </div>
 
-              {/* Banner / Poster URL */}
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-[hsl(var(--text-secondary))] ">
-                  URL Poster Banner Event (Resolusi Tinggi)
-                </label>
-                <input
-                  type="url"
-                  value={bannerUrl}
-                  onChange={(e) => setBannerUrl(e.target.value)}
-                  placeholder="https://images.unsplash.com/photo-..."
-                  className="input-field"
-                />
-                <p className="text-[10px] text-[hsl(var(--text-muted))]">
-                  Rekomendasi rasio 16:9 atau 1200x675px untuk tampilan flyer jernih.
-                </p>
-              </div>
+              <BannerPicker value={bannerUrl} onChange={setBannerUrl} />
 
               {/* Deskripsi */}
               <div className="space-y-1">
@@ -1008,9 +1000,6 @@ export default function CreateEventPage() {
                 <span className="text-xs font-bold text-[hsl(var(--text-primary))] flex items-center gap-1.5">
                   <ShieldCheck className="w-4 h-4 text-emerald-700 dark:text-emerald-400" /> Protokol Keamanan Identitas (Anti-Calo & Akun Ganda)
                 </span>
-                <span className="text-[9px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
-                  Standar Wajib UU ITE
-                </span>
               </div>
 
               <div className="space-y-2.5">
@@ -1040,10 +1029,10 @@ export default function CreateEventPage() {
                   />
                   <div>
                     <span className="font-bold text-[hsl(var(--text-primary))]">
-                      Dynamic QR Anti-Calo (Rotasi Barcode Otomatis Tiap 30 Detik)
+                      QR Tiket Sekali Pakai
                     </span>
                     <p className="text-[11px] text-[hsl(var(--text-muted))]">
-                      Mencegah penggandaan tiket melalui tangkapan layar (screenshot) atau jualan tiket ganda oleh calo jalanan.
+                      Setelah dipindai di gerbang, QR yang sama tidak bisa dipakai masuk lagi.
                     </p>
                   </div>
                 </label>

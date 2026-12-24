@@ -54,3 +54,8 @@ Pengajuan penarikan penyelenggara tersimpan di database dan saldonya dihitung di
 
 ## Aplikasi mobile (Flutter)
 Folder `codingan/mobile`. Jalankan `flutter pub get`, `flutter analyze`, lalu `flutter run`. Beranda pengunjung dan dasbor organizer sudah mengambil data asli dari backend (tiket, saldo, katalog event, analitik). Alamat backend diatur di `lib/constants/api_constants.dart` (ADB reverse atau IP Wi-Fi laptop). Kursi stadion 3D dibeli lewat web.
+
+## Aturan yang berlaku di sistem
+- Beli tiket: wajib centang persetujuan, akun harus punya NIK, usia minimal dicek dari NIK, batas tiket per akun. Di gerbang tampil NIK tersamar untuk dicocokkan dengan KTP.
+- Paket organizer: berlaku 30 hari, diperpanjang manual, perpanjang menambah masa aktif, naik paket bayar selisih sisa hari, turun paket setelah masa habis, lewat masa kembali Gratis.
+- Buat event: poster diunggah dari galeri (maks 5 MB), link Google Maps venue opsional. Peta butuh internet.

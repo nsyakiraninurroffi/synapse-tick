@@ -1,3 +1,4 @@
+const { getCurrentSubscription, countActiveEvents } = require('../services/subscription.service');
 const prisma = require('../config/prisma');
 
 /**
@@ -101,39 +102,13 @@ const requireFeatureOrQuota = (featureKey) => {
         return next();
       }
 
-      // Fetch or initialize default free subscription
-      let subscription = await prisma.subscription.findUnique({
-        where: { userId: req.user.id },
-      });
-
-      if (!subscription) {
-        subscription = await prisma.subscription.create({
-          data: {
-            userId: req.user.id,
-            tier: 'free',
-            activeEventLimit: 2,
-            serviceFeePercent: 5.0,
-            allowNumberedSeats: false,
-            allowCustomBranding: false,
-          },
-        });
-      }
+      const subscription = await getCurrentSubscription(req.user.id);
 
       const tier = subscription.tier || 'free';
       const limit = subscription.activeEventLimit || 2;
 
       if (featureKey === 'CREATE_EVENT') {
-        const activePublishedCount = await prisma.event.count({
-          where: {
-            organizerId: req.user.id,
-            isPublished: true,
-            // Event yang sudah berakhir tidak lagi memakai kuota "event aktif"
-            OR: [
-              { tanggalSelesai: { gte: new Date() } },
-              { tanggalSelesai: null, tanggal: { gte: new Date() } },
-            ],
-          },
-        });
+        const activePublishedCount = await countActiveEvents(req.user.id);
 
         if (activePublishedCount >= limit) {
           return res.status(403).json({

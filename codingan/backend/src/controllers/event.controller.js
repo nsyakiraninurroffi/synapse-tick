@@ -1,6 +1,7 @@
 const { validationResult } = require('express-validator');
 const { Prisma } = require('@prisma/client');
 const prisma = require('../config/prisma');
+const { quotaError } = require('../services/subscription.service');
 
 // GET /api/events — List all published events (with category filter)
 const getAllEvents = async (req, res) => {
@@ -127,27 +128,9 @@ const createEvent = async (req, res) => {
   } = req.body;
 
   try {
-    // 1. Cek kuota batas pembuatan event berdasarkan paket langganan Organizer
-    const userSub = await prisma.subscription.findUnique({
-      where: { userId: req.user.id },
-    });
-
-    const activeEventLimit = userSub?.activeEventLimit || 2;
-    const currentActiveEventCount = await prisma.event.count({
-      where: { organizerId: req.user.id, isPublished: true },
-    });
-
-    if (currentActiveEventCount >= activeEventLimit) {
-      return res.status(403).json({
-        success: false,
-        message: `Batas kuota event Anda telah tercapai (${currentActiveEventCount}/${activeEventLimit} event aktif pada paket ${userSub?.tier ? userSub.tier.toUpperCase() : 'FREE'}). Silakan upgrade ke paket Pro atau Enterprise untuk membuat event baru.`,
-        data: {
-          currentCount: currentActiveEventCount,
-          limit: activeEventLimit,
-          tier: userSub?.tier || 'free',
-        },
-      });
-    }
+    // 1. Cek kuota event aktif sesuai paket langganan
+    const full = await quotaError(req.user.id);
+    if (full) return res.status(403).json({ success: false, message: full });
 
     // 2. Pastikan data legalitas perusahaan organizer tersedia
     const organizerProfile = await prisma.organizerProfile.findUnique({
@@ -236,8 +219,12 @@ const updateEvent = async (req, res) => {
   try {
     const event = await prisma.event.findUnique({ where: { id } });
     if (!event) return res.status(404).json({ success: false, message: 'Event tidak ditemukan.' });
-    if (event.organizerId !== req.user.id && req.user.role !== 'organizer') {
+    if (event.organizerId !== req.user.id && !['admin', 'superadmin'].includes(req.user.role)) {
       return res.status(403).json({ success: false, message: 'Akses ditolak.' });
+    }
+    if (isPublished && !event.isPublished) {
+      const full = await quotaError(event.organizerId, id);
+      if (full) return res.status(403).json({ success: false, message: full });
     }
 
     const updated = await prisma.event.update({
@@ -324,6 +311,11 @@ const togglePublish = async (req, res) => {
     const event = await prisma.event.findUnique({ where: { id } });
     if (!event) return res.status(404).json({ success: false, message: 'Event tidak ditemukan.' });
     if (event.organizerId !== req.user.id) return res.status(403).json({ success: false, message: 'Akses ditolak.' });
+
+    if (!event.isPublished) {
+      const full = await quotaError(req.user.id, id);
+      if (full) return res.status(403).json({ success: false, message: full });
+    }
 
     const updated = await prisma.event.update({
       where: { id },

@@ -27,7 +27,7 @@ export default function SeatPage() {
         id: c.id, name: c.kategori, price: Number(c.harga), color: c.warna || FALLBACK_COLORS[i % FALLBACK_COLORS.length],
       }));
       setLoaded({
-        event: { id: e.id, title: e.namaEvent, venue: e.lokasi, startsAt: e.tanggal },
+        event: { id: e.id, title: e.namaEvent, venue: e.lokasi, startsAt: e.tanggal, minAge: e.minAge, terms: e.syaratKetentuan },
         categories,
         map: { layout: m.layout, taken: m.taken, maxTicketPerUser: m.maxTicketPerUser },
       });

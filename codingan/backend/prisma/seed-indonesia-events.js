@@ -29,10 +29,11 @@ async function main() {
   });
 
   // Organizer demo memiliki banyak event seed, jadi diberi paket PRO agar bisa membuat event baru saat demo.
+  const validUntil = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // paket demo berlaku 30 hari
   await prisma.subscription.upsert({
     where: { userId: organizerJavaFest.id },
-    update: { tier: 'pro', activeEventLimit: 999, serviceFeePercent: 2.5, allowNumberedSeats: true, allowCustomBranding: true },
-    create: { userId: organizerJavaFest.id, tier: 'pro', activeEventLimit: 999, serviceFeePercent: 2.5, allowNumberedSeats: true, allowCustomBranding: true },
+    update: { tier: 'pro', activeEventLimit: 999, serviceFeePercent: 2.5, allowNumberedSeats: true, allowCustomBranding: true, validUntil },
+    create: { userId: organizerJavaFest.id, tier: 'pro', activeEventLimit: 999, serviceFeePercent: 2.5, allowNumberedSeats: true, allowCustomBranding: true, validUntil },
   });
 
   const organizerIsmaya = await prisma.user.upsert({

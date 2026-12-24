@@ -81,7 +81,9 @@ export function DashboardShell({
                 <nav className="sticky top-24 border-l" style={{ borderColor: 'var(--divider)' }}>
                   {navItems.map((item) => {
                     const Icon = item.icon;
-                    const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
+                    // Yang menyala hanya menu dengan alamat paling cocok, bukan juga induknya.
+                    const matches = (href: string) => pathname === href || pathname.startsWith(href + '/');
+                    const isActive = matches(item.href) && !navItems.some((o) => o.href.length > item.href.length && matches(o.href));
                     return (
                       <Link
                         key={item.href}

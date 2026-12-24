@@ -125,6 +125,7 @@ export default function StaffDashboard() {
         kategori: d.kategori || d.seat?.kategori || 'TIKET RESMI',
         seat: d.seat?.isNumbered ? `${d.seat.kategori} (Kursi ${d.seatNumber || 'A-12'})` : null,
         gate: selectedGate,
+        nik: d.nik,
         message: res.data.message || 'Tiket valid! Pengunjung dipersilakan masuk.',
       });
 
@@ -414,6 +415,12 @@ export default function StaffDashboard() {
                       </span>
                     </div>
                   </div>
+                )}
+
+                {scanResult === 'granted' && resultData?.nik && (
+                  <p className="mt-3 text-sm font-bold text-[hsl(var(--text-primary))]">
+                    Cocokkan KTP asli: <span className="font-mono">{resultData.nik}</span>
+                  </p>
                 )}
 
                 {resultData?.message && (
