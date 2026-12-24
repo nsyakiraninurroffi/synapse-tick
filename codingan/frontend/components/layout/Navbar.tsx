@@ -8,13 +8,14 @@ import { getDashboardRoute, getRoleLabel } from '@/lib/utils/roles';
 import {
   Ticket, Menu, X, LogOut, LayoutDashboard,
   CreditCard, Zap, ChevronDown, Bell, Home, CalendarDays,
-  Store, ScanLine
+  Store
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import NotificationCenter from '@/components/layout/NotificationCenter';
 import { Logo } from '@/components/ui/Logo';
 import ThemeToggle from '@/components/ui/ThemeToggle';
 import clsx from 'clsx';
+import { staffNavItems } from '@/components/scanner/staffNav';
 import { toast } from 'sonner';
 
 /* ── Nav links ── */
@@ -38,7 +39,7 @@ function getRoleDashboardItems(role: string) {
         { href: '/events/create', label: 'Buat Event', icon: CalendarDays, color: 'text-emerald-700 dark:text-emerald-400' },
       ];
     case 'staff':
-      return [{ href: '/dashboard/staff', label: 'Gate Scanner', icon: ScanLine, color: 'text-amber-700 dark:text-amber-400' }];
+      return []; // menunya sudah ada di tautan utama
     case 'vendor':
       return [{ href: '/dashboard/vendor', label: 'Dashboard Vendor', icon: Store, color: 'text-accent-ink' }];
     default:
@@ -77,7 +78,10 @@ export default function Navbar() {
   const isAuth = mounted && isAuthenticated;
   const currentUser = mounted ? user : null;
 
-  const filteredLinks = navLinks.filter(l => {
+  // Petugas gate hanya butuh halaman gerbang, bukan katalog atau tiket.
+  const isStaff = currentUser?.role === 'staff';
+  const homeHref = isStaff ? '/dashboard/staff' : '/';
+  const filteredLinks = isStaff ? staffNavItems : navLinks.filter(l => {
     if (l.requireAuth && !isAuth) return false;
     if (l.roles && currentUser?.role && !l.roles.includes(currentUser.role)) return false;
     return true;
@@ -93,7 +97,7 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav className="flex items-center justify-between h-16">
             {/* ─── Logo ─── */}
-            <Logo size="md" href="/" />
+            <Logo size="md" href={homeHref} />
 
             {/* ─── Tautan desktop ─── */}
             <div className="hidden md:flex items-center gap-7 h-full">
@@ -112,7 +116,7 @@ export default function Navbar() {
                 );
               })}
 
-              {isAuth && currentUser?.role && currentUser.role !== 'pengunjung' && (
+              {isAuth && currentUser?.role && currentUser.role !== 'pengunjung' && !isStaff && (
                 <Link
                   href={getDashboardRoute(currentUser.role)}
                   className={clsx(
@@ -284,7 +288,7 @@ export default function Navbar() {
               {/* Header */}
               <div className="flex items-center justify-between p-5 border-b" style={{ borderColor: 'var(--divider)' }}>
                 <div onClick={() => setMobileOpen(false)}>
-                  <Logo size="sm" href="/" />
+                  <Logo size="sm" href={homeHref} />
                 </div>
                 <button
                   onClick={() => setMobileOpen(false)}

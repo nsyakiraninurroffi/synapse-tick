@@ -31,6 +31,8 @@ interface CameraQrScannerProps {
   subtitle?: string;
   placeholderHint?: string;
   cooldownMs?: number;
+  /** Tampilkan tombol simulasi QR e-wallet (kasir vendor). */
+  walletDemo?: boolean;
 }
 
 export default function CameraQrScanner({
@@ -40,6 +42,7 @@ export default function CameraQrScanner({
   subtitle = 'Arahkan kamera ke QR Code tiket atau e-wallet pengunjung',
   placeholderHint = 'Pastikan QR Code berada di dalam kotak pemindai',
   cooldownMs = 1800,
+  walletDemo = false,
 }: CameraQrScannerProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -474,27 +477,13 @@ export default function CameraQrScanner({
         )}
       </div>
 
-      {/* Quick Test / Demo Simulation Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
-        <div className="flex items-center gap-1.5 text-[11px] text-zinc-300 font-medium">
-          <Zap className="w-3.5 h-3.5 text-amber-400" />
-          <span>Simulasi Cepat (Demo):</span>
-        </div>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => triggerSimulation('TKT-VIP-SYNAPSE-001')}
-            className="px-2.5 py-1 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/30 text-indigo-300 text-[10px] font-bold transition-all active:scale-95"
-          >
-            Tiket VIP
-          </button>
-          <button
-            type="button"
-            onClick={() => triggerSimulation('TKT-FESTIVAL-SYNAPSE-002')}
-            className="px-2.5 py-1 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold transition-all active:scale-95"
-          >
-            Tiket Festival
-          </button>
+      {/* Pintasan demo wallet, hanya untuk kasir vendor */}
+      {walletDemo && (
+        <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
+          <div className="flex items-center gap-1.5 text-[11px] text-zinc-300 font-medium">
+            <Zap className="w-3.5 h-3.5 text-amber-400" />
+            <span>Simulasi Cepat (Demo):</span>
+          </div>
           <button
             type="button"
             onClick={() => triggerSimulation(JSON.stringify({ walletId: 'WLT-SYNAPSE-9912', nama: 'Nesya Kirani', saldo: 500000 }))}
@@ -503,7 +492,7 @@ export default function CameraQrScanner({
             E-Wallet 500K
           </button>
         </div>
-      </div>
+      )}
 
       {/* Footer Info & Upload QR Fallback */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-2 pt-1 text-xs text-[hsl(var(--text-muted))]">

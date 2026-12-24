@@ -37,7 +37,7 @@ Kembali ke simulasi: `npm run midtrans -- off`.
 2. Klik "Pilih kursi di stadion 3D": pilih blok, baris, kursi, lihat pemandangan dari kursi, lalu "Beli kursi ini".
 3. Login sebagai pengunjung, terapkan kode promo, lanjut ke checkout dan bayar lewat popup Midtrans.
 4. Tiket Saya: buka tiket, tampilkan QR dinamis.
-5. Login sebagai staff, Dashboard Staff, mode "Barcode Gun / Manual", tempel token QR, hasilnya "granted".
+5. Login sebagai staff (langsung ke Scan Tiket), mode "Barcode Gun / Manual", tempel ID tiket (tombol salin di halaman tiket), hasilnya "granted". Lalu buka "Riwayat Masuk".
 6. Login sebagai organizer: buat event baru, event langsung muncul di katalog pengunjung.
 7. Login sebagai admin: ringkasan platform.
 

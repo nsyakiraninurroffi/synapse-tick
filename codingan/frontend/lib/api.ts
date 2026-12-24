@@ -103,6 +103,7 @@ export const paymentAPI = {
 // Gate
 export const gateAPI = {
   verify: (qrToken: string) => api.post('/gate/verify', { qrToken }),
+  history: () => api.get('/gate/history'),
   sync: (offlineLogs: any[]) => api.post('/gate/sync', { offlineLogs }),
   download: (eventId: string) => api.get(`/gate/download/${eventId}`),
 };

@@ -5,6 +5,7 @@ import { NextAuthProvider } from '@/components/providers/NextAuthProvider';
 import Navbar from '@/components/layout/Navbar';
 import ActivityIndicator from '@/components/ui/ActivityIndicator';
 import Footer from '@/components/layout/Footer';
+import { StaffPagesOnly, HiddenForStaff } from '@/components/layout/StaffGuard';
 
 export const metadata: Metadata = {
   title: 'SynapseTick: tiket event, pilih kursimu',
@@ -46,9 +47,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <ActivityIndicator />
             <Navbar />
             <main className="relative z-10">
-              {children}
+              <StaffPagesOnly>{children}</StaffPagesOnly>
             </main>
-            <Footer />
+            <HiddenForStaff>
+              <Footer />
+            </HiddenForStaff>
 
             <ThemedToaster />
           </ThemeProvider>

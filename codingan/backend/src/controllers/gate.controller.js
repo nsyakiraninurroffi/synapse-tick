@@ -261,4 +261,48 @@ const downloadEventTickets = async (req, res) => {
   }
 };
 
-module.exports = { verifyGate, syncOfflineLogs, downloadEventTickets };
+// ── GET /api/gate/history — siapa saja yang sudah masuk, terbaru dulu ──
+const getCheckInHistory = async (req, res) => {
+  try {
+    const startOfDay = new Date();
+    startOfDay.setHours(0, 0, 0, 0);
+    // Organizer hanya melihat check-in di event miliknya.
+    const scope = { status: 'check_in' };
+    if (req.user.role === 'organizer') scope.event = { organizerId: req.user.id };
+    const [tickets, today, total] = await Promise.all([
+      prisma.ticket.findMany({
+        where: scope,
+        orderBy: { checkInAt: 'desc' },
+        take: 100,
+        select: {
+          id: true,
+          checkInAt: true,
+          user: { select: { nama: true } },
+          event: { select: { namaEvent: true } },
+          seat: { select: { kategori: true } },
+        },
+      }),
+      prisma.ticket.count({ where: { ...scope, checkInAt: { gte: startOfDay } } }),
+      prisma.ticket.count({ where: scope }),
+    ]);
+    return res.json({
+      success: true,
+      data: {
+        today,
+        total,
+        entries: tickets.map((t) => ({
+          id: t.id,
+          checkInAt: t.checkInAt,
+          holder: t.user.nama,
+          event: t.event.namaEvent,
+          kategori: t.seat.kategori,
+        })),
+      },
+    });
+  } catch (error) {
+    console.error('GateHistory error:', error.message);
+    return res.status(500).json({ success: false, message: 'Riwayat tidak bisa dimuat.' });
+  }
+};
+
+module.exports = { getCheckInHistory, verifyGate, syncOfflineLogs, downloadEventTickets };

@@ -420,6 +420,7 @@ export default function VendorDashboard() {
                 subtitle="Minta pembeli membuka menu 'Dompet Cashless' di aplikasi dan arahkan QR ke kamera"
                 placeholderHint="Posisikan QR E-Wallet pengunjung di dalam bingkai"
                 cooldownMs={2500}
+                walletDemo
               />
             </div>
           )}

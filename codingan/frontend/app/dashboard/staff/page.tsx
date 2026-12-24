@@ -17,7 +17,6 @@ import {
   Clock,
   Zap,
   RotateCcw,
-  Sparkles,
   QrCode,
   Layers,
   ArrowRight,
@@ -29,7 +28,8 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
-import DashboardShell, { DashboardNavItem } from '@/components/layout/DashboardShell';
+import DashboardShell from '@/components/layout/DashboardShell';
+import { staffNavItems } from '@/components/scanner/staffNav';
 import CameraQrScanner from '@/components/scanner/CameraQrScanner';
 import clsx from 'clsx';
 
@@ -43,11 +43,6 @@ interface ScanLog {
   result: ScanResult;
   message: string;
 }
-
-const staffNavItems: DashboardNavItem[] = [
-  { label: 'Gate Scanner', href: '/dashboard/staff', icon: ScanLine },
-  { label: 'Katalog Event', href: '/events', icon: QrCode },
-];
 
 export default function StaffDashboard() {
   const router = useRouter();
@@ -119,49 +114,6 @@ export default function StaffDashboard() {
 
     setScanResult('scanning');
     setResultData(null);
-
-    // Instant recognition for Demo / Simulation QR tickets
-    if (tokenToVerify === 'TKT-VIP-SYNAPSE-001' || tokenToVerify.includes('VIP')) {
-      const d = {
-        holder: 'Pengunjung VIP (Demo)',
-        kategori: 'VIP FRONT STAGE',
-        seatNumber: 'V-07',
-        seat: { isNumbered: true, kategori: 'VIP FRONT STAGE' },
-        gate: selectedGate,
-      };
-      setScanResult('granted');
-      setResultData({
-        holder: d.holder,
-        kategori: d.kategori,
-        seat: `${d.kategori} (Kursi ${d.seatNumber})`,
-        gate: selectedGate,
-        message: 'Tiket VIP Terverifikasi! Akses Fast-Track diberikan.',
-      });
-      setTodayStats((p) => ({ ...p, total: p.total + 1, success: p.success + 1 }));
-      addLog(d.holder, d.kategori, 'granted', 'Check-in VIP Berhasil');
-      toast.success(`Akses Diizinkan: ${d.holder}`);
-      return;
-    }
-
-    if (tokenToVerify === 'TKT-FESTIVAL-SYNAPSE-002' || tokenToVerify.includes('FESTIVAL')) {
-      const d = {
-        holder: 'Pengunjung Festival (Presale)',
-        kategori: 'FESTIVAL GROUND (STANDING)',
-        gate: selectedGate,
-      };
-      setScanResult('granted');
-      setResultData({
-        holder: d.holder,
-        kategori: d.kategori,
-        seat: 'Area Standing Bebas (Zone A)',
-        gate: selectedGate,
-        message: 'Tiket Festival Resmi! Silakan masuk.',
-      });
-      setTodayStats((p) => ({ ...p, total: p.total + 1, success: p.success + 1 }));
-      addLog(d.holder, d.kategori, 'granted', 'Check-in Festival Berhasil');
-      toast.success(`Akses Diizinkan: ${d.holder}`);
-      return;
-    }
 
     try {
       const res = await gateAPI.verify(tokenToVerify);
@@ -369,7 +321,7 @@ export default function StaffDashboard() {
                   type="text"
                   value={qrInput}
                   onChange={(e) => setQrInput(e.target.value)}
-                  placeholder="Arahkan scanner 2D atau ketik token QR dinamis tiket..."
+                  placeholder="Arahkan alat scan, atau tempel kode tiket..."
                   className="w-full px-4 py-3.5 rounded-2xl border border-[hsl(var(--border-color))] bg-[hsl(var(--bg-secondary))] text-[hsl(var(--text-primary))] font-mono text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition-all placeholder:text-[hsl(var(--text-muted))]"
                   autoFocus
                   autoComplete="off"
@@ -390,39 +342,6 @@ export default function StaffDashboard() {
             </form>
           </div>
         )}
-
-        {/* ── Quick Demo Simulation Shortcuts ── */}
-        <div className="p-4 rounded-2xl bg-[hsl(var(--bg-secondary))] border border-[hsl(var(--border-subtle))] flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-accent-ink" />
-            <span className="text-xs font-bold text-[hsl(var(--text-primary))]">
-              Pintasan Uji Simulasi Check-in:
-            </span>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => processQrCode('TIK-DEMO-VIP-001')}
-              className="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-xs font-semibold border border-emerald-500/30 transition-all"
-            >
-              Simulasi Tiket VIP Valid
-            </button>
-            <button
-              type="button"
-              onClick={() => processQrCode('TIK-DEMO-FESTIVAL-002')}
-              className="px-3 py-1.5 rounded-xl bg-brand-500/15 hover:bg-brand-500/25 text-accent-ink text-xs font-semibold border border-brand-500/30 transition-all"
-            >
-              Simulasi Tiket Festival Valid
-            </button>
-            <button
-              type="button"
-              onClick={() => processQrCode('TIK-EXPIRED-TOKEN-999')}
-              className="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-400 text-xs font-semibold border border-rose-500/30 transition-all"
-            >
-              Simulasi Tiket Tidak Valid
-            </button>
-          </div>
-        </div>
 
         {/* Live Result Feedback Banner */}
         <AnimatePresence mode="wait">
