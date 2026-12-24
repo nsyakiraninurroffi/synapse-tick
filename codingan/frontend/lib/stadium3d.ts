@@ -606,6 +606,10 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
   const orbit = { az: 0.6, el: 0.62, radius: 200, fov: 45, auto: !options.still, zoomed: false };
   const orbitTarget = new THREE.Vector3(0, 3, 0);
   const look = { yaw: 0, pitch: 0 };
+  // Yang tampil menyusul sasaran sedikit demi sedikit, jadi gerakan tidak patah-patah.
+  const shown = { az: orbit.az, el: orbit.el, radius: orbit.radius, yaw: 0, pitch: 0 };
+  const spin = { az: 0, el: 0 }; // sisa dorongan setelah geseran dilepas (radian per detik)
+  let movedAt = 0;
   let mode: Mode = 'overview';
   let current: SectionInfo | null = null;
   let currentSeat: SeatInfo | null = null;
@@ -615,9 +619,9 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
 
   const orbitPose = (): Pose => ({
     pos: new THREE.Vector3(
-      orbitTarget.x + Math.cos(orbit.el) * Math.sin(orbit.az) * orbit.radius,
-      orbitTarget.y + Math.sin(orbit.el) * orbit.radius,
-      orbitTarget.z + Math.cos(orbit.el) * Math.cos(orbit.az) * orbit.radius,
+      orbitTarget.x + Math.cos(shown.el) * Math.sin(shown.az) * shown.radius,
+      orbitTarget.y + Math.sin(shown.el) * shown.radius,
+      orbitTarget.z + Math.cos(shown.el) * Math.cos(shown.az) * shown.radius,
     ),
     target: orbitTarget.clone(),
     fov: orbit.fov,
@@ -644,8 +648,8 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
     // Menoleh sedikit dari kursi: geser titik tatap mengitari mata.
     const dir = pose.target.clone().sub(pose.pos);
     const dist = dir.length();
-    const yaw = Math.atan2(dir.x, dir.z) + look.yaw;
-    const pitch = Math.asin(dir.y / dist) + look.pitch;
+    const yaw = Math.atan2(dir.x, dir.z) + shown.yaw;
+    const pitch = Math.asin(dir.y / dist) + shown.pitch;
     const t = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(dist).add(pose.pos);
     return { pos: pose.pos, target: t, fov: pose.fov };
   }
@@ -663,7 +667,8 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
     mode = 'overview';
     current = null;
     currentSeat = null;
-    look.yaw = 0; look.pitch = 0;
+    look.yaw = look.pitch = shown.yaw = shown.pitch = 0;
+    spin.az = spin.el = 0;
     setHoverSeat(null);
     orbit.auto = false;
     const to = orbitPose();
@@ -675,7 +680,8 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
     mode = 'section';
     current = section;
     currentSeat = null;
-    look.yaw = 0; look.pitch = 0;
+    look.yaw = look.pitch = shown.yaw = shown.pitch = 0;
+    spin.az = spin.el = 0;
     setHoverSection(null);
     orbit.auto = false;
     const to = sectionPose(section);
@@ -687,7 +693,8 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
     mode = 'seat';
     current = sections.get(seat.section)!;
     currentSeat = seat;
-    look.yaw = 0; look.pitch = 0;
+    look.yaw = look.pitch = shown.yaw = shown.pitch = 0;
+    spin.az = spin.el = 0;
     setHoverSeat(null);
     orbit.auto = false;
     fly(seatPose(seat), 1100, 0);
@@ -746,6 +753,7 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
 
   const onDown = (e: PointerEvent) => {
     inputAt = performance.now();
+    spin.az = spin.el = 0;
     el.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size === 1) down = { x: e.clientX, y: e.clientY, t: performance.now(), moved: false };
@@ -775,14 +783,27 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
     if (mode === 'overview' && !tween) {
       orbit.auto = false;
       orbit.az -= dx * 0.006;
-      orbit.el = Math.min(1.2, Math.max(0.28, orbit.el + dy * 0.004));
+      orbit.el = clampEl(orbit.el + dy * 0.004);
+      const at = performance.now();
+      const seconds = Math.max(0.012, (at - movedAt) / 1000);
+      movedAt = at;
+      spin.az = Math.max(-3, Math.min(3, (-dx * 0.006) / seconds));
+      spin.el = Math.max(-1.5, Math.min(1.5, (dy * 0.004) / seconds));
     } else if (mode === 'seat') {
       look.yaw = Math.max(-1.3, Math.min(1.3, look.yaw - dx * 0.004));
       look.pitch = Math.max(-0.6, Math.min(0.6, look.pitch + dy * 0.003));
     }
   };
+  // Browser mengambil alih sentuhan untuk menggulir halaman: itu bukan ketukan.
+  const onCancel = (e: PointerEvent) => {
+    pointers.delete(e.pointerId);
+    pinch = 0;
+    down = null;
+    spin.az = spin.el = 0;
+  };
   const onUp = (e: PointerEvent) => {
     const start = down;
+    if (performance.now() - movedAt > 90) spin.az = spin.el = 0; // ditahan diam sebelum dilepas
     pointers.delete(e.pointerId);
     pinch = 0;
     if (pointers.size === 0) down = null;
@@ -814,16 +835,18 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
   el.addEventListener('pointerdown', onDown);
   el.addEventListener('pointermove', onMove);
   el.addEventListener('pointerup', onUp);
-  el.addEventListener('pointercancel', onUp);
+  el.addEventListener('pointercancel', onCancel);
   el.addEventListener('pointerleave', onLeave);
   el.addEventListener('wheel', onWheel, { passive: false });
 
   // ---------- ukuran dan putaran render
-  // Gambar penuh hanya saat ada interaksi; saat diam 30 fps, saat halaman digulir berhenti dulu.
+  // Perangkat yang kuat menggambar 60 fps terus. Yang lambat: 30 fps saat diam, berhenti saat halaman digulir.
   let scrollAt = -1e9;
   let inputAt = -1e9;
   let drawnAt = 0;
+  let slow = false;
   let weak = false; // perangkat tanpa GPU yang memadai: tidak berputar sendiri
+  const clampEl = (value: number) => Math.min(1.2, Math.max(0.28, value));
   const onScroll = () => { scrollAt = performance.now(); };
   if (options.embedded) window.addEventListener('scroll', onScroll, { passive: true });
 
@@ -848,6 +871,7 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
 
   // Pose awal: langsung di orbit.
   {
+    shown.radius = orbit.radius;
     const pose = orbitPose();
     live.pos.copy(pose.pos); live.target.copy(pose.target); live.fov = pose.fov;
   }
@@ -864,12 +888,30 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
     if (drew) { perf.sum += now - tick; perf.n += 1; }
     tick = now;
     drew = false;
-    if (now - scrollAt < 160) return;
-    const busy = tween || pointers.size > 0 || now - inputAt < 800;
-    if (!busy && now - drawnAt < (weak ? 600 : 32)) return;
+    const gliding = Math.abs(spin.az) > 0.02 || Math.abs(spin.el) > 0.02;
+    const busy = tween || gliding || pointers.size > 0 || now - inputAt < 800;
+    if (slow && now - scrollAt < 160) return;
+    if (!busy && slow && now - drawnAt < (weak ? 600 : 32)) return;
     const dt = Math.min(0.1, (now - drawnAt) / 1000);
     drawnAt = now;
     drew = true;
+
+    if (gliding && pointers.size === 0 && mode === 'overview' && !tween) {
+      orbit.az += spin.az * dt;
+      orbit.el = clampEl(orbit.el + spin.el * dt);
+      const fade = Math.exp(-dt * 3.2);
+      spin.az *= fade; spin.el *= fade;
+    } else if (pointers.size === 0) {
+      spin.az = spin.el = 0;
+    }
+    // Stadion di halaman depan kembali berputar pelan setelah ditinggal.
+    if (options.embedded && !options.still && !weak && !gliding && mode === 'overview' && now - inputAt > 4000) orbit.auto = true;
+    const follow = 1 - Math.exp(-dt * 14);
+    shown.az += (orbit.az - shown.az) * follow;
+    shown.el += (orbit.el - shown.el) * follow;
+    shown.radius += (orbit.radius - shown.radius) * follow;
+    shown.yaw += (look.yaw - shown.yaw) * follow;
+    shown.pitch += (look.pitch - shown.pitch) * follow;
 
     if (tween) {
       const k = Math.min(1, (now - tween.start) / tween.dur);
@@ -910,8 +952,9 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
     if (perf.n >= 20) {
       const avg = perf.sum / perf.n;
       perf.sum = 0; perf.n = 0;
+      slow = avg > 21;
+      if (avg > 70 && !weak) { weak = true; orbit.auto = false; }
       if (avg > 24 && ratio > minRatio) { ratio = Math.max(minRatio, ratio - 0.25); renderer.setPixelRatio(ratio); resize(); }
-      else if (avg > 70 && !weak) { weak = true; orbit.auto = false; }
       else if (avg < 15 && ratio < maxRatio) { ratio = Math.min(maxRatio, ratio + 0.25); renderer.setPixelRatio(ratio); resize(); }
     }
   };
@@ -936,7 +979,7 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
       el.removeEventListener('pointerdown', onDown);
       el.removeEventListener('pointermove', onMove);
       el.removeEventListener('pointerup', onUp);
-      el.removeEventListener('pointercancel', onUp);
+      el.removeEventListener('pointercancel', onCancel);
       el.removeEventListener('pointerleave', onLeave);
       el.removeEventListener('wheel', onWheel);
       window.removeEventListener('scroll', onScroll);
