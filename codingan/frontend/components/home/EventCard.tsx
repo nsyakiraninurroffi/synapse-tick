@@ -29,7 +29,7 @@ export default function EventCard({ event }: { event: any }) {
           <span>{s.hari}, {s.tanggal} {s.bulan} {s.tahun}</span>
           <span style={{ color: 'var(--text-3)' }}>{kategori}</span>
         </p>
-        <h3 className="mt-1 line-clamp-2 font-display text-[1.6rem] font-semibold leading-[1.08] group-hover:text-[var(--brand-primary)]">
+        <h3 className="mt-1 line-clamp-2 font-display text-[1.6rem] font-semibold leading-[1.08] group-hover:text-accent-ink">
           {nama}
         </h3>
         <p className="mt-1 truncate text-sm" style={{ color: 'var(--text-2)' }}>{event.lokasi}</p>

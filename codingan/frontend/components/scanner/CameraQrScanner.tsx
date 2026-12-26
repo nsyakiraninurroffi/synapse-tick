@@ -325,7 +325,7 @@ export default function CameraQrScanner({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-            <Camera className="w-4 h-4 text-brand-400 animate-pulse" />
+            <Camera className="w-4 h-4 text-accent-ink animate-pulse" />
             {title}
           </h3>
           <p className="text-xs text-[hsl(var(--text-muted))] mt-0.5">
@@ -370,7 +370,7 @@ export default function CameraQrScanner({
             className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors flex items-center gap-1 text-xs"
             title="Ganti Kamera (Depan / Belakang)"
           >
-            <FlipHorizontal className="w-4 h-4 text-brand-400" />
+            <FlipHorizontal className="w-4 h-4 text-accent-ink" />
             <span className="hidden sm:inline text-[11px] font-medium">
               {facingMode === 'environment' ? 'Kamera Belakang' : 'Kamera Laptop'}
             </span>
@@ -408,7 +408,7 @@ export default function CameraQrScanner({
             <div className="absolute inset-0 bg-black/30" />
 
             {/* Target Reticle Box */}
-            <div className="relative w-64 h-64 sm:w-72 sm:h-72 rounded-2xl border-2 border-brand-400/60 shadow-[0_0_30px_rgba(255, 111, 89,0.3)] flex items-center justify-center">
+            <div className="relative w-64 h-64 sm:w-72 sm:h-72 rounded-2xl border-2 border-brand-400/60 shadow-[0_0_30px_rgba(234, 170, 0,0.3)] flex items-center justify-center">
               {/* Four Corner Accents */}
               <div className="absolute -top-1 -left-1 w-6 h-6 border-t-4 border-l-4 border-brand-400 rounded-tl-lg" />
               <div className="absolute -top-1 -right-1 w-6 h-6 border-t-4 border-r-4 border-brand-400 rounded-tr-lg" />
@@ -458,12 +458,12 @@ export default function CameraQrScanner({
               <button
                 type="button"
                 onClick={startCamera}
-                className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-[#1a0804] text-xs font-bold transition-all shadow-lg flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-[#3a0f34] text-xs font-bold transition-all shadow-lg flex items-center gap-1.5"
               >
                 <RefreshCw className="w-3.5 h-3.5" /> Coba Sambungkan Lagi
               </button>
               <label className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold cursor-pointer transition-all flex items-center gap-1.5">
-                <Upload className="w-3.5 h-3.5 text-brand-300" />
+                <Upload className="w-3.5 h-3.5 text-accent-ink" />
                 <span>Upload Foto QR</span>
                 <input
                   type="file"
@@ -487,7 +487,7 @@ export default function CameraQrScanner({
           <button
             type="button"
             onClick={() => triggerSimulation(JSON.stringify({ walletId: 'WLT-SYNAPSE-9912', nama: 'Nesya Kirani', saldo: 500000 }))}
-            className="px-2.5 py-1 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/30 text-purple-300 text-[10px] font-bold transition-all active:scale-95"
+            className="px-2.5 py-1 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/30 text-accent-ink text-[10px] font-bold transition-all active:scale-95"
           >
             E-Wallet 500K
           </button>
@@ -497,11 +497,11 @@ export default function CameraQrScanner({
       {/* Footer Info & Upload QR Fallback */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-2 pt-1 text-xs text-[hsl(var(--text-muted))]">
         <p className="flex items-center gap-1.5">
-          <Sparkles className="w-3.5 h-3.5 text-brand-400 shrink-0" />
+          <Sparkles className="w-3.5 h-3.5 text-accent-ink shrink-0" />
           <span>{placeholderHint}</span>
         </p>
 
-        <label className="inline-flex items-center gap-1.5 text-brand-400 hover:text-brand-300 font-semibold cursor-pointer transition-colors">
+        <label className="inline-flex items-center gap-1.5 text-accent-ink hover:text-accent-ink font-semibold cursor-pointer transition-colors">
           <Upload className="w-3.5 h-3.5" />
           <span>Scan dari file gambar</span>
           <input

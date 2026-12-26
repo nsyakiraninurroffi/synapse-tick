@@ -190,7 +190,7 @@ export default function EventsPage() {
             >
               {cat.label}
               <span className="ml-1.5 text-xs" style={{ color: 'var(--text-3)' }}>{categoryCounts[cat.id] || 0}</span>
-              {isSelected && <span className="absolute inset-x-0 -bottom-px h-0.5 bg-[var(--brand-primary)]" />}
+              {isSelected && <span className="absolute inset-x-0 -bottom-px h-0.5 bg-[var(--focus-ring)]" />}
             </button>
           );
         })}

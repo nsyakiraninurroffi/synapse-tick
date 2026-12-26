@@ -291,8 +291,8 @@ export default function TicketDetailPage() {
             type="button"
             onClick={handleDownloadPdf}
             disabled={downloadingPdf}
-            className="px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-[#1a0804] transition-all shadow-sm active:scale-95 disabled:opacity-60"
-            style={{ background: 'linear-gradient(135deg, #ff6f59, #ee5440)' }}
+            className="px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-[#3a0f34] transition-all shadow-sm active:scale-95 disabled:opacity-60"
+            style={{ background: 'linear-gradient(135deg, #eaaa00, #cf9500)' }}
           >
             {downloadingPdf ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -468,7 +468,7 @@ export default function TicketDetailPage() {
                   </div>
                   <Link
                     href="/wallet"
-                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 text-[#1a0804] text-xs font-bold shadow-sm hover:bg-indigo-700 transition-all w-full"
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 text-[#3a0f34] text-xs font-bold shadow-sm hover:bg-indigo-700 transition-all w-full"
                   >
                     <Wallet className="w-3.5 h-3.5" /> Cek Saldo E-Wallet
                   </Link>
@@ -504,12 +504,12 @@ export default function TicketDetailPage() {
                     type="button"
                     onClick={handleDownloadPdf}
                     disabled={downloadingPdf}
-                    className="mt-2 w-full py-1.5 px-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-all border border-indigo-200 disabled:opacity-60"
+                    className="mt-2 w-full py-1.5 px-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-accent-ink text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-all border border-indigo-200 disabled:opacity-60"
                   >
                     {downloadingPdf ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-600" />
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-accent-ink" />
                     ) : (
-                      <FileText className="w-3.5 h-3.5 text-indigo-600" />
+                      <FileText className="w-3.5 h-3.5 text-accent-ink" />
                     )}
                     <span>Unduh PDF Resmi (High-Res)</span>
                   </button>
@@ -525,7 +525,7 @@ export default function TicketDetailPage() {
                   {ticket.paymentReferenceId ? (
                     <Link
                       href={`/checkout/${ticket.paymentReferenceId}`}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#ff6f59] text-[#1a0804] text-xs font-bold shadow-sm hover:bg-[#ee5440] transition-all"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#eaaa00] text-[#3a0f34] text-xs font-bold shadow-sm hover:bg-[#cf9500] transition-all"
                     >
                       <Clock className="w-3.5 h-3.5" /> Selesaikan Pembayaran
                     </Link>

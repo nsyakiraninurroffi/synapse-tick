@@ -8,10 +8,12 @@ import { eventAPI } from '@/lib/api';
 import Portal from '@/components/seats/Portal';
 import { SeatPicker, type SeatCategory, type SeatEvent, type SeatMapData } from '@/components/seats/SeatPicker';
 
+import { seatColor } from '@/lib/seatColors';
+
 interface RawCategory { id: string; kategori: string; harga: number; warna?: string | null }
 interface Loaded { event: SeatEvent; categories: SeatCategory[]; map: SeatMapData }
 
-const FALLBACK_COLORS = ['#ff6f59', '#a394ff', '#f2c879', '#58e0a8'];
+const FALLBACK_COLORS = ['#c2559b', '#a394ff', '#7fb2d9', '#58e0a8'];
 
 export default function SeatPage() {
   const { id } = useParams<{ id: string }>();
@@ -24,7 +26,7 @@ export default function SeatPage() {
       const e = ev.data.data;
       const m = map.data.data;
       const categories: SeatCategory[] = (m.categories as RawCategory[]).map((c, i) => ({
-        id: c.id, name: c.kategori, price: Number(c.harga), color: c.warna || FALLBACK_COLORS[i % FALLBACK_COLORS.length],
+        id: c.id, name: c.kategori, price: Number(c.harga), color: seatColor(c.warna, FALLBACK_COLORS[i % FALLBACK_COLORS.length]),
       }));
       setLoaded({
         event: { id: e.id, title: e.namaEvent, venue: e.lokasi, startsAt: e.tanggal, minAge: e.minAge, terms: e.syaratKetentuan },
@@ -48,11 +50,11 @@ export default function SeatPage() {
   if (error) {
     return (
       <Portal>
-      <div className="fixed inset-0 z-[70] grid place-items-center bg-[#cfe6f7] dark:bg-[#0c0c0e] p-6 text-center text-fg">
+      <div className="fixed inset-0 z-[70] grid place-items-center bg-[#dde3e8] dark:bg-[#250921] p-6 text-center text-fg">
         <div>
           <p className="font-display text-2xl font-bold">{error}</p>
           <div className="mt-5 flex justify-center gap-3">
-            <button onClick={() => { setError(undefined); load(); }} className="rounded-xl bg-[#3cd7f0] px-5 py-3 font-bold text-black">Coba lagi</button>
+            <button onClick={() => { setError(undefined); load(); }} className="rounded-xl bg-[#eaaa00] px-5 py-3 font-bold text-[#3a0f34]">Coba lagi</button>
             <Link href={`/event/${id}`} className="rounded-xl border border-fg/20 px-5 py-3 font-bold">Kembali ke event</Link>
           </div>
         </div>
@@ -61,7 +63,7 @@ export default function SeatPage() {
     );
   }
   if (!picker) {
-    return <Portal><div className="fixed inset-0 z-[70] grid place-items-center bg-[#cfe6f7] dark:bg-[#0c0c0e] text-fg"><PageLoader label="Menyiapkan denah stadion" /></div></Portal>;
+    return <Portal><div className="fixed inset-0 z-[70] grid place-items-center bg-[#dde3e8] dark:bg-[#250921] text-fg"><PageLoader label="Menyiapkan denah stadion" /></div></Portal>;
   }
   return picker;
 }

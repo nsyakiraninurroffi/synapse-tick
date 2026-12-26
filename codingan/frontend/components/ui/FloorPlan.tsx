@@ -27,7 +27,7 @@ const zoneColorMap: Record<string, { bg: string; border: string; badge: string; 
   vvip: {
     bg: 'bg-purple-600/20 hover:bg-purple-600/30',
     border: 'border-purple-500/50',
-    badge: 'bg-purple-500 text-[#1a0804]',
+    badge: 'bg-purple-500 text-[#3a0f34]',
     glow: '',
   },
   vip: {
@@ -51,8 +51,8 @@ const zoneColorMap: Record<string, { bg: string; border: string; badge: string; 
   default: {
     bg: 'bg-indigo-600/20 hover:bg-indigo-600/30',
     border: 'border-indigo-500/50',
-    badge: 'bg-indigo-500 text-[#1a0804]',
-    glow: 'shadow-[0_0_20px_rgba(255, 111, 89,0.3)]',
+    badge: 'bg-indigo-500 text-[#3a0f34]',
+    glow: 'shadow-[0_0_20px_rgba(234, 170, 0,0.3)]',
   },
 };
 
@@ -101,7 +101,7 @@ export function FloorPlan({ seats, selectedSeatId, onSelectSeat }: FloorPlanProp
         />
 
         {/* ── STAGE / PANGGUNG UTAMA ── */}
-        <div className="relative z-10 mx-auto max-w-md text-center py-3 px-6 rounded-2xl bg-brand-600 text-[#1a0804] font-bold text-xs shadow-glow-sm flex items-center justify-center gap-2 border border-fg/20">
+        <div className="relative z-10 mx-auto max-w-md text-center py-3 px-6 rounded-2xl bg-brand-600 text-[#3a0f34] font-bold text-xs shadow-glow-sm flex items-center justify-center gap-2 border border-fg/20">
           <span className="w-2 h-2 rounded-full bg-emerald-400 " />
           PANGGUNG UTAMA / MAIN STAGE
         </div>

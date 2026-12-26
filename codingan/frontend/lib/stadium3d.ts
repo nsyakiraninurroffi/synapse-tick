@@ -64,13 +64,13 @@ export interface Stadium {
   dispose(): void;
 }
 
-const TAKEN = new THREE.Color('#2a3144');
-const SELECTED = new THREE.Color('#3cd7f0');
+const TAKEN = new THREE.Color('#4a3547');
+const SELECTED = new THREE.Color('#eaaa00');
 const HOVER = new THREE.Color('#ffffff');
 const TAKEN_DAY = new THREE.Color('#8d8a93');
-const SELECTED_DAY = new THREE.Color('#0891b2');
-const NIGHT = 0x0c0c0e;
-const DAY_SKY = 0xcfe6f7;
+const SELECTED_DAY = new THREE.Color('#3a0f34');
+const NIGHT = 0x250921;
+const DAY_SKY = 0xdde3e8;
 const SKIN = ['#f1c9a5', '#d9a577', '#b97f56', '#8d5a3b', '#e8b48e'].map((c) => new THREE.Color(c));
 const SHIRTS = ['#e4572e', '#f3a712', '#2e86ab', '#3b7d4f', '#f4f1de', '#8e5572', '#33415c', '#d1495b', '#66a5ad', '#efc7c2'].map((c) => new THREE.Color(c));
 /** Acak tapi tetap: orang yang sama duduk di kursi yang sama setiap kali digambar. */
@@ -156,7 +156,7 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
   scene.fog = new THREE.FogExp2(SKY, 0.0021);
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1800);
 
-  scene.add(day ? new THREE.HemisphereLight(0xffffff, 0x8f9a80, 1.7) : new THREE.HemisphereLight(0xa9bce6, 0x1d1a20, 1.35));
+  scene.add(day ? new THREE.HemisphereLight(0xffffff, 0x8f9a80, 1.7) : new THREE.HemisphereLight(0xa9bce6, 0x2a0f26, 1.35));
   // Siang: matahari sore yang hangat. Malam: cahaya bulan.
   const moon = new THREE.DirectionalLight(day ? 0xffe3b8 : 0x8fb0ff, day ? 1.9 : 0.7);
   moon.position.set(-80, 120, 60);
@@ -196,13 +196,13 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
     return track(g);
   }
 
-  const concrete = track(new THREE.MeshStandardMaterial({ color: day ? 0xd8d2c6 : 0x252b3c, roughness: 0.95, metalness: 0, side: THREE.DoubleSide }));
-  const deck = track(new THREE.MeshStandardMaterial({ color: day ? 0xbfb7a8 : 0x313a50, roughness: 0.9, side: THREE.DoubleSide }));
+  const concrete = track(new THREE.MeshStandardMaterial({ color: day ? 0xd8d2c6 : 0x3d2139, roughness: 0.95, metalness: 0, side: THREE.DoubleSide }));
+  const deck = track(new THREE.MeshStandardMaterial({ color: day ? 0xbfb7a8 : 0x4e2b48, roughness: 0.9, side: THREE.DoubleSide }));
 
   // ---------- tanah, lapangan, kota
   const ground = new THREE.Mesh(
     track(new THREE.CircleGeometry(900, 48)),
-    track(new THREE.MeshStandardMaterial({ color: day ? 0xaebf94 : 0x121118, roughness: 1 })),
+    track(new THREE.MeshStandardMaterial({ color: day ? 0xaebf94 : 0x1d0819, roughness: 1 })),
   );
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -0.05;
@@ -271,8 +271,8 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
 
   // ---------- badan tribun, geladak antar tingkat, atap, fasad
   const glowStrip = track(canvasTexture(256, 64, (g) => {
-    g.fillStyle = day ? '#e9e4da' : '#14121a'; g.fillRect(0, 0, 256, 64);
-    g.fillStyle = day ? '#9fb6c9' : '#1d2334';
+    g.fillStyle = day ? '#e9e4da' : '#220a1e'; g.fillRect(0, 0, 256, 64);
+    g.fillStyle = day ? '#9fb6c9' : '#3a0f34';
     for (let x = 0; x < 256; x += 16) g.fillRect(x + 2, 6, 12, 52);
     g.fillStyle = day ? '#c4d8e8' : '#ffdca0';
     for (let x = 0; x < 256; x += 16) for (let y = 10; y < 56; y += 14) if (Math.random() < 0.28) g.fillRect(x + 5, y, 6, 7);
@@ -352,15 +352,15 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
     const sx = -pw / 2 + 5;
     const stage = new THREE.Group();
     stage.position.set(sx, 0, 0);
-    const deckMesh = new THREE.Mesh(track(new THREE.BoxGeometry(18, 1.8, 30)), track(new THREE.MeshStandardMaterial({ color: 0x151a26, roughness: 0.6 })));
+    const deckMesh = new THREE.Mesh(track(new THREE.BoxGeometry(18, 1.8, 30)), track(new THREE.MeshStandardMaterial({ color: 0x2b1027, roughness: 0.6 })));
     deckMesh.position.y = 0.9;
     stage.add(deckMesh);
-    const runway = new THREE.Mesh(track(new THREE.BoxGeometry(16, 1.2, 4)), track(new THREE.MeshStandardMaterial({ color: 0x151a26, roughness: 0.6 })));
+    const runway = new THREE.Mesh(track(new THREE.BoxGeometry(16, 1.2, 4)), track(new THREE.MeshStandardMaterial({ color: 0x2b1027, roughness: 0.6 })));
     runway.position.set(17, 0.6, 0);
     stage.add(runway);
     const screenTex = track(canvasTexture(1024, 400, (g) => {
       const grad = g.createLinearGradient(0, 0, 1024, 400);
-      grad.addColorStop(0, '#2f9bf5'); grad.addColorStop(0.5, '#3cd7f0'); grad.addColorStop(1, '#ff6f59');
+      grad.addColorStop(0, '#3a0f34'); grad.addColorStop(0.5, '#a8337f'); grad.addColorStop(1, '#eaaa00');
       g.fillStyle = grad; g.fillRect(0, 0, 1024, 400);
       g.fillStyle = 'rgba(0,0,0,.28)';
       for (let y = 0; y < 400; y += 8) g.fillRect(0, y, 1024, 3);
@@ -379,10 +379,10 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
       tower.position.set(-8, 8, z);
       stage.add(tower);
     }
-    const truss = new THREE.Mesh(track(new THREE.BoxGeometry(1, 0.9, 32)), track(new THREE.MeshStandardMaterial({ color: 0x2a3042, metalness: 0.5, roughness: 0.4 })));
+    const truss = new THREE.Mesh(track(new THREE.BoxGeometry(1, 0.9, 32)), track(new THREE.MeshStandardMaterial({ color: 0x452741, metalness: 0.5, roughness: 0.4 })));
     truss.position.set(2, 15, 0);
     stage.add(truss);
-    const beamColors = [0x2f9bf5, 0xff6f59, 0x3cd7f0, 0x8cebfa, 0x2f9bf5, 0xff6f59];
+    const beamColors = [0xdde3e8, 0xeaaa00, 0xc2559b, 0xdde3e8, 0xeaaa00, 0xc2559b];
     beamColors.forEach((c, i) => {
       const z = -13 + i * 5.2;
       const cone = new THREE.Mesh(
@@ -396,7 +396,7 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
       lamp.position.set(2, 14.4, z);
       stage.add(lamp);
     });
-    const glow = new THREE.PointLight(0x3cd7f0, 1.8, 90, 1.5);
+    const glow = new THREE.PointLight(0xeaaa00, 1.8, 90, 1.5);
     glow.position.set(sx + 8, 12, 0);
     scene.add(glow);
     scene.add(stage);
@@ -494,7 +494,7 @@ export function createStadium(host: HTMLElement, options: Options): Stadium {
       const d1 = dOut(tier);
       const slabGeo = strip([[d0, yAt(tier, d0) + 0.02], [d1, yAt(tier, d1) + 0.02]], tA + m, tB - m, 12);
       const slabMat = new THREE.MeshStandardMaterial({
-        color: day ? 0xa9a296 : 0x1d2130, roughness: 0.9, emissive: isClosed ? 0x000000 : tierColor(tier), emissiveIntensity: 0, side: THREE.DoubleSide,
+        color: day ? 0xa9a296 : 0x341a30, roughness: 0.9, emissive: isClosed ? 0x000000 : tierColor(tier), emissiveIntensity: 0, side: THREE.DoubleSide,
       });
       disposables.push(slabMat);
       const slab = new THREE.Mesh(slabGeo, slabMat);

@@ -70,7 +70,7 @@ const prohibitedItemPresets = [
   'Hewan Peliharaan',
 ];
 
-const defaultWarna = ['#ee5440', '#3B82F6', '#10B981', '#F59E0B', '#FF6F59', '#EF4444'];
+const defaultWarna = ['#c2559b', '#7c6cf0', '#2f9e8f', '#3b82f6', '#e11d48', '#64748b'];
 
 export default function CreateEventPage() {
   const router = useRouter();
@@ -104,7 +104,7 @@ export default function CreateEventPage() {
       kuota: '100',
       deskripsi: 'Akses baris depan + lounge eksklusif',
       benefits: ['Fast Track Entry (Gate VIP)', 'Free Official Merchandise', 'Free Drink Voucher'],
-      warna: '#ee5440',
+      warna: '#c2559b',
       isNumbered: false,
       gateAkses: 'Gate VIP (Fast Track Jalur Bebas Antre)',
       zoneType: 'vip_lounge',
@@ -712,12 +712,12 @@ export default function CreateEventPage() {
                       key={idx}
                       className="p-2.5 rounded-xl border text-left space-y-1 transition-all"
                       style={{
-                        borderColor: s.warna || '#ff6f59',
-                        backgroundColor: `${s.warna || '#ff6f59'}15`,
+                        borderColor: s.warna || '#eaaa00',
+                        backgroundColor: `${s.warna || '#eaaa00'}15`,
                       }}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-bold" style={{ color: s.warna || '#ff6f59' }}>
+                        <span className="text-[11px] font-bold" style={{ color: s.warna || '#eaaa00' }}>
                           {s.kategori || `Zona #${idx + 1}`}
                         </span>
                         <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-fg/10 text-fg">
@@ -766,7 +766,7 @@ export default function CreateEventPage() {
                     <div className="flex items-center gap-2">
                       <span
                         className="w-3 h-3 rounded-full"
-                        style={{ backgroundColor: seat.warna || '#ff6f59' }}
+                        style={{ backgroundColor: seat.warna || '#eaaa00' }}
                       />
                       <span className="badge-info text-xs font-bold">Zona #{index + 1}</span>
                       <span className="text-xs font-semibold text-[hsl(var(--text-primary))]">
@@ -852,12 +852,12 @@ export default function CreateEventPage() {
                       <div className="flex items-center gap-2">
                         <input
                           type="color"
-                          value={seat.warna || '#ee5440'}
+                          value={seat.warna || '#cf9500'}
                           onChange={(e) => updateSeat(index, 'warna', e.target.value)}
                           className="w-10 h-8 rounded-lg cursor-pointer bg-transparent border-0"
                         />
                         <span className="text-xs font-mono text-[hsl(var(--text-muted))]">
-                          {seat.warna || '#ee5440'}
+                          {seat.warna || '#cf9500'}
                         </span>
                       </div>
                     </div>

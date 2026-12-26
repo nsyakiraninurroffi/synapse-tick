@@ -154,7 +154,7 @@ export default function OrganizerSubscriptionPage() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
             <div className="space-y-2">
               <div className="flex items-center gap-2.5">
-                <span className="text-xs font-bold text-accent-ink dark:text-primary-400">
+                <span className="text-xs font-bold text-accent-ink dark:text-accent-ink">
                   Paket Anda Saat Ini
                 </span>
                 <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
@@ -381,7 +381,7 @@ export default function OrganizerSubscriptionPage() {
               <tr className="border-b border-stone-200 dark:border-white/10 text-stone-500 dark:text-stone-400">
                 <th className="pb-3 font-semibold">Fitur & Kemampuan</th>
                 <th className="pb-3 font-semibold text-center">Starter (Gratis)</th>
-                <th className="pb-3 font-semibold text-center text-accent-ink dark:text-primary-400 font-bold">Business Pro</th>
+                <th className="pb-3 font-semibold text-center text-accent-ink dark:text-accent-ink font-bold">Business Pro</th>
                 <th className="pb-3 font-semibold text-center text-stone-900 dark:text-white font-bold">Enterprise</th>
               </tr>
             </thead>
@@ -469,7 +469,7 @@ export default function OrganizerSubscriptionPage() {
               <tbody className="divide-y divide-stone-100 dark:divide-white/5 text-stone-700 dark:text-stone-300">
                 {billingHistory.map((invoice) => (
                   <tr key={invoice.id} className="hover:bg-stone-50 dark:hover:bg-white/[0.02] transition-colors">
-                    <td className="py-3.5 font-mono text-accent-ink dark:text-primary-400 font-bold">
+                    <td className="py-3.5 font-mono text-accent-ink dark:text-accent-ink font-bold">
                       {invoice.referenceId}
                     </td>
                     <td className="py-3.5 font-semibold text-stone-900 dark:text-white ">

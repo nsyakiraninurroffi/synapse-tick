@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { eventAPI, promoAPI } from '@/lib/api';
+import { seatColor } from '@/lib/seatColors';
 import { useAuthStore } from '@/store/authStore';
 import { useCheckout } from '@/lib/hooks/useCheckout';
 import PurchaseRules from '@/components/tickets/PurchaseRules';
@@ -224,7 +225,7 @@ export default function EventDetailPage() {
               }}
             />
             <div className="absolute bottom-6 left-6 flex flex-wrap items-center gap-2">
-              <span className={`px-3 py-1 rounded-md text-xs font-bold border ${categoryBadge.color}`}>
+              <span className={`px-3 py-1 rounded-md text-xs font-bold border ${categoryBadge.color}`} style={{ backgroundColor: 'var(--sheet-bg)' }}>
                 {categoryBadge.label}
               </span>
               {event.minAge && (
@@ -240,7 +241,7 @@ export default function EventDetailPage() {
             <Link
               href={`/event/${event.id}/kursi`}
               className="dark group relative block overflow-hidden rounded-3xl p-6 sm:p-8"
-              style={{ background: 'linear-gradient(135deg, #0b0e16 0%, #141a2b 60%, #1b2340 100%)', border: '1px solid var(--glass-border)', boxShadow: 'var(--shadow-md)' }}
+              style={{ background: 'linear-gradient(135deg, #250921 0%, #3a0f34 60%, #56224e 100%)', border: '1px solid var(--glass-border)', boxShadow: 'var(--shadow-md)' }}
             >
               <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
@@ -248,7 +249,7 @@ export default function EventDetailPage() {
                   <h2 className="mt-1 text-2xl font-bold text-white sm:text-3xl">Pilih kursimu, lihat panggung dari sana</h2>
                   <p className="mt-1 max-w-xl text-sm text-white/65">Putar stadion 3D, buka blok yang kamu mau, lalu klik kursi untuk melihat pemandangannya sebelum membeli.</p>
                 </div>
-                <span className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#ff6f59] px-6 py-3.5 text-sm font-bold text-black shadow-[0_8px_30px_rgba(255, 111, 89,.35)] transition-colors group-hover:bg-[#ff9a87]">
+                <span className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#eaaa00] px-6 py-3.5 text-sm font-bold text-black shadow-[0_8px_30px_rgba(234, 170, 0,.35)] transition-colors group-hover:bg-[#f8c94a]">
                   Pilih kursi di stadion 3D
                 </span>
               </div>
@@ -446,7 +447,7 @@ export default function EventDetailPage() {
                         {seat.warna && (
                           <div
                             className="w-4 h-4 rounded-full shrink-0"
-                            style={{ backgroundColor: seat.warna }}
+                            style={{ backgroundColor: seatColor(seat.warna) }}
                           />
                         )}
                         <span className="font-bold text-base" style={{ color: 'var(--text-1)' }}>
@@ -536,7 +537,7 @@ export default function EventDetailPage() {
                   {event.seats.map((seat) => (
                     <li key={seat.id} className="flex items-center justify-between gap-3 text-sm">
                       <span className="flex items-center gap-2 font-semibold" style={{ color: 'var(--text-1)' }}>
-                        <span className="h-3 w-3 rounded-sm" style={{ background: seat.warna || '#ff6f59' }} />
+                        <span className="h-3 w-3 rounded-sm" style={{ background: seatColor(seat.warna) }} />
                         {seat.kategori}
                       </span>
                       <span style={{ color: 'var(--text-2)' }}>Rp {Number(seat.harga).toLocaleString('id-ID')}</span>
@@ -545,7 +546,7 @@ export default function EventDetailPage() {
                 </ul>
                 <Link
                   href={`/event/${event.id}/kursi`}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#ff6f59] px-4 py-3.5 text-sm font-bold text-black shadow-[0_8px_30px_rgba(255, 111, 89,.3)] transition-colors hover:bg-[#ff9a87]"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#eaaa00] px-4 py-3.5 text-sm font-bold text-black shadow-[0_8px_30px_rgba(234, 170, 0,.3)] transition-colors hover:bg-[#f8c94a]"
                 >
                   <Zap className="w-4 h-4" />
                   Pilih kursi di stadion 3D
@@ -731,9 +732,9 @@ export default function EventDetailPage() {
                 type="button"
                 onClick={handleBook}
                 disabled={checkout.isProcessing || !selectedSeat || !agreed}
-                className="w-full py-3.5 px-4 rounded-xl font-semibold text-sm text-[#1a0804] flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed "
+                className="w-full py-3.5 px-4 rounded-xl font-semibold text-sm text-[#3a0f34] flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed "
                 style={{
-                  background: '#ff6f59',
+                  background: '#eaaa00',
                 }}
               >
                 {checkout.isProcessing ? (

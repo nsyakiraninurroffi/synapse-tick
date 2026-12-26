@@ -60,7 +60,7 @@ export default function EventGrid({ events, loading, loadError, onRetry, activeC
                     <div className="mt-1 text-sm" style={{ color: 'var(--text-2)' }}>{s.bulan} {s.tahun}</div>
                   </div>
                   <div className="min-w-0">
-                    <h3 className="line-clamp-2 font-display text-[1.6rem] font-semibold leading-tight group-hover:text-[var(--brand-primary)] sm:text-[2rem]">
+                    <h3 className="line-clamp-2 font-display text-[1.6rem] font-semibold leading-tight group-hover:text-accent-ink sm:text-[2rem]">
                       {event.namaEvent || event.nama}
                     </h3>
                     <p className="mt-1 truncate text-sm" style={{ color: 'var(--text-2)' }}>

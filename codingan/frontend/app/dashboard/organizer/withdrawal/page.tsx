@@ -337,7 +337,7 @@ export default function OrganizerWithdrawalPage() {
               <button
                 type="submit"
                 disabled={submitting || availableBalance < 100000}
-                className="w-full py-3.5 rounded-2xl bg-brand-500 text-[#1a0804] font-bold text-xs shadow-xl transition-all flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-50"
+                className="w-full py-3.5 rounded-2xl bg-brand-500 text-[#3a0f34] font-bold text-xs shadow-xl transition-all flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-50"
               >
                 {submitting ? (
                   <>
@@ -392,7 +392,7 @@ export default function OrganizerWithdrawalPage() {
                         key={item.id.slice(0, 8)}
                         className="hover:bg-[hsl(var(--bg-secondary))]/50 transition-colors"
                       >
-                        <td className="py-3.5 px-3 font-mono font-bold text-accent-ink dark:text-brand-400">
+                        <td className="py-3.5 px-3 font-mono font-bold text-accent-ink dark:text-accent-ink">
                           {item.id.slice(0, 8)}
                         </td>
 

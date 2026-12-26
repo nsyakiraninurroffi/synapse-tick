@@ -193,7 +193,7 @@ export function SeatPicker({ event, categories, data, reload }: {
 
   return (
     <Portal>
-    <div ref={shell} className="fixed inset-0 z-[70] overflow-hidden bg-[#cfe6f7] text-fg dark:bg-[#0c0c0e]">
+    <div ref={shell} className="fixed inset-0 z-[70] overflow-hidden bg-[#dde3e8] text-fg dark:bg-[#250921]">
       <div ref={setHostEl} className="absolute inset-0" />
 
       {/* atas */}
@@ -219,7 +219,7 @@ export function SeatPicker({ event, categories, data, reload }: {
       {selected.length > 0 && !checkout && (
         <div className="absolute left-1/2 top-[4.5rem] z-10 flex -translate-x-1/2 items-center gap-3 rounded-full border border-fg/15 bg-white/85 dark:bg-black/70 py-1.5 pl-5 pr-1.5 sm:top-5">
           <span className="text-sm"><b className="tabular-nums">{selected.length}</b> kursi · <b>{rupiah(subtotal)}</b></span>
-          <button type="button" onClick={proceed} className="rounded-md bg-[#3cd7f0] px-4 py-2 text-sm font-bold text-black hover:bg-[#6fe3f5]">Lanjut</button>
+          <button type="button" onClick={proceed} className="rounded-md bg-[#eaaa00] px-4 py-2 text-sm font-bold text-[#3a0f34] hover:bg-[#f5bc26]">Lanjut</button>
         </div>
       )}
 
@@ -233,7 +233,7 @@ export function SeatPicker({ event, categories, data, reload }: {
               {categories.map((t) => (
                 <li key={t.id} className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm" style={{ background: t.color }} /><span className="font-semibold">{t.name}</span><span className="text-fg/65">{rupiah(t.price)}</span></li>
               ))}
-              <li className="flex items-center gap-2 text-fg/65"><span className="h-3 w-3 rounded-sm bg-[#8d8a93] dark:bg-[#2a3144] ring-1 ring-fg/20" />Terjual</li>
+              <li className="flex items-center gap-2 text-fg/65"><span className="h-3 w-3 rounded-sm bg-[#8d8a93] dark:bg-[#4a3547] ring-1 ring-fg/20" />Terjual</li>
             </ul>
           </div>
         )}
@@ -268,7 +268,7 @@ export function SeatPicker({ event, categories, data, reload }: {
           ) : (
             <button type="button" onClick={toggle} className={isSelected
               ? 'flex items-center gap-2 rounded-xl border border-fg/30 bg-white/80 dark:bg-black/60 px-6 py-4 text-base font-bold hover:bg-white dark:hover:bg-white/90 dark:bg-black/80'
-              : 'rounded-xl bg-[#3cd7f0] px-4 py-3 text-left text-black hover:bg-[#6fe3f5] sm:px-6 sm:py-4'}>
+              : 'rounded-xl bg-[#eaaa00] px-4 py-3 text-left text-[#3a0f34] hover:bg-[#f5bc26] sm:px-6 sm:py-4'}>
               {isSelected ? <><Minus className="h-4 w-4" />Hapus dari pilihan</> : (
                 <span className="block"><span className="block text-xs font-bold opacity-70">Pilih kursi ini</span><span className="block font-display text-xl font-bold sm:text-2xl">{rupiah(type?.price ?? 0)}</span></span>
               )}

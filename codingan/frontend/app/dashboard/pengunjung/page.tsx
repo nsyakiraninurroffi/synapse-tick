@@ -94,7 +94,7 @@ export default function PengunjungDashboard() {
       actions={
         <Link
           href="/events"
-          className="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1a0804] text-xs font-bold transition-all shadow-md flex items-center gap-1.5"
+          className="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#3a0f34] text-xs font-bold transition-all shadow-md flex items-center gap-1.5"
         >
           <Ticket className="w-3.5 h-3.5" /> Beli Tiket Acara
         </Link>
@@ -242,7 +242,7 @@ export default function PengunjungDashboard() {
               </p>
               <Link
                 href="/events"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1a0804] text-xs font-bold transition-all shadow-md "
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#3a0f34] text-xs font-bold transition-all shadow-md "
               >
                 <span>Jelajahi Event</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -257,7 +257,7 @@ export default function PengunjungDashboard() {
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="px-2.5 py-0.5 rounded-md bg-brand-500/10 text-accent-ink dark:text-brand-400 text-[10px] font-bold border border-brand-500/20">
+                      <span className="px-2.5 py-0.5 rounded-md bg-brand-500/10 text-accent-ink dark:text-accent-ink text-[10px] font-bold border border-brand-500/20">
                         {t.seat?.kategori || 'VIP PASS'}
                       </span>
                       <span className="text-[10px] font-mono text-[hsl(var(--text-muted))]">
@@ -291,7 +291,7 @@ export default function PengunjungDashboard() {
                     </span>
                     <Link
                       href={`/tickets/${t.id}`}
-                      className="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1a0804] text-xs font-bold transition-all shadow-md flex items-center gap-1.5"
+                      className="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#3a0f34] text-xs font-bold transition-all shadow-md flex items-center gap-1.5"
                     >
                       <QrCode className="w-3.5 h-3.5" />
                       <span>Buka QR Gate</span>

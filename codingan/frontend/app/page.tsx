@@ -6,6 +6,7 @@ import { eventAPI } from '@/lib/api';
 import HeroSection from '@/components/home/HeroSection';
 import HeroStadiumSection, { type StadiumHeroEvent } from '@/components/home/HeroStadiumSection';
 import EventGrid from '@/components/home/EventGrid';
+import Wordmark from '@/components/home/Wordmark';
 
 /* Bagian statis di bawah daftar event: dibungkus memo supaya mengetik di kolom cari tidak merendernya ulang. */
 const OrganizerBand = memo(function OrganizerBand() {
@@ -104,6 +105,8 @@ export default function HomePage() {
   /* ── Render ── */
   return (
     <div className="pt-20 overflow-x-hidden">
+
+      <Wordmark />
 
       {/* 1. Hero */}
       {stadiumEvent ? (

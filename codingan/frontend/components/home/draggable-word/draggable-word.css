@@ -1,0 +1,66 @@
+/* Nama besar di halaman depan: hurufnya bisa diseret. Mengikuti font judul dan warna tema.
+ * Ukuran awal dari CSS supaya tidak melompat; JavaScript menghitung ulang setelah termuat. */
+.dw-lockup,
+.dw-stage {
+    width: 100%;
+    max-width: 100%;
+}
+
+.dw-word {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: clamp(56px, 18.5vw, 180px);
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1.04;
+    color: var(--dw-color, var(--text-1));
+    white-space: nowrap;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y; /* scroll vertikal tetap jalan di layar sentuh */
+}
+
+.dw-word span {
+    display: inline-block;
+}
+
+.dw-word:not(.is-static) span[data-dw-char="1"] {
+    cursor: grab;
+    touch-action: pan-y;
+}
+
+/* Saat fisika aktif, tiap huruf dilepas dari alur teks dan digerakkan lewat transform */
+.dw-word.is-physics span[data-dw-char="1"] {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+}
+
+.dw-word.is-physics.is-animating span[data-dw-char="1"] {
+    will-change: transform; /* hanya selama loop berjalan */
+}
+
+.dw-word span.is-grabbed {
+    cursor: grabbing;
+    color: var(--dw-grab-color, var(--accent-text));
+}
+
+/* Huruf terakhir miring sedikit pada mode statis (di mode fisika dibuat lewat sudut awal body) */
+.dw-word .dw-last-tilt {
+    transform: rotate(-8deg);
+}
+
+.dw-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}

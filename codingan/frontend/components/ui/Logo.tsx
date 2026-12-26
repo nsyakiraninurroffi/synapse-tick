@@ -34,10 +34,10 @@ export function LogoMark({ size = 28, className }: { size?: number; className?: 
     >
       <path
         d="M4 7h24a2 2 0 0 1 2 2v4.2a2.8 2.8 0 0 0 0 5.6V23a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-4.2a2.8 2.8 0 0 0 0-5.6V9a2 2 0 0 1 2-2Z"
-        fill="#FF6F59"
+        fill="#eaaa00"
       />
-      <path d="M21 10.5v11" stroke="#1A0804" strokeWidth="1.6" strokeDasharray="2 2.4" strokeLinecap="round" />
-      <path d="M8.5 16.4l2.6 2.6 5-5.6" stroke="#1A0804" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M21 10.5v11" stroke="#3a0f34" strokeWidth="1.6" strokeDasharray="2 2.4" strokeLinecap="round" />
+      <path d="M8.5 16.4l2.6 2.6 5-5.6" stroke="#3a0f34" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

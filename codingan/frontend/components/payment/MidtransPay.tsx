@@ -89,7 +89,7 @@ export default function MidtransPay({ referenceId, totalBayar, config, onSuccess
         type="button"
         onClick={paySnap}
         disabled={busy !== null}
-        className="w-full py-3.5 rounded-xl font-bold text-sm text-[#1a0804] bg-[#ff6f59] hover:bg-[#ee5440] flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-60"
+        className="w-full py-3.5 rounded-xl font-bold text-sm text-[#3a0f34] bg-[#eaaa00] hover:bg-[#cf9500] flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-60"
       >
         {busy === 'snap' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
         <span>{busy === 'snap' ? 'Membuka Midtrans...' : `Bayar ${rupiah(totalBayar)}`}</span>

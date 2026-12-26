@@ -32,7 +32,7 @@ export default function HeroStadiumSection({ event, search, setSearch, handleSea
 
   return (
     <section className="relative mx-auto mt-2 max-w-7xl px-3 sm:px-6">
-      <div className="relative isolate overflow-hidden rounded-2xl border bg-[#cfe6f7] text-fg dark:bg-[#0c0c0e] lg:min-h-[600px]" style={{ borderColor: 'var(--glass-border)' }}>
+      <div className="relative isolate overflow-hidden rounded-2xl border bg-[#dde3e8] text-fg dark:bg-[#250921] lg:min-h-[600px]" style={{ borderColor: 'var(--glass-border)' }}>
         {/* HP/tablet: stadion di atas, teks di bawahnya. Desktop: stadion di kanan, teks di kiri. */}
         <div className="relative h-[290px] sm:h-[380px] lg:absolute lg:inset-0 lg:left-[30%] lg:h-auto">
           <HeroStadium eventId={event.id} title={event.nama} />
@@ -40,8 +40,8 @@ export default function HeroStadiumSection({ event, search, setSearch, handleSea
             coba geser, lalu ketuk satu blok
           </HandNote>
         </div>
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-[170px] h-[121px] bg-gradient-to-t from-[#cfe6f7] to-transparent dark:from-[#0c0c0e] sm:top-[260px] lg:hidden" />
-        <div aria-hidden className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-[#cfe6f7] from-20% via-[#cfe6f7]/70 via-40% to-transparent to-60% dark:from-[#0c0c0e] dark:via-[#0c0c0e]/70 lg:block" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-[170px] h-[121px] bg-gradient-to-t from-[#dde3e8] to-transparent dark:from-[#250921] sm:top-[260px] lg:hidden" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-[#dde3e8] from-20% via-[#dde3e8]/70 via-40% to-transparent to-60% dark:from-[#250921] dark:via-[#250921]/70 lg:block" />
 
         <div className="pointer-events-none relative z-10 flex flex-col gap-8 px-5 pb-7 pt-1 sm:px-10 sm:pb-10 lg:min-h-[600px] lg:justify-center lg:gap-9 lg:py-12 lg:pr-[48%]">
           <div className="[&>*]:pointer-events-auto">

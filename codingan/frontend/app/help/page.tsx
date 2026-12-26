@@ -100,7 +100,7 @@ export default function HelpPage() {
         <div>
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-xs font-bold text-accent-ink dark:text-brand-400 hover:opacity-80 transition-opacity mb-4"
+            className="inline-flex items-center gap-2 text-xs font-bold text-accent-ink dark:text-accent-ink hover:opacity-80 transition-opacity mb-4"
           >
             <ArrowLeft className="w-4 h-4" /> Kembali ke Beranda
           </Link>
@@ -149,7 +149,7 @@ export default function HelpPage() {
                 }}
                 className={`flex items-center gap-2.5 px-5 py-3 rounded-2xl text-xs font-bold whitespace-nowrap transition-all border ${
  isActive
- ? 'bg-brand-500 text-[#1a0804] border-brand-500 shadow-md '
+ ? 'bg-brand-500 text-[#3a0f34] border-brand-500 shadow-md '
  : 'border-[hsl(var(--border-color))] glass text-[hsl(var(--text-secondary))] hover:bg-[hsl(var(--bg-secondary))] hover:text-[hsl(var(--text-primary))]'
  }`}
               >
@@ -230,7 +230,7 @@ export default function HelpPage() {
           
           <Link
             href="/contact"
-            className="px-6 py-3.5 rounded-2xl bg-brand-500 hover:bg-brand-600 text-[#1a0804] font-bold text-xs shadow-lg transition-all whitespace-nowrap active:scale-95"
+            className="px-6 py-3.5 rounded-2xl bg-brand-500 hover:bg-brand-600 text-[#3a0f34] font-bold text-xs shadow-lg transition-all whitespace-nowrap active:scale-95"
           >
             Hubungi Customer Care
           </Link>

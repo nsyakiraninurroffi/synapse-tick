@@ -40,7 +40,7 @@ export function Badge({
   };
 
   const dotColors = {
-    accent: 'bg-[#ff6f59]',
+    accent: 'bg-[#eaaa00]',
     success: 'bg-emerald-500',
     danger: 'bg-red-500',
     warning: 'bg-amber-500',

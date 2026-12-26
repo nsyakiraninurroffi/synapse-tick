@@ -39,7 +39,13 @@ const getCurrentSubscription = async (userId) => {
   let subscription = await prisma.subscription.findUnique({ where: { userId }, include: { plan: true } });
   const expired = subscription && subscription.tier !== 'free'
     && subscription.validUntil && subscription.validUntil < new Date();
-  if (subscription && !expired) return subscription;
+  if (subscription && !expired) {
+    // Data lama bisa belum tertaut, atau tertaut ke paket lain; tingkat (tier) yang menjadi acuan.
+    const plan = subscription.plan?.tier === subscription.tier
+      ? subscription.plan
+      : await prisma.subscriptionPlan.findUnique({ where: { tier: subscription.tier } });
+    return { ...subscription, plan };
+  }
 
   const free = await prisma.subscriptionPlan.findUnique({ where: { tier: 'free' } });
   const data = { ...(free ? planFields(free) : FREE_DEFAULTS), validUntil: null, isActive: true };

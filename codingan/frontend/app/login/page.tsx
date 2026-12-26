@@ -365,7 +365,7 @@ function LoginForm() {
                   type="button"
                   onClick={() => handleQuickLogin(acc)}
                   disabled={loading}
-                  className="flex w-full items-baseline justify-between gap-3 py-2.5 text-left text-sm hover:text-[var(--brand-primary)] disabled:opacity-50"
+                  className="flex w-full items-baseline justify-between gap-3 py-2.5 text-left text-sm hover:text-accent-ink disabled:opacity-50"
                 >
                   <span className="font-medium">{acc.label}</span>
                   <span className="truncate text-xs" style={{ color: 'var(--text-3)' }}>{acc.email}</span>

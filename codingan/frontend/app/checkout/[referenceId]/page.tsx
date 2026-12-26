@@ -121,8 +121,8 @@ export default function CheckoutPage() {
           </p>
           <Link
             href="/events"
-            className="px-5 py-2.5 rounded-xl text-xs font-semibold text-[#1a0804] inline-flex transition-all"
-            style={{ background: '#ff6f59' }}
+            className="px-5 py-2.5 rounded-xl text-xs font-semibold text-[#3a0f34] inline-flex transition-all"
+            style={{ background: '#eaaa00' }}
           >
             Kembali ke Event
           </Link>
@@ -154,7 +154,7 @@ export default function CheckoutPage() {
           transition={{ duration: 0.4 }}
           className="relative overflow-hidden rounded-3xl p-7 sm:p-9 text-center space-y-4 shadow-2xl border"
           style={{
-            background: 'linear-gradient(135deg, rgba(52,199,89,0.12), rgba(255, 111, 89,0.14))',
+            background: 'linear-gradient(135deg, rgba(52,199,89,0.12), rgba(234, 170, 0,0.14))',
             borderColor: 'rgba(52,199,89,0.3)',
           }}
         >
@@ -179,11 +179,11 @@ export default function CheckoutPage() {
             className="relative z-10 p-4 rounded-2xl border text-left flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm"
             style={{
               background: 'var(--glass-bg)',
-              borderColor: 'rgba(255, 111, 89,0.3)',
+              borderColor: 'rgba(234, 170, 0,0.3)',
             }}
           >
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#ff6f59]/15 text-accent-ink flex items-center justify-center shrink-0 mt-0.5">
+              <div className="w-10 h-10 rounded-xl bg-[#eaaa00]/15 text-accent-ink flex items-center justify-center shrink-0 mt-0.5">
                 <Mail className="w-5 h-5" />
               </div>
               <div className="space-y-0.5">
@@ -201,7 +201,7 @@ export default function CheckoutPage() {
                       href={`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api'}/tickets/${primaryTicket.id}/email-preview`}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#ff6f59]/15 hover:bg-[#ff6f59]/25 text-accent-ink text-[11px] font-bold border border-[#ff6f59]/30 transition-all cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#eaaa00]/15 hover:bg-[#eaaa00]/25 text-accent-ink text-[11px] font-bold border border-[#eaaa00]/30 transition-all cursor-pointer"
                     >
                       <span>Lihat Format E-Ticket</span>
                       <span className="text-[10px]">↗</span>
@@ -219,7 +219,7 @@ export default function CheckoutPage() {
                 type="button"
                 onClick={() => handleDownloadPdf(primaryTicket.id)}
                 disabled={downloadingPdf}
-                className="py-3 px-6 rounded-2xl bg-[#ff6f59] hover:bg-[#ee5440] text-[#1a0804] text-xs font-bold shadow-lg /25 transition-all flex items-center gap-2 active:scale-[0.98] disabled:opacity-60"
+                className="py-3 px-6 rounded-2xl bg-[#eaaa00] hover:bg-[#cf9500] text-[#3a0f34] text-xs font-bold shadow-lg /25 transition-all flex items-center gap-2 active:scale-[0.98] disabled:opacity-60"
               >
                 {downloadingPdf ? (
                   <>
@@ -290,7 +290,7 @@ export default function CheckoutPage() {
                   className="w-full sm:w-28 h-28 rounded-xl object-cover shrink-0"
                 />
               ) : (
-                <div className="w-full sm:w-28 h-28 rounded-xl bg-[#ff6f59]/10 text-accent-ink flex items-center justify-center shrink-0">
+                <div className="w-full sm:w-28 h-28 rounded-xl bg-[#eaaa00]/10 text-accent-ink flex items-center justify-center shrink-0">
                   <Ticket className="w-10 h-10" />
                 </div>
               )}
@@ -550,8 +550,8 @@ export default function CheckoutPage() {
               </p>
               <Link
                 href="/events"
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-[#1a0804] inline-flex mt-2"
-                style={{ background: '#ff6f59' }}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-[#3a0f34] inline-flex mt-2"
+                style={{ background: '#eaaa00' }}
               >
                 Pesan Ulang Tiket
               </Link>
@@ -591,7 +591,7 @@ function CheckoutStepper({ current }: { current: 2 | 3 }) {
               <span
                 className="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 transition-all"
                 style={{
-                  background: done || active ? '#ff6f59' : 'var(--glass-bg)',
+                  background: done || active ? '#eaaa00' : 'var(--glass-bg)',
                   color: done || active ? '#fff' : 'var(--text-3)',
                   border: done || active ? 'none' : '1px solid var(--glass-border)',
                 }}
@@ -617,7 +617,7 @@ function CheckoutStepper({ current }: { current: 2 | 3 }) {
             {i < steps.length - 1 && (
               <div
                 className="w-6 sm:w-10 h-px"
-                style={{ background: stepNum < current ? '#ff6f59' : 'var(--glass-border)' }}
+                style={{ background: stepNum < current ? '#eaaa00' : 'var(--glass-border)' }}
               />
             )}
           </div>

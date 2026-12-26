@@ -170,7 +170,7 @@ export default function PromoManagerPage() {
           </button>
           <button
             onClick={() => setShowForm(!showForm)}
-            className="px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1a0804] text-xs font-bold transition-all shadow-md flex items-center gap-1.5"
+            className="px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#3a0f34] text-xs font-bold transition-all shadow-md flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
             <span>{showForm ? 'Tutup Formulir' : 'Buat Kupon Promo Baru'}</span>
@@ -249,7 +249,7 @@ export default function PromoManagerPage() {
                           type="button"
                           onClick={() => setIsPercentage(percent)}
                           aria-pressed={isPercentage === percent}
-                          className={`w-12 shrink-0 text-sm font-bold ${isPercentage === percent ? 'bg-brand-500 text-[#1a0804]' : 'text-fg/60 hover:bg-fg/5'}`}
+                          className={`w-12 shrink-0 text-sm font-bold ${isPercentage === percent ? 'bg-brand-500 text-[#3a0f34]' : 'text-fg/60 hover:bg-fg/5'}`}
                         >
                           {percent ? '%' : 'Rp'}
                         </button>
@@ -310,7 +310,7 @@ export default function PromoManagerPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="px-6 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1a0804] text-xs font-bold transition-all shadow-md flex items-center gap-2 disabled:opacity-50"
+                    className="px-6 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#3a0f34] text-xs font-bold transition-all shadow-md flex items-center gap-2 disabled:opacity-50"
                   >
                     {submitting ? (
                       <>
@@ -344,7 +344,7 @@ export default function PromoManagerPage() {
               <p className="font-bold text-xs">Belum Ada Kode Promo Untuk Event Ini</p>
               <button
                 onClick={() => setShowForm(true)}
-                className="px-4 py-2 rounded-xl bg-brand-500 text-[#1a0804] text-xs font-bold hover:bg-brand-600 transition-all inline-flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-brand-500 text-[#3a0f34] text-xs font-bold hover:bg-brand-600 transition-all inline-flex items-center gap-1.5"
               >
                 <Plus className="w-3.5 h-3.5" /> Buat Promo Pertama
               </button>
@@ -371,7 +371,7 @@ export default function PromoManagerPage() {
                         key={p.id}
                         className="hover:bg-[hsl(var(--bg-secondary))]/50 transition-colors"
                       >
-                        <td className="py-3.5 px-3 font-mono font-bold text-accent-ink dark:text-brand-400">
+                        <td className="py-3.5 px-3 font-mono font-bold text-accent-ink dark:text-accent-ink">
                           {p.kode}
                         </td>
 

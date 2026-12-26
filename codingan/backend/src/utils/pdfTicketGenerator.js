@@ -53,9 +53,9 @@ const generateTicketPDF = async ({ ticket, event, seat, user, transaction }) => 
 
       // Subtle ambient gradient orbs simulation (circles with low opacity)
       doc.save();
-      doc.circle(80, 80, 160).fillOpacity(0.08).fill('#ff6f59');
-      doc.circle(width - 60, 200, 180).fillOpacity(0.06).fill('#ee5440');
-      doc.circle(width / 2, height - 100, 220).fillOpacity(0.05).fill('#FF6F59');
+      doc.circle(80, 80, 160).fillOpacity(0.08).fill('#eaaa00');
+      doc.circle(width - 60, 200, 180).fillOpacity(0.06).fill('#cf9500');
+      doc.circle(width / 2, height - 100, 220).fillOpacity(0.05).fill('#eaaa00');
       doc.restore();
 
       // ── Header Bar ──
@@ -64,8 +64,8 @@ const generateTicketPDF = async ({ ticket, event, seat, user, transaction }) => 
 
       // SynapseTick Logo Mark (kotak cyan + huruf S)
       doc.save();
-      doc.roundedRect(marginX, curY, 32, 32, 8).fill('#ff6f59');
-      doc.fillColor('#1a0804').fontSize(14).font('Helvetica-Bold')
+      doc.roundedRect(marginX, curY, 32, 32, 8).fill('#eaaa00');
+      doc.fillColor('#3a0f34').fontSize(14).font('Helvetica-Bold')
          .text('S', marginX + 11, curY + 9);
       doc.restore();
 
@@ -152,7 +152,7 @@ const generateTicketPDF = async ({ ticket, event, seat, user, transaction }) => 
 
       // Row 2: Lokasi & Kategori Event
       drawInfoCell(col1X, innerY, 'Lokasi & Venue', event.lokasi);
-      drawInfoCell(col2X, innerY, 'Jenis / Kategori Acara', (event.kategoriEvent || 'Konser Musik').toUpperCase(), '#ff9a87');
+      drawInfoCell(col2X, innerY, 'Jenis / Kategori Acara', (event.kategoriEvent || 'Konser Musik').toUpperCase(), '#f8c94a');
 
       innerY += 42;
 
@@ -204,7 +204,7 @@ const generateTicketPDF = async ({ ticket, event, seat, user, transaction }) => 
       const qrInfoW = qrBoxW - qrSize - 42;
       let qrTextY = qrBoxY + 20;
 
-      doc.fillColor('#ff9a87').fontSize(8.5).font('Helvetica-Bold')
+      doc.fillColor('#f8c94a').fontSize(8.5).font('Helvetica-Bold')
          .text('GATE ACCESS CONTROL', qrInfoX, qrTextY);
       qrTextY += 14;
 
@@ -250,7 +250,7 @@ const generateTicketPDF = async ({ ticket, event, seat, user, transaction }) => 
 
       doc.fillColor('#64748B').fontSize(7.5).font('Helvetica-Bold').text('NO. REFERENSI TRX', attCol3, innerY + 14);
       const refNumber = transaction?.referenceId || `ST-${ticket.id.slice(0, 8).toUpperCase()}`;
-      doc.fillColor('#ff9a87').fontSize(10).font('Courier-Bold').text(refNumber, attCol3, innerY + 27, { width: (attW / 3) - 10, ellipsis: true });
+      doc.fillColor('#f8c94a').fontSize(10).font('Courier-Bold').text(refNumber, attCol3, innerY + 27, { width: (attW / 3) - 10, ellipsis: true });
 
       innerY += attH + 16;
 

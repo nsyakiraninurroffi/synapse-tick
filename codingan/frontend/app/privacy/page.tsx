@@ -12,7 +12,7 @@ export default function PrivacyPage() {
         <div>
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-xs font-bold text-accent-ink dark:text-brand-400 hover:opacity-80 transition-opacity mb-4"
+            className="inline-flex items-center gap-2 text-xs font-bold text-accent-ink dark:text-accent-ink hover:opacity-80 transition-opacity mb-4"
           >
             <ArrowLeft className="w-4 h-4" /> Kembali ke Beranda
           </Link>

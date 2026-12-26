@@ -232,7 +232,7 @@ export default function OrganizerDashboard() {
           <button
             onClick={() => handleExportPdf()}
             disabled={exportingPdf}
-            className="px-3.5 py-2.5 rounded-xl border border-purple-500/30 bg-purple-500/10 hover:bg-purple-500/20 text-purple-600 dark:text-purple-400 text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm active:scale-95 disabled:opacity-60"
+            className="px-3.5 py-2.5 rounded-xl border border-purple-500/30 bg-purple-500/10 hover:bg-purple-500/20 text-accent-ink dark:text-accent-ink text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm active:scale-95 disabled:opacity-60"
             title="Unduh Executive Settlement Report resmi format PDF"
           >
             {exportingPdf ? (
@@ -245,7 +245,7 @@ export default function OrganizerDashboard() {
 
           <Link
             href="/events/create"
-            className="px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1a0804] text-xs font-bold transition-all shadow-md flex items-center gap-1.5"
+            className="px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#3a0f34] text-xs font-bold transition-all shadow-md flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" />
             <span>Buat Event Baru</span>
@@ -412,7 +412,7 @@ export default function OrganizerDashboard() {
               <Gift className="w-6 h-6" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-[hsl(var(--text-primary))] group-hover:text-purple-500 transition-colors">
+              <h4 className="text-sm font-bold text-[hsl(var(--text-primary))] group-hover:text-accent-ink transition-colors">
                 Manajemen Promo
               </h4>
               <p className="text-xs text-[hsl(var(--text-muted))] mt-0.5">
@@ -466,7 +466,7 @@ export default function OrganizerDashboard() {
               </p>
               <Link
                 href="/events/create"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#1a0804] text-xs font-bold transition-all shadow-md "
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-[#3a0f34] text-xs font-bold transition-all shadow-md "
               >
                 <Plus className="w-4 h-4" />
                 <span>Buat Event Pertama</span>
@@ -501,7 +501,7 @@ export default function OrganizerDashboard() {
                       </td>
 
                       <td className="py-4 px-4">
-                        <span className="px-2.5 py-0.5 rounded-md bg-brand-500/10 text-accent-ink dark:text-brand-400 text-[10px] font-bold border border-brand-500/20 capitalize">
+                        <span className="px-2.5 py-0.5 rounded-md bg-brand-500/10 text-accent-ink dark:text-accent-ink text-[10px] font-bold border border-brand-500/20 capitalize">
                           {evt.kategoriEvent || 'Konser'}
                         </span>
                       </td>

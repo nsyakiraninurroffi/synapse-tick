@@ -84,8 +84,8 @@ export default function MyTicketsPage() {
 
         <Link
           href="/events"
-          className="px-4 py-2 rounded-xl text-xs font-semibold text-[#1a0804] inline-flex items-center gap-1.5 transition-all active:scale-[0.98] self-start sm:self-auto "
-          style={{ background: '#ff6f59' }}
+          className="px-4 py-2 rounded-xl text-xs font-semibold text-[#3a0f34] inline-flex items-center gap-1.5 transition-all active:scale-[0.98] self-start sm:self-auto "
+          style={{ background: '#eaaa00' }}
         >
           Cari event
         </Link>
@@ -112,7 +112,7 @@ export default function MyTicketsPage() {
             className={cn(
               'px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-200',
               activeTab === tab.id
-                ? 'bg-[#ff6f59] text-[#1a0804] shadow-sm'
+                ? 'bg-[#eaaa00] text-[#3a0f34] shadow-sm'
                 : 'text-[var(--text-2)] hover:text-[var(--text-1)]'
             )}
           >
@@ -152,8 +152,8 @@ export default function MyTicketsPage() {
           </div>
           <Link
             href="/events"
-            className="px-4 py-2 rounded-xl text-xs font-semibold text-[#1a0804] inline-flex transition-all"
-            style={{ background: '#ff6f59' }}
+            className="px-4 py-2 rounded-xl text-xs font-semibold text-[#3a0f34] inline-flex transition-all"
+            style={{ background: '#eaaa00' }}
           >
             Jelajahi Event Terdekat
           </Link>
@@ -274,8 +274,8 @@ export default function MyTicketsPage() {
 
                     <Link
                       href={`/tickets/${t.id}`}
-                      className="px-4 py-2 rounded-xl text-xs font-semibold text-[#1a0804] flex items-center gap-1.5 transition-all "
-                      style={{ background: '#ff6f59' }}
+                      className="px-4 py-2 rounded-xl text-xs font-semibold text-[#3a0f34] flex items-center gap-1.5 transition-all "
+                      style={{ background: '#eaaa00' }}
                     >
                       <QrCode className="w-3.5 h-3.5" />
                       <span>Lihat QR</span>

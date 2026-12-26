@@ -1,5 +1,6 @@
 'use client';
 
+import { seatColor } from '@/lib/seatColors';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
@@ -35,7 +36,7 @@ export default function HeroStadium({ eventId, title }: { eventId: string; title
         let stadium: Stadium | null = null;
         stadium = createStadium(el, {
           layout: map.layout,
-          colors: Object.fromEntries(categories.map((c) => [c.id, c.warna || '#3cd7f0'])),
+          colors: Object.fromEntries(categories.map((c) => [c.id, seatColor(c.warna)])),
           stageTitle: title.split(':')[0],
           still: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
           day: resolvedTheme === 'light',

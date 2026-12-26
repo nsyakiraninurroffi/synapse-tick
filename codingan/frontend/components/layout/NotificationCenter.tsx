@@ -79,7 +79,7 @@ export default function NotificationCenter() {
           border: '1px solid var(--glass-border)',
         }}
         onMouseEnter={e => {
-          e.currentTarget.style.color = '#ff6f59';
+          e.currentTarget.style.color = '#eaaa00';
           e.currentTarget.style.borderColor = 'var(--accent-border)';
           e.currentTarget.style.background = 'var(--accent-soft)';
         }}
@@ -93,8 +93,8 @@ export default function NotificationCenter() {
         <Bell className="w-4 h-4" />
         {unreadCount > 0 && (
           <span
-            className="absolute -top-1 -right-1 w-4.5 h-4.5 rounded-full text-[#1a0804] text-[9px] font-bold flex items-center justify-center pulse-soft"
-            style={{ background: '#ff6f59', width: '18px', height: '18px' }}
+            className="absolute -top-1 -right-1 w-4.5 h-4.5 rounded-full text-[#3a0f34] text-[9px] font-bold flex items-center justify-center pulse-soft"
+            style={{ background: '#eaaa00', width: '18px', height: '18px' }}
           >
             {unreadCount}
           </span>
@@ -137,7 +137,7 @@ export default function NotificationCenter() {
                       title="Tandai semua dibaca"
                       className="p-1.5 rounded-lg transition-colors"
                       style={{ color: 'var(--text-3)' }}
-                      onMouseEnter={e => { e.currentTarget.style.color = '#ff6f59'; e.currentTarget.style.background = 'var(--accent-soft)'; }}
+                      onMouseEnter={e => { e.currentTarget.style.color = '#eaaa00'; e.currentTarget.style.background = 'var(--accent-soft)'; }}
                       onMouseLeave={e => { e.currentTarget.style.color = 'var(--text-3)'; e.currentTarget.style.background = 'transparent'; }}
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />

@@ -111,7 +111,7 @@ export default function Navbar() {
                     )}
                   >
                     {link.label}
-                    {isActive && <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[var(--brand-primary)]" />}
+                    {isActive && <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[var(--focus-ring)]" />}
                   </Link>
                 );
               })}
@@ -125,7 +125,7 @@ export default function Navbar() {
                   )}
                 >
                   Dashboard
-                  {pathname.startsWith('/dashboard') && <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[var(--brand-primary)]" />}
+                  {pathname.startsWith('/dashboard') && <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[var(--focus-ring)]" />}
                 </Link>
               )}
             </div>
@@ -148,7 +148,7 @@ export default function Navbar() {
                         : 'border-transparent hover:bg-[var(--glass-bg)] hover:border-[var(--glass-border)]',
                     )}
                   >
-                    <div className="w-7 h-7 rounded flex items-center justify-center text-[#1a0804] text-xs font-bold"
+                    <div className="w-7 h-7 rounded flex items-center justify-center text-[#3a0f34] text-xs font-bold"
                       style={{ background: 'var(--brand-primary)' }}>
                       {userInitial}
                     </div>
@@ -303,7 +303,7 @@ export default function Navbar() {
                 <div className="p-4 m-4 mb-0 rounded-2xl"
                   style={{ background: 'var(--glass-bg)', border: '1px solid var(--glass-border)' }}>
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl flex items-center justify-center text-[#1a0804] font-bold"
+                    <div className="w-10 h-10 rounded-xl flex items-center justify-center text-[#3a0f34] font-bold"
                       style={{ background: 'var(--brand-gradient)' }}>
                       {userInitial}
                     </div>

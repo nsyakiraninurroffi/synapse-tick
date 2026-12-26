@@ -186,7 +186,7 @@ export default function WhatsAppPreviewModal({
                     <Share2 className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-[var(--text-1)] group-hover:text-indigo-500 transition-colors">
+                    <p className="text-xs font-bold text-[var(--text-1)] group-hover:text-accent-ink transition-colors">
                       Kirim / Bagikan Tiket ke WhatsApp Teman
                     </p>
                     <p className="text-[11px] text-[var(--text-3)]">

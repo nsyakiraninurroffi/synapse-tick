@@ -62,7 +62,7 @@ export default function CompleteProfilePage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-20" style={{ background: '#0A0A0A' }}>
+    <div className="min-h-screen flex items-center justify-center px-4 py-20" style={{ background: 'rgb(var(--sys-bg))' }}>
       {/* Glow */}
 
       <motion.div
@@ -72,7 +72,7 @@ export default function CompleteProfilePage() {
         className="w-full max-w-sm"
       >
         {/* Card */}
-        <div className="p-8 rounded-3xl border border-fg/8" style={{ background: '#111111' }}>
+        <div className="p-8 rounded-3xl border border-fg/8" style={{ background: 'rgb(var(--sys-surface))' }}>
           {/* Header */}
           <div className="text-center mb-8">
             <div className="w-14 h-14 rounded-2xl bg-fg/[0.06] border border-fg/10 flex items-center justify-center mx-auto mb-4">

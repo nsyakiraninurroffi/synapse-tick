@@ -91,7 +91,7 @@ export function DashboardShell({
                         className={cn(
                           '-ml-px flex items-center justify-between gap-3 border-l-2 py-2.5 pl-4 pr-2 text-sm transition-colors',
                           isActive
-                            ? 'border-[var(--brand-primary)] font-semibold text-[var(--text-1)]'
+                            ? 'border-[var(--focus-ring)] font-semibold text-[var(--text-1)]'
                             : 'border-transparent text-[var(--text-2)] hover:text-[var(--text-1)]'
                         )}
                       >
@@ -127,7 +127,7 @@ export function DashboardShell({
                             onClick={() => setMobileMenuOpen(false)}
                             className={cn(
                               'flex items-center justify-between py-3 text-sm',
-                              isActive ? 'font-semibold text-[var(--brand-primary)]' : 'text-[var(--text-2)]'
+                              isActive ? 'font-semibold text-accent-ink' : 'text-[var(--text-2)]'
                             )}
                           >
                             <span className="flex items-center gap-2.5">

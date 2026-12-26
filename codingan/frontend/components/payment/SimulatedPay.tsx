@@ -209,7 +209,7 @@ export default function SimulatedPay({
               }}
               className={`py-2 px-1 rounded-xl text-center flex flex-col items-center justify-center gap-1 transition-all ${
                 category === id
-                  ? 'bg-[#ff6f59] text-[#1a0804] shadow-md font-bold'
+                  ? 'bg-[#eaaa00] text-[#3a0f34] shadow-md font-bold'
                   : 'hover:bg-[var(--glass-border)] text-[var(--text-2)]'
               }`}
             >
@@ -338,7 +338,7 @@ export default function SimulatedPay({
                       onClick={() => setSelectedSubMethod(bank.id)}
                       className={`py-2.5 px-2 rounded-2xl border text-center transition-all ${
                         selectedSubMethod === bank.id
-                          ? 'border-[#ff6f59] bg-[#ff6f59]/10 shadow-sm font-bold'
+                          ? 'border-[#eaaa00] bg-[#eaaa00]/10 shadow-sm font-bold'
                           : 'border-[var(--glass-border)] bg-[var(--glass-bg)] hover:border-[var(--text-3)]'
                       }`}
                     >
@@ -375,7 +375,7 @@ export default function SimulatedPay({
                       <button
                         type="button"
                         onClick={() => handleCopy(getDemoVaNumber(referenceId, selectedSubMethod))}
-                        className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#ff6f59] text-[#1a0804] hover:bg-[#ee5440] transition-all flex items-center gap-1.5 shrink-0"
+                        className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#eaaa00] text-[#3a0f34] hover:bg-[#cf9500] transition-all flex items-center gap-1.5 shrink-0"
                       >
                         {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                         <span>{copied ? 'Disalin' : 'Salin'}</span>
@@ -393,7 +393,7 @@ export default function SimulatedPay({
                   type="button"
                   onClick={() => handlePay(`${selectedSubMethod}_va`)}
                   disabled={loading}
-                  className="w-full py-3.5 px-4 rounded-xl font-bold text-sm text-[#1a0804] flex items-center justify-center gap-2 bg-[#ff6f59] hover:bg-[#ee5440] transition-all active:scale-[0.98] disabled:opacity-50 shadow-lg /20"
+                  className="w-full py-3.5 px-4 rounded-xl font-bold text-sm text-[#3a0f34] flex items-center justify-center gap-2 bg-[#eaaa00] hover:bg-[#cf9500] transition-all active:scale-[0.98] disabled:opacity-50 shadow-lg /20"
                 >
                   {loading ? (
                     <>
@@ -461,7 +461,7 @@ export default function SimulatedPay({
                       type="button"
                       onClick={() => handlePay('qris')}
                       disabled={loading}
-                      className="w-full py-3.5 px-4 rounded-xl font-bold text-sm text-[#1a0804] flex items-center justify-center gap-2 bg-[#ff6f59] hover:bg-[#ee5440] transition-all active:scale-[0.98] disabled:opacity-50 shadow-lg /20"
+                      className="w-full py-3.5 px-4 rounded-xl font-bold text-sm text-[#3a0f34] flex items-center justify-center gap-2 bg-[#eaaa00] hover:bg-[#cf9500] transition-all active:scale-[0.98] disabled:opacity-50 shadow-lg /20"
                     >
                       {loading ? (
                         <>
@@ -489,8 +489,8 @@ export default function SimulatedPay({
                 <div
                   className="p-4 rounded-2xl space-y-3"
                   style={{
-                    background: 'linear-gradient(135deg, rgba(255, 111, 89,0.12), rgba(168,85,247,0.12))',
-                    border: '1px solid rgba(255, 111, 89,0.25)',
+                    background: 'linear-gradient(135deg, rgba(234, 170, 0,0.12), rgba(168,85,247,0.12))',
+                    border: '1px solid rgba(234, 170, 0,0.25)',
                   }}
                 >
                   <div className="flex items-center justify-between">
@@ -553,7 +553,7 @@ export default function SimulatedPay({
                     type="button"
                     onClick={() => handlePay('wallet')}
                     disabled={loading || walletLoading || (walletBalance !== null && !walletEnough)}
-                    className="w-full py-3.5 px-4 rounded-xl font-bold text-sm text-[#1a0804] flex items-center justify-center gap-2 bg-[#ff6f59] hover:bg-[#ee5440] transition-all active:scale-[0.98] disabled:opacity-50 shadow-lg /20"
+                    className="w-full py-3.5 px-4 rounded-xl font-bold text-sm text-[#3a0f34] flex items-center justify-center gap-2 bg-[#eaaa00] hover:bg-[#cf9500] transition-all active:scale-[0.98] disabled:opacity-50 shadow-lg /20"
                   >
                     {loading ? (
                       <>
@@ -607,7 +607,7 @@ export default function SimulatedPay({
                       type="button"
                       onClick={() => handlePay('credit_card')}
                       disabled={loading}
-                      className="w-full py-3.5 px-4 rounded-xl font-bold text-sm text-[#1a0804] flex items-center justify-center gap-2 bg-[#ff6f59] hover:bg-[#ee5440] transition-all active:scale-[0.98] disabled:opacity-50 shadow-lg /20"
+                      className="w-full py-3.5 px-4 rounded-xl font-bold text-sm text-[#3a0f34] flex items-center justify-center gap-2 bg-[#eaaa00] hover:bg-[#cf9500] transition-all active:scale-[0.98] disabled:opacity-50 shadow-lg /20"
                     >
                       {loading ? (
                         <>
@@ -843,7 +843,7 @@ function CardAuthorize({
           placeholder="4444"
           value={cardLast4}
           onChange={(e) => setCardLast4(e.target.value.replace(/\D/g, '').slice(0, 4))}
-          className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] text-xs font-mono font-bold focus:outline-none focus:ring-2 focus:ring-[#ff6f59]/50"
+          className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] text-xs font-mono font-bold focus:outline-none focus:ring-2 focus:ring-[#eaaa00]/50"
           style={{ color: 'var(--text-1)' }}
         />
         <p className="text-[10px]" style={{ color: 'var(--text-3)' }}>
@@ -855,7 +855,7 @@ function CardAuthorize({
         type="button"
         onClick={onConfirm}
         disabled={loading || cardLast4.length !== 4}
-        className="w-full py-3 rounded-xl font-bold text-sm text-[#1a0804] flex items-center justify-center gap-2 bg-[#ff6f59] hover:bg-[#ee5440] transition-all active:scale-[0.98] disabled:opacity-50 shadow-lg /20"
+        className="w-full py-3 rounded-xl font-bold text-sm text-[#3a0f34] flex items-center justify-center gap-2 bg-[#eaaa00] hover:bg-[#cf9500] transition-all active:scale-[0.98] disabled:opacity-50 shadow-lg /20"
       >
         {loading ? (
           <>

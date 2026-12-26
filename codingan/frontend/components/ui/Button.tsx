@@ -39,7 +39,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
     const variantStyles = {
       primary:
-        'font-bold text-[#1a0804] bg-[#ff6f59] hover:bg-[#ff9a87] border border-[#ffb4a4]/30 active:bg-[#ee5440]',
+        'font-bold text-[#3a0f34] bg-[#eaaa00] hover:bg-[#f8c94a] border border-[#ffb4a4]/30 active:bg-[#cf9500]',
       glass:
         'text-[var(--text-1)] bg-[var(--glass-bg)] hover:bg-[var(--glass-bg-hov)] border border-[var(--glass-border)] hover:border-[var(--glass-bord-h)] ',
       ghost:

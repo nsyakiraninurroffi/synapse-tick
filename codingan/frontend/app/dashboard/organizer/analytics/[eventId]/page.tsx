@@ -69,7 +69,7 @@ export default function DetailedAnalyticsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <Link href="/dashboard/organizer" className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-ink dark:text-brand-400 mb-2 hover:underline">
+          <Link href="/dashboard/organizer" className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-ink dark:text-accent-ink mb-2 hover:underline">
             <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Dashboard
           </Link>
           <h1 className="text-3xl font-bold text-[hsl(var(--text-primary))] flex items-center gap-2.5">
