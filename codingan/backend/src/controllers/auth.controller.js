@@ -4,6 +4,7 @@ const { validationResult } = require('express-validator');
 const prisma = require('../config/prisma');
 const crypto = require('crypto');
 const { validateNIK, validateNIB, validateNPWP } = require('../utils/kyc.validator');
+const { verifySocialToken, SocialError } = require('../services/socialIdentity.service');
 
 const generateToken = (user) => {
   return jwt.sign(
@@ -415,15 +416,12 @@ const updateProfile = async (req, res) => {
 
 // POST /api/auth/social-login
 const socialLogin = async (req, res) => {
-  const { provider, providerId, email, nama } = req.body;
-
-  if (!provider || !email) {
-    return res.status(400).json({ success: false, message: 'provider dan email wajib diisi.' });
-  }
-
-  const normalizedEmail = email.trim().toLowerCase();
+  const { provider, token: providerToken } = req.body;
 
   try {
+    const identity = await verifySocialToken(provider, providerToken);
+    const normalizedEmail = identity.email.trim().toLowerCase();
+
     let user = await prisma.user.findUnique({
       where: { email: normalizedEmail },
       include: {
@@ -440,10 +438,10 @@ const socialLogin = async (req, res) => {
       const randomPassword = crypto.randomBytes(32).toString('hex');
       const hashedPassword = await bcrypt.hash(randomPassword, 12);
 
-      const avatar = req.body.avatar || req.body.avatarUrl || null;
+      const avatar = identity.avatar && identity.avatar.length <= 500 ? identity.avatar : null;
       user = await prisma.user.create({
         data: {
-          nama: nama || email.split('@')[0],
+          nama: (identity.nama || normalizedEmail.split('@')[0]).slice(0, 100),
           email: normalizedEmail,
           password: hashedPassword,
           role: 'pengunjung',
@@ -469,8 +467,7 @@ const socialLogin = async (req, res) => {
     const { password: _, ...userWithoutPassword } = user;
     const token = generateToken(user);
 
-    // Check if user still needs to complete NIK KTP verification
-    const requiresNikCompletion = !user.nikKtp;
+    const requiresNikCompletion = user.role === 'pengunjung' && !user.nikKtp;
 
     return res.json({
       success: true,
@@ -479,9 +476,13 @@ const socialLogin = async (req, res) => {
         user: userWithoutPassword,
         token,
         requiresNikCompletion,
+        organizerKycStatus: user.role === 'organizer' ? (user.organizerProfile?.kycStatus ?? 'unverified') : null,
       },
     });
   } catch (error) {
+    if (error instanceof SocialError) {
+      return res.status(error.status).json({ success: false, message: error.message });
+    }
     console.error('SocialLogin error:', error);
     return res.status(500).json({ success: false, message: 'Terjadi kesalahan server saat social login.' });
   }

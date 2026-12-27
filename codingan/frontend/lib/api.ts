@@ -54,7 +54,6 @@ api.interceptors.response.use(
 export const authAPI = {
   register:     (data: any) => api.post('/auth/register', data),
   login:        (data: any) => api.post('/auth/login', data),
-  socialLogin:  (data: any) => api.post('/auth/social-login', data),
   getMe:        () => api.get('/auth/me'),
   updateProfile:(data: any) => api.put('/auth/profile', data),
   submitKycKtp: (data: { nikKtp: string }) => api.patch('/auth/nik', data),

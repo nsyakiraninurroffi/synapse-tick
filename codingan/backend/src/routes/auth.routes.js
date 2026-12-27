@@ -30,10 +30,7 @@ router.post('/login', [
 ], login);
 
 // POST /api/auth/social-login
-router.post('/social-login', [
-  body('provider').notEmpty().withMessage('Provider wajib diisi.'),
-  body('email').isEmail().normalizeEmail().withMessage('Email tidak valid.'),
-], socialLogin);
+router.post('/social-login', socialLogin);
 
 // GET /api/auth/me
 router.get('/me', authenticate, getMe);

@@ -17,6 +17,7 @@
     "setup": "prisma generate && prisma db push && npm run seed:all",
     "cek": "node scripts/cek-demo.js",
     "midtrans": "node scripts/midtrans.js",
+    "social": "node scripts/social.js",
     "reset:demo": "prisma db push --force-reset --accept-data-loss && npm run seed:all"
   },
   "dependencies": {

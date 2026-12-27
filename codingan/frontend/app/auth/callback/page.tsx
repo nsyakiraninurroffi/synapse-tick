@@ -1,10 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useSession } from 'next-auth/react';
+import { signOut, useSession } from 'next-auth/react';
 import { useAuthStore } from '@/store/authStore';
-import { authAPI } from '@/lib/api';
 import { getDashboardRoute } from '@/lib/utils/roles';
 import { Logo } from '@/components/ui/Logo';
 import { Loader2 } from 'lucide-react';
@@ -18,59 +17,33 @@ import { Loader2 } from 'lucide-react';
 export default function AuthCallbackPage() {
   const router = useRouter();
   const { data: session, status } = useSession();
-  const { setAuth, isAuthenticated } = useAuthStore();
+  const { setAuth } = useAuthStore();
+  const selesai = useRef(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (status === 'loading') return;
+    if (status === 'loading' || selesai.current) return;
+    selesai.current = true;
 
     if (status === 'unauthenticated') {
       router.replace('/login');
       return;
     }
 
-    if (status === 'authenticated' && session) {
-      const backendToken = (session as any).backendToken;
-      const backendUser = (session as any).backendUser;
-      const requiresNikCompletion = (session as any).requiresNikCompletion;
-
-      if (backendToken && backendUser) {
-        setAuth(backendUser, backendToken, requiresNikCompletion);
-
-        if (requiresNikCompletion) {
-          router.replace('/auth/complete-profile');
-        } else {
-          const targetRoute = getDashboardRoute(backendUser.role);
-          router.replace(targetRoute);
-        }
-      } else if (session.user?.email) {
-        // Recovery sync: Call backend social-login directly from client
-        authAPI.socialLogin({
-          provider: 'oauth',
-          email: session.user.email,
-          nama: session.user.name || session.user.email.split('@')[0],
-          avatar: session.user.image || undefined,
-        })
-        .then((res) => {
-          const { user, token, requiresNikCompletion: reqNik } = res.data.data;
-          setAuth(user, token, reqNik);
-          if (reqNik) {
-            router.replace('/auth/complete-profile');
-          } else {
-            router.replace(getDashboardRoute(user.role));
-          }
-        })
-        .catch((err) => {
-          console.error('Callback recovery sync failed:', err);
-          setError('Sinkronisasi dengan server gagal. Silakan login kembali.');
-          setTimeout(() => router.replace('/login'), 3000);
-        });
-      } else {
-        setError('Data akun tidak ditemukan. Mengalihkan ke login...');
-        setTimeout(() => router.replace('/login'), 3000);
+    const data = session as any;
+    // Sesi NextAuth hanya jembatan. Setelah dipakai langsung dihapus agar "Keluar" benar-benar keluar.
+    signOut({ redirect: false }).then(() => {
+      if (data?.backendToken && data?.backendUser) {
+        setAuth(data.backendUser, data.backendToken, data.requiresNikCompletion, data.organizerKycStatus);
+        window.location.replace(
+          data.requiresNikCompletion ? '/auth/complete-profile' : getDashboardRoute(data.backendUser.role)
+        );
+        return;
       }
-    }
-  }, [status, session, setAuth, router, isAuthenticated]);
+      setError(data?.socialError || 'Login sosial gagal. Silakan coba lagi.');
+      setTimeout(() => router.replace('/login'), 4000);
+    });
+  }, [status, session, setAuth, router]);
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4">

@@ -3,16 +3,12 @@
 import HandNote from '@/components/ui/HandNote';
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { signIn } from 'next-auth/react';
+import { signInSocial } from '@/lib/social';
 import { authAPI } from '@/lib/api';
 import { getDashboardRoute } from '@/lib/utils/roles';
 import { useAuthStore } from '@/store/authStore';
-import {
-  Lock, Mail, ArrowRight, Loader2, Sparkles, Eye, EyeOff,
-  ShieldCheck, CheckCircle2, Building2, User, Key, X
-} from 'lucide-react';
+import { Loader2, Eye, EyeOff } from 'lucide-react';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
 import { Logo } from '@/components/ui/Logo';
 
@@ -60,8 +56,6 @@ const SOCIAL_PROVIDERS = [
   {
     id: 'google',
     name: 'Google',
-    defaultName: 'Nesya Kirani Nurroffi',
-    defaultEmail: 'nesyakiraninurroff@gmail.com',
     icon: (
       <svg className="w-4 h-4" viewBox="0 0 24 24">
         <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -74,22 +68,9 @@ const SOCIAL_PROVIDERS = [
   {
     id: 'facebook',
     name: 'Facebook',
-    defaultName: 'Nesya Kirani (FB)',
-    defaultEmail: 'nesyakiraninurroff@facebook.com',
     icon: (
       <svg className="w-4 h-4" viewBox="0 0 24 24" fill="#1877F2">
         <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-      </svg>
-    ),
-  },
-  {
-    id: 'tiktok',
-    name: 'TikTok',
-    defaultName: 'Nesya Kirani',
-    defaultEmail: 'nesyakirani@tiktok.com',
-    icon: (
-      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.24 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/>
       </svg>
     ),
   },
@@ -132,10 +113,6 @@ function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  // Social Login Dialog state
-  const [selectedSocial, setSelectedSocial] = useState<typeof SOCIAL_PROVIDERS[0] | null>(null);
-  const [socialName, setSocialName] = useState('');
-  const [socialEmail, setSocialEmail] = useState('');
   const [socialLoading, setSocialLoading] = useState(false);
 
   // Detect OAuth errors from query params
@@ -155,25 +132,12 @@ function LoginForm() {
   }, [searchParams]);
 
   const handleSocialClick = async (provider: typeof SOCIAL_PROVIDERS[0]) => {
-    // For TikTok: directly initiate the official TikTok OAuth 2.0 flow
-    if (provider.id === 'tiktok') {
-      window.location.href = '/api/auth/tiktok';
-      return;
-    }
-
-    if (provider.id === 'google' || provider.id === 'facebook') {
-      setSocialLoading(true);
-      try {
-        await signIn(provider.id, { callbackUrl: '/auth/callback' });
-      } catch {
-        // Fallback to interactive social simulation modal if OAuth keys not configured in .env
-        openSocialModal(provider);
-      } finally {
-        setSocialLoading(false);
-      }
-    } else {
-      openSocialModal(provider);
-    }
+    setSocialLoading(true);
+    const redirected = await signInSocial(provider.id as 'google' | 'facebook', provider.name).catch(() => {
+      toast.error(`Login ${provider.name} gagal. Coba lagi.`);
+      return false;
+    });
+    if (!redirected) setSocialLoading(false);
   };
 
   const executeLogin = (user: any, token: string, requiresNikCompletion = false, organizerKycStatus: string | null = null) => {
@@ -235,41 +199,6 @@ function LoginForm() {
       setLoading(false);
     }
   };
-
-  const openSocialModal = (provider: typeof SOCIAL_PROVIDERS[0]) => {
-    setSelectedSocial(provider);
-    setSocialName(provider.defaultName);
-    setSocialEmail(provider.defaultEmail);
-  };
-
-  const handleSocialSubmit = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    if (!selectedSocial) return;
-
-    setSocialLoading(true);
-    const toastId = toast.loading(`Menghubungkan ke ${selectedSocial.name}...`);
-
-    try {
-      const res = await authAPI.socialLogin({
-        provider: selectedSocial.id,
-        email: socialEmail,
-        nama: socialName,
-      });
-
-      const { user, token, requiresNikCompletion } = res.data.data;
-      toast.dismiss(toastId);
-      setSelectedSocial(null);
-      executeLogin(user, token, requiresNikCompletion, null);
-    } catch (err: any) {
-      console.warn('Social login error:', err);
-      toast.dismiss(toastId);
-      toast.error(err.response?.data?.message || 'Login sosial gagal. Gunakan email & kata sandi.');
-      setSelectedSocial(null);
-    } finally {
-      setSocialLoading(false);
-    }
-  };
-
 
   return (
     <div className="min-h-screen px-4 pb-20 pt-28">
@@ -335,7 +264,7 @@ function LoginForm() {
           <span className="h-px flex-1" style={{ background: 'var(--divider)' }} />
         </div>
 
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2">
           {SOCIAL_PROVIDERS.map((p) => (
             <button
               key={p.id}
@@ -349,9 +278,6 @@ function LoginForm() {
             </button>
           ))}
         </div>
-        <button type="button" onClick={() => openSocialModal(SOCIAL_PROVIDERS[0])} className="mt-2 text-xs hover:underline" style={{ color: 'var(--text-3)' }}>
-          Masuk dengan akun sosial simulasi
-        </button>
 
         <section className="mt-10 rounded-lg border p-4" style={{ borderColor: 'var(--glass-border)' }}>
           <h2 className="font-sans text-sm font-semibold" style={{ fontFamily: 'inherit' }}>Akun demo</h2>
@@ -375,126 +301,6 @@ function LoginForm() {
           </ul>
         </section>
       </div>
-
-      {/* ── Social Login High-Fidelity Interactive Dialog ── */}
-      <AnimatePresence>
-        {selectedSocial && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 ">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-md frosted-glass p-6 sm:p-8 relative shadow-2xl border border-fg/15 overflow-hidden"
-            >
-              <button
-                onClick={() => setSelectedSocial(null)}
-                className="absolute top-4 right-4 text-[var(--text-3)] hover:text-zinc-200 transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
-
-              <div className="flex items-center gap-3.5 mb-5">
-                <div className="w-11 h-11 rounded-2xl bg-black text-white border border-fg/10 flex items-center justify-center shadow-md">
-                  {selectedSocial.icon}
-                </div>
-                <div>
-                  <h3 className="font-bold text-zinc-900 dark:text-white text-base flex items-center gap-1.5">
-                    <span>Otorisasi Akun {selectedSocial.name}</span>
-                    {selectedSocial.id === 'tiktok' && (
-                      <span className="px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-400 text-[10px] font-bold border border-cyan-500/30">
-                        OAuth 2.0
-                      </span>
-                    )}
-                  </h3>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                    Koneksikan akun {selectedSocial.name} Anda ke platform SynapseTick
-                  </p>
-                </div>
-              </div>
-
-              {/* TikTok Quick Profile Card */}
-              {selectedSocial.id === 'tiktok' && (
-                <div className="p-3.5 mb-4 rounded-2xl bg-zinc-950/60 border border-fg/10 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-cyan-400 p-0.5">
-                      <div className="w-full h-full rounded-full bg-black flex items-center justify-center font-bold text-xs text-white">
-                        NK
-                      </div>
-                    </div>
-                    <div>
-                      <p className="font-bold text-xs text-fg flex items-center gap-1">
-                        Nesya Kirani
-                        <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400" />
-                      </p>
-                      <p className="text-[11px] text-[var(--text-3)] font-mono">@nesyakirani • TikTok</p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleSocialSubmit()}
-                    disabled={socialLoading}
-                    className="px-3 py-1.5 rounded-xl bg-white text-black font-bold text-xs hover:bg-zinc-200 transition-all shadow-sm active:scale-95 disabled:opacity-50"
-                  >
-                    1-Klik Masuk
-                  </button>
-                </div>
-              )}
-
-              <form onSubmit={handleSocialSubmit} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold mb-1 text-zinc-700 dark:text-zinc-300">
-                    Nama Tampilan Akun
-                  </label>
-                  <input
-                    type="text"
-                    value={socialName}
-                    onChange={(e) => setSocialName(e.target.value)}
-                    placeholder="Nama Lengkap"
-                    className="input-field"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold mb-1 text-zinc-700 dark:text-zinc-300">
-                    Email Terhubung
-                  </label>
-                  <input
-                    type="email"
-                    value={socialEmail}
-                    onChange={(e) => setSocialEmail(e.target.value)}
-                    placeholder="email@example.com"
-                    className="input-field"
-                    required
-                  />
-                </div>
-
-                <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-700 dark:text-emerald-400 dark:text-emerald-400 flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 flex-shrink-0 text-emerald-700 dark:text-emerald-400" />
-                  <span>Autentikasi aman terenkripsi & pembuatan otomatis E-Wallet saldo demo.</span>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={socialLoading}
-                  className="btn-primary w-full py-3 text-xs shadow-lg flex items-center justify-center gap-2"
-                >
-                  {socialLoading ? (
-                    <span className="flex items-center gap-2">
-                      <Loader2 className="w-4 h-4 animate-spin" /> Menghubungkan ke {selectedSocial.name}...
-                    </span>
-                  ) : (
-                    <>
-                      <span>Lanjutkan sebagai {socialName.split(' ')[0]}</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </>
-                  )}
-                </button>
-              </form>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }

@@ -10,24 +10,27 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
 //  Providers: Google, Facebook
 // =============================================
 
+// Penyedia hanya dipasang kalau kuncinya sudah diisi di .env.local.
+const terisi = (nilai?: string): nilai is string => !!nilai && !/your[-_]/i.test(nilai);
+
+const providers: NextAuthOptions['providers'] = [];
+
+if (terisi(process.env.GOOGLE_CLIENT_ID) && terisi(process.env.GOOGLE_CLIENT_SECRET)) {
+  providers.push(GoogleProvider({
+    clientId: process.env.GOOGLE_CLIENT_ID,
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    authorization: { params: { prompt: 'select_account' } },
+  }));
+}
+
+const facebookId = process.env.FACEBOOK_CLIENT_ID || process.env.FACEBOOK_APP_ID;
+const facebookSecret = process.env.FACEBOOK_CLIENT_SECRET || process.env.FACEBOOK_APP_SECRET;
+if (terisi(facebookId) && terisi(facebookSecret)) {
+  providers.push(FacebookProvider({ clientId: facebookId, clientSecret: facebookSecret }));
+}
+
 const authOptions: NextAuthOptions = {
-  providers: [
-    GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID || '',
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
-      authorization: {
-        params: {
-          prompt: 'select_account',
-          access_type: 'offline',
-          response_type: 'code',
-        },
-      },
-    }),
-    FacebookProvider({
-      clientId: process.env.FACEBOOK_CLIENT_ID || process.env.FACEBOOK_APP_ID || '',
-      clientSecret: process.env.FACEBOOK_CLIENT_SECRET || process.env.FACEBOOK_APP_SECRET || '',
-    }),
-  ],
+  providers,
 
   pages: {
     signIn: '/login',
@@ -35,80 +38,45 @@ const authOptions: NextAuthOptions = {
   },
 
   callbacks: {
-    // After OAuth sign-in, sync user with SynapseTick backend DB
-    async signIn({ user, account }) {
-      if (account?.provider && user.email) {
-        try {
-          const res = await axios.post(
-            `${API_URL}/auth/social-login`,
-            {
-              provider: account.provider,
-              providerId: account.providerAccountId,
-              email: user.email,
-              nama: user.name || user.email?.split('@')[0],
-              avatar: user.image,
-            },
-            { timeout: 5000 }
-          );
-
-          if (res.data?.success) {
-            // Store backend auth data in the NextAuth user object
-            (user as any).backendToken = res.data.data.token;
-            (user as any).backendUser = res.data.data.user;
-            (user as any).requiresNikCompletion = res.data.data.requiresNikCompletion || false;
-            return true;
-          }
-          return true;
-        } catch (error) {
-          console.warn('[NextAuth] Backend social login sync error:', error);
-          return true; // Don't block OAuth flow
-        }
-      }
-      return true;
-    },
-
-    async jwt({ token, user, account }) {
-      if (user && (user as any).backendToken) {
-        token.backendToken = (user as any).backendToken;
-        token.backendUser = (user as any).backendUser;
-        token.requiresNikCompletion = (user as any).requiresNikCompletion;
-      } else if (account?.provider && token.email && !token.backendToken) {
-        try {
-          const res = await axios.post(
-            `${API_URL}/auth/social-login`,
-            {
-              provider: account.provider,
-              providerId: account.providerAccountId,
-              email: token.email,
-              nama: token.name || token.email?.split('@')[0],
-              avatar: (token as any).picture || null,
-            },
-            { timeout: 5000 }
-          );
-          if (res.data?.success) {
-            token.backendToken = res.data.data.token;
-            token.backendUser = res.data.data.user;
-            token.requiresNikCompletion = res.data.data.requiresNikCompletion || false;
-          }
-        } catch (e) {
-          console.warn('[NextAuth] JWT fallback sync error:', e);
-        }
+    // Token dari Google/Facebook diserahkan ke backend untuk diperiksa di sana.
+    async jwt({ token, account }) {
+      if (!account) return token;
+      delete token.socialError;
+      try {
+        const res = await axios.post(
+          `${API_URL}/auth/social-login`,
+          {
+            provider: account.provider,
+            token: account.provider === 'google' ? account.id_token : account.access_token,
+          },
+          { timeout: 20000 }
+        );
+        const data = res.data.data;
+        token.backendToken = data.token;
+        token.backendUser = data.user;
+        token.requiresNikCompletion = data.requiresNikCompletion;
+        token.organizerKycStatus = data.organizerKycStatus;
+      } catch (error: any) {
+        delete token.backendToken;
+        delete token.backendUser;
+        token.socialError = error.response?.data?.message || 'Server SynapseTick tidak bisa dihubungi.';
       }
       return token;
     },
 
     async session({ session, token }) {
-      if (token.backendToken) {
-        (session as any).backendToken = token.backendToken;
-        (session as any).backendUser = token.backendUser;
-        (session as any).requiresNikCompletion = token.requiresNikCompletion;
-      }
+      const s = session as any;
+      s.backendToken = token.backendToken;
+      s.backendUser = token.backendUser;
+      s.requiresNikCompletion = token.requiresNikCompletion;
+      s.organizerKycStatus = token.organizerKycStatus;
+      s.socialError = token.socialError;
       return session;
     },
 
-    // After OAuth completes, redirect to our callback bridge page
     async redirect({ url, baseUrl }) {
-      return `${baseUrl}/auth/callback`;
+      if (url.startsWith('/')) return `${baseUrl}${url}`;
+      return url.startsWith(baseUrl) ? url : `${baseUrl}/auth/callback`;
     },
   },
 
