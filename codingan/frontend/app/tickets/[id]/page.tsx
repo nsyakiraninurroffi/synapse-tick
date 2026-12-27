@@ -327,7 +327,7 @@ export default function TicketDetailPage() {
       >
         {/* Event Banner Header */}
         {ticket.event.logoUrl && (
-          <div className="relative h-40 overflow-hidden">
+          <div className="relative h-48 overflow-hidden sm:h-60">
             <img loading="lazy" decoding="async"
               src={ticket.event.logoUrl}
               alt={ticket.event.namaEvent}

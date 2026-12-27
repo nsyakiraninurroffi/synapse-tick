@@ -1,5 +1,17 @@
 const PDFDocument = require('pdfkit');
 const QRCode = require('qrcode');
+const fs = require('fs');
+const path = require('path');
+
+// PDFKit hanya bisa memuat JPG dan PNG, jadi poster contoh (SVG) punya salinan JPG di backend/assets/posters.
+const gambarAcara = (url = '') => {
+  const bawaan = /^\/posters\/([\w-]+)\.svg$/.exec(url || '');
+  const unggahan = /\/uploads\/banners\/([\w-]+\.(?:jpe?g|png))$/i.exec(url || '');
+  const file = bawaan
+    ? path.join(__dirname, '../../assets/posters', `${bawaan[1]}.jpg`)
+    : unggahan && path.join(__dirname, '../../uploads/banners', unggahan[1]);
+  return file && fs.existsSync(file) ? file : null;
+};
 
 /**
  * Format currency to IDR
@@ -80,7 +92,7 @@ const generateTicketPDF = async ({ ticket, event, seat, user, transaction }) => 
       doc.roundedRect(pillX, curY + 4, pillWidth, 24, 12).fill('#0B1A2A');
       doc.roundedRect(pillX, curY + 4, pillWidth, 24, 12).lineWidth(1).stroke('#1A8CA8');
       doc.fillColor('#A5B4FC').fontSize(8.5).font('Helvetica-Bold')
-         .text('VERIFIED E-TICKET  ✓', pillX + 16, curY + 11);
+         .text('VERIFIED E-TICKET', pillX + 16, curY + 11);
       doc.restore();
 
       curY += 50;
@@ -88,7 +100,9 @@ const generateTicketPDF = async ({ ticket, event, seat, user, transaction }) => 
       // ── Main Ticket Card ──
       const cardX = marginX;
       const cardW = width - (marginX * 2);
-      const cardH = 680;
+      const gambar = gambarAcara(event.bannerUrl || event.logoUrl);
+      const tinggiGambar = gambar ? 96 : 0;
+      const cardH = gambar ? 700 : 680;
       const cardY = curY;
 
       // Card Background with frosted glass feel (#131622)
@@ -97,13 +111,27 @@ const generateTicketPDF = async ({ ticket, event, seat, user, transaction }) => 
       doc.roundedRect(cardX, cardY, cardW, cardH, 20).lineWidth(1.2).stroke('#272A3D');
       doc.restore();
 
+      // Gambar acara di bagian atas kartu
+      if (gambar) {
+        doc.save();
+        doc.roundedRect(cardX, cardY, cardW, cardH, 20).clip();
+        doc.rect(cardX, cardY, cardW, tinggiGambar).clip();
+        try {
+          doc.image(gambar, cardX, cardY, { cover: [cardW, tinggiGambar], align: 'center', valign: 'center' });
+        } catch (e) {
+          console.warn('Gambar acara tidak bisa dimuat ke PDF:', e.message);
+        }
+        doc.restore();
+      }
+      const atas = cardY + tinggiGambar;
+
       // Card Header Header Accent Bar
       doc.save();
-      doc.path(`M ${cardX} ${cardY + 20} Q ${cardX} ${cardY} ${cardX + 20} ${cardY} L ${cardX + cardW - 20} ${cardY} Q ${cardX + cardW} ${cardY} ${cardX + cardW} ${cardY + 20} L ${cardX + cardW} ${cardY + 80} L ${cardX} ${cardY + 80} Z`).fill('#1A1E30');
+      doc.path(`M ${cardX} ${atas + 20} Q ${cardX} ${atas} ${cardX + 20} ${atas} L ${cardX + cardW - 20} ${atas} Q ${cardX + cardW} ${atas} ${cardX + cardW} ${atas + 20} L ${cardX + cardW} ${atas + 80} L ${cardX} ${atas + 80} Z`).fill('#1A1E30');
       doc.restore();
 
       // Organizer & Status
-      let innerY = cardY + 18;
+      let innerY = atas + 18;
       const organizerName = event.organizer?.nama || 'SynapseTick Official Partner';
       doc.fillColor('#94A3B8').fontSize(9).font('Helvetica')
          .text(`DIPERSEMBAHKAN OLEH ${organizerName.toUpperCase()}`, cardX + 24, innerY);
@@ -124,7 +152,7 @@ const generateTicketPDF = async ({ ticket, event, seat, user, transaction }) => 
       doc.fillColor('#FFFFFF').fontSize(20).font('Helvetica-Bold')
          .text(event.namaEvent, cardX + 24, innerY, { width: cardW - 48, ellipsis: true });
 
-      innerY = cardY + 98;
+      innerY = atas + 98;
 
       // ── Event Information Grid (2 Columns) ──
       const col1X = cardX + 24;
@@ -225,7 +253,7 @@ const generateTicketPDF = async ({ ticket, event, seat, user, transaction }) => 
       qrTextY += 16;
 
       doc.fillColor('#10B981').fontSize(8).font('Helvetica-Bold')
-         .text('● ENKRIPSI HMAC-SHA256 ANTI-CALO AKTIF', qrInfoX, qrTextY);
+         .text('TOKEN QR TERENKRIPSI · ANTI-CALO AKTIF', qrInfoX, qrTextY);
 
       innerY += qrBoxH + 20;
 
