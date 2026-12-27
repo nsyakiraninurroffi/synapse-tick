@@ -72,6 +72,9 @@ const getAllUsers = async (req, res) => {
           { nama: { contains: search } },
           { email: { contains: search } },
           { nikKtp: { contains: search } },
+          ...(['pengunjung', 'organizer', 'staff', 'vendor', 'superadmin'].includes(search.toLowerCase())
+            ? [{ role: search.toLowerCase() }]
+            : []),
         ],
       }),
     };

@@ -108,7 +108,7 @@ const verifyGate = async (req, res) => {
         success: false,
         gateResult: 'NOT_PAID',
         message: 'Status tiket masih menunggu pembayaran (booking). Tidak dapat check-in.',
-        data: ticket,
+        data: { ticketId: ticket.id },
       });
     }
 
@@ -117,7 +117,7 @@ const verifyGate = async (req, res) => {
         success: false,
         gateResult: 'INVALID_STATUS',
         message: `Status tiket tidak valid (${ticket.status}). Tidak dapat check-in.`,
-        data: ticket,
+        data: { ticketId: ticket.id },
       });
     }
 
@@ -129,7 +129,7 @@ const verifyGate = async (req, res) => {
         checkInAt: new Date(),
       },
       include: {
-        user: { select: { id: true, nama: true, email: true, noHp: true } },
+        user: { select: { id: true, nama: true, email: true, noHp: true, nikKtp: true } },
         event: { select: { namaEvent: true, lokasi: true } },
         seat: { select: { kategori: true } },
         slot: { select: { section: true, row: true, number: true } },

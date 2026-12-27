@@ -91,6 +91,7 @@ export default function SuperAdminDashboard() {
   const [filterStatus, setFilterStatus] = useState<'all' | 'pending' | 'approved'>('all');
   const [userSearch, setUserSearch] = useState('');
   const [users, setUsers] = useState<TenantUser[]>([]);
+  const [totalUsers, setTotalUsers] = useState(0);
 
   useEffect(() => {
     loadFromStorage();
@@ -164,6 +165,7 @@ export default function SuperAdminDashboard() {
 
       if (usersRes.status === 'fulfilled' && usersRes.value.data?.data) {
         setUsers(usersRes.value.data.data.map(mapUser));
+        setTotalUsers(usersRes.value.data.pagination?.total ?? usersRes.value.data.data.length);
       }
     } catch {
       toast.error('Gagal memuat data governance.');
@@ -238,12 +240,28 @@ export default function SuperAdminDashboard() {
     return true;
   });
 
-  const filteredUsers = users.filter(
-    (u) =>
-      u.nama.toLowerCase().includes(userSearch.toLowerCase()) ||
-      u.email.toLowerCase().includes(userSearch.toLowerCase()) ||
-      u.role.toLowerCase().includes(userSearch.toLowerCase())
-  );
+  // Cari di server, supaya akun di luar 100 terbaru tetap ketemu.
+  const [searchResult, setSearchResult] = useState<TenantUser[] | null>(null);
+  useEffect(() => {
+    const q = userSearch.trim();
+    if (!q) {
+      setSearchResult(null);
+      return;
+    }
+    let active = true;
+    const timer = setTimeout(() => {
+      adminAPI
+        .getUsers({ limit: 100, search: q })
+        .then((res) => active && setSearchResult((res.data?.data || []).map(mapUser)))
+        .catch(() => active && toast.error('Pencarian pengguna gagal.'));
+    }, 300);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userSearch]);
+  const filteredUsers = searchResult ?? users;
 
   return (
     <DashboardShell
@@ -321,7 +339,7 @@ export default function SuperAdminDashboard() {
             </div>
             <div>
               <p className="text-xl xl:text-[1.35rem] font-bold whitespace-nowrap text-zinc-900 dark:text-white tabular-nums">
-                {users.length} <span className="text-sm font-semibold">Akun</span>
+                {totalUsers.toLocaleString('id-ID')} <span className="text-sm font-semibold">Akun</span>
               </p>
               <p className="text-[11px] text-[var(--text-3)] mt-1">Multi-tenant 5 roles aktif</p>
             </div>

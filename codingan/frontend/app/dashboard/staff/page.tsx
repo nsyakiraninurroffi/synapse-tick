@@ -151,9 +151,10 @@ export default function StaffDashboard() {
         toast.error(message);
       }
 
+      const info = err.response?.data?.data;
       setResultData({
-        holder: 'Pengunjung',
-        kategori: 'INVALID',
+        holder: info?.holder || 'Pengunjung',
+        kategori: info?.kategori || 'INVALID',
         message,
         gate: selectedGate,
       });
