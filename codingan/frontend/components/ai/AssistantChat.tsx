@@ -3,8 +3,9 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowUp, CalendarDays, CreditCard, RotateCcw, Ticket, Undo2, X } from 'lucide-react';
+import { ArrowUp, CalendarDays, CreditCard, RotateCcw, Undo2, X } from 'lucide-react';
 import { aiAPI } from '@/lib/api';
+import Tika from '@/components/ai/Tika';
 import { useAuthStore } from '@/store/authStore';
 
 type Pesan = { dari: 'saya' | 'asisten'; teks: string; gagal?: boolean };
@@ -61,7 +62,7 @@ export default function AssistantChat() {
       const res = await aiAPI.ask(pesan, riwayat);
       setObrolan((lama) => [...lama, { dari: 'asisten', teks: res.data.data.jawaban }]);
     } catch (err: any) {
-      const alasan = err.response?.data?.message || 'Asisten tidak bisa dihubungi. Coba lagi.';
+      const alasan = err.response?.data?.message || 'Tika tidak bisa dihubungi. Coba lagi.';
       setObrolan((lama) => [...lama, { dari: 'asisten', teks: alasan, gagal: true }]);
     } finally {
       setMenunggu(false);
@@ -84,11 +85,13 @@ export default function AssistantChat() {
           className="group fixed bottom-4 right-4 z-40 flex items-stretch overflow-hidden rounded-2xl bg-[#EAAA00] text-[#3A0F34] shadow-[0_10px_30px_-8px_rgba(58,15,52,0.55)] transition-transform hover:-translate-y-0.5 motion-reduce:transform-none sm:bottom-5 sm:right-5"
         >
           {/* Sobekan tiket */}
-          <span className="relative flex w-12 items-center justify-center bg-[#3A0F34] text-[#EAAA00]">
-            <Ticket className="h-5 w-5 -rotate-12 transition-transform group-hover:rotate-0 motion-reduce:transition-none" aria-hidden />
+          <span className="relative flex w-14 items-center justify-center bg-[#3A0F34]">
+            <span className="rounded-xl bg-[#DDE3E8] p-0.5 transition-transform group-hover:rotate-12 motion-reduce:transition-none">
+              <Tika className="h-8 w-8" kedip={!diam} />
+            </span>
             <span className="absolute inset-y-1.5 right-0 border-r-2 border-dashed border-[#EAAA00]/60" />
           </span>
-          <span className="px-4 py-3 font-display text-lg font-bold leading-none">Tanya asisten</span>
+          <span className="flex items-center px-4 py-3 font-display text-xl font-bold leading-none">Tanya Tika</span>
         </button>
       )}
 
@@ -107,7 +110,7 @@ export default function AssistantChat() {
           <motion.section
             key="panel"
             role="dialog"
-            aria-label="Asisten SynapseTick"
+            aria-label="Tika, asisten SynapseTick"
             initial={geser}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={geser}
@@ -117,12 +120,12 @@ export default function AssistantChat() {
           >
             {/* Garis putus-putus seperti sobekan tiket */}
             <header className="flex items-center gap-3 border-b-2 border-dashed border-[#EAAA00] bg-[#3A0F34] px-4 pb-3.5 pt-3.5 text-[#DDE3E8]">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EAAA00] text-[#3A0F34]">
-                <Ticket className="h-5 w-5 -rotate-12" aria-hidden />
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#DDE3E8]">
+                <Tika className="h-11 w-11" kedip={!diam} />
               </span>
               <div className="min-w-0 flex-1">
-                <h2 className="font-display text-xl font-bold leading-tight text-white">Asisten SynapseTick</h2>
-                <p className="text-[11px] opacity-75">Dijawab Gemini, bisa keliru.</p>
+                <h2 className="font-display text-2xl font-bold leading-tight text-white">Tika</h2>
+                <p className="text-[11px] opacity-75">Teman cari tiketmu. Dijawab Gemini, bisa keliru.</p>
               </div>
               {obrolan.length > 0 && (
                 <button
@@ -136,7 +139,7 @@ export default function AssistantChat() {
                   <RotateCcw className="h-4 w-4" aria-hidden />
                 </button>
               )}
-              <button type="button" onClick={() => setBuka(false)} aria-label="Tutup asisten" className="rounded-lg p-2 hover:bg-white/10">
+              <button type="button" onClick={() => setBuka(false)} aria-label="Tutup Tika" className="rounded-lg p-2 hover:bg-white/10">
                 <X className="h-4 w-4" aria-hidden />
               </button>
             </header>
@@ -144,7 +147,8 @@ export default function AssistantChat() {
             <div ref={daftar} className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4 text-sm leading-relaxed" aria-live="polite">
               {obrolan.length === 0 && (
                 <div className="flex min-h-full flex-col justify-end gap-2">
-                  <p className="hand-note !text-[28px]">halo, mau nonton apa?</p>
+                  <Tika className="h-24 w-24" kedip={!diam} />
+                  <p className="hand-note !text-[28px]">halo, aku Tika! mau nonton apa?</p>
                   <p className="mb-2 opacity-80">Tanya soal acara, harga tiket, cara bayar, atau refund.</p>
                   {CONTOH.map(({ teks: contoh, Ikon }) => (
                     <button
@@ -168,8 +172,8 @@ export default function AssistantChat() {
                   </div>
                 ) : (
                   <div key={i} data-pesan className="flex items-start gap-2">
-                    <span aria-hidden className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#EAAA00] text-[#3A0F34]">
-                      <Ticket className="h-3.5 w-3.5 -rotate-12" />
+                    <span aria-hidden className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#DDE3E8]">
+                      <Tika className="h-7 w-7" />
                     </span>
                     <p
                       className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-tl-md px-3.5 py-2.5 ${
@@ -182,8 +186,8 @@ export default function AssistantChat() {
                 ),
               )}
               {menunggu && (
-                <div role="status" className="flex items-center gap-1.5 pl-9">
-                  <span className="sr-only">Asisten sedang mengetik</span>
+                <div role="status" className="flex items-center gap-1.5 pl-10">
+                  <span className="sr-only">Tika sedang mengetik</span>
                   {[0, 150, 300].map((jeda) => (
                     <span key={jeda} style={{ animationDelay: `${jeda}ms` }} className="h-2 w-2 animate-bounce rounded-full bg-[#EAAA00] motion-reduce:animate-none" />
                   ))}
@@ -199,8 +203,8 @@ export default function AssistantChat() {
                   value={teks}
                   onChange={(e) => setTeks(e.target.value)}
                   maxLength={500}
-                  placeholder="Tulis pertanyaan..."
-                  aria-label="Pertanyaan untuk asisten"
+                  placeholder="Tanya Tika..."
+                  aria-label="Pertanyaan untuk Tika"
                   className="min-w-0 flex-1 bg-transparent px-2.5 py-1.5 text-base outline-none placeholder:opacity-50 focus-visible:outline-none sm:text-sm"
                 />
                 <button

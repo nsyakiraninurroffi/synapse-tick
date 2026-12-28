@@ -34,7 +34,7 @@ Sekali saja per komputer (butuh internet):
 
 Saat demo: masuk sebagai organizer, Buat Event Baru, isi nama, lalu tekan `Buat dengan Gemini`. Hasilnya bisa diedit sebelum diterbitkan.
 
-Chat asisten memakai kunci yang sama: buka halaman depan sebagai tamu atau pengunjung, tekan `Tanya asisten`, lalu tanya misalnya `Ada acara apa saja?`.
+Chat asisten Tika memakai kunci yang sama: buka halaman depan sebagai tamu atau pengunjung, tekan `Tanya Tika`, lalu tanya misalnya `Ada acara apa saja?`.
 
 ## Akun demo (password: password123)
 - pengunjung@synapsetick.com  : membeli tiket
