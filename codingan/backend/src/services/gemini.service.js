@@ -2,7 +2,7 @@
  * Panggilan ke Gemini API (REST). Kunci hanya dibaca di server dari backend/.env.
  * Model pertama dipakai lebih dulu; model berikutnya cadangan bila tidak tersedia atau kuotanya habis.
  */
-const MODELS = ['gemini-3.5-flash', 'gemini-3.1-flash-lite'];
+const MODELS = ['gemini-4-hydrogen', 'gemini-3.5-flash', 'gemini-3.1-flash-lite'];
 
 const isConfigured = () => Boolean(process.env.GEMINI_API_KEY);
 
@@ -22,6 +22,8 @@ const callModel = async (model, system, prompt) => {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: system }] },
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        // Tulisan pendek: tingkat berpikir rendah supaya jawabannya cepat.
+        generationConfig: { thinkingConfig: { thinkingLevel: 'low' } },
       }),
       signal: AbortSignal.timeout(30000),
     });
