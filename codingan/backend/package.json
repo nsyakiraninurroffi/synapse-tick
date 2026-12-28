@@ -18,6 +18,7 @@
     "cek": "node scripts/cek-demo.js",
     "midtrans": "node scripts/midtrans.js",
     "social": "node scripts/social.js",
+    "gemini": "node scripts/gemini.js",
     "reset:demo": "prisma db push --force-reset --accept-data-loss && npm run seed:all"
   },
   "dependencies": {

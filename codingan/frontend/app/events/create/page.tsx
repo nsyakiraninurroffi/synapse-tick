@@ -4,7 +4,7 @@ import BannerPicker from '@/components/events/BannerPicker';
 import MapsLinkField, { type Point } from '@/components/events/MapsLinkField';
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { eventAPI, subscriptionAPI, authAPI } from '@/lib/api';
+import { eventAPI, subscriptionAPI, authAPI, aiAPI } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
 import { useMounted } from '@/lib/hooks/useMounted';
 import {
@@ -93,6 +93,26 @@ export default function CreateEventPage() {
   const [bannerUrl, setBannerUrl] = useState('');
   const [mapPoint, setMapPoint] = useState<Point | null>(null);
   const [deskripsi, setDeskripsi] = useState('');
+  const [menulis, setMenulis] = useState(false);
+  const [teksSebelumnya, setTeksSebelumnya] = useState<string | null>(null);
+
+  const buatDeskripsi = async () => {
+    if (!namaEvent.trim()) {
+      toast.error('Isi nama event dulu.');
+      return;
+    }
+    const catatan = deskripsi;
+    setMenulis(true);
+    try {
+      const res = await aiAPI.describeEvent({ namaEvent, kategori: kategoriEvent, lokasi, tanggal, catatan });
+      setTeksSebelumnya(catatan);
+      setDeskripsi(res.data.data.deskripsi);
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || 'Gagal membuat deskripsi.');
+    } finally {
+      setMenulis(false);
+    }
+  };
 
   // Form Step 2: Seating & Kategori Tiket
   const [seatingType, setSeatingType] = useState('zone');
@@ -623,16 +643,41 @@ export default function CreateEventPage() {
 
               {/* Deskripsi */}
               <div className="space-y-1">
-                <label className="text-xs font-bold text-[hsl(var(--text-secondary))] ">
-                  Deskripsi Lengkap Acara
-                </label>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label htmlFor="deskripsi" className="text-xs font-bold text-[hsl(var(--text-secondary))] ">
+                    Deskripsi Lengkap Acara
+                  </label>
+                  <button
+                    type="button"
+                    onClick={buatDeskripsi}
+                    disabled={menulis}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-brand-500/15 hover:bg-brand-500/25 px-3 py-2 text-xs font-bold text-accent-ink disabled:opacity-60 transition-colors"
+                  >
+                    {menulis ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+                    {menulis ? 'Gemini sedang menulis...' : 'Buat dengan Gemini'}
+                  </button>
+                </div>
                 <textarea
-                  rows={4}
+                  id="deskripsi"
+                  rows={6}
                   value={deskripsi}
+                  readOnly={menulis}
                   onChange={(e) => setDeskripsi(e.target.value)}
                   placeholder="Ceritakan keseruan acara, guest stars, rundown, fasilitas, dan pengalaman yang akan didapat pengunjung..."
                   className="input-field py-3 resize-none"
                 />
+                <p className="text-[11px] text-[hsl(var(--text-muted))]">
+                  Gemini menulis dari nama, kategori, lokasi, tanggal, dan catatanmu. Periksa hasilnya sebelum diterbitkan.
+                  {teksSebelumnya !== null && !menulis && (
+                    <button
+                      type="button"
+                      onClick={() => { setDeskripsi(teksSebelumnya); setTeksSebelumnya(null); }}
+                      className="ml-1 font-bold underline"
+                    >
+                      Kembalikan teks sebelumnya
+                    </button>
+                  )}
+                </p>
               </div>
             </div>
 

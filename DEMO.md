@@ -25,6 +25,15 @@ Saat demo: tekan bayar, pilih metode di popup Midtrans, lalu selesaikan di https
 Status pembayaran ditanyakan server langsung ke Midtrans, jadi tetap jalan di localhost tanpa webhook. Butuh internet.
 Kembali ke simulasi: `npm run midtrans -- off`.
 
+## Deskripsi acara dengan Gemini
+Sekali saja per komputer (butuh internet):
+
+1. Buat API key di https://aistudio.google.com/apikey
+2. `cd codingan/backend` lalu `npm run gemini`, tempel kuncinya. Skrip mengujinya dan menyimpannya di `backend/.env`.
+3. Restart backend.
+
+Saat demo: masuk sebagai organizer, Buat Event Baru, isi nama, lalu tekan `Buat dengan Gemini`. Hasilnya bisa diedit sebelum diterbitkan.
+
 ## Akun demo (password: password123)
 - pengunjung@synapsetick.com  : membeli tiket
 - organizer@synapsetick.com   : membuat event, promo, penarikan dana

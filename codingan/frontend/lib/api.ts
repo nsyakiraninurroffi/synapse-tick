@@ -191,6 +191,8 @@ export const subscriptionAPI = {
 // AI Agent Copilot
 export const aiAPI = {
   chat: (data: { message: string; history?: any[]; activePage?: string }) => api.post('/ai/chat', data),
+  describeEvent: (data: { namaEvent: string; kategori: string; lokasi: string; tanggal: string; catatan: string }) =>
+    api.post('/ai/event-description', data, { timeout: 70000 }),
   getTools: () => api.get('/ai/tools'),
   getKnowledge: () => api.get('/ai/knowledge'),
 };

@@ -1,11 +1,49 @@
 const express = require('express');
 const router = express.Router();
-const { optionalAuth } = require('../middlewares/auth.middleware');
+const rateLimit = require('express-rate-limit');
+const { authenticate, optionalAuth } = require('../middlewares/auth.middleware');
+const { requireRole } = require('../middlewares/security.middleware');
+const gemini = require('../services/gemini.service');
 const {
   processAgentChat,
   TOOL_DEFINITIONS,
   KNOWLEDGE_BASE,
 } = require('../services/aiAgent.service');
+
+// Batas sendiri (selalu aktif) supaya kuota Gemini tidak habis karena tombol ditekan berulang.
+const geminiLimit = rateLimit({
+  windowMs: 60 * 1000,
+  max: 5,
+  message: { success: false, message: 'Terlalu sering. Tunggu satu menit lalu coba lagi.' },
+});
+
+// ── POST /api/ai/event-description — Draf deskripsi acara dengan Gemini (khusus organizer) ──
+router.post('/event-description', authenticate, requireRole('organizer'), geminiLimit, async (req, res) => {
+  const ambil = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
+  const data = {
+    namaEvent: ambil(req.body.namaEvent, 200),
+    kategori: ambil(req.body.kategori, 40),
+    lokasi: ambil(req.body.lokasi, 255),
+    tanggal: ambil(req.body.tanggal, 40),
+    catatan: ambil(req.body.catatan, 1000),
+  };
+  if (!data.namaEvent) {
+    return res.status(422).json({ success: false, message: 'Isi nama event dulu.' });
+  }
+
+  try {
+    const deskripsi = await gemini.writeEventDescription(data);
+    return res.json({ success: true, data: { deskripsi } });
+  } catch (error) {
+    if (error instanceof gemini.GeminiError) {
+      // 404 dari Gemini bukan "route tidak ditemukan" bagi aplikasi.
+      const status = error.status === 404 ? 502 : error.status;
+      return res.status(status).json({ success: false, message: error.message });
+    }
+    console.error('Gemini Error:', error);
+    return res.status(500).json({ success: false, message: 'Gagal membuat deskripsi.' });
+  }
+});
 
 // ── POST /api/ai/chat — Chat with AI Agent with Role-Based Intelligence & Generative UI ──
 router.post('/chat', optionalAuth, async (req, res) => {
