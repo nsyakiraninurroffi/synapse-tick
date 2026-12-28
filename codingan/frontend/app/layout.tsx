@@ -5,6 +5,7 @@ import { NextAuthProvider } from '@/components/providers/NextAuthProvider';
 import Navbar from '@/components/layout/Navbar';
 import ActivityIndicator from '@/components/ui/ActivityIndicator';
 import Footer from '@/components/layout/Footer';
+import AssistantChat from '@/components/ai/AssistantChat';
 import { StaffPagesOnly, HiddenForStaff } from '@/components/layout/StaffGuard';
 
 export const metadata: Metadata = {
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </main>
             <HiddenForStaff>
               <Footer />
+              <AssistantChat />
             </HiddenForStaff>
 
             <ThemedToaster />

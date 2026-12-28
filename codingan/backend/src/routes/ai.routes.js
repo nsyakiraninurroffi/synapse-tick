@@ -4,6 +4,7 @@ const rateLimit = require('express-rate-limit');
 const { authenticate, optionalAuth } = require('../middlewares/auth.middleware');
 const { requireRole } = require('../middlewares/security.middleware');
 const gemini = require('../services/gemini.service');
+const assistant = require('../services/assistant.service');
 const {
   processAgentChat,
   TOOL_DEFINITIONS,
@@ -11,11 +12,19 @@ const {
 } = require('../services/aiAgent.service');
 
 // Batas sendiri (selalu aktif) supaya kuota Gemini tidak habis karena tombol ditekan berulang.
-const geminiLimit = rateLimit({
-  windowMs: 60 * 1000,
-  max: 5,
-  message: { success: false, message: 'Terlalu sering. Tunggu satu menit lalu coba lagi.' },
-});
+const pesanTerlaluSering = { success: false, message: 'Terlalu sering. Tunggu satu menit lalu coba lagi.' };
+const geminiLimit = rateLimit({ windowMs: 60 * 1000, max: 5, message: pesanTerlaluSering });
+const chatLimit = rateLimit({ windowMs: 60 * 1000, max: 8, message: pesanTerlaluSering });
+
+// Pesan galat Gemini sudah ditulis untuk pengguna; sisanya cukup dicatat di server.
+const gagal = (res, error, cadangan) => {
+  if (error instanceof gemini.GeminiError) {
+    // 404 dari Gemini bukan "route tidak ditemukan" bagi aplikasi.
+    return res.status(error.status === 404 ? 502 : error.status).json({ success: false, message: error.message });
+  }
+  console.error('Gemini Error:', error);
+  return res.status(500).json({ success: false, message: cadangan });
+};
 
 // ── POST /api/ai/event-description — Draf deskripsi acara dengan Gemini (khusus organizer) ──
 router.post('/event-description', authenticate, requireRole('organizer'), geminiLimit, async (req, res) => {
@@ -35,13 +44,19 @@ router.post('/event-description', authenticate, requireRole('organizer'), gemini
     const deskripsi = await gemini.writeEventDescription(data);
     return res.json({ success: true, data: { deskripsi } });
   } catch (error) {
-    if (error instanceof gemini.GeminiError) {
-      // 404 dari Gemini bukan "route tidak ditemukan" bagi aplikasi.
-      const status = error.status === 404 ? 502 : error.status;
-      return res.status(status).json({ success: false, message: error.message });
-    }
-    console.error('Gemini Error:', error);
-    return res.status(500).json({ success: false, message: 'Gagal membuat deskripsi.' });
+    return gagal(res, error, 'Gagal membuat deskripsi.');
+  }
+});
+
+// ── POST /api/ai/assistant — Chat asisten pengunjung (boleh tanpa login) ──
+router.post('/assistant', chatLimit, async (req, res) => {
+  const pesan = typeof req.body.pesan === 'string' ? req.body.pesan.trim().slice(0, 500) : '';
+  if (!pesan) return res.status(422).json({ success: false, message: 'Tulis pertanyaanmu dulu.' });
+  try {
+    const jawaban = await assistant.jawab(pesan, req.body.history);
+    return res.json({ success: true, data: { jawaban } });
+  } catch (error) {
+    return gagal(res, error, 'Asisten sedang bermasalah.');
   }
 });
 

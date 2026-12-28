@@ -193,6 +193,8 @@ export const aiAPI = {
   chat: (data: { message: string; history?: any[]; activePage?: string }) => api.post('/ai/chat', data),
   describeEvent: (data: { namaEvent: string; kategori: string; lokasi: string; tanggal: string; catatan: string }) =>
     api.post('/ai/event-description', data, { timeout: 70000 }),
+  ask: (pesan: string, history: { dari: 'saya' | 'asisten'; teks: string }[]) =>
+    api.post('/ai/assistant', { pesan, history }, { timeout: 70000 }),
   getTools: () => api.get('/ai/tools'),
   getKnowledge: () => api.get('/ai/knowledge'),
 };

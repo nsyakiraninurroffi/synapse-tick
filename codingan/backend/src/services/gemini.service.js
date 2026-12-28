@@ -13,7 +13,7 @@ class GeminiError extends Error {
   }
 }
 
-const callModel = async (model, system, prompt) => {
+const callModel = async (model, system, contents) => {
   let res;
   try {
     res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
@@ -21,7 +21,7 @@ const callModel = async (model, system, prompt) => {
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: system }] },
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        contents,
         // Tulisan pendek: tingkat berpikir rendah supaya jawabannya cepat.
         generationConfig: { thinkingConfig: { thinkingLevel: 'low' } },
       }),
@@ -49,13 +49,15 @@ const callModel = async (model, system, prompt) => {
   return text;
 };
 
-const generateText = async (system, prompt) => {
+// input: satu teks, atau riwayat percakapan [{ role: 'user' | 'model', parts: [{ text }] }].
+const generateText = async (system, input) => {
   if (!isConfigured()) throw new GeminiError(503, 'Fitur Gemini belum aktif. Jalankan: npm run gemini');
   const models = [...new Set([process.env.GEMINI_MODEL, ...MODELS].filter(Boolean))];
+  const contents = typeof input === 'string' ? [{ role: 'user', parts: [{ text: input }] }] : input;
   let lastError;
   for (const model of models) {
     try {
-      return await callModel(model, system, prompt);
+      return await callModel(model, system, contents);
     } catch (error) {
       if (![404, 429].includes(error.status)) throw error;
       lastError = error;
