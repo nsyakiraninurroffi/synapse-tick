@@ -11,7 +11,6 @@ import {
   Wallet,
   Plus,
   ArrowUpRight,
-  ArrowDownLeft,
   Nfc,
   RefreshCw,
   Sparkles,
@@ -38,12 +37,11 @@ import { toast } from 'sonner';
 
 interface Transaction {
   id: string;
-  jumlah: number;
-  tipeTransaksi: string;
-  metodePembayaran: string;
-  referenceId: string;
+  nominal: number | string;
   status: string;
-  createdAt: string;
+  keterangan?: string | null;
+  waktu: string;
+  vendor?: { namaBooth?: string };
 }
 
 export default function WalletPage() {
@@ -325,7 +323,7 @@ export default function WalletPage() {
               </div>
               <div>
                 <h3 className="text-base font-bold text-[hsl(var(--text-primary))]">Riwayat Mutasi Saldo</h3>
-                <p className="text-xs text-[hsl(var(--text-muted))]">Catatan pengisian saldo dan pembelian</p>
+                <p className="text-xs text-[hsl(var(--text-muted))]">Catatan belanja di booth vendor</p>
               </div>
             </div>
             <span className="text-xs font-semibold text-[hsl(var(--text-muted))]">
@@ -361,7 +359,6 @@ export default function WalletPage() {
             <div className="space-y-3">
               {transactions.map((trx) => {
                 const isSuccess = trx.status === 'success';
-                const isTopUp = trx.tipeTransaksi === 'topup_wallet';
 
                 return (
                   <div
@@ -369,32 +366,24 @@ export default function WalletPage() {
                     className="p-4 rounded-2xl border border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-secondary))]/50 hover:bg-[hsl(var(--bg-secondary))] transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
                   >
                     <div className="flex items-center gap-3.5">
-                      <div className={`w-11 h-11 rounded-2xl flex items-center justify-center font-bold flex-shrink-0 transition-transform ${
- isTopUp
- ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400'
- : 'bg-purple-500/10 border border-purple-500/20 text-accent-ink'
- }`}>
-                        {isTopUp ? <ArrowDownLeft className="w-5 h-5" /> : <ArrowUpRight className="w-5 h-5" />}
+                      <div className="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0 bg-purple-500/10 border border-purple-500/20 text-accent-ink">
+                        <ArrowUpRight className="w-5 h-5" />
                       </div>
 
                       <div className="space-y-0.5">
-                        <p className="text-sm font-bold text-[hsl(var(--text-primary))] capitalize">
-                          {trx.tipeTransaksi ? trx.tipeTransaksi.replace(/_/g, ' ') : 'Transaksi'}
+                        <p className="text-sm font-bold text-[hsl(var(--text-primary))]">
+                          {trx.vendor?.namaBooth || 'Belanja di booth'}
                         </p>
-                        <div className="flex items-center gap-2 text-xs text-[hsl(var(--text-muted))]">
-                          <span className="font-mono">Ref: {trx.referenceId}</span>
-                          <span>•</span>
-                          <span>{trx.metodePembayaran ? trx.metodePembayaran.toUpperCase() : 'QRIS'}</span>
-                        </div>
+                        <p className="text-xs text-[hsl(var(--text-muted))]">{trx.keterangan || 'Order F&B'}</p>
                         <p className="text-[11px] text-[hsl(var(--text-muted))]">
-                          {format(new Date(trx.createdAt), 'd MMMM yyyy, HH:mm', { locale: id })} WIB
+                          {trx.waktu ? `${format(new Date(trx.waktu), 'd MMMM yyyy, HH:mm', { locale: id })} WIB` : ''}
                         </p>
                       </div>
                     </div>
 
                     <div className="text-right sm:self-center flex sm:flex-col items-center sm:items-end justify-between border-t sm:border-t-0 pt-2 sm:pt-0 border-[hsl(var(--border-subtle))]">
-                      <p className={`text-base font-bold ${isTopUp ? 'text-emerald-700 dark:text-emerald-400' : 'text-[hsl(var(--text-primary))]'}`}>
-                        {isTopUp ? '+' : '-'} Rp {Number(trx.jumlah).toLocaleString('id-ID')}
+                      <p className="text-base font-bold text-[hsl(var(--text-primary))]">
+                        - Rp {Number(trx.nominal).toLocaleString('id-ID')}
                       </p>
                       <span className={`inline-block px-2.5 py-0.5 rounded-md text-[10px] font-bold mt-1 ${
  isSuccess

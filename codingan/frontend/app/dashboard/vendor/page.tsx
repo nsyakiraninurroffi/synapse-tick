@@ -606,7 +606,7 @@ export default function VendorDashboard() {
                   {transactions.map((t) => (
                     <tr key={t.id} className="text-[hsl(var(--text-primary))]">
                       <td className="py-3 font-mono text-[hsl(var(--text-muted))]">
-                        {new Date(t.createdAt).toLocaleTimeString('id-ID')}
+                        {new Date(t.waktu).toLocaleTimeString('id-ID')}
                       </td>
                       <td className="py-3 font-bold">{t.wallet?.user?.nama || 'Pelanggan'}</td>
                       <td className="py-3 text-[hsl(var(--text-secondary))]">{t.keterangan || 'Order F&B'}</td>
@@ -616,7 +616,7 @@ export default function VendorDashboard() {
                         </span>
                       </td>
                       <td className="py-3 font-bold text-right text-emerald-700 dark:text-emerald-400">
-                        +Rp {t.nominal?.toLocaleString('id-ID')}
+                        +Rp {Number(t.nominal).toLocaleString('id-ID')}
                       </td>
                     </tr>
                   ))}
