@@ -19,6 +19,7 @@
     "midtrans": "node scripts/midtrans.js",
     "social": "node scripts/social.js",
     "gemini": "node scripts/gemini.js",
+    "email": "node scripts/email.js",
     "reset:demo": "prisma db push --force-reset --accept-data-loss && npm run seed:all"
   },
   "dependencies": {

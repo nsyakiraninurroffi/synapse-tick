@@ -233,6 +233,9 @@ const sendTicketReceipt = async ({ ticket, event, seat, user, transaction }) => 
     return { success: false, reason: 'credentials_missing', pdfBuffer };
   }
 
+  // Akun demo memakai alamat yang bukan milik kita, jadi tidak dikirimi.
+  if (/@synapsetick\.(com|id)$/i.test(user.email)) return { success: false, reason: 'akun_demo', pdfBuffer };
+
   try {
     const transporter = createTransporter();
     const html = buildReceiptHTML({ ticket, event, seat, user });

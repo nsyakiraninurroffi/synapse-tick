@@ -5,6 +5,7 @@ const prisma = require('../config/prisma');
 const crypto = require('crypto');
 const { validateNIK, validateNIB, validateNPWP } = require('../utils/kyc.validator');
 const { verifySocialToken, SocialError } = require('../services/socialIdentity.service');
+const { kirimSelamatDatang } = require('../utils/welcomeEmail');
 
 const generateToken = (user) => {
   return jwt.sign(
@@ -152,6 +153,8 @@ const register = async (req, res) => {
         });
       }
     }
+
+    kirimSelamatDatang(user); // tidak ditunggu, supaya pendaftaran tetap cepat
 
     const token = generateToken(user);
     return res.status(201).json({
@@ -462,6 +465,8 @@ const socialLogin = async (req, res) => {
           data: { userId: user.id, saldo: 0 },
         });
       }
+
+      kirimSelamatDatang(user);
     }
 
     const { password: _, ...userWithoutPassword } = user;
