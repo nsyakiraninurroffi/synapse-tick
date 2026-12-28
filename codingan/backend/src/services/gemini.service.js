@@ -1,15 +1,20 @@
 /**
  * Panggilan ke Gemini API (REST). Kunci hanya dibaca di server dari backend/.env.
- * Model pertama dipakai lebih dulu; model berikutnya cadangan bila tidak tersedia atau kuotanya habis.
+ * Model pertama dipakai lebih dulu; model berikutnya cadangan bila yang sebelumnya
+ * tidak tersedia, kuotanya habis, penuh, atau terlalu lama menjawab.
  */
-const MODELS = ['gemini-4-hydrogen', 'gemini-3.5-flash', 'gemini-3.1-flash-lite'];
+const MODELS = ['gemini-4-hydrogen', 'gemini-helium', 'gemini-3.5-flash', 'gemini-3.1-flash-lite'];
+// Empat model x 15 detik masih di bawah batas tunggu browser (70 detik).
+const TIMEOUT_MS = 15000;
 
 const isConfigured = () => Boolean(process.env.GEMINI_API_KEY);
 
 class GeminiError extends Error {
-  constructor(status, message) {
+  // cobaLain: masalahnya ada di model ini, jadi model cadangan layak dicoba.
+  constructor(status, message, cobaLain = false) {
     super(message);
     this.status = status;
+    this.cobaLain = cobaLain;
   }
 }
 
@@ -25,19 +30,25 @@ const callModel = async (model, system, contents) => {
         // Tulisan pendek: tingkat berpikir rendah supaya jawabannya cepat.
         generationConfig: { thinkingConfig: { thinkingLevel: 'low' } },
       }),
-      signal: AbortSignal.timeout(30000),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-  } catch {
-    throw new GeminiError(502, 'Gemini tidak bisa dihubungi. Cek koneksi internet lalu coba lagi.');
+  } catch (error) {
+    const sebab = error.name === 'TimeoutError' ? 'tidak menjawab tepat waktu' : error.cause?.code || error.message;
+    console.error(`Gemini ${model}: ${sebab}`);
+    if (error.name === 'TimeoutError') {
+      throw new GeminiError(504, 'Gemini terlalu lama menjawab. Coba lagi sebentar lagi.', true);
+    }
+    throw new GeminiError(502, `Gemini tidak bisa dihubungi (${sebab}). Cek koneksi internet lalu coba lagi.`);
   }
 
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
     console.error(`Gemini ${model} ${res.status}: ${body.error?.message || ''}`);
-    if (res.status === 429) throw new GeminiError(429, 'Kuota Gemini sedang habis. Coba lagi sebentar lagi.');
-    if (res.status === 404) throw new GeminiError(404, `Model ${model} tidak tersedia untuk kunci ini.`);
+    if (res.status === 429) throw new GeminiError(429, 'Kuota Gemini sedang habis. Coba lagi sebentar lagi.', true);
+    if (res.status === 404) throw new GeminiError(404, `Model ${model} tidak tersedia untuk kunci ini.`, true);
+    if (res.status >= 500) throw new GeminiError(503, 'Server Gemini sedang penuh. Coba lagi beberapa menit lagi.', true);
     if ([400, 401, 403].includes(res.status)) throw new GeminiError(502, 'Gemini menolak permintaan. Periksa API key dengan: npm run gemini');
-    throw new GeminiError(502, 'Gemini sedang bermasalah. Coba lagi.');
+    throw new GeminiError(502, 'Gemini sedang bermasalah. Coba lagi.', true);
   }
 
   const text = (body.candidates?.[0]?.content?.parts || [])
@@ -59,7 +70,7 @@ const generateText = async (system, input) => {
     try {
       return await callModel(model, system, contents);
     } catch (error) {
-      if (![404, 429].includes(error.status)) throw error;
+      if (!error.cobaLain) throw error;
       lastError = error;
     }
   }

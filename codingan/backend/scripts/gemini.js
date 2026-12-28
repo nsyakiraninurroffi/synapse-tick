@@ -26,15 +26,25 @@ const stop = (message) => {
   const key = value.replace(/["'\s]/g, '');
   if (!/^[\w.-]{20,}$/.test(key)) stop('Format API key tidak dikenali. Salin ulang seluruh kuncinya.');
 
-  console.log('Menguji ke Gemini...');
+  console.log('Menguji ke Gemini (bisa sampai 1 menit)...');
   process.env.GEMINI_API_KEY = key;
   const { generateText } = require('../src/services/gemini.service');
-  await generateText('Jawab sangat singkat.', 'Balas satu kata: siap').catch((error) => stop(error.message));
+  let sibuk = '';
+  await generateText('Jawab sangat singkat.', 'Balas satu kata: siap').catch((error) => {
+    // Server penuh atau lambat bukan salah kunci: simpan saja. Selain itu, batalkan.
+    if (![429, 503, 504].includes(error.status)) stop(error.message);
+    sibuk = error.message;
+  });
 
   if (!fs.existsSync(envFile)) fs.copyFileSync(path.join(root, '.env.example'), envFile);
   const text = fs.readFileSync(envFile, 'utf8');
   const line = `GEMINI_API_KEY="${key}"`;
   const pattern = /^GEMINI_API_KEY=.*$/m;
   fs.writeFileSync(envFile, pattern.test(text) ? text.replace(pattern, () => line) : `${text.trimEnd()}\n${line}\n`);
-  console.log('\nOK     Gemini aktif. Tutup semua jendela server, lalu jalankan START_DEMO.bat lagi.');
+  console.log(
+    sibuk
+      ? `\nDISIMPAN  Kunci tersimpan, tapi belum terbukti jalan: ${sibuk}`
+      : '\nOK     Gemini aktif.',
+  );
+  console.log('       Tutup semua jendela server, lalu jalankan START_DEMO.bat lagi.');
 })();
