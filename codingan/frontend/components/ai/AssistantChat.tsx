@@ -125,7 +125,7 @@ export default function AssistantChat() {
               </span>
               <div className="min-w-0 flex-1">
                 <h2 className="font-display text-2xl font-bold leading-tight text-white">Tika</h2>
-                <p className="text-[11px] opacity-75">Teman cari tiketmu. Dijawab Gemini, bisa keliru.</p>
+                <p className="text-[11px] opacity-75">Dibantu Gemini, bisa keliru.</p>
               </div>
               {obrolan.length > 0 && (
                 <button

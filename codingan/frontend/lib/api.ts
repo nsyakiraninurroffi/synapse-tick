@@ -10,8 +10,8 @@ const api = axios.create({
   timeout: 30000,
 });
 
-// Polling latar tidak perlu memunculkan indikator.
-const quiet = (url?: string) => !!url && /notification/.test(url);
+// Polling latar dan permintaan ke Gemini (punya indikator sendiri) tidak memunculkan indikator umum.
+const quiet = (url?: string) => !!url && /notification|\/ai\//.test(url);
 
 // Attach token to every request
 api.interceptors.request.use((config) => {
