@@ -6,6 +6,8 @@
 const MODELS = ['gemini-4-hydrogen', 'gemini-helium', 'gemini-3.5-flash', 'gemini-3.1-flash-lite'];
 // Empat model x 15 detik masih di bawah batas tunggu browser (70 detik).
 const TIMEOUT_MS = 15000;
+// Model yang terakhir berhasil dicoba lebih dulu, agar jawaban berikutnya tidak menunggu model yang macet.
+let terakhirBerhasil = '';
 
 const isConfigured = () => Boolean(process.env.GEMINI_API_KEY);
 
@@ -63,12 +65,14 @@ const callModel = async (model, system, contents) => {
 // input: satu teks, atau riwayat percakapan [{ role: 'user' | 'model', parts: [{ text }] }].
 const generateText = async (system, input) => {
   if (!isConfigured()) throw new GeminiError(503, 'Fitur Gemini belum aktif. Jalankan: npm run gemini');
-  const models = [...new Set([process.env.GEMINI_MODEL, ...MODELS].filter(Boolean))];
+  const models = [...new Set([process.env.GEMINI_MODEL, terakhirBerhasil, ...MODELS].filter(Boolean))];
   const contents = typeof input === 'string' ? [{ role: 'user', parts: [{ text: input }] }] : input;
   let lastError;
   for (const model of models) {
     try {
-      return await callModel(model, system, contents);
+      const hasil = await callModel(model, system, contents);
+      terakhirBerhasil = model;
+      return hasil;
     } catch (error) {
       if (!error.cobaLain) throw error;
       lastError = error;

@@ -5,7 +5,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const readline = require('readline');
+const tanya = require('./tanya');
 
 const root = path.join(__dirname, '..');
 const envFile = path.join(root, '.env');
@@ -25,19 +25,6 @@ const save = (values) => {
   fs.writeFileSync(envFile, text);
 };
 
-const questions = () => {
-  const rl = readline.createInterface({ input: process.stdin });
-  const lines = rl[Symbol.asyncIterator]();
-  return {
-    ask: async (label) => {
-      process.stdout.write(label);
-      const { value = '' } = await lines.next();
-      return value.replace(/["'\s]/g, '');
-    },
-    close: () => rl.close(),
-  };
-};
-
 const stop = (message) => {
   console.log(`\nGAGAL  ${message}`);
   process.exit(1);
@@ -51,10 +38,11 @@ const stop = (message) => {
 
   console.log('Ambil kunci di https://dashboard.sandbox.midtrans.com  >  Settings  >  Access Keys');
   console.log('Kunci hanya disimpan di backend/.env di komputer ini (tidak ikut ke GitHub).\n');
-  const input = questions();
-  const serverKey = await input.ask('Server Key: ');
-  const clientKey = await input.ask('Client Key: ');
-  input.close();
+  console.log('Server Key tidak akan tampil saat ditempel. Itu normal.');
+  const input = tanya();
+  const serverKey = await input.rahasia('Server Key: ');
+  const clientKey = await input.biasa('Client Key: ');
+  input.tutup();
 
   if (!/^(SB-)?Mid-server-[\w-]{8,}$/.test(serverKey)) stop('Server Key harus diawali "SB-Mid-server-" atau "Mid-server-".');
   if (!/^(SB-)?Mid-client-[\w-]{8,}$/.test(clientKey)) stop('Client Key harus diawali "SB-Mid-client-" atau "Mid-client-".');

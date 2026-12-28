@@ -5,7 +5,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const readline = require('readline');
+const tanya = require('./tanya');
 
 const root = path.join(__dirname, '..');
 const envFile = path.join(root, '.env');
@@ -19,11 +19,10 @@ const stop = (message) => {
   console.log('Buat API key di https://aistudio.google.com/apikey');
   console.log('Kunci hanya disimpan di backend/.env di komputer ini (tidak ikut ke GitHub).\n');
 
-  const rl = readline.createInterface({ input: process.stdin });
-  process.stdout.write('Gemini API Key: ');
-  const { value = '' } = await rl[Symbol.asyncIterator]().next();
-  rl.close();
-  const key = value.replace(/["'\s]/g, '');
+  console.log('Kunci tidak akan tampil saat ditempel. Tempel (klik kanan), lalu tekan Enter.');
+  const input = tanya();
+  const key = await input.rahasia('Gemini API Key: ');
+  input.tutup();
   if (!/^[\w.-]{20,}$/.test(key)) stop('Format API key tidak dikenali. Salin ulang seluruh kuncinya.');
 
   console.log('Menguji ke Gemini (bisa sampai 1 menit)...');
