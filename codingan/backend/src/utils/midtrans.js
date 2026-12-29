@@ -6,7 +6,7 @@ const clientKey = env('MIDTRANS_CLIENT_KEY');
 const isProduction = env('MIDTRANS_IS_PRODUCTION') === 'true';
 
 const looksReal = (key, kind) =>
-  new RegExp(`^(SB-)?Mid-${kind}-[\\w-]{8,}$`).test(key) && !/YOUR|PLACEHOLDER|x{4,}/i.test(key);
+  new RegExp(`^(SB-)?Mid-${kind}-[\\w.~-]{8,}$`).test(key) && !/YOUR|PLACEHOLDER|x{4,}/i.test(key);
 
 /** Midtrans asli dipakai begitu kedua kunci terisi. PAYMENT_MODE=simulasi mematikannya. */
 const isMidtransActive = () =>

@@ -44,8 +44,8 @@ const stop = (message) => {
   const clientKey = await input.biasa('Client Key: ');
   input.tutup();
 
-  if (!/^(SB-)?Mid-server-[\w-]{8,}$/.test(serverKey)) stop('Server Key harus diawali "SB-Mid-server-" atau "Mid-server-".');
-  if (!/^(SB-)?Mid-client-[\w-]{8,}$/.test(clientKey)) stop('Client Key harus diawali "SB-Mid-client-" atau "Mid-client-".');
+  if (!/^(SB-)?Mid-server-[\w.~-]{8,}$/.test(serverKey)) stop('Server Key harus diawali "SB-Mid-server-" atau "Mid-server-".');
+  if (!/^(SB-)?Mid-client-[\w.~-]{8,}$/.test(clientKey)) stop('Client Key harus diawali "SB-Mid-client-" atau "Mid-client-".');
 
   const values = {
     MIDTRANS_SERVER_KEY: serverKey,
