@@ -4,11 +4,11 @@
 1. XAMPP: nyalakan MySQL.
 2. `cd codingan/backend` lalu `npm install` dan `npm run setup` (generate Prisma, buat tabel, isi data demo: 22 event dengan tanggal relatif terhadap hari ini + 1 event stadion 3D).
 3. `cd ../frontend` lalu `npm install`.
-4. Dari root proyek jalankan `.\START_SYSTEM.bat`, buka http://localhost:3000.
+4. Dari root proyek jalankan `.\START_DEMO.bat`, buka http://localhost:3000.
 
 Untuk mengosongkan SEMUA data (user, tiket, transaksi, event) lalu mengisi ulang data demo yang segar, jalankan `npm run reset:demo` di folder backend (hentikan backend dulu; perintah ini menghapus semua data).
 
-Jalankan `npm run seed:all` lagi di folder backend kapan saja untuk menyegarkan tanggal event ke depan (tanggal seed selalu dihitung dari hari ini).
+Jalankan `npm run seed:all` lagi di folder backend kapan saja untuk menyegarkan tanggal event ke depan (tanggal seed selalu dihitung dari hari ini). Perintah ini juga mengganti foto event bawaan dengan poster ilustrasi.
 
 ## Pembayaran Midtrans (Sandbox)
 Popup dan server Midtrans sungguhan, uangnya uang tes. Sekali saja per komputer:
