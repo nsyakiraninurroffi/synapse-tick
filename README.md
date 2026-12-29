@@ -1,113 +1,81 @@
-# 🧠 SynapseTick — Full-Stack Event Ticketing & Cashless Platform
+# SynapseTick
 
-![Version](https://img.shields.io/badge/version-4.0.0-blue.svg)
-![Next.js](https://img.shields.io/badge/Next.js-14.2.5-black.svg)
-![Express](https://img.shields.io/badge/Express.js-4.x-green.svg)
-![Flutter](https://img.shields.io/badge/Flutter-3.x-cyan.svg)
-![License](https://img.shields.io/badge/license-MIT-purple.svg)
+Aplikasi web penjualan tiket acara: pembeli memilih kursi di stadion 3D, membayar, lalu masuk dengan E-Ticket ber-QR.
 
-Platform SaaS **E-Ticketing & Management Event** berbasis Multi-Tenant dengan enkripsi tiket **Dynamic QR AES-256**, sistem **Offline-First Gate Scanner**, serta **E-Wallet Cashless** untuk booth vendor.
+Dikembangkan oleh **Nesya Kirani Nurroffi** (XII PPLG-RPL 2, SMKN 1 Cianjur).
 
----
+## Fitur
 
-## 📁 Struktur Folder Project
+- Pilih kursi di stadion 3D dengan pandangan dari kursi; kursi ditahan 15 menit saat checkout
+- Pembayaran Midtrans Sandbox, atau mode simulasi kalau kunci belum diisi
+- E-Ticket dengan QR terenkripsi, unduh PDF, pindai di gerbang
+- E-Wallet dan kasir booth vendor
+- Dashboard organizer: event, kode promo, paket langganan, tarik dana
+- Masuk dengan Google atau Facebook, email selamat datang (Gmail SMTP)
+- Deskripsi acara dan asisten chat "Tika" dengan Gemini API
+- Peta lokasi Google Maps, mode terang dan gelap
+
+## Teknologi
+
+Next.js 14, React 18, TypeScript, Tailwind CSS, Three.js, Node.js, Express, Prisma, MySQL.
+
+## Cara menjalankan (Windows)
+
+Siapkan Node.js dan XAMPP, lalu nyalakan MySQL.
+
+Sekali saja:
 
 ```
-synapse-tick/
-├── DOCS/                               ← Dokumen Perancangan System Design (Tugas 1)
-│   └── PERANCANGAN_APLIKASI_TICKETING.md
-└── codingan/
-    ├── backend/                        ← Node.js + Express.js + Prisma ORM API
-    ├── frontend/                       ← Next.js 14 Web Application (All Roles)
-    └── mobile/                         ← Flutter Native App (Android/iOS Scanner & NFC)
-```
-
----
-
-## 👥 5 Peran Pengguna (Roles)
-
-1. **Super Admin**: Pemilik platform SaaS, pengawasan transaksi, persetujuan KYC organizer, & pencairan dana (*Withdrawal*).
-2. **Organizer**: Buat event baru, manajemen kuota/seat layout, promo code, overview penjualan, & request withdrawal.
-3. **Pengunjung**: Beli tiket online (Midtrans Snap: QRIS, VA, CC), E-Wallet cashless, dynamic QR Code AES-256, & export kalender (.ics / Google Calendar).
-4. **Staff Gate**: Scanner QR gate check-in 0.3s (mendukung mode Online & Offline-First SQLite).
-5. **Vendor (F&B / Merchant)**: Terminal kasir booth cashless, terima pembayaran via Scan QR / Tap NFC Wristband.
-
----
-
-## 🚀 Cara Menjalankan Project
-
-### Cara Instan (Satu Klik)
-Cukup jalankan file batch:
-```bash
-START_SYSTEM.bat
-```
-Script ini akan secara otomatis:
-1. Memeriksa dan mengaktifkan MySQL (Port 3306).
-2. Mengaktifkan reverse tunnel port ADB (Port 3001) untuk koneksi HP fisik.
-3. Menjalankan Backend API Express di Port 3001.
-4. Menjalankan Frontend Web Next.js 14 di Port 3000.
-5. Membuka browser `http://localhost:3000` dan mengaktifkan scrcpy screen mirroring untuk demo mobile.
-
----
-
-### Cara Manual
-
-#### 1. Backend API (Terminal 1)
-```bash
-cd codingan/backend
+cd codingan\backend
+copy .env.example .env
 npm install
-npx prisma db push          # Menambah tabel kursi (seat_slots) dan kolom Event.layout; data lama aman
-node prisma/seed-demo.js    # Seed akun demo & event
-node prisma/seed-stadium.js # Seed konser stadion dengan 5.814 kursi bernomor (butuh seed-demo dulu)
-npm run dev                 # Berjalan di http://localhost:3001
+npm run setup
+
+cd ..\frontend
+copy .env.local.example .env.local
 ```
 
-#### 2. Frontend Web App (Terminal 2)
-```bash
-cd codingan/frontend
-npm install
-npm run dev                 # Berjalan di http://localhost:3000
+Setiap kali menjalankan, dari folder utama proyek:
+
+```
+.\START_DEMO.bat
 ```
 
-#### 3. Mobile App Flutter (Terminal 3)
-```bash
-cd codingan/mobile
-flutter run
-```
+Lalu buka http://localhost:3000.
 
----
+Kalau `.env` atau `.env.local` sudah ada, jangan ditimpa dengan `copy`.
 
-## 🏟️ Pemilih Kursi 3D
+### Layanan tambahan (opsional)
 
-Event yang punya denah kursi (`Event.layout`) dibeli lewat stadion 3D, bukan lewat daftar kategori:
+Jalankan di `codingan\backend`, lalu mulai ulang aplikasi. Kunci hanya tersimpan di komputer sendiri.
 
-1. Landing menampilkan stadion 3D hidup; tombol kuning membuka `/event/:id/kursi`.
-2. Putar stadion, klik blok untuk melihat barisnya, klik kursi untuk melihat pemandangan dari sana.
-3. Pilih sampai batas `maxTicketPerUser` kursi, pakai kode promo (contoh: `CAKRAWALA10`), lalu lanjut ke halaman checkout Midtrans seperti biasa.
+| Perintah | Untuk |
+|---|---|
+| `npm run midtrans` | Pembayaran Midtrans Sandbox |
+| `npm run social` | Masuk dengan Google dan Facebook |
+| `npm run gemini` | Fitur Gemini |
+| `npm run email` | Pengiriman email |
 
-Cara kerjanya di backend:
+## Akun demo
 
-- Tiap tingkat tribun di denah menunjuk satu kategori tiket (`Seat`), jadi harga dan kuota tetap diatur dari kategori.
-- Setiap kursi fisik adalah satu baris `SeatSlot`. Kursi terjual ketika `ticketId` terisi. Pemesanan memakai `POST /api/tickets/book-seats`: seluruh pesanan satu transaksi database, dan kursi diambil dengan `UPDATE ... WHERE ticket_id IS NULL`, sehingga dua pembeli tidak bisa mendapat kursi yang sama (yang kalah menerima 409).
-- Pesanan yang tidak dibayar dalam 15 menit kedaluwarsa dan kursinya dilepas lagi.
-- `GET /api/events/:id/seat-map` (publik) mengembalikan denah, kategori, dan kursi yang sudah terjual. Event berdenah tidak bisa dibeli lewat `POST /api/tickets/book`.
-- Tiket yang sudah dibayar membawa blok, baris, dan kursinya; hasil scan gerbang (`/api/gate/verify`) ikut menampilkannya.
+Kata sandi semuanya `password123`.
 
-Event baru dengan denah belum bisa dibuat dari form organizer; contoh lengkapnya ada di `codingan/backend/prisma/seed-stadium.js` (`stadiumLayout` di `src/lib/stadium.js`).
+| Peran | Email |
+|---|---|
+| Pengunjung | pengunjung@synapsetick.com |
+| Organizer | organizer@synapsetick.com |
+| Staff Gate | staff@synapsetick.com |
+| Vendor | vendor@synapsetick.com |
+| Super Admin | admin@synapsetick.com |
 
----
+## Isi folder
 
-## 🔑 Akun Demo Instant (Password: `password123`)
+| Folder | Isi |
+|---|---|
+| `codingan/backend` | API Express dan Prisma |
+| `codingan/frontend` | Aplikasi web Next.js |
+| `codingan/mobile` | Aplikasi Flutter (terpisah dari demo web) |
+| `perancangan`, `DOCS` | Dokumen perancangan |
+| `screenshots` | Tangkapan layar |
 
-| Role | Email Demo | Password | Fitur Utama |
-|---|---|---|---|
-| **Super Admin** | `admin@synapsetick.com` | `password123` | Governance Panel, KYC Approval, Financial Overview |
-| **Organizer** | `organizer@synapsetick.com` | `password123` | Buat Event, Analytics, Tiket & Promo, Payout Withdrawal |
-| **Pengunjung** | `pengunjung@synapsetick.com` | `password123` | Katalog Event, Checkout Midtrans, E-Wallet & Dynamic QR |
-| **Staff Gate** | `staff@synapsetick.com` | `password123` | High-Speed QR Scanner, Mode Online/Offline |
-| **Vendor** | `vendor@synapsetick.com` | `password123` | POS Booth Cashless, Tap NFC & QR Payment |
-
----
-
-## 📄 Lisensi
-Hak Cipta © 2026 SynapseTick SaaS. Dikembangkan oleh **Nesya Kirani Nurroffi** (`https://github.com/nsyakiraninurroffi/synapse-tick`).
+Panduan urutan demo ada di [DEMO.md](DEMO.md).
