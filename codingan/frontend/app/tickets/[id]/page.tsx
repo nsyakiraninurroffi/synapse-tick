@@ -623,7 +623,7 @@ export default function TicketDetailPage() {
           <div
             className="w-full max-w-lg p-6 sm:p-8 rounded-3xl space-y-6 shadow-2xl border"
             style={{
-              background: 'var(--glass-bg)',
+              background: 'hsl(var(--bg-card))',
               borderColor: 'var(--glass-border)',
               color: 'var(--text-1)',
             }}
@@ -674,7 +674,7 @@ export default function TicketDetailPage() {
                   onChange={(e) => setRefundReason(e.target.value)}
                   className="w-full px-4 py-3 rounded-2xl border text-xs font-medium focus:outline-none focus:ring-2 focus:ring-red-500/40"
                   style={{
-                    background: 'var(--glass-bg)',
+                    background: 'hsl(var(--bg-card))',
                     borderColor: 'var(--glass-border)',
                     color: 'var(--text-1)',
                   }}

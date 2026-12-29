@@ -249,6 +249,7 @@ export default function TicketsPage() {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
                 className="bento-card p-6 sm:p-8 max-w-md w-full shadow-md3-4 space-y-6"
+                style={{ background: 'hsl(var(--bg-card))' }}
               >
                 <div className="flex items-center justify-between border-b border-outline-v pb-4">
                   <div className="flex items-center gap-2.5">
